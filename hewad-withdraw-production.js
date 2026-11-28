@@ -21,6 +21,16 @@ css.textContent += `
 .hwc-withdraw:has(#hwcWithdrawForm) .wd-hero{position:relative;overflow:hidden;padding:23px 20px;border:1px solid rgba(224,184,83,.48);border-radius:23px;background:radial-gradient(ellipse at 92% 0%,rgba(218,174,70,.23),transparent 42%),radial-gradient(ellipse at 0% 100%,rgba(35,111,75,.18),transparent 48%),linear-gradient(145deg,#202b25 0%,#111a18 58%,#11151a 100%);box-shadow:0 14px 34px rgba(0,0,0,.22)}
 .hwc-withdraw:has(#hwcWithdrawForm) .wd-hero:before{content:"";position:absolute;right:-35px;top:-52px;width:150px;height:150px;border:1px solid rgba(231,194,103,.16);border-radius:50%;box-shadow:0 0 0 15px rgba(231,194,103,.035),0 0 0 32px rgba(231,194,103,.025);pointer-events:none}
 .hwc-withdraw:has(#hwcWithdrawForm) .wd-kicker{font-size:9px;letter-spacing:2.2px;color:#e8c66f}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-hero{padding:25px 22px 19px;background:radial-gradient(ellipse at 88% 0%,rgba(224,190,103,.25),transparent 42%),radial-gradient(ellipse at 8% 110%,rgba(51,151,93,.22),transparent 50%),linear-gradient(135deg,#193d2b 0%,#14251e 48%,#10191a 100%);border-color:rgba(218,184,101,.58);box-shadow:0 17px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-hero h3{font-size:25px;letter-spacing:-.7px}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-hero-meta{display:flex;justify-content:space-between;align-items:center;margin-top:17px;padding-top:12px;border-top:1px solid rgba(221,195,129,.2);color:#d9c58f;font-size:9px;font-weight:900;letter-spacing:1.25px}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-hero-meta span:first-child{display:flex;align-items:center;gap:7px}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-hero-meta i{width:7px;height:7px;border-radius:50%;background:#61df9a;box-shadow:0 0 10px rgba(97,223,154,.75)}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-form-heading{display:flex;align-items:center;gap:12px;margin:0 0 9px;padding:0 0 14px;border-bottom:1px solid rgba(211,185,121,.16)}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-form-icon{display:grid;place-items:center;width:39px;height:39px;border:1px solid rgba(224,190,103,.35);border-radius:12px;background:linear-gradient(145deg,#3a3523,#1c2c22);color:#f0d17c;font-size:21px}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-form-heading b{display:block;color:#f0d99f;font-size:14px}
+.hwc-withdraw:has(#hwcWithdrawForm) .wd-form-heading small{display:block;margin-top:3px;color:#9fac9f;font-size:10px}
+.hwc-withdraw:has(#hwcWithdrawForm) #hwcWithdrawForm button:disabled{filter:saturate(.35);opacity:.38;box-shadow:none;cursor:not-allowed}
 .hwc-withdraw:has(#hwcWithdrawForm) .wd-hero h3{position:relative;margin:9px 0 7px;color:#f5d98f;font-size:23px;font-weight:850;letter-spacing:-.45px}
 .hwc-withdraw:has(#hwcWithdrawForm) .wd-muted{color:#aebbb2}
 .hwc-withdraw:has(#hwcWithdrawForm) .wd-balance{position:relative;display:block;margin:12px 0 17px;padding:18px 18px 16px;border:1px solid rgba(90,174,123,.42);border-radius:19px;background:linear-gradient(135deg,#172c22,#14231e 60%,#17201e);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 25px rgba(0,0,0,.16)}
@@ -86,12 +96,12 @@ async function renderWithdraw(prefill){
  var balance=Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)),feePercent=policy.no_fee?0:Number(policy.fee_percent||0);
  var rawKyc=String(p.kyc_status||'not_verified').trim().toLowerCase().replace(/[ -]+/g,'_'),kycApproved=['approved','verified','active','kyc_verified','accepted','completed','complete'].includes(rawKyc),accountActive=String(p.account_status||'').trim().toLowerCase()==='active';
  var gate=!accountActive||!kycApproved;
- var html='<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · SECURE PAYOUT</div><h3>USDT Withdrawal</h3><p class="wd-muted">Withdraw USDT through BNB Smart Chain (BEP20). Verify the selected network and address carefully.</p></div>'+
+ var html='<div class="wd-hero"><div class="wd-kicker">✦ &nbsp; HEWAD COIN · SECURE PAYOUT</div><h3>USDT Withdrawal</h3><p class="wd-muted">Send your USDT securely through BNB Smart Chain. Check your wallet address and network before confirming.</p><div class="wd-hero-meta"><span><i></i> SECURE NETWORK</span><span>BEP20</span></div></div>'+
  '<div class="wd-balance"><span>AVAILABLE USDT BALANCE</span><b>$'+fmt(balance,8)+'</b></div>'+
  (gate?'<div class="wd-card wd-note">Withdraw is available only to active accounts with approved KYC. Account: '+esc(p.account_status||'unknown')+' · KYC: '+esc(p.kyc_status||'not verified')+'.</div>':'')+
- '<form id="hwcWithdrawForm" class="wd-card"><label for="hwcWithdrawNetwork">Network</label><select id="hwcWithdrawNetwork" required><option value="BEP20">BEP20 · BNB Smart Chain</option></select>'+
- '<label for="hwcWithdrawAmount">Withdraw Amount (USDT)</label><input id="hwcWithdrawAmount" type="number" min="0.00000001" step="0.00000001" placeholder="Enter amount" required>'+
+ '<form id="hwcWithdrawForm" class="wd-card"><div class="wd-form-heading"><span class="wd-form-icon">↗</span><div><b>Withdrawal Details</b><small>Enter your payout destination and amount</small></div></div><label for="hwcWithdrawNetwork">Network</label><select id="hwcWithdrawNetwork" required><option value="BEP20">BEP20 · BNB Smart Chain</option></select>'+
  '<label for="hwcWithdrawAddress">BEP20 Wallet Address</label><input id="hwcWithdrawAddress" type="text" maxlength="42" autocomplete="off" spellcheck="false" placeholder="0x…" required>'+
+ '<label for="hwcWithdrawAmount">Withdraw Amount (USDT)</label><input id="hwcWithdrawAmount" type="number" min="5" step="0.00000001" placeholder="Minimum 5 USDT" required>'+
  '<div class="wd-summary"><div><span>Withdrawal Fee ('+fmt(feePercent,2)+'%)</span><b id="hwcWithdrawFee">0.00000000 USDT</b></div><div><span>Net Amount</span><b id="hwcWithdrawNet">0.00000000 USDT</b></div></div>'+
  '<div class="wd-note">A valid BEP20 wallet address is required. The request cannot be sent without it. Your amount is reserved while the administrator reviews the request.</div>'+
  '<button class="wd-primary" type="submit" '+(gate?'disabled':'')+'>Send Withdraw</button></form>'+
@@ -99,11 +109,12 @@ async function renderWithdraw(prefill){
  showUserPage('Withdraw',html);await renderHistory(u.id);
  var form=$('hwcWithdrawForm'),amount=$('hwcWithdrawAmount'),address=$('hwcWithdrawAddress');
  if(prefill){amount.value=prefill.amount||'';address.value=prefill.address||'';}
- function calc(){var a=Number(amount.value||0),f=policy.no_fee?0:Math.round(a*feePercent/100*1e8)/1e8,n=Math.max(0,a-f);$('hwcWithdrawFee').textContent=fmt(f,8)+' USDT';$('hwcWithdrawNet').textContent=fmt(n,8)+' USDT';}
- amount.addEventListener('input',calc);calc();
+ var minimum=Math.max(5,(!policy.no_minimum?Number(policy.min_amount||0):0));
+ function calc(){var a=Number(amount.value||0),f=policy.no_fee?0:Math.round(a*feePercent/100*1e8)/1e8,n=Math.max(0,a-f);$('hwcWithdrawFee').textContent=fmt(f,8)+' USDT';$('hwcWithdrawNet').textContent=fmt(n,8)+' USDT';var validAddress=/^0x[a-fA-F0-9]{40}$/.test(address.value.trim());var validAmount=Number.isFinite(a)&&a>=minimum&&a<=balance;var submit=$('hwcWithdrawForm').querySelector('button[type="submit"]');if(submit){submit.disabled=gate||balance<minimum||!validAmount||!validAddress;submit.title=balance<minimum?'Available balance is below the minimum withdrawal of '+fmt(minimum,2)+' USDT':(!validAmount?'Enter an amount between '+fmt(minimum,2)+' USDT and your available balance':(!validAddress?'Enter a valid BEP20 wallet address':''));}}
+ amount.addEventListener('input',calc);address.addEventListener('input',calc);calc();
  form.addEventListener('submit',function(e){
   e.preventDefault();var a=Number(amount.value),addr=address.value.trim();
-  if(!Number.isFinite(a)||a<=0)return say('Enter a valid withdrawal amount.');
+  if(!Number.isFinite(a)||a<minimum)return say('Minimum withdrawal is '+fmt(minimum,8)+' USDT.');
   if(!addr)return say('BEP20 wallet address is required.');
   if(!/^0x[a-fA-F0-9]{40}$/.test(addr))return say('Enter a valid BEP20 address: 0x followed by 40 hexadecimal characters.');
   if(a>balance)return say('Insufficient available USDT balance.');
