@@ -222,3 +222,4 @@ if(window.MutationObserver){var adminMenuObserver=new MutationObserver(function(
 if(window.MutationObserver&&$('dashboard'))new MutationObserver(findWithdrawTile).observe($('dashboard'),{childList:true,subtree:true});
 findWithdrawTile();addAdminMenu();
 })();
+/* Netlify preview refresh: retry against the corrected base-branch build configuration. */
