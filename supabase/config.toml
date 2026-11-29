@@ -1,2 +1,4 @@
+project_id = "qjclffmzkqfgqbbawhaz"
+
 [functions.bsc-usdt-deposit]
 verify_jwt = false
