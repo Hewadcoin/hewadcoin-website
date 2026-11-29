@@ -1,8 +1,12 @@
 import { HDNodeWallet } from "npm:ethers@6.15.0";
 
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const SECRET_KEYS = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); } catch { return {}; } })();
+const PUBLISHABLE_KEYS = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}"); } catch { return {}; } })();
+const LEGACY_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SERVICE_ROLE_KEY = LEGACY_SERVICE_ROLE_KEY || SECRET_KEYS.default || "";
+const USES_NEW_SECRET_KEY = !LEGACY_SERVICE_ROLE_KEY && Boolean(SECRET_KEYS.default);
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? PUBLISHABLE_KEYS.default ?? "";
 const RPC_URL = Deno.env.get("BSC_RPC_URL") ?? "";
 const XPUB = Deno.env.get("BSC_DEPOSIT_XPUB") ?? "";
 const TOKEN = "0x55d398326f99059ff775485246999027B3197955";
@@ -33,7 +37,7 @@ async function adminRpc(name: string, args: Record<string, unknown> = {}) {
     method: "POST",
     headers: {
       "apikey": SERVICE_ROLE_KEY,
-      "Authorization": `Bearer ${SERVICE_ROLE_KEY}`,
+      ...(USES_NEW_SECRET_KEY ? {} : { "Authorization": `Bearer ${SERVICE_ROLE_KEY}` }),
       "Content-Type": "application/json",
     },
     body: JSON.stringify(args),
@@ -48,7 +52,7 @@ async function adminSelect(path: string) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     headers: {
       "apikey": SERVICE_ROLE_KEY,
-      "Authorization": `Bearer ${SERVICE_ROLE_KEY}`,
+      ...(USES_NEW_SECRET_KEY ? {} : { "Authorization": `Bearer ${SERVICE_ROLE_KEY}` }),
     },
   });
   const raw = await response.text();
@@ -198,10 +202,18 @@ async function verifyUsdtContract() {
     rpcBsc("eth_call", [{ to: TOKEN, data: "0x95d89b41" }, "latest"]),
     rpcBsc("eth_call", [{ to: TOKEN, data: "0x313ce567" }, "latest"]),
   ]);
-  const symbolBytes = String(symbolHex).replace(/^0x/, "").replace(/0+$/, "");
-  const symbol = symbolBytes.length >= 64
-    ? new TextDecoder().decode(Uint8Array.from(symbolBytes.match(/.{2}/g)!.map((x) => parseInt(x, 16)))).replace(/\0/g, "").trim()
-    : "";
+  const encodedSymbol = String(symbolHex).replace(/^0x/, "");
+  let symbol = "";
+  if (encodedSymbol.length >= 128) {
+    const offset = Number(BigInt("0x" + encodedSymbol.slice(0, 64)));
+    const lengthStart = offset * 2;
+    const length = Number(BigInt("0x" + encodedSymbol.slice(lengthStart, lengthStart + 64)));
+    const valueStart = lengthStart + 64;
+    const valueHex = encodedSymbol.slice(valueStart, valueStart + length * 2);
+    if (Number.isSafeInteger(length) && length > 0 && valueHex.length === length * 2) {
+      symbol = new TextDecoder().decode(Uint8Array.from(valueHex.match(/.{2}/g)!.map((x) => parseInt(x, 16))));
+    }
+  }
   const decimals = Number(BigInt(decimalsHex));
   if (symbol !== "USDT" || decimals !== DECIMALS) {
     throw new Error("The configured BSC token contract did not verify as USDT with 18 decimals.");
