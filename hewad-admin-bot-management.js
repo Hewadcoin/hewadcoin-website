@@ -2,7 +2,7 @@
    Adds Bot Management inside the existing Admin Management workspace only. */
 (function () {
   'use strict';
-  var db = window.hwcSupabase || null;
+  var db = window.hwcSupabase || (typeof hwcSupabase !== 'undefined' ? hwcSupabase : null);
   var ownerId = '2d92f1b7-5134-4026-837f-fb3056923a04';
   var ownerEmail = 'hewadcoin@gmail.com';
   var rootId = 'hwcAdminManagement';
