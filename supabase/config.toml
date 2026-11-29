@@ -1,0 +1,2 @@
+[functions.bsc-usdt-deposit]
+verify_jwt = false
