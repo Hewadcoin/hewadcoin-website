@@ -298,7 +298,7 @@ select cron.schedule(
         ),'hex')
       ),
       body:=jsonb_build_object('task','scan'),
-      timeout_milliseconds:=10000
+      timeout_milliseconds:=60000
     );
   $job$
 );
