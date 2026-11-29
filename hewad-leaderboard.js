@@ -4,7 +4,7 @@
   'use strict';
 
   var doc = document;
-  var db = window.hwcSupabase || window.supabase;
+  var db = (typeof hwcSupabase !== 'undefined' ? hwcSupabase : (window.hwcSupabase || window.supabase));
   var tileObserver = null;
   var opened = false;
 
