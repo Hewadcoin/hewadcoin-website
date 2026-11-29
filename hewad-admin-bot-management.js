@@ -62,7 +62,7 @@
         '<button class="hm-option" data-hmbot="generate"><span class="hm-ico">＋</span><span><b>Generate Access Code</b><small>Choose an existing website account and create a 10-digit one-time code</small></span></button>' +
         '<button class="hm-option" data-hmbot="pending"><span class="hm-ico">◷</span><span><b>Pending Requests</b><small>Review Telegram connection requests and assign permissions</small></span></button>' +
         '<button class="hm-option" data-hmbot="connected"><span class="hm-ico">♙</span><span><b>Connected Admins</b><small>View linked Telegram accounts and revoke bot access</small></span></button>' +
-      '</div><div class="hm-card"><b>SECURITY</b><p class="hm-muted">Codes are valid for 10 minutes, can be used once, and are stored only as secure hashes. A code alone never grants access. The Super Admin must approve the request and assign permissions.</p></div>');
+      '</div><div class="hm-card"><b>SECURITY</b><p class="hm-muted">Codes are valid for 1 minute, can be used once, and are stored only as secure hashes. A code alone never grants access. The Super Admin must approve the request and assign permissions.</p></div>');
   }
   function generatePage() {
     page('GENERATE ACCESS CODE', 'First find the existing HEWAD COIN account that will receive administrator access.',
@@ -113,7 +113,7 @@
           navigator.clipboard.writeText(code).then(function () { say('Access code copied.'); }).catch(function () { window.prompt('Copy this one-time code:', code); });
         } else window.prompt('Copy this one-time code:', code);
       };
-      say('10-digit access code generated. It expires in 10 minutes.');
+      say('10-digit access code generated. It expires in 1 minute.');
     }).catch(function (e) { say(e.message || 'Could not generate the code.'); });
   }
   function pendingPage() {
