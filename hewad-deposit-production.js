@@ -93,7 +93,12 @@
 
   async function openDeposit() {
     db = window.hwcSupabase || db;
-    if (!window.hwcCurrentUser || !db || !db.functions) {
+    if (!db || !db.functions || !db.auth || typeof db.auth.getUser !== 'function') {
+      notice('Please sign in again before opening your deposit address.');
+      return;
+    }
+    var authResult = await db.auth.getUser();
+    if (authResult.error || !authResult.data || !authResult.data.user) {
       notice('Please sign in again before opening your deposit address.');
       return;
     }
