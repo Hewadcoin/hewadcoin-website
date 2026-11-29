@@ -22,7 +22,7 @@
     '.hwc-bsc-deposit-dialog .hwc-bsc-muted{color:#b7bac2;font-size:12px;line-height:1.6}',
     '.hwc-bsc-deposit-network{padding:11px;border:1px solid #4a402a;border-radius:11px;background:#1a1916;color:#e9d18d;font-weight:700;text-align:center}',
     '.hwc-bsc-deposit-qr{display:flex;justify-content:center;margin:16px 0}',
-    '.hwc-bsc-deposit-qr img{width:190px;height:190px;padding:8px;background:#fff;border-radius:12px;object-fit:contain}',
+    '.hwc-bsc-deposit-qr img,.hwc-bsc-deposit-qr canvas{width:190px!important;height:190px!important;padding:8px;background:#fff;border-radius:12px;object-fit:contain;box-sizing:content-box}',
     '.hwc-bsc-deposit-address{padding:12px;border:1px solid #51452d;border-radius:10px;background:#090b10;color:#fff;font-size:12px;line-height:1.7;overflow-wrap:anywhere;word-break:break-all;text-align:center}',
     '.hwc-bsc-deposit-copy{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:linear-gradient(135deg,#f0d17b,#c99b32);color:#201704;font-weight:800;font-size:14px}',
     '.hwc-bsc-deposit-warning{margin-top:14px;padding:12px;border:1px solid #765d29;border-radius:10px;background:#211c12;color:#f0d99b;font-size:12px;line-height:1.65}',
@@ -60,6 +60,37 @@
     input.remove();
   }
 
+  function renderQr(address) {
+    var host = document.getElementById('hwcBscDepositQr');
+    if (!host) return;
+    function draw() {
+      if (!window.QRCode) return;
+      host.innerHTML = '';
+      new window.QRCode(host, {
+        text: address,
+        width: 190,
+        height: 190,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: window.QRCode.CorrectLevel.M,
+      });
+    }
+    if (window.QRCode) { draw(); return; }
+    var script = document.getElementById('hwc-qrcode-library');
+    if (script) {
+      script.addEventListener('load', draw, { once: true });
+      return;
+    }
+    script = document.createElement('script');
+    script.id = 'hwc-qrcode-library';
+    script.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+    script.onload = draw;
+    script.onerror = function () {
+      host.innerHTML = '<span class="hwc-bsc-muted">QR unavailable. Please use the copy address button.</span>';
+    };
+    document.head.appendChild(script);
+  }
+
   async function openDeposit() {
     db = window.hwcSupabase || db;
     if (!window.hwcCurrentUser || !db || !db.functions) {
@@ -89,10 +120,9 @@
       }
 
       var address = String(data.address);
-      var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(address);
       host.innerHTML =
         '<div class="hwc-bsc-deposit-network">BNB SMART CHAIN · BEP20 · USDT</div>' +
-        '<div class="hwc-bsc-deposit-qr"><img src="' + qrUrl + '" alt="QR code for your personal USDT deposit address" loading="lazy"></div>' +
+        '<div class="hwc-bsc-deposit-qr" id="hwcBscDepositQr" aria-label="QR code for your personal USDT deposit address"></div>' +
         '<div class="hwc-bsc-deposit-address" id="hwcBscDepositAddress">' + address + '</div>' +
         '<button type="button" class="hwc-bsc-deposit-copy" id="hwcBscDepositCopy">COPY DEPOSIT ADDRESS</button>' +
         '<div class="hwc-bsc-deposit-warning"><b>Important:</b> Send only USDT using the BNB Smart Chain (BEP20) network to this address. Deposits on TRC20, ERC20, or other networks will not be credited. Your balance is updated after the blockchain transfer is confirmed.</div>' +
@@ -101,6 +131,7 @@
       document.getElementById('hwcBscDepositCopy').addEventListener('click', function () {
         copyAddress(address);
       });
+      renderQr(address);
     } catch (error) {
       host.innerHTML = '<p class="hwc-bsc-muted">' + String(error.message || 'Deposit service is not ready yet.').replace(/[&<>"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]); }) + '</p><p class="hwc-bsc-muted">Please try again later or contact support.</p>';
     }
