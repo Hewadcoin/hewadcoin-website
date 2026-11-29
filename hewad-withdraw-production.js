@@ -78,6 +78,20 @@ css.textContent += `
 .hwc-withdraw .wd-review-done{min-height:47px;background:linear-gradient(110deg,#238b4e,#146337);color:#fff;border:1px solid rgba(113,226,155,.28)}
 `;
 
+css.textContent += `
+.hwc-withdraw .wd-history-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.hwc-withdraw .wd-stat-tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:94px;padding:14px;border:1px solid #51452f;border-radius:14px;background:linear-gradient(145deg,#20221f,#11161a);color:#f2dfb0;text-align:left;cursor:pointer}
+.hwc-withdraw .wd-stat-tile small{font-size:10px;color:#c8bd9f;line-height:1.45}.hwc-withdraw .wd-stat-tile b{font-size:22px;color:#f3d98d}
+.hwc-withdraw .wd-green{color:#55dc91!important}.hwc-withdraw .wd-red{color:#ff686f!important}
+.hwc-withdraw .wd-compact-request{display:flex;align-items:center;justify-content:space-between;min-height:58px}
+.hwc-withdraw .wd-compact-request span:first-child{display:flex;align-items:center;gap:12px}
+.hwc-withdraw .wd-compact-request b{margin:0}.hwc-withdraw .wd-compact-request small{color:#b5b7bd;font-size:10px}
+.hwc-withdraw .wd-compact-chevron{font-size:24px;color:#e2c16d}
+.hwc-withdraw .wd-detail-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:10px 0;border:1px solid #51452f;border-radius:13px;background:#17191f;color:#f1d88e}
+.hwc-withdraw .wd-address{overflow-wrap:anywhere;text-align:right}.hwc-withdraw .wd-copy{padding:6px 9px;border:1px solid #806a3c;border-radius:8px;background:#302819;color:#f3d98d;cursor:pointer}
+.hwc-withdraw .wd-detail-grid>div .wd-red,.hwc-withdraw .wd-detail-grid>div .wd-green{font-size:12px}
+@media(max-width:420px){.hwc-withdraw .wd-history-stats{grid-template-columns:1fr}.hwc-withdraw .wd-stat-tile{min-height:72px}}
+`;
 document.head.appendChild(css);
 
 function showUserPage(title,html){
@@ -202,9 +216,10 @@ function isAdmin(){return window.HEWAD_USER_ROLE==='admin';}
 function ensureAdminView(){var panel=getAdminPanel();if(!panel)return null;if(!adminView||!document.contains(adminView)){adminView=$('hwcWithdrawAdminView');if(!adminView){adminView=document.createElement('section');adminView.id='hwcWithdrawAdminView';adminView.className='admin-view hwc-admin-page';adminView.style.display='none';panel.appendChild(adminView);}}return adminView;}
 function addAdminMenu(){
  var home=getAdminHome();if(!isAdmin()||!home)return;var grid=home.querySelector('.hwc-admin-grid');if(!grid)return;
- if(!grid.querySelector('[data-hwc-withdraw-admin="settings"]')){var s=document.createElement('button');s.type='button';s.className='hwc-admin-option';s.dataset.hwcWithdrawAdmin='settings';s.innerHTML='<span class="ico">⚙</span><span><strong>Withdraw Management</strong><small>USDT, AFN and HDC withdrawal fees, limits and conversion fee controls</small></span><span class="arrow">›</span>';grid.appendChild(s);}
- var r=grid.querySelector('[data-hwc-withdraw-admin="requests"]');if(!r){r=document.createElement('button');r.type='button';r.className='hwc-admin-option';r.dataset.hwcWithdrawAdmin='requests';r.innerHTML='<span class="ico">⬇</span><span><strong>Withdraw Request</strong><small>Review members, accept or reject requests and record payout TX Hash</small></span><span class="arrow">›</span>';grid.appendChild(r);}
+ if(!grid.querySelector('[data-hwc-withdraw-admin="settings"]')){var st=document.createElement('button');st.type='button';st.className='hwc-admin-option';st.dataset.hwcWithdrawAdmin='settings';st.innerHTML='<span class="ico">⚙</span><span><strong>Withdraw Management</strong><small>USDT, AFN and HDC withdrawal fees and limits</small></span><span class="arrow">›</span>';grid.appendChild(st);}
+ var r=grid.querySelector('[data-hwc-withdraw-admin="requests"]');if(!r){r=document.createElement('button');r.type='button';r.className='hwc-admin-option';r.dataset.hwcWithdrawAdmin='requests';r.innerHTML='<span class="ico">⬇</span><span><strong>Withdraw Requests</strong><small>USD / USDT request review, approval, rejection and history</small></span><span class="arrow">›</span>';grid.appendChild(r);}
 }
+
 function showAdmin(html){var panel=getAdminPanel(),home=getAdminHome(),v=ensureAdminView();if(!panel||!v){say('Control Center is still loading. Please reopen it.');return;}if(home){home.hidden=true;home.style.display='none';}panel.querySelectorAll('.admin-view').forEach(function(x){x.hidden=true;x.style.display='none';});v.hidden=false;v.style.display='block';v.innerHTML='<div class="hwc-withdraw">'+html+'</div>';window.scrollTo(0,0);}
 function adminBack(){var panel=getAdminPanel(),home=getAdminHome();if(adminView){adminView.hidden=true;adminView.style.display='none';}if(panel)panel.querySelectorAll('.admin-view').forEach(function(x){x.hidden=true;x.style.display='none';});if(home){home.hidden=false;home.style.display='block';}}
 function backHtml(){return '<button type="button" class="hwc-admin-back" data-wd-back>‹ Control Center</button>';}
@@ -299,50 +314,108 @@ async function saveConvertFeeSettings(a){
  }catch(e){say(e.message||'Could not save conversion fee.');}
  finally{if(b){b.disabled=false;b.textContent='Save '+asset.sym+' Convert Fee';}}
 }
-async function loadRequests(){
- showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN REVIEW</div><h3>Withdraw Request</h3><p class="wd-muted">Open a request to review the member’s identity, KYC, staking, balances and withdrawal history before accepting or rejecting it.</p></div><div id="hwcWithdrawRequestList">Loading requests…</div><div id="hwcWithdrawRequestDetail"></div>');
- var host=$('hwcWithdrawRequestList'),q=await db.from('withdrawal_requests').select('id,user_id,asset,amount,withdrawal_method,destination,status,admin_note,created_at,network,fee_rate,fee_amount,net_amount,tx_hash,reviewed_at,completed_at').order('created_at',{ascending:false}).limit(100);
+var currentWithdrawBucket='pending';
+function shortRequestId(id){return 'WR-'+String(id||'').replace(/-/g,'').slice(0,8).toUpperCase();}
+function withdrawBucketTitle(bucket){return ({pending:'Withdraw Request',approved:'Withdraw Approve',rejected:'Withdraw Reject',all:'All Withdrawals',paid:'Withdrawn Dollars'})[bucket]||'Withdraw History';}
+function bucketBackHtml(){return '<button type="button" class="hwc-admin-back" data-wd-back-list>‹ '+esc(withdrawBucketTitle(currentWithdrawBucket))+'</button>';}
+async function loadWithdrawHome(){
+ showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN FINANCE</div><h3>WITHDRAW REQUESTS</h3><p class="wd-muted">USD / USDT BEP20 only. Select one section to review withdrawal requests.</p></div>'+
+ '<button type="button" class="wd-request-item" data-wd-bucket="pending"><b>1. Withdraw Request</b><small>New pending dollar withdrawal requests</small></button>'+
+ '<button type="button" class="wd-request-item" data-wd-bucket="approved"><b>2. Withdraw Approve</b><small>Approved requests awaiting payout or already completed</small></button>'+
+ '<button type="button" class="wd-request-item" data-wd-bucket="rejected"><b>3. Withdraw Reject</b><small>Rejected requests; eligible requests may be re-approved once</small></button>'+
+ '<button type="button" class="wd-request-item" data-wd-history><b>4. Withdraw History</b><small>Dollar withdrawal statistics and complete history</small></button>');
+}
+async function loadWithdrawHistory(){
+ showAdmin(bucketBackHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · WITHDRAW ANALYTICS</div><h3>WITHDRAW HISTORY</h3><p class="wd-muted">USD / USDT withdrawal statistics from recorded requests.</p></div><div id="hwcWithdrawStats">Loading statistics…</div>');
+ var host=$('hwcWithdrawStats');
+ var q=await db.from('withdrawal_requests').select('id,asset,amount,net_amount,status,created_at').eq('asset','USD').order('created_at',{ascending:false}).limit(5000);
  if(q.error){host.innerHTML='<div class="wd-card wd-note">'+esc(q.error.message)+'</div>';return;}
- var rows=q.data||[],ids=[...new Set(rows.map(function(x){return x.user_id;}))],pr=ids.length?await db.from('profiles').select('id,first_name,last_name,account_status,kyc_status').in('id',ids):{data:[]},people={};
- (pr.data||[]).forEach(function(x){people[x.id]=x;});
- host.innerHTML=rows.length?rows.map(function(x){var p=people[x.user_id]||{},name=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';return '<button type="button" class="wd-request-item" data-wd-open="'+esc(x.id)+'"><b>'+esc(name)+' · '+fmt(x.amount,4)+' '+esc(x.asset==='USD'?'USDT':x.asset)+'</b><small>ID: '+esc(x.id)+'<br>'+esc(x.network||x.withdrawal_method||'—')+' · '+esc(x.status.toUpperCase())+'<br>'+dt(x.created_at)+'</small></button>';}).join(''):'<div class="wd-card wd-muted">No withdrawal requests found.</div>';
+ var rows=q.data||[],all=rows.length,approved=rows.filter(function(x){return x.status==='approved'||x.status==='completed';}).length,rejected=rows.filter(function(x){return x.status==='rejected';}).length,paid=rows.filter(function(x){return x.status==='completed';}),paidNet=paid.reduce(function(n,x){return n+Number(x.net_amount||0);},0);
+ host.innerHTML='<div class="wd-history-stats">'+
+ '<button type="button" class="wd-stat-tile" data-wd-bucket="all"><small>ټول ویډراګانې · All Withdrawals</small><b>'+fmt(all,0)+'</b></button>'+
+ '<button type="button" class="wd-stat-tile" data-wd-bucket="paid"><small>ویډرا شوي ډالر · Withdrawn Dollars</small><b class="wd-green">$'+fmt(paidNet,8)+'</b></button>'+
+ '<button type="button" class="wd-stat-tile" data-wd-bucket="approved"><small>تأیید ویډرا · Approved Withdrawals</small><b class="wd-green">'+fmt(approved,0)+'</b></button>'+
+ '<button type="button" class="wd-stat-tile" data-wd-bucket="rejected"><small>رد ویډرا · Rejected Withdrawals</small><b class="wd-red">'+fmt(rejected,0)+'</b></button></div>'+
+ '<p class="wd-muted">Withdrawn Dollars includes completed payouts only and totals the net amount actually sent.</p>';
+}
+async function loadBucket(bucket){
+ currentWithdrawBucket=bucket;
+ var title=withdrawBucketTitle(bucket);
+ showAdmin(bucketBackHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · USD WITHDRAWALS</div><h3>'+esc(title)+'</h3><p class="wd-muted">Select a request card to open its complete details on a separate page.</p></div><div id="hwcWithdrawRequestList">Loading requests…</div>');
+ var host=$('hwcWithdrawRequestList'),q=await db.from('withdrawal_requests').select('id,asset,amount,status,created_at,approved_at,rejected_at,completed_at').eq('asset','USD').order('created_at',{ascending:false}).limit(5000);
+ if(q.error){host.innerHTML='<div class="wd-card wd-note">'+esc(q.error.message)+'</div>';return;}
+ var rows=(q.data||[]).filter(function(x){
+  if(bucket==='pending')return x.status==='pending';
+  if(bucket==='approved')return x.status==='approved'||x.status==='completed';
+  if(bucket==='rejected')return x.status==='rejected';
+  if(bucket==='paid')return x.status==='completed';
+  return true;
+ });
+ host.innerHTML=rows.length?rows.map(function(x){var label=x.status==='completed'?'Completed':x.status.charAt(0).toUpperCase()+x.status.slice(1);return '<button type="button" class="wd-request-item wd-compact-request" data-wd-open="'+esc(x.id)+'"><span><b>'+esc(shortRequestId(x.id))+'</b><small>'+esc(label)+'</small></span><span class="wd-compact-chevron">›</span></button>';}).join(''):'<div class="wd-card wd-muted">No USD withdrawal requests in this section.</div>';
 }
 async function openRequest(id){
- var host=$('hwcWithdrawRequestDetail');if(!host)return;host.innerHTML='<div class="wd-card">Loading member and withdrawal details…</div>';
- var rq=await db.from('withdrawal_requests').select('id,user_id,asset,amount,withdrawal_method,destination,status,admin_note,created_at,network,fee_rate,fee_amount,net_amount,tx_hash,reviewed_by,reviewed_at,completed_at').eq('id',id).maybeSingle();
- if(rq.error||!rq.data){host.innerHTML='<div class="wd-card wd-note">'+esc(rq.error?rq.error.message:'Request not found.')+'</div>';return;}var w=rq.data;
+ var rq=await db.from('withdrawal_requests').select('id,user_id,asset,amount,withdrawal_method,destination,status,admin_note,created_at,network,fee_rate,fee_amount,net_amount,tx_hash,reviewed_by,reviewed_at,approved_at,rejected_at,completed_at,completed_by').eq('id',id).eq('asset','USD').maybeSingle();
+ if(rq.error||!rq.data){say(rq.error?rq.error.message:'USD withdrawal request not found.');return;}
+ var w=rq.data;
+ showAdmin('<button type="button" class="hwc-admin-back" data-wd-back-list>‹ '+esc(withdrawBucketTitle(currentWithdrawBucket))+'</button><div id="hwcWithdrawRequestDetail"><div class="wd-card">Loading complete member details…</div></div>');
+ var host=$('hwcWithdrawRequestDetail');
  var rs=await Promise.all([
   db.from('profiles').select('id,first_name,last_name,account_status,kyc_status,card_number,referral_code,created_at').eq('id',w.user_id).maybeSingle(),
   db.from('wallets').select('balance_hwc,balance_usd,balance_afn,reserved_hwc,reserved_usd,reserved_afn,staked_hwc').eq('user_id',w.user_id).maybeSingle(),
-  db.from('staking_positions').select('id,plan_name,principal,original_principal,status,started_at,matures_at').eq('user_id',w.user_id).neq('status','reset').order('started_at',{ascending:false}).limit(100),
-  db.from('withdrawal_requests').select('id,asset,amount,status,created_at,network,fee_amount,net_amount,tx_hash').eq('user_id',w.user_id).order('created_at',{ascending:false}).limit(100),
+  db.from('staking_positions').select('id,plan_name,principal,original_principal,status,started_at,matures_at').eq('user_id',w.user_id).neq('status','reset').order('started_at',{ascending:false}).limit(500),
   db.rpc('hwc_admin_withdrawal_user_email',{p_user_id:w.user_id})
  ]);
  var bad=rs.find(function(x){return x.error;});if(bad){host.innerHTML='<div class="wd-card wd-note">'+esc(bad.error.message)+'</div>';return;}
- var p=rs[0].data||{},bal=rs[1].data||{},pos=rs[2].data||[],hist=rs[3].data||[],users=rs[4].data||[];
- var email=users||'—',name=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
+ var p=rs[0].data||{},bal=rs[1].data||{},pos=rs[2].data||[],email=rs[3].data||'—',name=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
  var staked=pos.reduce(function(n,x){return n+Number(x.original_principal||x.principal||0);},0);
- var approved=hist.filter(function(x){return x.status==='approved'||x.status==='completed';}).length,rejected=hist.filter(function(x){return x.status==='rejected';}).length,first=hist.length?hist[hist.length-1].created_at:null;
- var positions=pos.length?pos.map(function(x){return '<div class="wd-history"><b>'+esc(x.plan_name||'HDC Position')+' · '+fmt(x.original_principal||x.principal,4)+' HDC</b><small class="wd-muted">'+esc(x.status)+' · '+dt(x.started_at)+' → '+dt(x.matures_at)+'</small></div>';}).join(''):'<p class="wd-muted">No staking positions.</p>';
- var history=hist.length?hist.map(function(x){return '<div class="wd-history"><b>'+fmt(x.amount,4)+' '+esc(x.asset==='USD'?'USDT':x.asset)+' · '+esc(x.status.toUpperCase())+'</b><small class="wd-muted">'+dt(x.created_at)+(x.tx_hash?' · TX: '+esc(x.tx_hash):'')+'</small></div>';}).join(''):'<p class="wd-muted">No withdrawal history.</p>';
- host.innerHTML='<section class="wd-card"><h3>1. Personal Information</h3><div class="wd-detail-grid"><div><span>Full Name</span><b>'+esc(name)+'</b></div><div><span>Email Address</span><b>'+esc(email)+'</b></div><div><span>KYC Status</span><b>'+esc(p.kyc_status||'unknown')+'</b></div><div><span>Account Status</span><b>'+esc(p.account_status||'unknown')+'</b></div><div><span>Card Number</span><b>'+esc(p.card_number||'—')+'</b></div><div><span>Referral Code</span><b>'+esc(p.referral_code||'—')+'</b></div></div></section>'+
- '<section class="wd-card"><h3>2. Staking Information</h3><div class="wd-detail-grid"><div><span>Total Staked HDC</span><b>'+fmt(staked,8)+' HDC</b></div><div><span>Positions Count</span><b>'+pos.length+'</b></div></div><h4>Position Details</h4>'+positions+'</section>'+
- '<section class="wd-card"><h3>3. Account Balances</h3><div class="wd-detail-grid"><div><span>HDC Balance</span><b>'+fmt(bal.balance_hwc,8)+' HDC</b></div><div><span>AFN Balance</span><b>'+fmt(bal.balance_afn,2)+' AFN</b></div><div><span>USD Balance</span><b>$'+fmt(bal.balance_usd,8)+'</b></div><div><span>Reserved USD</span><b>$'+fmt(bal.reserved_usd,8)+'</b></div></div></section>'+
- '<section class="wd-card"><h3>4. Withdrawal History</h3><div class="wd-detail-grid"><div><span>First Withdrawal Date</span><b>'+dt(first)+'</b></div><div><span>Total Requests</span><b>'+hist.length+'</b></div><div><span>Approved Requests</span><b>'+approved+'</b></div><div><span>Rejected Requests</span><b>'+rejected+'</b></div></div>'+history+'</section>'+
- '<section class="wd-card"><h3>5. Current Withdrawal Request</h3><div class="wd-detail-grid"><div><span>Request ID</span><b>'+esc(w.id)+'</b></div><div><span>Status</span><b>'+esc(w.status.toUpperCase())+'</b></div><div><span>Amount</span><b>'+fmt(w.amount,8)+' '+esc(w.asset==='USD'?'USDT':w.asset)+'</b></div><div><span>Network</span><b>'+esc(w.network||w.withdrawal_method)+'</b></div></div>'+
- (w.status==='pending'?'<div class="wd-actions"><button type="button" class="wd-secondary" data-wd-ok="'+esc(w.id)+'">OK · View Withdraw Details</button><button type="button" class="wd-danger" data-wd-reject="'+esc(w.id)+'">Reject</button></div>':'')+
- (w.status==='approved'?'<div class="wd-note">Accepted for manual payout. Do not mark completed until the transfer is made and its reference is recorded.</div><label>TX Hash / Payment Reference</label><input id="wdTxHash" type="text" maxlength="160" placeholder="'+(w.network==='BEP20'?'0x + 64 hexadecimal characters':'Enter payment reference')+'"><button type="button" class="wd-primary" data-wd-complete="'+esc(w.id)+'">Submit TX Hash & Complete</button>':'')+
- (w.status==='completed'?'<div class="wd-note">Completed · Reference: '+esc(w.tx_hash||'—')+' · '+dt(w.completed_at)+'</div>':'')+
- (w.status==='rejected'?'<div class="wd-note">Rejected · '+esc(w.admin_note||'No reason provided')+'</div>':'')+'</section>';
+ var detailRow=function(label,value,extra){return '<div'+(extra?' class="'+extra+'"':'')+'><span>'+label+'</span><b>'+value+'</b></div>';};
+ var positions=pos.length?pos.map(function(x){return '<div class="wd-history"><b>'+esc(x.plan_name||'HDC Position')+' · '+fmt(x.original_principal||x.principal,8)+' HDC</b><small class="wd-muted">'+esc(x.status)+' · '+dt(x.started_at)+' → '+dt(x.matures_at)+'</small></div>';}).join(''):'<p class="wd-muted">No staking positions.</p>';
+ var fee='<b class="wd-red">$'+fmt(w.fee_amount,8)+'</b>',net='<b class="wd-green">$'+fmt(w.net_amount,8)+'</b>';
+ var actions='';
+ if(w.status==='pending')actions='<div class="wd-actions"><button type="button" class="wd-primary" data-wd-accept="'+esc(w.id)+'">Approve</button><button type="button" class="wd-danger" data-wd-reject="'+esc(w.id)+'">Reject</button></div>';
+ else if(w.status==='approved')actions='<div class="wd-note">Approved for manual payout. Send the net amount to the member, then record the transaction hash.</div><label>TX Hash / Payment Reference</label><input id="wdTxHash" type="text" maxlength="160" placeholder="0x followed by 64 hexadecimal characters"><button type="button" class="wd-primary" data-wd-complete="'+esc(w.id)+'">Submit TX Hash & Complete</button>';
+ else if(w.status==='rejected'&&!w.approved_at)actions='<div class="wd-note">This request was rejected. The reserved funds were released. It may be approved once if the administrator chooses.</div><button type="button" class="wd-primary" data-wd-reapprove="'+esc(w.id)+'">Re-Approve Once</button>';
+ else if(w.status==='rejected'&&w.approved_at)actions='<div class="wd-note">This request was already re-approved once. Further approval is disabled.</div>';
+ else if(w.status==='completed')actions='<div class="wd-note">Payout completed. TX Hash: '+esc(w.tx_hash||'—')+'</div>';
+ host.innerHTML='<div class="wd-detail-top"><b>'+esc(shortRequestId(w.id))+'</b><span class="wd-status '+esc(w.status)+'">'+esc(w.status.toUpperCase())+'</span></div>'+
+ '<section class="wd-card"><h3>1. Member Information</h3><div class="wd-detail-grid">'+
+ detailRow('Name',esc(name))+detailRow('Email',esc(email))+detailRow('KYC',esc(p.kyc_status||'unknown'))+
+ detailRow('AFN Balance',fmt(bal.balance_afn,2)+' AFN')+detailRow('USD Balance','$'+fmt(bal.balance_usd,8))+
+ detailRow('HEWAD COIN Balance',fmt(bal.balance_hwc,8)+' HDC')+detailRow('Staked HDC',fmt(staked,8)+' HDC')+
+ detailRow('Total Positions',fmt(pos.length,0))+'</div><h4>Position Details</h4>'+positions+'</section>'+
+ '<section class="wd-card"><h3>2. Withdraw Request</h3><div class="wd-detail-grid">'+
+ detailRow('Name',esc(name))+detailRow('Withdraw Network',esc(w.network||w.withdrawal_method||'BEP20'))+
+ detailRow('Amount','$'+fmt(w.amount,8))+detailRow('Fee',fee)+detailRow('Net Transfer',net)+
+ detailRow('Wallet Address','<span class="wd-address">'+esc(w.destination)+'</span> <button type="button" class="wd-copy" data-wd-copy="'+esc(w.destination)+'">Copy</button>')+
+ detailRow('Request Date',dt(w.created_at))+detailRow('Approval Date',dt(w.approved_at||((w.status==='approved'||w.status==='completed')?w.reviewed_at:null)))+
+ detailRow('Rejection Date',dt(w.rejected_at|| (w.status==='rejected'?w.reviewed_at:null)))+
+ detailRow('Payment Date',dt(w.completed_at))+detailRow('TX Hash',esc(w.tx_hash||'—'))+
+ (w.status==='rejected'?detailRow('Rejection Reason',esc(w.admin_note||'Not provided')):'')+
+ '</div>'+actions+'</section>';
 }
-async function showRequestApproval(id){
- var host=$('hwcWithdrawRequestDetail'),q=await db.from('withdrawal_requests').select('id,asset,amount,network,destination,fee_amount,net_amount,status,withdrawal_method').eq('id',id).maybeSingle();
- if(q.error||!q.data)return say(q.error?q.error.message:'Request not found.');var w=q.data;if(w.status!=='pending')return say('This request has already been reviewed.');
- host.insertAdjacentHTML('beforeend','<section class="wd-card"><h3>Withdraw Details · OK</h3><div class="wd-detail-grid"><div><span>Network</span><b>'+esc(w.network||w.withdrawal_method)+'</b></div><div><span>Wallet Address</span><b>'+esc(w.destination)+'</b></div><div><span>Withdrawal Amount</span><b>'+fmt(w.amount,8)+' '+esc(w.asset==='USD'?'USDT':w.asset)+'</b></div><div><span>Withdrawal Fee</span><b>'+fmt(w.fee_amount,8)+'</b></div><div><span>Net Amount</span><b>'+fmt(w.net_amount,8)+'</b></div></div><div class="wd-actions"><button class="wd-secondary" type="button" data-wd-copy="'+esc(w.destination)+'">Copy Address</button><button class="wd-primary" type="button" data-wd-accept="'+esc(w.id)+'">Accept for Manual Transfer</button></div></section>');
+async function showRequestApproval(id){return openRequest(id);}
+async function rejectRequest(id){
+ var reason=prompt('Enter the reason for rejecting this withdrawal request:');if(reason===null)return;if(!reason.trim())return say('A rejection reason is required.');
+ var q=await db.rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:id,p_decision:'rejected',p_admin_note:reason.trim()});
+ if(q.error)return say(q.error.message);say('Request rejected. Reserved funds were released.');currentWithdrawBucket='rejected';await loadBucket('rejected');await openRequest(id);
 }
-async function rejectRequest(id){var reason=prompt('Enter the reason for rejecting this withdrawal request:');if(reason===null)return;if(!reason.trim())return say('A rejection reason is required.');var q=await db.rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:id,p_decision:'rejected',p_admin_note:reason.trim()});if(q.error)return say(q.error.message);say('Request rejected. Reserved funds were released.');await loadRequests();}
-async function acceptRequest(id){if(!confirm('Accept for manual payout? It will not be marked paid until the TX Hash is submitted.'))return;var q=await db.rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:id,p_decision:'approved',p_admin_note:'Accepted for manual payout; waiting for transaction reference.'});if(q.error)return say(q.error.message);say('Accepted. Make the payout manually, then submit its TX Hash.');await loadRequests();await openRequest(id);}
-async function completeRequest(id){var tx=$('wdTxHash').value.trim();if(!tx)return say('TX Hash / payment reference is required.');var q=await db.rpc('hwc_admin_complete_withdrawal',{p_request_id:id,p_tx_hash:tx});if(q.error)return say(q.error.message);say('Withdrawal completed after the payout reference was recorded.');await loadRequests();await openRequest(id);}
+async function acceptRequest(id){
+ if(!confirm('Approve this USDT BEP20 withdrawal for manual payout?'))return;
+ var q=await db.rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:id,p_decision:'approved',p_admin_note:'Approved for manual payout; waiting for transaction hash.'});
+ if(q.error)return say(q.error.message);say('Withdrawal approved. Transfer the net amount manually, then record its TX Hash.');currentWithdrawBucket='approved';await loadBucket('approved');await openRequest(id);
+}
+async function reapproveRequest(id){
+ if(!confirm('Re-approve this rejected withdrawal once? Its reserved USD will be restored.'))return;
+ var q=await db.rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:id,p_decision:'approved',p_admin_note:'Re-approved once after previous rejection.'});
+ if(q.error)return say(q.error.message);say('Withdrawal re-approved. It can no longer be approved again.');currentWithdrawBucket='approved';await loadBucket('approved');await openRequest(id);
+}
+async function completeRequest(id){
+ var input=$('wdTxHash');var tx=input?input.value.trim():'';
+ if(!tx)return say('TX Hash is required.');
+ var q=await db.rpc('hwc_admin_complete_withdrawal',{p_request_id:id,p_tx_hash:tx});
+ if(q.error)return say(q.error.message);say('Withdrawal completed after the payout reference was recorded.');currentWithdrawBucket='approved';await loadBucket('approved');await openRequest(id);
+}
+
 function findWithdrawTile(){
  var dash=$('dashboard');if(!dash)return;var nodes=dash.querySelectorAll('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card'),found=null;
  nodes.forEach(function(el){if(found||el.closest('#adminPanel'))return;var a=(el.getAttribute('data-action')||'').trim().toLowerCase(),t=(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();if(a==='withdraw'||a==='withdrawal'||/^withdraw(?:al)?(?:\\s|$)/i.test(t))found=el;});
@@ -353,8 +426,14 @@ function findWithdrawTile(){
 window.openHwcWithdrawPage=renderWithdraw;
 document.addEventListener('click',function(e){
  var el=e.target&&e.target.closest?e.target.closest('[data-hwc-withdraw-open]'):null;if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();renderWithdraw().catch(function(err){console.error('HEWAD Withdraw failed to render:',err);showUserPage('Withdraw','<div class="wd-card wd-note">Withdraw could not be opened. Please refresh and try again. '+esc(err&&err.message||'')+'</div>');});return;}
- el=e.target.closest('[data-hwc-withdraw-admin]');if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(!isAdmin())return say('Withdraw Management permission required.');el.dataset.hwcWithdrawAdmin==='settings'?loadSettings():loadRequests();return;}
+ el=e.target.closest('[data-hwc-withdraw-admin]');if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(!isAdmin())return say('Withdraw Management permission required.');el.dataset.hwcWithdrawAdmin==='settings'?loadSettings():loadWithdrawHome();return;}
  el=e.target.closest('[data-wd-back]');if(el){e.preventDefault();e.stopImmediatePropagation();adminBack();return;}
+ el=e.target.closest('[data-wd-back-home]');if(el){e.preventDefault();e.stopImmediatePropagation();loadWithdrawHome();return;}
+ el=e.target.closest('[data-wd-back-list]');if(el){e.preventDefault();e.stopImmediatePropagation();loadBucket(currentWithdrawBucket);return;}
+ el=e.target.closest('[data-wd-bucket]');if(el){e.preventDefault();e.stopImmediatePropagation();loadBucket(el.dataset.wdBucket);return;}
+ el=e.target.closest('[data-wd-history]');if(el){e.preventDefault();e.stopImmediatePropagation();loadWithdrawHistory();return;}
+ el=e.target.closest('[data-wd-reapprove]');if(el){e.preventDefault();e.stopImmediatePropagation();reapproveRequest(el.dataset.wdReapprove);return;}
+
  el=e.target.closest('[data-wd-subview]');if(el){e.preventDefault();e.stopImmediatePropagation();var v=el.dataset.wdSubview;if(v==='fee')loadFeeSettings();else if(v==='control')loadControlSettings();else if(v==='convert')loadConvertFeeSettings();return;}
  el=e.target.closest('[data-wd-save-fee]');if(el){e.preventDefault();e.stopImmediatePropagation();saveFeeSettings(el.dataset.wdSaveFee);return;}
  el=e.target.closest('[data-wd-save-control]');if(el){e.preventDefault();e.stopImmediatePropagation();saveControlSettings(el.dataset.wdSaveControl);return;}
