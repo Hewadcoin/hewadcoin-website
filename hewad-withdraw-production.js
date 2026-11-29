@@ -60,6 +60,24 @@ css.textContent += `
 @media(min-width:620px){.hwc-withdraw:has(#hwcWithdrawForm) #hwcWithdrawForm.wd-card{padding:23px}.hwc-withdraw:has(#hwcWithdrawForm) .wd-hero{padding:27px 24px}}
 `;
 
+
+css.textContent += `
+.hwc-withdraw .wd-review-details{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.hwc-withdraw .wd-review-details>div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0;padding:8px 10px;border:1px solid rgba(76,166,108,.27);border-radius:9px;background:linear-gradient(110deg,rgba(25,75,48,.2),rgba(16,25,21,.9));font-size:11px}
+.hwc-withdraw .wd-review-details>div span{color:#69d995;font-weight:750;flex:0 0 auto}
+.hwc-withdraw .wd-review-details>div b{color:#8ce6ac;text-align:right;overflow-wrap:anywhere;font-size:11px}
+.hwc-withdraw .wd-review-actions{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hwc-withdraw .wd-review-actions button{min-height:46px;padding:12px 14px;border-radius:11px;font-size:13px;font-weight:900}
+.hwc-withdraw .wd-review-actions .wd-danger{background:linear-gradient(110deg,#e34c52,#b9232d);color:#fff;border:1px solid rgba(255,150,150,.32)}
+.hwc-withdraw .wd-review-actions .wd-review-edit{background:linear-gradient(110deg,#238b4e,#146337);color:#fff;border:1px solid rgba(113,226,155,.28)}
+.hwc-withdraw .wd-success-heading{text-align:center;padding:5px 0 12px}
+.hwc-withdraw .wd-success-heading h3{color:#62df91;font-size:21px;margin:5px 0}
+.hwc-withdraw .wd-success-heading>b{display:block;color:#e5f6e9;font-size:12px}
+.hwc-withdraw .wd-success-emoji{font-size:24px;letter-spacing:2px}
+.hwc-withdraw .wd-success-check{font-size:27px;margin-top:5px}
+.hwc-withdraw .wd-review-done{min-height:47px;background:linear-gradient(110deg,#238b4e,#146337);color:#fff;border:1px solid rgba(113,226,155,.28)}
+`;
+
 document.head.appendChild(css);
 
 function showUserPage(title,html){
@@ -121,13 +139,59 @@ async function renderWithdraw(prefill){
   if(!policy.no_minimum&&a<Number(policy.min_amount||0))return say('Minimum withdrawal is '+fmt(policy.min_amount,8)+' USDT.');
   if(!policy.no_maximum&&Number(policy.max_amount)>0&&a>Number(policy.max_amount))return say('Maximum withdrawal per request is '+fmt(policy.max_amount,8)+' USDT.');
   var fee=policy.no_fee?0:Math.round(a*feePercent/100*1e8)/1e8,net=Math.round((a-fee)*1e8)/1e8,key=newKey();
-  showUserPage('Review Withdrawal','<div class="wd-hero"><div class="wd-kicker">FINAL REVIEW</div><h3>Confirm your withdrawal</h3><p class="wd-muted">Review every detail before sending your request.</p></div><div class="wd-card"><div class="wd-summary"><div><span>Network</span><b>BEP20 · BNB Smart Chain</b></div><div><span>Wallet Address</span><b>'+esc(addr)+'</b></div><div><span>Withdrawal Amount</span><b>'+fmt(a,8)+' USDT</b></div><div><span>Withdrawal Fee</span><b>'+fmt(fee,8)+' USDT</b></div><div><span>Net Amount</span><b>'+fmt(net,8)+' USDT</b></div><div><span>Date & Time</span><b>'+dt(new Date().toISOString())+'</b></div></div><div class="wd-note">Confirm reserves the amount and submits a pending request. No payment is sent automatically.</div><div class="wd-actions"><button class="wd-secondary" id="hwcWithdrawEdit" type="button">Edit</button><button class="wd-primary" id="hwcWithdrawConfirm" type="button">Confirm</button></div></div>');
-  $('hwcWithdrawEdit').onclick=function(){renderWithdraw({amount:a,address:addr});};
-  $('hwcWithdrawConfirm').onclick=async function(){var b=$('hwcWithdrawConfirm');b.disabled=true;b.textContent='Submitting…';try{
-   var q=await db.rpc('hwc_create_withdrawal_request',{p_asset:'USDT',p_amount:a,p_withdrawal_method:'BEP20',p_destination:addr,p_request_key:key});if(q.error)throw q.error;
-   showUserPage('Withdraw Request Submitted','<div class="wd-card"><span class="wd-status">PENDING</span><h3>Request sent successfully</h3><p class="wd-muted">Your request is now awaiting administrator review. Reserved funds will be released if it is rejected, or deducted when the payout is completed with a saved TX Hash.</p><p><b>Request ID:</b> '+esc(q.data)+'</p><button class="wd-primary" id="hwcWithdrawReturn" type="button">View Withdraw History</button></div><section class="wd-card"><h3>Withdraw History</h3><div id="hwcWithdrawHistory">Loading…</div></section>');
-   $('hwcWithdrawReturn').onclick=renderWithdraw;await renderHistory(u.id);
-  }catch(err){say(err&&err.message?err.message:'Withdrawal request failed.');b.disabled=false;b.textContent='Confirm';}};
+  var reviewDate=dt(new Date().toISOString());
+  function reviewDetails(){return '<div class="wd-review-details">'+
+   '<div><span>Network</span><b>BEP20 · BNB Smart Chain</b></div>'+
+   '<div><span>Wallet Address</span><b>'+esc(addr)+'</b></div>'+
+   '<div><span>Withdrawal Amount</span><b>'+fmt(a,8)+' USDT</b></div>'+
+   '<div><span>Withdrawal Fee</span><b>'+fmt(fee,8)+' USDT</b></div>'+
+   '<div><span>Net Amount</span><b>'+fmt(net,8)+' USDT</b></div>'+
+   '<div><span>Date &amp; Time</span><b>'+esc(reviewDate)+'</b></div></div>';}
+  function actionButtons(confirmLabel){return '<div class="wd-actions wd-review-actions">'+
+   '<button class="wd-danger" id="hwcWithdrawConfirm" type="button">'+esc(confirmLabel)+'</button>'+
+   '<button class="wd-secondary wd-review-edit" id="hwcWithdrawEdit" type="button">✏️ Edit</button></div>';}
+  function bindEdit(){var edit=$('hwcWithdrawEdit');if(edit)edit.onclick=function(){renderWithdraw({amount:a,address:addr});};}
+  function showReviewStage(finalStage){
+   var title=finalStage?'Final Confirmation':'Review Withdrawal';
+   var kicker=finalStage?'SECOND CONFIRMATION':'FINAL REVIEW';
+   var heading=finalStage?'Confirm your withdrawal':'Confirm your withdrawal';
+   var copy=finalStage?'Please confirm all withdrawal details once more before submitting.':'Review every detail before sending your request.';
+   showUserPage(title,'<div class="wd-hero"><div class="wd-kicker">'+kicker+'</div><h3>'+heading+'</h3><p class="wd-muted">'+copy+'</p></div>'+
+    '<div class="wd-card">'+reviewDetails()+'<div class="wd-note">Confirm reserves the amount and submits a pending request. No payment is sent automatically.</div>'+actionButtons('Confirm')+'</div>');
+   bindEdit();
+   var confirmButton=$('hwcWithdrawConfirm');
+   confirmButton.onclick=function(){
+    if(!finalStage){showReviewStage(true);return;}
+    submitFinalWithdrawal(confirmButton);
+   };
+  }
+  async function submitFinalWithdrawal(button){
+   if(button.disabled)return;
+   button.disabled=true;button.textContent='Submitting…';
+   try{
+    var q=await db.rpc('hwc_create_withdrawal_request',{p_asset:'USDT',p_amount:a,p_withdrawal_method:'BEP20',p_destination:addr,p_request_key:key});
+    if(q.error)throw q.error;
+    showUserPage('Withdrawal Successful','<div class="wd-card wd-success-card"><div class="wd-success-heading"><div class="wd-success-emoji">🎉 🎊 🥳</div><h3>Congratulations!</h3><b>Withdrawal Request Submitted Successfully</b><div class="wd-success-check">✅</div><p class="wd-muted">Your request has been received and is now pending admin review.</p></div>'+
+     '<div class="wd-review-details">'+
+     '<div><span>Network</span><b>BEP20 · BNB Smart Chain</b></div>'+
+     '<div><span>Wallet Address</span><b>'+esc(addr)+'</b></div>'+
+     '<div><span>Withdrawal Amount</span><b>'+fmt(a,8)+' USDT</b></div>'+
+     '<div><span>Withdrawal Fee</span><b>'+fmt(fee,8)+' USDT</b></div>'+
+     '<div><span>Net Amount</span><b>'+fmt(net,8)+' USDT</b></div>'+
+     '<div><span>Date &amp; Time</span><b>'+esc(reviewDate)+'</b></div>'+
+     '<div><span>Status</span><b><span class="wd-status">PENDING</span></b></div>'+
+     '<div><span>Request ID</span><b>'+esc(q.data)+'</b></div></div>'+
+     '<div class="wd-note">Your funds are reserved. No payment has been sent automatically.</div>'+
+     '<button class="wd-primary wd-review-done" id="hwcWithdrawReturn" type="button">✓ Done</button></div>');
+    $('hwcWithdrawReturn').onclick=function(){renderWithdraw();};
+   }catch(err){
+    var note=document.querySelector('.hwc-withdraw .wd-review-error');
+    if(!note){note=document.createElement('div');note.className='wd-note wd-review-error';var card=button.closest('.wd-card');if(card)card.insertBefore(note,card.querySelector('.wd-actions'));}
+    note.textContent='Request could not be submitted: '+(err&&err.message?err.message:'Please try again.');
+    button.disabled=false;button.textContent='Confirm';
+   }
+  }
+  showReviewStage(false);
  });
 }
 
