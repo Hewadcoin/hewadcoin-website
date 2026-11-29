@@ -1,0 +1,4 @@
+project_id = "qjclffmzkqfgqbbawhaz"
+
+[functions.hewad-afn-hesabpay-webhook]
+verify_jwt = false
