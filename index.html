@@ -93,7 +93,9 @@
         }
         if(!tile)return;
         e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-        if(requireApprovedKyc('Deposit'))return;
+        /* Let the secure Deposit page open even before KYC is approved.
+           The Supabase reservation RPC remains the authoritative KYC gate and
+           will show its error inside the page instead of swallowing the click. */
         var win=doc.defaultView;
         function openDeposit(){
           var fn=win.openHwcDepositPage;
@@ -139,7 +141,7 @@
         if(!simpleFeatureTile)return;
         var actionName=String(simpleFeatureTile.getAttribute('data-action')||'');
         if(!actionName){var normalizedLabel=(simpleFeatureTile.innerText||simpleFeatureTile.textContent||'').replace(/\s+/g,' ').trim();actionName=/^mining$/i.test(normalizedLabel)?'Mining':'Deposit';}
-        if(requireApprovedKyc(actionName)){
+        if(actionName.trim().toLowerCase()==='mining'&&requireApprovedKyc(actionName)){
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           return;
         }
