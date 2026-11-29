@@ -8,6 +8,7 @@
   var rootId = 'hwcAdminManagement';
   var isOwner = false;
   var observer = null;
+  var codeTimer = null;
   var permissions = [
     ['dashboard','Dashboard'],['all_users','All Users'],['user_management','User Management'],
     ['balance_management','Balance Management'],['deposit_management','Deposit Management'],
@@ -76,12 +77,18 @@
   }
   function home() {
     page('BOT MANAGEMENT',
-      'Only the Super Admin can issue one-time codes and approve Telegram administrator connections.',
-      '<div class="hm-grid">' +
-        '<button class="hm-option" data-hmbot="generate"><span class="hm-ico">＋</span><span><b>Generate Access Code</b><small>Choose an existing website account and create a 10-digit one-time code</small></span></button>' +
+      'Generate a private one-time code for an existing HEWAD COIN account. Only the Super Admin can issue and approve access.',
+      '<div class="hm-card"><b>GENERATE PRIVATE ACCESS CODE</b>' +
+        '<label for="hmbSearchType">Search type</label><select id="hmbSearchType"><option value="name">Full Name</option><option value="email">Email Address</option><option value="referral">Referral Code</option><option value="card">Card Number</option></select>' +
+        '<label for="hmbSearchValue">Search value</label><input id="hmbSearchValue" placeholder="Enter name, email, referral code or card number">' +
+        '<button class="hm-btn" id="hmbSearch" type="button">Search User</button></div>' +
+        '<div class="hm-card" id="hmbSearchResults"><div class="hm-empty">Search for the existing account that should receive the code.</div></div>' +
+        '<div class="hm-grid">' +
         '<button class="hm-option" data-hmbot="pending"><span class="hm-ico">◷</span><span><b>Pending Requests</b><small>Review Telegram connection requests and assign permissions</small></span></button>' +
         '<button class="hm-option" data-hmbot="connected"><span class="hm-ico">♙</span><span><b>Connected Admins</b><small>View linked Telegram accounts and revoke bot access</small></span></button>' +
       '</div><div class="hm-card"><b>SECURITY</b><p class="hm-muted">Codes are valid for 1 minute, can be used once, and are stored only as secure hashes. A code alone never grants access. The Super Admin must approve the request and assign permissions.</p></div>');
+    document.getElementById('hmbSearch').onclick = searchUser;
+    document.getElementById('hmbSearchValue').addEventListener('keydown', function (e) { if (e.key === 'Enter') searchUser(); });
   }
   function generatePage() {
     page('GENERATE ACCESS CODE', 'First find the existing HEWAD COIN account that will receive administrator access.',
@@ -115,6 +122,7 @@
   }
   function createCode(user) {
     if (!user) return;
+    if (codeTimer) { clearInterval(codeTimer); codeTimer = null; }
     if (!confirm('Generate a one-time Telegram Admin Code for ' + user.email + '?')) return;
     rpc('admin_bot_generate_code', {p_user_id:user.user_id}).then(function (rows) {
       var result = Array.isArray(rows) ? rows[0] : rows;
@@ -132,9 +140,30 @@
         'style="flex:1;min-width:180px;text-align:center;font-size:25px;font-weight:900;letter-spacing:5px;color:#f0d07a;background:#111827;border:1px solid #b58a2d;border-radius:10px;padding:13px 8px">' +
         '<button class="hm-btn" id="hmbCopyCode" type="button">Copy Code</button></div>' +
         '<div class="hm-muted" style="margin-top:10px">Expires: ' + esc(new Date(result.expires_at).toLocaleString()) +
+        '<br>Time remaining: <strong id="hmbCodeCountdown" style="color:#f0d07a">01:00</strong>' +
         '<br>One use only. The code is shown once and is not stored in readable form.</div></div>');
+      var expiresAt = new Date(result.expires_at).getTime();
+      function updateCodeCountdown() {
+        var remaining = Math.max(0, expiresAt - Date.now());
+        var countdown = document.getElementById('hmbCodeCountdown');
+        var codeInput = document.getElementById('hmbNewCode');
+        var copyButton = document.getElementById('hmbCopyCode');
+        if (!countdown || !codeInput || !copyButton) { if (codeTimer) clearInterval(codeTimer); codeTimer = null; return; }
+        var seconds = Math.ceil(remaining / 1000);
+        countdown.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+        if (remaining <= 0) {
+          clearInterval(codeTimer); codeTimer = null;
+          codeInput.value = '';
+          copyButton.disabled = true;
+          copyButton.textContent = 'Code Expired';
+          countdown.textContent = 'EXPIRED';
+        }
+      }
+      updateCodeCountdown();
+      codeTimer = setInterval(updateCodeCountdown, 250);
       document.getElementById('hmbCopyCode').onclick = function () {
         var codeInput = document.getElementById('hmbNewCode');
+        if (!codeInput || !codeInput.value || Date.now() >= expiresAt) return say('This access code has expired. Generate a new code.');
         var code = codeInput.value;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).then(function () { say('Access code copied.'); }).catch(function () { codeInput.focus(); codeInput.select(); say('Select and copy the code manually.'); });
