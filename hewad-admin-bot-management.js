@@ -193,12 +193,31 @@
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-hmbot]');
     if (!button) return;
-    if (!isOwner) { say('Only the Super Admin can manage private Bot access.'); return; }
+    event.preventDefault();
     var action = button.getAttribute('data-hmbot');
-    if (action === 'home') home();
-    else if (action === 'generate') generatePage();
-    else if (action === 'pending') pendingPage();
-    else if (action === 'connected') connectedPage();
+    /* Refresh the authenticated identity on every entry click. The Admin Management
+       page can render its owner-only card before this isolated module's initial
+       getUser() promise has completed; never let that timing hide the Bot UI. */
+    if (!db || !db.auth || typeof db.auth.getUser !== 'function') {
+      say('Secure account verification is unavailable. Please refresh the page.');
+      return;
+    }
+    db.auth.getUser().then(function (result) {
+      var user = result && result.data && result.data.user;
+      isOwner = !!user && user.id === ownerId &&
+        String(user.email || '').toLowerCase() === ownerEmail;
+      if (!isOwner) {
+        say('Only the verified Super Admin can manage private Bot access.');
+        return;
+      }
+      if (action === 'home') home();
+      else if (action === 'generate') generatePage();
+      else if (action === 'pending') pendingPage();
+      else if (action === 'connected') connectedPage();
+    }).catch(function (error) {
+      console.warn('Bot Management identity refresh failed:', error);
+      say('Could not verify the Super Admin account. Please refresh and try again.');
+    });
   }, true);
   function start() {
     if (!db || !db.auth) return;
