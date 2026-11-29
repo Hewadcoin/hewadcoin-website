@@ -101,7 +101,7 @@ async function renderWithdraw(prefill){
  (gate?'<div class="wd-card wd-note">Withdraw is available only to active accounts with approved KYC. Account: '+esc(p.account_status||'unknown')+' · KYC: '+esc(p.kyc_status||'not verified')+'.</div>':'')+
  '<form id="hwcWithdrawForm" class="wd-card"><div class="wd-form-heading"><span class="wd-form-icon">↗</span><div><b>Withdrawal Details</b><small>Enter your payout destination and amount</small></div></div><label for="hwcWithdrawNetwork">Network</label><select id="hwcWithdrawNetwork" required><option value="BEP20">BEP20 · BNB Smart Chain</option></select>'+
  '<label for="hwcWithdrawAddress">BEP20 Wallet Address</label><input id="hwcWithdrawAddress" type="text" maxlength="42" autocomplete="off" spellcheck="false" placeholder="0x…" required>'+
- '<label for="hwcWithdrawAmount">Withdraw Amount (USDT)</label><input id="hwcWithdrawAmount" type="number" min="5" step="0.00000001" placeholder="Minimum 5 USDT" required>'+
+ '<label for="hwcWithdrawAmount">Withdraw Amount (USDT)</label><input id="hwcWithdrawAmount" type="number" min="1" step="0.00000001" placeholder="Minimum 1 USDT" required>'+
  '<div class="wd-summary"><div><span>Withdrawal Fee ('+fmt(feePercent,2)+'%)</span><b id="hwcWithdrawFee">0.00000000 USDT</b></div><div><span>Net Amount</span><b id="hwcWithdrawNet">0.00000000 USDT</b></div></div>'+
  '<div class="wd-note">A valid BEP20 wallet address is required. The request cannot be sent without it. Your amount is reserved while the administrator reviews the request.</div>'+
  '<button class="wd-primary" type="submit" '+(gate?'disabled':'')+'>Send Withdraw</button></form>'+
@@ -109,7 +109,7 @@ async function renderWithdraw(prefill){
  showUserPage('Withdraw',html);await renderHistory(u.id);
  var form=$('hwcWithdrawForm'),amount=$('hwcWithdrawAmount'),address=$('hwcWithdrawAddress');
  if(prefill){amount.value=prefill.amount||'';address.value=prefill.address||'';}
- var minimum=Math.max(5,(!policy.no_minimum?Number(policy.min_amount||0):0));
+ var minimum=policy.no_minimum?1:Math.max(1,Number(policy.min_amount||1));
  function calc(){var a=Number(amount.value||0),f=policy.no_fee?0:Math.round(a*feePercent/100*1e8)/1e8,n=Math.max(0,a-f);$('hwcWithdrawFee').textContent=fmt(f,8)+' USDT';$('hwcWithdrawNet').textContent=fmt(n,8)+' USDT';var validAddress=/^0x[a-fA-F0-9]{40}$/.test(address.value.trim());var validAmount=Number.isFinite(a)&&a>=minimum&&a<=balance;var submit=$('hwcWithdrawForm').querySelector('button[type="submit"]');if(submit){submit.disabled=gate||balance<minimum||!validAmount||!validAddress;submit.title=balance<minimum?'Available balance is below the minimum withdrawal of '+fmt(minimum,2)+' USDT':(!validAmount?'Enter an amount between '+fmt(minimum,2)+' USDT and your available balance':(!validAddress?'Enter a valid BEP20 wallet address':''));}}
  amount.addEventListener('input',calc);address.addEventListener('input',calc);calc();
  form.addEventListener('submit',function(e){
@@ -119,7 +119,7 @@ async function renderWithdraw(prefill){
   if(!/^0x[a-fA-F0-9]{40}$/.test(addr))return say('Enter a valid BEP20 address: 0x followed by 40 hexadecimal characters.');
   if(a>balance)return say('Insufficient available USDT balance.');
   if(!policy.no_minimum&&a<Number(policy.min_amount||0))return say('Minimum withdrawal is '+fmt(policy.min_amount,8)+' USDT.');
-  if(!policy.no_maximum&&Number(policy.max_24h_amount)>0&&a>Number(policy.max_24h_amount))return say('Maximum withdrawal is '+fmt(policy.max_24h_amount,8)+' USDT.');
+  if(!policy.no_maximum&&Number(policy.max_amount)>0&&a>Number(policy.max_amount))return say('Maximum withdrawal per request is '+fmt(policy.max_amount,8)+' USDT.');
   var fee=policy.no_fee?0:Math.round(a*feePercent/100*1e8)/1e8,net=Math.round((a-fee)*1e8)/1e8,key=newKey();
   showUserPage('Review Withdrawal','<div class="wd-hero"><div class="wd-kicker">FINAL REVIEW</div><h3>Confirm your withdrawal</h3><p class="wd-muted">Review every detail before sending your request.</p></div><div class="wd-card"><div class="wd-summary"><div><span>Network</span><b>BEP20 · BNB Smart Chain</b></div><div><span>Wallet Address</span><b>'+esc(addr)+'</b></div><div><span>Withdrawal Amount</span><b>'+fmt(a,8)+' USDT</b></div><div><span>Withdrawal Fee</span><b>'+fmt(fee,8)+' USDT</b></div><div><span>Net Amount</span><b>'+fmt(net,8)+' USDT</b></div><div><span>Date & Time</span><b>'+dt(new Date().toISOString())+'</b></div></div><div class="wd-note">Confirm reserves the amount and submits a pending request. No payment is sent automatically.</div><div class="wd-actions"><button class="wd-secondary" id="hwcWithdrawEdit" type="button">Edit</button><button class="wd-primary" id="hwcWithdrawConfirm" type="button">Confirm</button></div></div>');
   $('hwcWithdrawEdit').onclick=function(){renderWithdraw({amount:a,address:addr});};
@@ -138,32 +138,102 @@ function isAdmin(){return window.HEWAD_USER_ROLE==='admin';}
 function ensureAdminView(){var panel=getAdminPanel();if(!panel)return null;if(!adminView||!document.contains(adminView)){adminView=$('hwcWithdrawAdminView');if(!adminView){adminView=document.createElement('section');adminView.id='hwcWithdrawAdminView';adminView.className='admin-view hwc-admin-page';adminView.style.display='none';panel.appendChild(adminView);}}return adminView;}
 function addAdminMenu(){
  var home=getAdminHome();if(!isAdmin()||!home)return;var grid=home.querySelector('.hwc-admin-grid');if(!grid)return;
- if(!grid.querySelector('[data-hwc-withdraw-admin="settings"]')){var s=document.createElement('button');s.type='button';s.className='hwc-admin-option';s.dataset.hwcWithdrawAdmin='settings';s.innerHTML='<span class="ico">⚙</span><span><strong>Withdraw Management</strong><small>USDT withdrawal fee, minimum and rolling 24-hour maximum controls</small></span><span class="arrow">›</span>';grid.appendChild(s);}
+ if(!grid.querySelector('[data-hwc-withdraw-admin="settings"]')){var s=document.createElement('button');s.type='button';s.className='hwc-admin-option';s.dataset.hwcWithdrawAdmin='settings';s.innerHTML='<span class="ico">⚙</span><span><strong>Withdraw Management</strong><small>USDT, AFN and HDC withdrawal fees, limits and conversion fee controls</small></span><span class="arrow">›</span>';grid.appendChild(s);}
  var r=grid.querySelector('[data-hwc-withdraw-admin="requests"]');if(!r){r=document.createElement('button');r.type='button';r.className='hwc-admin-option';r.dataset.hwcWithdrawAdmin='requests';r.innerHTML='<span class="ico">⬇</span><span><strong>Withdraw Request</strong><small>Review members, accept or reject requests and record payout TX Hash</small></span><span class="arrow">›</span>';grid.appendChild(r);}
 }
 function showAdmin(html){var panel=getAdminPanel(),home=getAdminHome(),v=ensureAdminView();if(!panel||!v){say('Control Center is still loading. Please reopen it.');return;}if(home){home.hidden=true;home.style.display='none';}panel.querySelectorAll('.admin-view').forEach(function(x){x.hidden=true;x.style.display='none';});v.hidden=false;v.style.display='block';v.innerHTML='<div class="hwc-withdraw">'+html+'</div>';window.scrollTo(0,0);}
 function adminBack(){var panel=getAdminPanel(),home=getAdminHome();if(adminView){adminView.hidden=true;adminView.style.display='none';}if(panel)panel.querySelectorAll('.admin-view').forEach(function(x){x.hidden=true;x.style.display='none';});if(home){home.hidden=false;home.style.display='block';}}
 function backHtml(){return '<button type="button" class="hwc-admin-back" data-wd-back>‹ Control Center</button>';}
 function switchHtml(id,label,checked){return '<div class="wd-switch-row"><span>'+esc(label)+'</span><label class="wd-switch"><input type="checkbox" id="'+id+'" '+(checked?'checked':'')+'><i></i></label></div>';}
+var wdAssets=[{key:'USD',sym:'USDT',name:'USDT · US Dollar',step:'0.00000001'},{key:'AFN',sym:'AFN',name:'AFN · Afghan Afghani',step:'0.01'},{key:'HDC',sym:'HDC',name:'HDC · Hewad Coin',step:'0.00000001'}];
 async function loadSettings(){
- showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN FINANCE</div><h3>Withdraw Management</h3><p class="wd-muted">Configure USDT withdrawal fees, minimums and rolling 24-hour maximums. Every ON/OFF switch is below its value box.</p></div><div id="hwcWithdrawSettings">Loading settings…</div>');
- var host=$('hwcWithdrawSettings'),assets=['USD'];var rows=await Promise.all(assets.map(function(a){return db.rpc('hwc_get_withdrawal_policy',{p_asset:a});}));
- var bad=rows.find(function(x){return x.error;});if(bad){host.innerHTML='<div class="wd-card wd-note">'+esc(bad.error.message)+'</div>';return;}
- host.innerHTML=assets.map(function(a,i){var p=rows[i].data||{},sym=a==='USD'?'USDT':a;
- return '<section class="wd-setting"><h4>'+sym+' · '+(a==='USD'?'US Dollar':a==='HDC'?'Hewad Coin':'Afghan Afghani')+'</h4>'+
- '<div class="wd-field"><label>Withdrawal Fee (%)</label><input id="wdFee-'+a+'" type="number" min="0" max="100" step="0.01" value="'+esc(p.fee_percent)+'">'+switchHtml('wdNoFee-'+a,'No Fees',p.no_fee)+'</div>'+
- '<div class="wd-field"><label>'+sym+' Minimum</label><input id="wdMin-'+a+'" type="number" min="0" step="0.00000001" value="'+esc(p.min_amount)+'">'+switchHtml('wdNoMin-'+a,'No Minimum Limit',p.no_minimum)+'</div>'+
- '<div class="wd-field"><label>'+sym+' Maximum (Rolling 24 Hours)</label><input id="wdMax-'+a+'" type="number" min="0" step="0.00000001" value="'+esc(p.max_24h_amount)+'">'+switchHtml('wdNoMax-'+a,'No Maximum Limit',p.no_maximum)+'</div>'+
- '<button class="wd-primary" type="button" data-wd-save="'+a+'">Save '+sym+' Settings</button></section>';}).join('');
- assets.forEach(function(a){[['Fee','NoFee'],['Min','NoMin'],['Max','NoMax']].forEach(function(x){var t=$('wd'+x[1]+'-'+a),inp=$('wd'+x[0]+'-'+a);if(t&&inp){inp.disabled=t.checked;t.addEventListener('change',function(){inp.disabled=t.checked;});}});});
+ showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN FINANCE</div><h3>Withdraw Management</h3><p class="wd-muted">Manage independent fees and withdrawal limits for USDT, AFN and HDC.</p></div>'+
+ '<button type="button" class="wd-request-item" data-wd-subview="fee"><b>1. Withdraw Fee</b><small>Percentage fee and independent ON/OFF switch for each asset.</small></button>'+
+ '<button type="button" class="wd-request-item" data-wd-subview="control"><b>2. Withdraw Control</b><small>Minimum and single-withdrawal maximum, each with its own ON/OFF switch.</small></button>'+
+ '<button type="button" class="wd-request-item" data-wd-subview="convert"><b>3. Convert Fee</b><small>Percentage conversion fee and independent ON/OFF switch for each asset.</small></button>');
 }
-async function saveSettings(a){
- var fee=Number($('wdFee-'+a).value),mn=Number($('wdMin-'+a).value),mx=Number($('wdMax-'+a).value);
- if(!Number.isFinite(fee)||fee<0||fee>100||!Number.isFinite(mn)||mn<0||!Number.isFinite(mx)||mx<0)return say('Enter valid fee and limit values.');
- var b=document.querySelector('[data-wd-save="'+a+'"]');if(b){b.disabled=true;b.textContent='Saving…';}
- try{var q=await db.rpc('hwc_admin_update_withdrawal_policy',{p_asset:a,p_fee_percent:fee,p_no_fee:$('wdNoFee-'+a).checked,p_min_amount:mn,p_no_minimum:$('wdNoMin-'+a).checked,p_max_24h_amount:mx,p_no_maximum:$('wdNoMax-'+a).checked});if(q.error)throw q.error;say(a+' withdrawal settings saved.');}
- catch(e){say(e.message||'Could not save withdrawal settings.');}
- finally{if(b){b.disabled=false;b.textContent='Save '+(a==='USD'?'USDT':a)+' Settings';}}
+function bindPolicySwitch(switchId,inputId){
+ var sw=$(switchId),inp=$(inputId);if(!sw||!inp)return;
+ inp.disabled=!sw.checked;
+ sw.addEventListener('change',function(){inp.disabled=!sw.checked;});
+}
+async function loadFeeSettings(){
+ showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN FINANCE</div><h3>Withdraw Fee</h3><p class="wd-muted">Set a percentage fee separately for each coin. OFF means zero fee.</p></div><div id="hwcWithdrawSettings">Loading fee settings…</div>');
+ var host=$('hwcWithdrawSettings');
+ var rows=await Promise.all(wdAssets.map(function(a){return db.rpc('hwc_get_withdrawal_policy',{p_asset:a.key});}));
+ var bad=rows.find(function(x){return x.error;});if(bad){host.innerHTML='<div class="wd-card wd-note">'+esc(bad.error.message)+'</div>';return;}
+ host.innerHTML=wdAssets.map(function(a,i){var p=rows[i].data||{};
+ return '<section class="wd-setting"><h4>'+a.name+'</h4>'+
+ '<div class="wd-field"><label>Withdrawal Fee (%)</label><input id="wdFee-'+a.key+'" type="number" min="0" max="100" step="0.01" value="'+esc(p.fee_percent==null?0:p.fee_percent)+'">'+switchHtml('wdFeeEnabled-'+a.key,'Fee Status',!p.no_fee)+'</div>'+
+ '<button class="wd-primary" type="button" data-wd-save-fee="'+a.key+'">Save '+a.sym+' Fee</button></section>';}).join('');
+ wdAssets.forEach(function(a){bindPolicySwitch('wdFeeEnabled-'+a.key,'wdFee-'+a.key);});
+}
+async function saveFeeSettings(a){
+ var asset=wdAssets.find(function(x){return x.key===a;});if(!asset)return;
+ var fee=Number($('wdFee-'+a).value),enabled=$('wdFeeEnabled-'+a).checked;
+ if(!Number.isFinite(fee)||fee<0||fee>100)return say('Enter a fee percentage between 0 and 100.');
+ var b=document.querySelector('[data-wd-save-fee="'+a+'"]');if(b){b.disabled=true;b.textContent='Saving…';}
+ try{
+  var current=await db.rpc('hwc_get_withdrawal_policy',{p_asset:a});if(current.error)throw current.error;
+  var p=current.data||{};
+  var q=await db.rpc('hwc_admin_update_withdrawal_policy',{p_asset:a,p_fee_percent:fee,p_no_fee:!enabled,
+   p_min_amount:Number(p.min_amount||0),p_no_minimum:!!p.no_minimum,
+   p_max_24h_amount:Number(p.max_amount||0),p_no_maximum:!!p.no_maximum});
+  if(q.error)throw q.error;say(asset.sym+' withdrawal fee saved.');
+ }catch(e){say(e.message||'Could not save withdrawal fee.');}
+ finally{if(b){b.disabled=false;b.textContent='Save '+asset.sym+' Fee';}}
+}
+async function loadControlSettings(){
+ showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN LIMITS</div><h3>Withdraw Control</h3><p class="wd-muted">Minimum OFF allows a 1-unit withdrawal. Maximum OFF removes the per-request maximum. The internal rolling 24-hour check remains automatic.</p></div><div id="hwcWithdrawSettings">Loading control settings…</div>');
+ var host=$('hwcWithdrawSettings');
+ var rows=await Promise.all(wdAssets.map(function(a){return db.rpc('hwc_get_withdrawal_policy',{p_asset:a.key});}));
+ var bad=rows.find(function(x){return x.error;});if(bad){host.innerHTML='<div class="wd-card wd-note">'+esc(bad.error.message)+'</div>';return;}
+ host.innerHTML=wdAssets.map(function(a,i){var p=rows[i].data||{};
+ return '<section class="wd-setting"><h4>'+a.name+'</h4>'+
+ '<div class="wd-field"><label>Minimum Withdrawal ('+a.sym+')</label><input id="wdMin-'+a.key+'" type="number" min="0" step="'+a.step+'" value="'+esc(p.min_amount==null?0:p.min_amount)+'">'+switchHtml('wdMinEnabled-'+a.key,'Minimum Limit',!p.no_minimum)+'</div>'+
+ '<div class="wd-field"><label>Maximum Withdrawal ('+a.sym+')</label><input id="wdMax-'+a.key+'" type="number" min="0" step="'+a.step+'" value="'+esc(p.max_amount==null?0:p.max_amount)+'">'+switchHtml('wdMaxEnabled-'+a.key,'Maximum Limit',!p.no_maximum)+'</div>'+
+ '<button class="wd-primary" type="button" data-wd-save-control="'+a.key+'">Save '+a.sym+' Control</button></section>';}).join('');
+ wdAssets.forEach(function(a){bindPolicySwitch('wdMinEnabled-'+a.key,'wdMin-'+a.key);bindPolicySwitch('wdMaxEnabled-'+a.key,'wdMax-'+a.key);});
+}
+async function saveControlSettings(a){
+ var asset=wdAssets.find(function(x){return x.key===a;});if(!asset)return;
+ var mn=Number($('wdMin-'+a).value),mx=Number($('wdMax-'+a).value),minEnabled=$('wdMinEnabled-'+a).checked,maxEnabled=$('wdMaxEnabled-'+a).checked;
+ if(!Number.isFinite(mn)||mn<0||!Number.isFinite(mx)||mx<0)return say('Enter valid withdrawal limits.');
+ if(minEnabled&&mn<=0)return say('Minimum amount must be greater than zero when its switch is ON.');
+ if(maxEnabled&&mx<=0)return say('Maximum amount must be greater than zero when its switch is ON.');
+ if(minEnabled&&maxEnabled&&mx<mn)return say('Maximum withdrawal cannot be less than minimum withdrawal.');
+ var b=document.querySelector('[data-wd-save-control="'+a+'"]');if(b){b.disabled=true;b.textContent='Saving…';}
+ try{
+  var current=await db.rpc('hwc_get_withdrawal_policy',{p_asset:a});if(current.error)throw current.error;
+  var p=current.data||{};
+  var q=await db.rpc('hwc_admin_update_withdrawal_policy',{p_asset:a,p_fee_percent:Number(p.fee_percent||0),
+   p_no_fee:!!p.no_fee,p_min_amount:mn,p_no_minimum:!minEnabled,
+   p_max_24h_amount:mx,p_no_maximum:!maxEnabled});
+  if(q.error)throw q.error;say(asset.sym+' withdrawal controls saved.');
+ }catch(e){say(e.message||'Could not save withdrawal controls.');}
+ finally{if(b){b.disabled=false;b.textContent='Save '+asset.sym+' Control';}}
+}
+async function loadConvertFeeSettings(){
+ showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · CONVERSION SETTINGS</div><h3>Convert Fee</h3><p class="wd-muted">Set a percentage conversion fee for each asset. OFF means zero conversion fee.</p></div><div id="hwcConvertFeeSettings">Loading conversion fee settings…</div>');
+ var host=$('hwcConvertFeeSettings');
+ var rows=await Promise.all(wdAssets.map(function(a){return db.rpc('hwc_get_convert_fee_policy',{p_asset:a.key});}));
+ var bad=rows.find(function(x){return x.error;});if(bad){host.innerHTML='<div class="wd-card wd-note">'+esc(bad.error.message)+'</div>';return;}
+ host.innerHTML=wdAssets.map(function(a,i){var p=rows[i].data||{};
+ return '<section class="wd-setting"><h4>'+a.name+'</h4>'+
+ '<div class="wd-field"><label>Convert Fee (%)</label><input id="wdConvertFee-'+a.key+'" type="number" min="0" max="100" step="0.01" value="'+esc(p.fee_percent==null?1:p.fee_percent)+'">'+switchHtml('wdConvertFeeEnabled-'+a.key,'Convert Fee Status',!!p.fee_enabled)+'</div>'+
+ '<button class="wd-primary" type="button" data-wd-save-convert="'+a.key+'">Save '+a.sym+' Convert Fee</button></section>';}).join('');
+ wdAssets.forEach(function(a){bindPolicySwitch('wdConvertFeeEnabled-'+a.key,'wdConvertFee-'+a.key);});
+}
+async function saveConvertFeeSettings(a){
+ var asset=wdAssets.find(function(x){return x.key===a;});if(!asset)return;
+ var fee=Number($('wdConvertFee-'+a).value),enabled=$('wdConvertFeeEnabled-'+a).checked;
+ if(!Number.isFinite(fee)||fee<0||fee>100)return say('Enter a conversion fee percentage between 0 and 100.');
+ var b=document.querySelector('[data-wd-save-convert="'+a+'"]');if(b){b.disabled=true;b.textContent='Saving…';}
+ try{
+  var q=await db.rpc('hwc_admin_update_convert_fee_policy',{p_asset:a,p_fee_percent:fee,p_fee_enabled:enabled});
+  if(q.error)throw q.error;say(asset.sym+' conversion fee saved.');
+ }catch(e){say(e.message||'Could not save conversion fee.');}
+ finally{if(b){b.disabled=false;b.textContent='Save '+asset.sym+' Convert Fee';}}
 }
 async function loadRequests(){
  showAdmin(backHtml()+'<div class="wd-hero"><div class="wd-kicker">HEWAD COIN · ADMIN REVIEW</div><h3>Withdraw Request</h3><p class="wd-muted">Open a request to review the member’s identity, KYC, staking, balances and withdrawal history before accepting or rejecting it.</p></div><div id="hwcWithdrawRequestList">Loading requests…</div><div id="hwcWithdrawRequestDetail"></div>');
@@ -221,7 +291,10 @@ document.addEventListener('click',function(e){
  var el=e.target&&e.target.closest?e.target.closest('[data-hwc-withdraw-open]'):null;if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();renderWithdraw().catch(function(err){console.error('HEWAD Withdraw failed to render:',err);showUserPage('Withdraw','<div class="wd-card wd-note">Withdraw could not be opened. Please refresh and try again. '+esc(err&&err.message||'')+'</div>');});return;}
  el=e.target.closest('[data-hwc-withdraw-admin]');if(el){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(!isAdmin())return say('Withdraw Management permission required.');el.dataset.hwcWithdrawAdmin==='settings'?loadSettings():loadRequests();return;}
  el=e.target.closest('[data-wd-back]');if(el){e.preventDefault();e.stopImmediatePropagation();adminBack();return;}
- el=e.target.closest('[data-wd-save]');if(el){e.preventDefault();e.stopImmediatePropagation();saveSettings(el.dataset.wdSave);return;}
+ el=e.target.closest('[data-wd-subview]');if(el){e.preventDefault();e.stopImmediatePropagation();var v=el.dataset.wdSubview;if(v==='fee')loadFeeSettings();else if(v==='control')loadControlSettings();else if(v==='convert')loadConvertFeeSettings();return;}
+ el=e.target.closest('[data-wd-save-fee]');if(el){e.preventDefault();e.stopImmediatePropagation();saveFeeSettings(el.dataset.wdSaveFee);return;}
+ el=e.target.closest('[data-wd-save-control]');if(el){e.preventDefault();e.stopImmediatePropagation();saveControlSettings(el.dataset.wdSaveControl);return;}
+ el=e.target.closest('[data-wd-save-convert]');if(el){e.preventDefault();e.stopImmediatePropagation();saveConvertFeeSettings(el.dataset.wdSaveConvert);return;}
  el=e.target.closest('[data-wd-open]');if(el){e.preventDefault();e.stopImmediatePropagation();openRequest(el.dataset.wdOpen);return;}
  el=e.target.closest('[data-wd-ok]');if(el){e.preventDefault();e.stopImmediatePropagation();showRequestApproval(el.dataset.wdOk);return;}
  el=e.target.closest('[data-wd-reject]');if(el){e.preventDefault();e.stopImmediatePropagation();rejectRequest(el.dataset.wdReject);return;}
