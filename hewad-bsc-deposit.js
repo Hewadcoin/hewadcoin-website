@@ -15,8 +15,25 @@ function getDb(){
  return db;
 }
 getDb();
-var rootId='modulePage',busy=false,currentAddress='';
+var rootId='modulePage',busy=false,currentAddress='',hiddenCards=[];
 var $=function(id){return doc.getElementById(id);};
+function activatePage(){
+ var dash=$('dashboard'),page=$(rootId);
+ if(!dash||!page)throw new Error('Deposit page mount point is unavailable.');
+ dash.querySelectorAll('.dash-subpage').forEach(function(x){x.classList.remove('active');});
+ dash.querySelectorAll('[data-hwc-mining-card-hidden],[data-hwc-staking-card-hidden],[data-hwc-withdraw-hidden],[data-hwc-deposit-card-hidden]').forEach(function(el){el.hidden=false;el.removeAttribute('data-hwc-mining-card-hidden');el.removeAttribute('data-hwc-staking-card-hidden');el.removeAttribute('data-hwc-withdraw-hidden');el.removeAttribute('data-hwc-deposit-card-hidden');});
+ page.setAttribute('data-hwc-active-module','deposit');
+ hiddenCards=Array.prototype.slice.call(dash.querySelectorAll('#memberCard,#member-card,[id*="memberCard"],[id*="member-card"],[class*="member-card"],[class*="gold-member-card"]'));
+ hiddenCards.forEach(function(el){if(!el.hidden){el.setAttribute('data-hwc-deposit-card-hidden','1');el.hidden=true;}});
+ var home=$('dashboardMain');if(home)home.classList.remove('active');
+ page.hidden=false;page.classList.add('active');
+}
+function closePage(){
+ var page=$(rootId);if(page){page.classList.remove('active');page.hidden=true;if(page.getAttribute('data-hwc-active-module')==='deposit')page.removeAttribute('data-hwc-active-module');}
+ var home=$('dashboardMain');if(home)home.classList.add('active');
+ hiddenCards.forEach(function(el){if(el.getAttribute('data-hwc-deposit-card-hidden')==='1'){el.hidden=false;el.removeAttribute('data-hwc-deposit-card-hidden');}});
+ window.scrollTo(0,0);
+}
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:d==null?8:d});};
 var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
@@ -75,7 +92,9 @@ function base(){
   if(!mount)throw new Error('Dashboard container is not ready. Please refresh.');
   root=doc.createElement('section');root.id=rootId;root.className='dash-subpage';root.setAttribute('aria-live','polite');mount.appendChild(root);
  }
- root.innerHTML='<div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo">₮</div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
+ activatePage();
+ root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo">₮</div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
+ var back=$('hd-back');if(back)back.addEventListener('click',closePage);
  return $('hd-content');
 }
 async function openPage(){
