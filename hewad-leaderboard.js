@@ -290,7 +290,7 @@
     Array.prototype.slice.call(doc.querySelectorAll('.dash-tile')).forEach(function (existing) {
       if (existing.id === 'hwcLeaderboardTile') return;
       var action = String(existing.getAttribute('data-action') || '').trim().toLowerCase();
-      var label = String(existing.innerText || existing.textContent || '').replace(/\\s+/g, ' ').trim();
+      var label = String(existing.innerText || existing.textContent || '').replace(/\s+/g, ' ').trim();
       if (action === 'leaderboard' || /^leaderboard$/i.test(label)) existing.remove();
     });
 
