@@ -281,20 +281,23 @@
   }
 
   function installTile() {
-    if (doc.getElementById('hwcLeaderboardTile')) return true;
     var referralTile = doc.querySelector('.dash-tile[data-action="Referral"]');
-    if (!referralTile || !referralTile.parentElement) return false;
+    var tile = doc.getElementById('hwcLeaderboardTile');
 
-    /* Keep only the Leaderboard tile created here, after Referral.
-       Remove any older/static duplicate from the dashboard grid first. */
+    /* Keep the data-enabled tile created by this module. Remove only
+       other dashboard tiles labelled Leaderboard, including tiles added
+       later by legacy dashboard scripts. */
     Array.prototype.slice.call(doc.querySelectorAll('.dash-tile')).forEach(function (existing) {
-      if (existing.id === 'hwcLeaderboardTile') return;
+      if (existing === tile) return;
       var action = String(existing.getAttribute('data-action') || '').trim().toLowerCase();
-      var label = String(existing.innerText || existing.textContent || '').replace(/\s+/g, ' ').trim();
+      var label = String(existing.innerText || existing.textContent || '').replace(/\\s+/g, ' ').trim();
       if (action === 'leaderboard' || /^leaderboard$/i.test(label)) existing.remove();
     });
 
-    var tile = referralTile.cloneNode(true);
+    if (tile) return true;
+    if (!referralTile || !referralTile.parentElement) return false;
+
+    tile = referralTile.cloneNode(true);
     tile.id = 'hwcLeaderboardTile';
     tile.setAttribute('data-action', 'Leaderboard');
     tile.setAttribute('data-hwc-leaderboard-open', '1');
@@ -330,13 +333,10 @@
 
   function boot() {
     ensureStyles();
-    if (installTile()) return;
-    if (tileObserver) return;
+    installTile();
+    if (tileObserver || !doc.body) return;
     tileObserver = new MutationObserver(function () {
-      if (installTile()) {
-        tileObserver.disconnect();
-        tileObserver = null;
-      }
+      installTile();
     });
     tileObserver.observe(doc.body, { childList: true, subtree: true });
   }
