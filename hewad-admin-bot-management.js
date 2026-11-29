@@ -23,7 +23,17 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  function root() { return document.getElementById(rootId); }
+  function root() {
+    var host = document.getElementById(rootId);
+    if (!host) {
+      host = document.createElement('section');
+      host.id = rootId;
+      host.className = 'admin-view';
+      var panel = document.getElementById('adminPanel');
+      if (panel) panel.appendChild(host);
+    }
+    return host;
+  }
   function say(message) {
     if (typeof window.showNotice === 'function') window.showNotice(message);
     else alert(message);
@@ -55,40 +65,39 @@
   }
   function ensureEntry() {
     if (!isOwner) return;
-    var host = root();
-    if (!host) return;
-    var grid = host.querySelector('.hm-grid');
+    var controlHome = document.getElementById('adminHome');
+    var grid = controlHome && controlHome.querySelector('.hwc-admin-grid');
     if (!grid || document.getElementById('hwcAdminBotManagementEntry')) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.id = 'hwcAdminBotManagementEntry';
-    b.className = 'hm-option';
+    b.className = 'hwc-admin-option';
     b.setAttribute('data-hmbot', 'home');
-    b.innerHTML = '<span class="hm-ico">🤖</span><span><b>Bot Management</b><small>Generate private access codes, approve Telegram admins and manage connections</small></span>';
+    b.innerHTML = '<span class="ico">🤖</span><span><strong>Bot Management</strong><small>Generate bot codes, manage connected accounts and assign Bot permissions</small></span><span class="arrow">›</span>';
     grid.appendChild(b);
   }
   function page(title, subtitle, body) {
     var host = root();
     if (!host) return;
-    host.innerHTML = '<button class="hm-back" type="button" data-hm="home">‹ Admin Management</button>' +
+    ['adminHome','adminUsers','adminKyc','adminKycList','adminNotifications','hwcAdminRates','hwcAdminRequests','hwcAdminBalance','hwcAdminGift'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { el.hidden = true; el.style.display = 'none'; }
+    });
+    host.innerHTML = '<button class="hm-back" type="button" data-hmbot="exit">‹ Control Panel</button>' +
       '<div class="hm-hero"><div class="hm-kicker">HEWAD COIN · PRIVATE BOT ACCESS</div><h2>' +
       esc(title) + '</h2><div class="hm-muted">' + esc(subtitle || '') + '</div></div>' + body;
+    host.hidden = false;
     host.style.display = 'block';
   }
   function home() {
+    if (codeTimer) { clearInterval(codeTimer); codeTimer = null; }
     page('BOT MANAGEMENT',
-      'Generate a private one-time code for an existing HEWAD COIN account. Only the Super Admin can issue and approve access.',
-      '<div class="hm-card"><b>GENERATE PRIVATE ACCESS CODE</b>' +
-        '<label for="hmbSearchType">Search type</label><select id="hmbSearchType"><option value="name">Full Name</option><option value="email">Email Address</option><option value="referral">Referral Code</option><option value="card">Card Number</option></select>' +
-        '<label for="hmbSearchValue">Search value</label><input id="hmbSearchValue" placeholder="Enter name, email, referral code or card number">' +
-        '<button class="hm-btn" id="hmbSearch" type="button">Search User</button></div>' +
-        '<div class="hm-card" id="hmbSearchResults"><div class="hm-empty">Search for the existing account that should receive the code.</div></div>' +
-        '<div class="hm-grid">' +
-        '<button class="hm-option" data-hmbot="pending"><span class="hm-ico">◷</span><span><b>Pending Requests</b><small>Review Telegram connection requests and assign permissions</small></span></button>' +
-        '<button class="hm-option" data-hmbot="connected"><span class="hm-ico">♙</span><span><b>Connected Admins</b><small>View linked Telegram accounts and revoke bot access</small></span></button>' +
-      '</div><div class="hm-card"><b>SECURITY</b><p class="hm-muted">Codes are valid for 1 minute, can be used once, and are stored only as secure hashes. A code alone never grants access. The Super Admin must approve the request and assign permissions.</p></div>');
-    document.getElementById('hmbSearch').onclick = searchUser;
-    document.getElementById('hmbSearchValue').addEventListener('keydown', function (e) { if (e.key === 'Enter') searchUser(); });
+      'Manage private Telegram Bot access separately from website Admin Management.',
+      '<div class="hm-grid">' +
+        '<button class="hm-option" data-hmbot="generate"><span class="hm-ico">⌁</span><span><b>1 · Bot Code Generation</b><small>Find a registered HEWAD COIN account and generate a one-minute private code</small></span></button>' +
+        '<button class="hm-option" data-hmbot="connected"><span class="hm-ico">♙</span><span><b>2 · Connected Bot Admins</b><small>Review connection requests, view linked accounts, approve or revoke Bot access</small></span></button>' +
+        '<button class="hm-option" data-hmbot="permissions"><span class="hm-ico">🔐</span><span><b>3 · Bot Permissions</b><small>Choose each connected person and save the Bot permissions they may use</small></span></button>' +
+      '</div><div class="hm-card"><b>SECURITY</b><p class="hm-muted">Codes expire after 1 minute and can be used once. A code alone does not grant access. The Super Admin approves the connection. Bot permissions are managed separately and never add the person to Website Admin Management.</p></div>');
   }
   function generatePage() {
     page('GENERATE ACCESS CODE', 'First find the existing HEWAD COIN account that will receive administrator access.',
@@ -176,80 +185,114 @@
       say('10-digit access code generated. It expires in 1 minute.');
     }).catch(function (e) { say(e.message || 'Could not generate the code.'); });
   }
-  function pendingPage() {
-    page('PENDING CONNECTION REQUESTS', 'Approve or reject each Telegram connection. Permissions are assigned only after approval.',
-      '<div class="hm-card" id="hmbPendingRows"><div class="hm-empty">Loading requests…</div></div>');
-    rpc('admin_bot_list_requests', {}).then(function (rows) {
-      var box = document.getElementById('hmbPendingRows');
-      box.innerHTML = rows && rows.length ? rows.map(function (r) {
+  function connectedPage() {
+    page('CONNECTED BOT ADMINS', 'Review pending link requests and manage all accounts linked to the Telegram Bot.',
+      '<div class="hm-card"><h3>Pending connection requests</h3><div id="hmbPendingRows"><div class="hm-empty">Loading requests…</div></div></div>' +
+      '<div class="hm-card"><h3>Connected Bot accounts</h3><div id="hmbConnectedRows"><div class="hm-empty">Loading accounts…</div></div></div>');
+    Promise.all([rpc('admin_bot_list_requests', {}), rpc('admin_bot_list_connections', {})]).then(function (result) {
+      var requests = result[0] || [], rows = result[1] || [];
+      var pendingBox = document.getElementById('hmbPendingRows');
+      var connectedBox = document.getElementById('hmbConnectedRows');
+      pendingBox.innerHTML = requests.length ? requests.map(function (r) {
         return '<div class="hm-record"><div class="hm-row"><strong>' + esc(r.full_name || 'Website User') +
           '</strong><span class="hm-tag">Pending</span></div><div class="hm-muted">Website account: ' + esc(r.email) +
           '<br>Telegram: ' + esc(r.telegram_username ? '@' + r.telegram_username : 'No username') +
           '<br>Telegram ID: ' + esc(r.telegram_user_id) +
           '<br>Requested: ' + esc(new Date(r.created_at).toLocaleString()) + '</div><div class="hm-row">' +
-          '<button class="hm-btn" data-hmbot-approve="' + esc(r.request_id) + '">Approve & Assign Permissions</button>' +
+          '<button class="hm-btn" data-hmbot-approve="' + esc(r.request_id) + '">Approve Connection</button>' +
           '<button class="hm-btn danger" data-hmbot-reject="' + esc(r.request_id) + '">Reject</button></div></div>';
       }).join('') : '<div class="hm-empty">No pending connection requests.</div>';
-      box.querySelectorAll('[data-hmbot-approve]').forEach(function (b) {
-        b.onclick = function () { permissionPage(b.getAttribute('data-hmbot-approve')); };
-      });
-      box.querySelectorAll('[data-hmbot-reject]').forEach(function (b) {
-        b.onclick = function () {
-          if (!confirm('Reject this Telegram connection request?')) return;
-          rpc('admin_bot_review_request', {p_request_id:b.getAttribute('data-hmbot-reject'),p_decision:'rejected',p_permissions:[]})
-            .then(function () { say('Connection request rejected.'); pendingPage(); })
-            .catch(function (e) { say(e.message || 'Could not reject request.'); });
-        };
-      });
-    }).catch(function (e) {
-      var box = document.getElementById('hmbPendingRows');
-      if (box) box.innerHTML = '<div class="hm-empty">' + esc(e.message || 'Could not load requests') + '</div>';
-    });
-  }
-  function permissionPage(requestId) {
-    var checks = permissions.map(function (p) {
-      return '<label class="hm-perm"><input type="checkbox" value="' + p[0] + '"> ' + esc(p[1]) + '</label>';
-    }).join('');
-    page('ASSIGN ADMIN PERMISSIONS', 'This is the same permission set used by the existing Admin Management system. Select only the permissions this admin needs.',
-      '<div class="hm-card"><div class="hm-perms">' + checks + '</div><p class="hm-muted">Super Admin-only operations are never delegated. An administrator receives only the permissions selected here.</p><button class="hm-btn" id="hmbApproveSave">Approve Connection & Save Permissions</button></div>');
-    document.getElementById('hmbApproveSave').onclick = function () {
-      var selected = Array.from(root().querySelectorAll('.hm-perms input:checked')).map(function (x) { return x.value; });
-      if (!selected.length) return say('Select at least one permission.');
-      if (!confirm('Approve this Telegram connection with ' + selected.length + ' permission(s)?')) return;
-      this.disabled = true; this.textContent = 'Approving…';
-      rpc('admin_bot_review_request', {p_request_id:requestId,p_decision:'approved',p_permissions:selected})
-        .then(function () { say('Telegram connection approved. Permissions assigned successfully.'); connectedPage(); })
-        .catch(function (e) { say(e.message || 'Approval failed.'); var b = document.getElementById('hmbApproveSave'); if (b) { b.disabled = false; b.textContent = 'Approve Connection & Save Permissions'; } });
-    };
-  }
-  function connectedPage() {
-    page('CONNECTED ADMINISTRATORS', 'Manage approved Telegram bot connections. Website Admin Control remains the source of permission settings.',
-      '<div class="hm-card" id="hmbConnectedRows"><div class="hm-empty">Loading connections…</div></div>');
-    rpc('admin_bot_list_connections', {}).then(function (rows) {
-      var box = document.getElementById('hmbConnectedRows');
-      box.innerHTML = rows && rows.length ? rows.map(function (r) {
-        return '<div class="hm-record"><div class="hm-row"><strong>' + esc(r.full_name || 'Admin') +
+      connectedBox.innerHTML = rows.length ? rows.map(function (r) {
+        return '<div class="hm-record"><div class="hm-row"><strong>' + esc(r.full_name || 'Website User') +
           '</strong><span class="hm-tag">' + esc(r.status) + '</span></div><div class="hm-muted">' + esc(r.email) +
           '<br>Telegram: ' + esc(r.telegram_username ? '@' + r.telegram_username : 'No username') +
           '<br>Telegram ID: ' + esc(r.telegram_user_id) +
-          '<br>Permissions: ' + esc((r.permissions || []).join(', ') || 'None') +
-          '<br>Connected: ' + esc(new Date(r.linked_at).toLocaleString()) + '</div>' +
-          (r.status === 'active' ? '<button class="hm-btn danger" data-hmbot-revoke="' + esc(r.user_id) + '">Revoke Bot Access</button>' : '') +
+          '<br>Bot permissions: ' + esc((r.permissions || []).join(', ') || 'Not assigned') +
+          '<br>Linked: ' + esc(new Date(r.linked_at).toLocaleString()) + '</div>' +
+          (r.status === 'active' ? '<button class="hm-btn danger" data-hmbot-revoke="' + esc(r.user_id) + '">Remove Bot Access</button>' :
+          '<button class="hm-btn alt" data-hmbot-newcode="' + esc(r.user_id) + '">Generate New Code</button>') +
           '</div>';
-      }).join('') : '<div class="hm-empty">No Telegram administrators connected yet.</div>';
-      box.querySelectorAll('[data-hmbot-revoke]').forEach(function (b) {
-        b.onclick = function () {
-          if (!confirm('Revoke Telegram admin access for this account? Website permissions will remain unchanged.')) return;
-          rpc('admin_bot_revoke_connection', {p_user_id:b.getAttribute('data-hmbot-revoke')})
-            .then(function () { say('Telegram bot access revoked.'); connectedPage(); })
-            .catch(function (e) { say(e.message || 'Could not revoke access.'); });
+      }).join('') : '<div class="hm-empty">No Bot accounts have been linked yet.</div>';
+
+      pendingBox.querySelectorAll('[data-hmbot-approve]').forEach(function (button) {
+        button.onclick = function () {
+          if (!confirm('Approve this Telegram connection? Bot permissions will be assigned separately.')) return;
+          button.disabled = true;
+          rpc('admin_bot_review_request', {p_request_id:button.getAttribute('data-hmbot-approve'),p_decision:'approved',p_permissions:[]})
+            .then(function () { say('Bot connection approved. Assign its permissions in Bot Permissions.'); connectedPage(); })
+            .catch(function (e) { say(e.message || 'Could not approve connection.'); button.disabled = false; });
+        };
+      });
+      pendingBox.querySelectorAll('[data-hmbot-reject]').forEach(function (button) {
+        button.onclick = function () {
+          if (!confirm('Reject this Telegram connection request?')) return;
+          rpc('admin_bot_review_request', {p_request_id:button.getAttribute('data-hmbot-reject'),p_decision:'rejected',p_permissions:[]})
+            .then(function () { say('Connection request rejected.'); connectedPage(); })
+            .catch(function (e) { say(e.message || 'Could not reject request.'); });
+        };
+      });
+      connectedBox.querySelectorAll('[data-hmbot-revoke]').forEach(function (button) {
+        button.onclick = function () {
+          if (!confirm('Remove Bot access for this account? Website account and Website Admin permissions will not be changed.')) return;
+          rpc('admin_bot_revoke_connection', {p_user_id:button.getAttribute('data-hmbot-revoke')})
+            .then(function () { say('Bot access removed. Website access is unchanged.'); connectedPage(); })
+            .catch(function (e) { say(e.message || 'Could not revoke Bot access.'); });
+        };
+      });
+      connectedBox.querySelectorAll('[data-hmbot-newcode]').forEach(function (button) {
+        button.onclick = generatePage;
+      });
+    }).catch(function (e) {
+      var pendingBox = document.getElementById('hmbPendingRows');
+      if (pendingBox) pendingBox.innerHTML = '<div class="hm-empty">' + esc(e.message || 'Could not load Bot connections') + '</div>';
+    });
+  }
+
+  function permissionsPage() {
+    page('BOT PERMISSIONS', 'Select an active connected Bot account to view or change its Bot-only permissions.',
+      '<div class="hm-card" id="hmbPermissionUsers"><div class="hm-empty">Loading connected accounts…</div></div>');
+    rpc('admin_bot_list_connections', {}).then(function (rows) {
+      var active = (rows || []).filter(function (r) { return r.status === 'active'; });
+      var box = document.getElementById('hmbPermissionUsers');
+      box.innerHTML = active.length ? active.map(function (r) {
+        return '<button type="button" class="hm-option" style="margin:5px 0" data-hmbot-permission-user="' + esc(r.user_id) + '">' +
+          '<span class="hm-ico">♙</span><span><b>' + esc(r.full_name || 'Website User') + '</b><small>' + esc(r.email) +
+          ' · ' + esc((r.permissions || []).length) + ' Bot permissions assigned</small></span></button>';
+      }).join('') : '<div class="hm-empty">No active Bot connections. Approve a connection first.</div>';
+      box.querySelectorAll('[data-hmbot-permission-user]').forEach(function (button) {
+        button.onclick = function () {
+          var row = active.find(function (r) { return r.user_id === button.getAttribute('data-hmbot-permission-user'); });
+          editBotPermissions(row);
         };
       });
     }).catch(function (e) {
-      var box = document.getElementById('hmbConnectedRows');
-      if (box) box.innerHTML = '<div class="hm-empty">' + esc(e.message || 'Could not load connections') + '</div>';
+      var box = document.getElementById('hmbPermissionUsers');
+      if (box) box.innerHTML = '<div class="hm-empty">' + esc(e.message || 'Could not load connected accounts') + '</div>';
     });
   }
+
+  function editBotPermissions(user) {
+    if (!user) return;
+    var selected = user.permissions || [];
+    var checks = permissions.map(function (p) {
+      return '<label class="hm-perm"><input type="checkbox" value="' + p[0] + '" ' +
+        (selected.indexOf(p[0]) >= 0 ? 'checked' : '') + '> ' + esc(p[1]) + '</label>';
+    }).join('');
+    page('BOT PERMISSIONS', 'Account: ' + (user.email || user.full_name || 'Connected user') +
+      '. These permissions apply to the Telegram Bot only and do not grant Website Admin access.',
+      '<div class="hm-card"><div class="hm-perms">' + checks + '</div>' +
+      '<p class="hm-muted">The Super Admin keeps full authority. This account receives only the Bot permissions selected below.</p>' +
+      '<button class="hm-btn" id="hmbSaveBotPermissions" type="button">Save Bot Permissions</button></div>');
+    document.getElementById('hmbSaveBotPermissions').onclick = function () {
+      var selectedNow = Array.from(root().querySelectorAll('.hm-perms input:checked')).map(function (x) { return x.value; });
+      if (!confirm('Save ' + selectedNow.length + ' Bot permission(s) for ' + user.email + '?')) return;
+      var button = this; button.disabled = true; button.textContent = 'Saving…';
+      rpc('admin_bot_update_permissions', {p_user_id:user.user_id,p_permissions:selectedNow})
+        .then(function () { say('Bot permissions saved.'); permissionsPage(); })
+        .catch(function (e) { say(e.message || 'Could not save Bot permissions.'); button.disabled = false; button.textContent = 'Save Bot Permissions'; });
+    };
+  }
+
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-hmbot]');
     if (!button) return;
@@ -266,9 +309,14 @@
         return;
       }
       if (action === 'home') home();
+      else if (action === 'exit') {
+        var botRoot = root(); if (botRoot) { botRoot.style.display = 'none'; botRoot.hidden = true; }
+        var controlHome = document.getElementById('adminHome');
+        if (controlHome) { controlHome.hidden = false; controlHome.style.display = 'block'; }
+      }
       else if (action === 'generate') generatePage();
-      else if (action === 'pending') pendingPage();
       else if (action === 'connected') connectedPage();
+      else if (action === 'permissions') permissionsPage();
     }).catch(function (error) {
       console.warn('Bot Management identity refresh failed:', error);
       say('Could not verify the Super Admin account. Please refresh and try again.');
@@ -281,7 +329,7 @@
       ensureEntry();
       if (!observer) {
         observer = new MutationObserver(ensureEntry);
-        observer.observe(document.body, {childList:true,subtree:true});
+        observer.observe(document.getElementById('adminHome') || document.body, {childList:true,subtree:true});
       }
     }).catch(function (e) { console.warn('Bot Management owner check failed:', e); });
   }
