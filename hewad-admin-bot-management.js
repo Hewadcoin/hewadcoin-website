@@ -122,17 +122,17 @@
       box.querySelectorAll('[data-hmbot-user]').forEach(function (button) {
         button.onclick = function () {
           var user = rows.find(function (x) { return x.user_id === button.getAttribute('data-hmbot-user'); });
-          createCode(user);
+          createCode(user, button);
         };
       });
     }).catch(function (e) {
       box.innerHTML = '<div class="hm-empty">' + esc(e.message || 'Search failed') + '</div>';
     });
   }
-  function createCode(user) {
+  function createCode(user, triggerButton) {
     if (!user) return;
     if (codeTimer) { clearInterval(codeTimer); codeTimer = null; }
-    if (!confirm('Generate a one-time Telegram Admin Code for ' + user.email + '?')) return;
+    if (triggerButton) { triggerButton.disabled = true; triggerButton.textContent = 'Generating secure code…'; }
     rpc('admin_bot_generate_code', {p_user_id:user.user_id}).then(function (rows) {
       var result = Array.isArray(rows) ? rows[0] : rows;
       if (!result || !result.access_code) throw new Error('The server did not return an access code.');
@@ -174,16 +174,28 @@
         var codeInput = document.getElementById('hmbNewCode');
         if (!codeInput || !codeInput.value || Date.now() >= expiresAt) return say('This access code has expired. Generate a new code.');
         var code = codeInput.value;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(function () { say('Access code copied.'); }).catch(function () { codeInput.focus(); codeInput.select(); say('Select and copy the code manually.'); });
-        } else {
-          codeInput.focus(); codeInput.select();
-          try { document.execCommand('copy'); say('Access code copied.'); }
-          catch (_e) { say('Select and copy the code manually.'); }
+        function fallbackCopy() {
+          codeInput.focus(); codeInput.select(); codeInput.setSelectionRange(0, codeInput.value.length);
+          var copied = false;
+          try { copied = document.execCommand('copy') === true; } catch (_e) { copied = false; }
+          say(copied ? 'Access code copied.' : 'Code selected. Use Copy from your phone menu to copy it.');
         }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () { say('Access code copied.'); }).catch(fallbackCopy);
+        } else fallbackCopy();
       };
+      if (triggerButton) { triggerButton.disabled = false; triggerButton.textContent = 'Generate 10-Digit Code'; }
       say('10-digit access code generated. It expires in 1 minute.');
-    }).catch(function (e) { say(e.message || 'Could not generate the code.'); });
+    }).catch(function (e) {
+      if (triggerButton) { triggerButton.disabled = false; triggerButton.textContent = 'Generate 10-Digit Code'; }
+      var box = document.getElementById('hmbSearchResults');
+      if (box) {
+        var err = document.createElement('div'); err.className = 'hm-empty';
+        err.style.color = '#dc6b6b'; err.textContent = e.message || 'Could not generate the code.';
+        box.prepend(err);
+      }
+      say(e.message || 'Could not generate the code.');
+    });
   }
   function connectedPage() {
     page('CONNECTED BOT ADMINS', 'Review pending link requests and manage all accounts linked to the Telegram Bot.',
