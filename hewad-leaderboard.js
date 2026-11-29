@@ -284,6 +284,16 @@
     if (doc.getElementById('hwcLeaderboardTile')) return true;
     var referralTile = doc.querySelector('.dash-tile[data-action="Referral"]');
     if (!referralTile || !referralTile.parentElement) return false;
+
+    /* Keep only the Leaderboard tile created here, after Referral.
+       Remove any older/static duplicate from the dashboard grid first. */
+    Array.prototype.slice.call(doc.querySelectorAll('.dash-tile')).forEach(function (existing) {
+      if (existing.id === 'hwcLeaderboardTile') return;
+      var action = String(existing.getAttribute('data-action') || '').trim().toLowerCase();
+      var label = String(existing.innerText || existing.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (action === 'leaderboard' || /^leaderboard$/i.test(label)) existing.remove();
+    });
+
     var tile = referralTile.cloneNode(true);
     tile.id = 'hwcLeaderboardTile';
     tile.setAttribute('data-action', 'Leaderboard');
