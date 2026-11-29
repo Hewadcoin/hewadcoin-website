@@ -3,6 +3,11 @@
 
 create extension if not exists supabase_vault with schema vault;
 
+-- Match the eight-decimal precision already used by wallet operations and transaction rows.
+-- This is a precision expansion; existing balances are preserved.
+alter table public.wallets alter column balance_usd type numeric(28,8)
+  using balance_usd::numeric(28,8);
+
 create table if not exists private.bsc_deposit_index_counter (
   singleton boolean primary key default true check (singleton),
   next_index bigint not null default 0 check (next_index >= 0)
@@ -35,6 +40,9 @@ create table if not exists private.bsc_deposit_events (
   user_id uuid not null references auth.users(id) on delete restrict,
   amount_raw numeric(78,0) not null check (amount_raw > 0),
   amount numeric(38,18) not null check (amount > 0),
+  credited_amount numeric(28,8) not null default 0 check (credited_amount >= 0),
+  dust_amount numeric(38,18) not null default 0 check (dust_amount >= 0),
+  status text not null default 'credited' check (status in ('credited','pending_precision')),
   credited_at timestamptz not null default now(),
   unique (chain_id,tx_hash,log_index)
 );
@@ -162,6 +170,8 @@ declare
   v_user_id uuid;
   v_event_id uuid;
   v_amount numeric(38,18);
+  v_credit_amount numeric(28,8);
+  v_dust numeric(38,18);
   v_reference text;
   v_contract constant text := '0x55d398326f99059ff775485246999027b3197955';
 begin
@@ -185,15 +195,18 @@ begin
   end if;
 
   v_amount := p_amount_raw / 1000000000000000000::numeric;
+  v_credit_amount := trunc(v_amount,8);
+  v_dust := v_amount-v_credit_amount;
   if v_amount<=0 then raise exception 'USDT transfer amount is invalid.'; end if;
   v_reference := 'bsc:56:'||lower(p_tx_hash)||':'||p_log_index::text;
 
   insert into private.bsc_deposit_events(
     chain_id,tx_hash,log_index,block_number,block_hash,from_address,to_address,
-    token_contract,user_id,amount_raw,amount
+    token_contract,user_id,amount_raw,amount,credited_amount,dust_amount,status
   ) values (
     56,lower(p_tx_hash),p_log_index,p_block_number,lower(p_block_hash),
-    lower(p_from_address),lower(p_to_address),v_contract,v_user_id,p_amount_raw,v_amount
+    lower(p_from_address),lower(p_to_address),v_contract,v_user_id,p_amount_raw,v_amount,
+    v_credit_amount,v_dust,case when v_credit_amount>0 then 'credited' else 'pending_precision' end
   )
   on conflict(chain_id,tx_hash,log_index) do nothing
   returning id into v_event_id;
@@ -202,16 +215,25 @@ begin
     return jsonb_build_object('credited',false,'reason','duplicate_event');
   end if;
 
+  if v_credit_amount<=0 then
+    insert into public.notifications(user_id,title,body,notification_type)
+    values(v_user_id,'USDT deposit received - review required',
+      'Your BNB Smart Chain USDT transfer was detected, but it is below the wallet minimum precision and has been held for review.',
+      'deposit');
+    return jsonb_build_object('credited',false,'reason','below_wallet_precision',
+      'user_id',v_user_id,'amount',v_amount,'tx_hash',lower(p_tx_hash),'log_index',p_log_index);
+  end if;
+
   insert into public.wallets(user_id) values(v_user_id)
   on conflict(user_id) do nothing;
   update public.wallets
-     set balance_usd=balance_usd+v_amount,updated_at=now()
+     set balance_usd=balance_usd+v_credit_amount,updated_at=now()
    where user_id=v_user_id;
 
   insert into public.wallet_transactions(
     user_id,asset,amount,transaction_type,status,description,reference,created_by
   ) values (
-    v_user_id,'USD',v_amount,'deposit','completed',
+    v_user_id,'USD',v_credit_amount,'deposit','completed',
     'Automatic USDT deposit on BNB Smart Chain',v_reference,null
   );
 
@@ -223,6 +245,7 @@ begin
   );
 
   return jsonb_build_object('credited',true,'user_id',v_user_id,'amount',v_amount,
+    'credited_amount',v_credit_amount,'dust_amount',v_dust,
     'tx_hash',lower(p_tx_hash),'log_index',p_log_index);
 end;
 $$;
