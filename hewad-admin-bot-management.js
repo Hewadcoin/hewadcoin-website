@@ -23,7 +23,17 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  function root() { return document.getElementById(rootId); }
+  function root() {
+    var host = document.getElementById(rootId);
+    if (!host) {
+      host = document.createElement('section');
+      host.id = rootId;
+      host.className = 'admin-view';
+      var panel = document.getElementById('adminPanel');
+      if (panel) panel.appendChild(host);
+    }
+    return host;
+  }
   function say(message) {
     if (typeof window.showNotice === 'function') window.showNotice(message);
     else alert(message);
