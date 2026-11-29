@@ -1,0 +1,127 @@
+/* HEWAD COIN — automatic BSC USDT deposits. */
+(function(){
+'use strict';
+var doc=document;
+var db=typeof hwcSupabase!=='undefined'?hwcSupabase:window.hwcSupabase;
+if(!db&&window.supabase&&typeof window.supabase.createClient==='function'){
+ db=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',
+ {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+}
+if(!db){console.error('HEWAD Deposit: Supabase client unavailable.');return;}
+var rootId='modulePage',busy=false,currentAddress='';
+var $=function(id){return doc.getElementById(id);};
+var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:d==null?8:d});};
+var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
+var css=doc.createElement('style');css.id='hwc-bsc-deposit-style';
+css.textContent=`
+.hwc-deposit{max-width:880px;margin:0 auto;color:#f6f4ec;padding-bottom:28px}
+.hwc-deposit *{box-sizing:border-box}
+.hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border:1px solid #9a7536;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#d7aa4524,transparent 48%),linear-gradient(135deg,#282317,#151923);margin-bottom:14px}
+.hwc-deposit .hd-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.hwc-deposit .hd-logo{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:linear-gradient(145deg,#f4d477,#95621e);font-size:25px;color:#21190b}
+.hwc-deposit h2,.hwc-deposit h3,.hwc-deposit p{margin:0}
+.hwc-deposit .hd-hero h2{font-size:19px;color:#ffe3a0}
+.hwc-deposit .hd-hero p{font-size:12px;color:#c5b995;margin-top:5px}
+.hwc-deposit .hd-pill{padding:7px 10px;border:1px solid #8a6a32;border-radius:20px;color:#f2d27e;background:#342916;font-size:10px;font-weight:800;white-space:nowrap}
+.hwc-deposit .hd-balance{padding:16px 18px;border:1px solid #3b493f;border-radius:17px;background:linear-gradient(130deg,#142a25,#171c25);margin-bottom:14px}
+.hwc-deposit .hd-muted{color:#aeb9c4;font-size:11px}
+.hwc-deposit .hd-total{font-size:24px;font-weight:900;color:#65dfb2;margin-top:6px;overflow-wrap:anywhere}
+.hwc-deposit .hd-card{padding:17px;border:1px solid #343b46;border-radius:18px;background:#171d27;margin-bottom:14px}
+.hwc-deposit .hd-card h3{font-size:15px;color:#f4d58a;margin-bottom:12px}
+.hwc-deposit .hd-network{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:#222936;margin-bottom:12px;font-size:12px}
+.hwc-deposit .hd-network b{color:#f4d58a}
+.hwc-deposit .hd-qrwrap{display:grid;place-items:center;padding:14px;background:#fff;border-radius:15px;width:fit-content;max-width:100%;margin:8px auto 14px;min-height:190px;min-width:190px}
+.hwc-deposit .hd-qrwrap img{max-width:100%;height:auto}
+.hwc-deposit .hd-address{padding:13px;border:1px dashed #81652e;border-radius:12px;background:#111720;color:#f7e4b0;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all;text-align:center}
+.hwc-deposit .hd-copy{display:block;width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;background:linear-gradient(135deg,#f0d17a,#b27a27);color:#21180a;font-weight:900;font-size:13px;cursor:pointer}
+.hwc-deposit .hd-note{padding:12px;border-radius:12px;background:#242a33;color:#c4cbd4;font-size:11px;line-height:1.65;margin-top:12px}
+.hwc-deposit .hd-note strong{color:#f3d47d}
+.hwc-deposit .hd-refresh{border:1px solid #80612d;background:#2c2418;color:#f4d58a;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}
+.hwc-deposit .hd-history{padding:12px 0;border-bottom:1px solid #2c3440;display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.hwc-deposit .hd-history:last-child{border:0}
+.hwc-deposit .hd-history a{color:#f0cf78;text-decoration:none}
+.hwc-deposit .hd-status{color:#77dfb5;font-weight:800}
+.hwc-deposit .hd-empty{padding:18px;text-align:center;color:#aeb9c4;font-size:12px}
+@media(max-width:520px){.hwc-deposit .hd-hero{padding:14px}.hwc-deposit .hd-logo{width:46px;height:46px;flex-basis:46px}.hwc-deposit .hd-hero h2{font-size:17px}.hwc-deposit .hd-pill{font-size:9px}.hwc-deposit .hd-card{padding:13px}.hwc-deposit .hd-total{font-size:21px}}
+`;
+if(!doc.getElementById(css.id))doc.head.appendChild(css);
+function loadQr(){
+ return new Promise(function(resolve){
+  if(window.QRCode)return resolve(true);
+  var s=doc.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+  s.onload=function(){resolve(!!window.QRCode);};s.onerror=function(){resolve(false);};doc.head.appendChild(s);
+ });
+}
+async function getUser(){
+ if(window.hwcCurrentUser&&window.hwcCurrentUser.id)return window.hwcCurrentUser;
+ var r=await db.auth.getUser();if(r.error)throw r.error;
+ if(!r.data||!r.data.user)throw new Error('Please sign in to your HEWAD COIN account.');
+ return r.data.user;
+}
+function base(){
+ var root=$(rootId);if(!root)throw new Error('Deposit page is not ready. Please refresh.');
+ root.innerHTML='<div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo">₮</div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
+ return $('hd-content');
+}
+async function openPage(){
+ if(busy)return;busy=true;
+ try{
+  var content=base(),user=await getUser();
+  var result=await db.functions.invoke('hewad-bsc-deposit-address',{body:{}});
+  if(result.error)throw result.error;
+  var info=result.data||{};
+  if(!/^0x[a-fA-F0-9]{40}$/.test(info.address||''))throw new Error(info.error||'A deposit address could not be generated.');
+  currentAddress=info.address;
+  var [wallet,history,qrOk]=await Promise.all([
+   db.from('wallets').select('balance_usd').eq('user_id',user.id).maybeSingle(),
+   db.from('deposit_requests').select('id,amount,status,reference,created_at,deposit_address,confirmations').eq('user_id',user.id).eq('payment_method','USDT_BEP20').order('created_at',{ascending:false}).limit(8),
+   loadQr()
+  ]);
+  if(wallet.error)throw wallet.error;
+  if(history.error)throw history.error;
+  content.innerHTML='<div class="hd-balance"><div class="hd-muted">AVAILABLE USDT BALANCE</div><div class="hd-total">'+fmt(wallet.data&&wallet.data.balance_usd,8)+' USDT</div></div>'+
+   '<div class="hd-card"><h3>Send USDT to this address</h3><div class="hd-network"><span>Network</span><b>BNB Smart Chain (BEP20)</b></div>'+
+   '<div class="hd-network"><span>Minimum deposit</span><b>1 USDT</b></div>'+
+   '<div class="hd-qrwrap" id="hd-qr"><span style="color:#333;font-size:12px">Preparing QR code…</span></div>'+
+   '<div class="hd-muted" style="margin:0 0 7px">YOUR UNIQUE DEPOSIT ADDRESS</div><div class="hd-address" id="hd-address">'+esc(currentAddress)+'</div>'+
+   '<button class="hd-copy" id="hd-copy" type="button">COPY DEPOSIT ADDRESS</button>'+
+   '<div class="hd-note"><strong>Important:</strong> Send only USDT (BEP20) on BNB Smart Chain. Do not send USDT on TRC20, ERC20 or another network. Deposits are detected automatically after 15 network confirmations. No transaction ID or proof upload is required. Amounts below 1 USDT are not credited automatically.</div></div>'+
+   '<div class="hd-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0">Deposit history</h3><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
+   '<div id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
+  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:180,height:180,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
+  else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
+  $('hd-copy').addEventListener('click',async function(){
+   try{await navigator.clipboard.writeText(currentAddress);say('Deposit address copied.');}
+   catch(e){var t=doc.createElement('textarea');t.value=currentAddress;doc.body.appendChild(t);t.select();doc.execCommand('copy');t.remove();say('Deposit address copied.');}
+  });
+  $('hd-refresh').addEventListener('click',function(){openPage();});
+ }catch(error){
+  console.error('HEWAD USDT deposit page:',error);
+  var target=$('hd-content');if(target)target.innerHTML='<div class="hd-empty">'+esc(error.message||'Deposit page could not load.')+'<br><br><button class="hd-refresh" onclick="window.openHwcDepositPage()">Try again</button></div>';
+ }finally{busy=false;}
+}
+function historyMarkup(rows){
+ if(!rows.length)return '<div class="hd-empty">No USDT deposits yet.</div>';
+ return rows.map(function(row){
+  var status=String(row.status||'pending').toLowerCase();
+  var label=status==='approved'?'Credited':status==='rejected'?'Rejected':'Pending';
+  var tx=row.reference&&/^0x[a-fA-F0-9]{64}$/.test(row.reference)?'<a href="https://bscscan.com/tx/'+encodeURIComponent(row.reference)+'" target="_blank" rel="noopener">View TX ↗</a>':'';
+  return '<div class="hd-history"><div><b>'+fmt(row.amount,8)+' USDT</b><div class="hd-muted">'+new Date(row.created_at).toLocaleString()+'</div>'+tx+'</div><div class="hd-status">'+esc(label)+'</div></div>';
+ }).join('');
+}
+window.openHwcDepositPage=openPage;
+doc.addEventListener('click',function(e){
+ var tile=e.target&&e.target.closest?e.target.closest('[data-action="Deposit" i]'):null;
+ if(!tile){
+  var candidate=e.target&&e.target.closest?e.target.closest('.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card,button,a,[role="button"],[onclick]'):null;
+  if(candidate&&!candidate.closest('#adminPanel,#hwcAdminGift')){
+   var label=(candidate.innerText||candidate.textContent||'').replace(/\s+/g,' ').trim();
+   if(/^(?:usdt\s+)?deposit(?:\s+usdt)?$/i.test(label))tile=candidate;
+  }
+ }
+ if(!tile)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ openPage();
+},true);
+})();
