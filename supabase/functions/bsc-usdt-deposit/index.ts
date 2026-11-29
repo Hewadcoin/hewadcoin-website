@@ -96,10 +96,16 @@ async function rpcBsc(method: string, params: unknown[] = []) {
 
 async function getAddressForUser(userId: string) {
   if (!XPUB) throw new Error("Deposit wallet setup is not complete: BSC_DEPOSIT_XPUB is missing.");
+  if (!XPUB.startsWith("xpub")) {
+    throw new Error("BSC_DEPOSIT_XPUB must contain a public extended key beginning with xpub, never an xprv or private key.");
+  }
   const existing = await adminRpc("hwc_get_bsc_deposit_address", { p_user_id: userId });
   if (existing?.address) return existing;
 
   const node = HDNodeWallet.fromExtendedKey(XPUB);
+  if (typeof (node as any).privateKey === "string") {
+    throw new Error("A private extended key was supplied. Only the public xpub is allowed here.");
+  }
   if (node.depth !== 4) {
     throw new Error("Invalid deposit public key. It must be the BIP44 BSC external-chain key at m/44'/60'/0'/0.");
   }
