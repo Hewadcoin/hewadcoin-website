@@ -85,8 +85,8 @@
         while(node&&node!==dashboard){
           if(node.closest&&node.closest('#adminPanel,#hwcAdminGift'))return;
           var action=String(node.getAttribute&&node.getAttribute('data-action')||'').trim().toLowerCase();
-          var label=String(node.innerText||node.textContent||'').replace(/\\s+/g,' ').trim();
-          if(action==='deposit'||/^(?:usdt\\s+)?deposit(?:\\s+usdt)?(?:\\s+now)?$/i.test(label)||(label.length>0&&label.length<=90&&/\\bdeposit\\b/i.test(label))){
+          var label=String(node.innerText||node.textContent||'').replace(/\s+/g,' ').trim();
+          if(action==='deposit'||/^(?:usdt\s+)?deposit(?:\s+usdt)?(?:\s+now)?$/i.test(label)||(label.length>0&&label.length<=90&&/\bdeposit\b/i.test(label))){
             tile=node;break;
           }
           node=node.parentElement;
