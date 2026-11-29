@@ -33,6 +33,25 @@
       return r.data;
     });
   }
+  function getAuthenticatedUser() {
+    if (!db || !db.auth) return Promise.reject(new Error('Authentication client unavailable.'));
+    var auth = db.auth;
+    if (typeof auth.getUser === 'function') {
+      return Promise.resolve(auth.getUser()).then(function (r) {
+        if (r && r.error) throw r.error;
+        return r && r.data ? r.data.user : null;
+      });
+    }
+    if (typeof auth.getSession === 'function') {
+      return Promise.resolve(auth.getSession()).then(function (r) {
+        if (r && r.error) throw r.error;
+        return r && r.data && r.data.session ? r.data.session.user : null;
+      });
+    }
+    if (typeof auth.user === 'function') return Promise.resolve(auth.user());
+    if (auth.currentUser) return Promise.resolve(auth.currentUser);
+    return Promise.reject(new Error('No supported authenticated-user method is available.'));
+  }
   function ensureEntry() {
     if (!isOwner) return;
     var host = root();
@@ -198,12 +217,7 @@
     /* Refresh the authenticated identity on every entry click. The Admin Management
        page can render its owner-only card before this isolated module's initial
        getUser() promise has completed; never let that timing hide the Bot UI. */
-    if (!db || !db.auth || typeof db.auth.getUser !== 'function') {
-      say('Secure account verification is unavailable. Please refresh the page.');
-      return;
-    }
-    db.auth.getUser().then(function (result) {
-      var user = result && result.data && result.data.user;
+    getAuthenticatedUser().then(function (user) {
       isOwner = !!user && user.id === ownerId &&
         String(user.email || '').toLowerCase() === ownerEmail;
       if (!isOwner) {
@@ -221,8 +235,7 @@
   }, true);
   function start() {
     if (!db || !db.auth) return;
-    db.auth.getUser().then(function (r) {
-      var user = r.data && r.data.user;
+    getAuthenticatedUser().then(function (user) {
       isOwner = !!user && user.id === ownerId && String(user.email || '').toLowerCase() === ownerEmail;
       ensureEntry();
       if (!observer) {
