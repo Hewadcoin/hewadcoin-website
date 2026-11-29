@@ -2,12 +2,19 @@
 (function(){
 'use strict';
 var doc=document;
-var db=typeof hwcSupabase!=='undefined'?hwcSupabase:window.hwcSupabase;
-if(!db&&window.supabase&&typeof window.supabase.createClient==='function'){
- db=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',
- {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var db=null;
+function getDb(){
+ var candidate=null;
+ try{candidate=typeof hwcSupabase!=='undefined'?hwcSupabase:null;}catch(e){}
+ if(!candidate)candidate=window.hwcSupabase||null;
+ if(!candidate&&window.supabase&&typeof window.supabase.createClient==='function'){
+  candidate=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',
+   {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ }
+ if(candidate&&candidate.auth)db=candidate;
+ return db;
 }
-if(!db){console.error('HEWAD Deposit: Supabase client unavailable.');return;}
+getDb();
 var rootId='modulePage',busy=false,currentAddress='';
 var $=function(id){return doc.getElementById(id);};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -54,19 +61,27 @@ function loadQr(){
  });
 }
 async function getUser(){
+ db=getDb();
+ if(!db)throw new Error('Secure account connection is not ready. Please refresh and try again.');
  if(window.hwcCurrentUser&&window.hwcCurrentUser.id)return window.hwcCurrentUser;
  var r=await db.auth.getUser();if(r.error)throw r.error;
  if(!r.data||!r.data.user)throw new Error('Please sign in to your HEWAD COIN account.');
  return r.data.user;
 }
 function base(){
- var root=$(rootId);if(!root)throw new Error('Deposit page is not ready. Please refresh.');
+ var root=$(rootId);
+ if(!root){
+  var mount=doc.querySelector('#dashboard .dash-shell')||doc.getElementById('dashboard');
+  if(!mount)throw new Error('Dashboard container is not ready. Please refresh.');
+  root=doc.createElement('section');root.id=rootId;root.className='dash-subpage';root.setAttribute('aria-live','polite');mount.appendChild(root);
+ }
  root.innerHTML='<div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo">₮</div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
  return $('hd-content');
 }
 async function openPage(){
  if(busy)return;busy=true;
  try{
+  db=getDb();
   var content=base(),user=await getUser();
   var result=await db.functions.invoke('hewad-bsc-deposit-address',{body:{}});
   if(result.error)throw result.error;
