@@ -120,17 +120,29 @@
       var result = Array.isArray(rows) ? rows[0] : rows;
       if (!result || !result.access_code) throw new Error('The server did not return an access code.');
       var box = document.getElementById('hmbSearchResults');
+      var previous = document.getElementById('hmbIssuedCodeCard');
+      if (previous) previous.remove();
       box.insertAdjacentHTML('afterbegin',
-        '<div class="hm-card" style="border-color:#b58a2d"><span class="hm-tag">ONE-TIME CODE</span>' +
-        '<div style="font-size:28px;letter-spacing:4px;font-weight:900;color:#f0d07a;text-align:center;padding:14px 4px" id="hmbNewCode">' +
-        esc(result.access_code) + '</div><div class="hm-muted">For: ' + esc(user.email) + '<br>Expires: ' +
-        esc(new Date(result.expires_at).toLocaleString()) + '<br>Share this code privately. It will not be shown again.</div>' +
-        '<button class="hm-btn" id="hmbCopyCode">Copy Code</button></div>');
+        '<div class="hm-card" id="hmbIssuedCodeCard" style="border:2px solid #b58a2d;background:rgba(181,138,45,.10)">' +
+        '<span class="hm-tag">NEW ONE-TIME ACCESS CODE</span>' +
+        '<div class="hm-muted" style="margin:10px 0 6px">Send this code privately to ' + esc(user.email) + '. They must send <b>/connect CODE</b> to @Hewadcoincontrolbot before it expires.</div>' +
+        '<label for="hmbNewCode">10-Digit Security Code</label>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+        '<input id="hmbNewCode" type="text" readonly inputmode="numeric" autocomplete="off" value="' + esc(result.access_code) + '" ' +
+        'style="flex:1;min-width:180px;text-align:center;font-size:25px;font-weight:900;letter-spacing:5px;color:#f0d07a;background:#111827;border:1px solid #b58a2d;border-radius:10px;padding:13px 8px">' +
+        '<button class="hm-btn" id="hmbCopyCode" type="button">Copy Code</button></div>' +
+        '<div class="hm-muted" style="margin-top:10px">Expires: ' + esc(new Date(result.expires_at).toLocaleString()) +
+        '<br>One use only. The code is shown once and is not stored in readable form.</div></div>');
       document.getElementById('hmbCopyCode').onclick = function () {
-        var code = result.access_code;
+        var codeInput = document.getElementById('hmbNewCode');
+        var code = codeInput.value;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(function () { say('Access code copied.'); }).catch(function () { window.prompt('Copy this one-time code:', code); });
-        } else window.prompt('Copy this one-time code:', code);
+          navigator.clipboard.writeText(code).then(function () { say('Access code copied.'); }).catch(function () { codeInput.focus(); codeInput.select(); say('Select and copy the code manually.'); });
+        } else {
+          codeInput.focus(); codeInput.select();
+          try { document.execCommand('copy'); say('Access code copied.'); }
+          catch (_e) { say('Select and copy the code manually.'); }
+        }
       };
       say('10-digit access code generated. It expires in 1 minute.');
     }).catch(function (e) { say(e.message || 'Could not generate the code.'); });
