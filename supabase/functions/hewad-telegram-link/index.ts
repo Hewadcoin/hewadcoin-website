@@ -6,6 +6,7 @@ const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const BOT_USERNAME = "Hewadcoinbot";
+const OWNER_USER_ID = "2d92f1b7-5134-4026-837f-fb3056923a04";
 const API = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN}` : "";
 const WEBHOOK_URL = `${SUPABASE_URL}/functions/v1/hewad-telegram-link`;
 
@@ -79,6 +80,36 @@ Deno.serve(async (req:Request) => {
     if(!from?.id || chat?.type!=="private" || !text) return json({ok:true});
     const db=supabase();
 
+    // Private administrator connection uses a separate 10-digit, one-time code.
+    // The existing 4-digit member account-link flow remains unchanged.
+    const adminCodeMatch=text.match(/^(?:\/(?:start|adminlink)(?:@Hewadcoinbot)?\s+)?([0-9]{10})$/i);
+    if(adminCodeMatch) {
+      const {data:requestData,error:requestError}=await db.rpc("admin_bot_submit_connection",{
+        p_code:adminCodeMatch[1],
+        p_telegram_user_id:from.id,
+        p_telegram_username:from.username??null,
+        p_telegram_first_name:from.first_name??null,
+        p_telegram_last_name:from.last_name??null
+      });
+      if(requestError) {
+        await send(chat.id,"❌ د اډمین د اتصال کوډ ناسم، ختم شوی، یا مخکې کارول شوی دی. له اصلي اډمین څخه نوی کوډ وغواړئ.",false);
+      } else {
+        await send(chat.id,"✅ ستاسو د خصوصي اډمین اتصال غوښتنه ثبت شوه.\n\nتر هغه چې اصلي اډمین یې په وېب‌سایټ کې تایید نه کړي، هېڅ کنټرولي اجازه نه لرئ. د تایید وروسته /admin ولیکئ.",false);
+        const requestId=requestData?.request_id;
+        if(requestId) {
+          const [{data:pending},{data:ownerLink}]=await Promise.all([
+            db.from("admin_bot_connection_requests").select("telegram_username,telegram_first_name,telegram_last_name").eq("id",requestId).maybeSingle(),
+            db.from("telegram_account_links").select("telegram_user_id").eq("user_id",OWNER_USER_ID).maybeSingle()
+          ]);
+          if(ownerLink?.telegram_user_id) {
+            const adminName=[pending?.telegram_first_name,pending?.telegram_last_name].filter(Boolean).join(" ")||"New Telegram Admin";
+            await send(ownerLink.telegram_user_id,"🔔 NEW PRIVATE ADMIN CONNECTION REQUEST\n\nName: "+adminName+"\nTelegram: "+(pending?.telegram_username?"@"+pending.telegram_username:"No username")+"\nTelegram ID: "+from.id+"\n\nوېب‌سایټ ته لاړ شئ: Admin Management → Bot Management → Pending Requests. صلاحیتونه وټاکئ او Approve یا Reject وکړئ.",false);
+          }
+        }
+      }
+      return json({ok:true});
+    }
+
     const linkMatch=text.match(/^(?:\/(?:start|link)(?:@Hewadcoinbot)?\s+)?([0-9]{4})$/i);
     if(linkMatch) {
       const {error}=await db.rpc("hwc_telegram_link_account",{
@@ -96,6 +127,17 @@ Deno.serve(async (req:Request) => {
     }
 
     const link=await linkedUser(db,from.id);
+    const {data:adminStatus}=await db.rpc("admin_bot_check_access",{p_telegram_user_id:from.id});
+    const ownerTelegram=link?.user_id===OWNER_USER_ID;
+    const activeAdmin=!!(adminStatus?.active||ownerTelegram);
+    const adminPermissions=ownerTelegram
+      ? ["dashboard","all_users","user_management","balance_management","deposit_management","withdraw_management","send_hdc","staking_management","position_management","mining_management","gift_management","referral_management","kyc_management","transaction_history","admin_list","settings"]
+      : (adminStatus?.permissions||[]);
+    if(/^\/admin(?:@Hewadcoinbot)?$/i.test(text) || text==="🛡 Admin Panel") {
+      if(!activeAdmin) await send(chat.id,"⛔ دا ټیلیګرام حساب د اډمین لاسرسی نه لري. لاسرسی یوازې د اصلي اډمین له تایید وروسته ورکول کېږي.",false);
+      else await send(chat.id,"🛡 HEWAD COIN — PRIVATE ADMIN ACCESS\n\nStatus: APPROVED\nGranted permissions: "+(adminPermissions.join(", ")||"None")+"\n\nد هرې برخې کنټرول یوازې د ټاکل شوو صلاحیتونو مطابق فعالېږي.",false);
+      return json({ok:true});
+    }
     if(/^\/help(?:@Hewadcoinbot)?$/i.test(text)) {
       await send(chat.id,"HEWAD COIN Bot\n/start — Open the account menu\n/menu — Show the services\nChoose Support to contact the team.",true);
       return json({ok:true});
@@ -106,7 +148,11 @@ Deno.serve(async (req:Request) => {
       return json({ok:true});
     }
     if(!link) {
-      await send(chat.id,"ستاسو Telegram لا له وېب‌سایټ حساب سره نه دی تړل شوی.\nProfile → Telegram Bot → Copy Code\nبیا ۴ رقمي کوډ دلته راولېږئ.",false);
+      if(activeAdmin) {
+        await send(chat.id,"🛡 ستاسو د HEWAD COIN اډمین اتصال تایید شوی دی.\nد خپل اډمین صلاحیتونو د کتلو لپاره /admin ولیکئ.",false);
+      } else {
+        await send(chat.id,"ستاسو Telegram لا له وېب‌سایټ حساب سره نه دی تړل شوی.\nProfile → Telegram Bot → Copy Code\nبیا ۴ رقمي کوډ دلته راولېږئ.",false);
+      }
       return json({ok:true});
     }
 
@@ -145,7 +191,7 @@ Deno.serve(async (req:Request) => {
     } else if(text==="🎁 Daily Gift" || t==="daily gift") {
       const {data,error}=await db.rpc("hwc_bot_get_daily_gift");
       if(error) throw error;
-      await send(chat.id,`🎁 HEWAD DAILY GIFT\n\nستاسو د نن ورځې Gift Code:\n\n${data.code}\n\nدا کوډ کاپي او د وېب‌سایټ Gift برخه کې یې داخل کړئ. هر کاروونکی دا کوډ یوازې یو ځل کارولی شي.\n\n${website}`);
+      await send(chat.id,`🎁 HEWAD DAILY GIFT\n\nستاسو د ۲۴ ساعتونو Gift Code:\n\n${data.code}\n\nدا کوډ کاپي او د وېب‌سایټ Gift برخه کې یې داخل کړئ. دا کوډ د ټولو کاروونکو لپاره یو شان دی؛ هر کاروونکی یې یوازې یو ځل کارولی شي.\n\n${website}`);
     } else if(text==="🆘 Support" || t==="support") {
       await send(chat.id,"🆘 Support\n\nد ملاتړ ټیم ته د پیغام لېږلو لپاره خپل پیغام داسې راولېږئ:\n#support ستاسو پیغام\n\nموږ به یې د ملاتړ په سیستم کې ثبت کړو.",false);
     } else if(text.startsWith("#support") || text.toLowerCase().startsWith("support:")) {
