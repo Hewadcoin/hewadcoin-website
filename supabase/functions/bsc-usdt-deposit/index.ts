@@ -271,7 +271,7 @@ async function scanDeposits() {
       }]);
 
       for (const log of (Array.isArray(logs) ? logs : [])) {
-        if (log.removed) continue;
+        if (log.removed || String(log.address ?? "").toLowerCase() !== TOKEN || !Array.isArray(log.topics) || log.topics.length < 3) continue;
         const amountRaw = BigInt(log.data);
         if (amountRaw <= 0n) continue;
         const logIndex = hexNumber(log.logIndex);
@@ -314,6 +314,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (path.endsWith("/scan")) {
+      if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
       const authorized = await verifyWorkerSignature(req);
       if (!authorized) return json({ error: "Unauthorized worker request." }, 401);
       const result = await scanDeposits();
