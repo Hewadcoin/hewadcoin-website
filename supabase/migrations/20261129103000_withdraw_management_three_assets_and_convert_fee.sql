@@ -68,7 +68,7 @@ begin
   end if;
   if a not in ('USD','HDC','AFN') then raise exception 'Invalid asset.'; end if;
   if p_fee_percent is null or p_fee_percent < 0 or p_fee_percent > 100 then
-    raise exception 'Fee must be between 0% and 100%.';
+    raise exception 'Fee must be between 0%% and 100%%.';
   end if;
   if p_min_amount is null or p_min_amount < 0 or p_max_24h_amount is null or p_max_24h_amount < 0 then
     raise exception 'Limits cannot be negative.';
@@ -283,7 +283,7 @@ begin
   end if;
   if a not in ('USD','HDC','AFN') then raise exception 'Invalid asset.'; end if;
   if p_fee_percent is null or p_fee_percent < 0 or p_fee_percent > 100 then
-    raise exception 'Conversion fee must be between 0% and 100%.';
+    raise exception 'Conversion fee must be between 0%% and 100%%.';
   end if;
   insert into public.convert_fee_policy_settings(base_asset,fee_rate,fee_enabled,updated_by,updated_at)
   values(a,p_fee_percent/100,coalesce(p_fee_enabled,false),u,now())
