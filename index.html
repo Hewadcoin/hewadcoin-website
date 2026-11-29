@@ -95,7 +95,28 @@
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           var openDeposit=doc.defaultView.openHwcDepositPage;
           if(typeof openDeposit==='function')Promise.resolve(openDeposit()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
-          else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit is still loading. Please try again in a moment.');
+          else {
+            if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Opening secure Deposit…');
+            var depositScript=doc.getElementById('hewad-bsc-deposit');
+            if(!depositScript){
+              depositScript=doc.createElement('script');
+              depositScript.id='hewad-bsc-deposit';
+              depositScript.src='hewad-bsc-deposit.js?v=20261129-deposit-lazy-2';
+              depositScript.onload=function(){
+                var retryOpen=doc.defaultView.openHwcDepositPage;
+                if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
+                else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit module could not initialize. Please refresh.');
+              };
+              depositScript.onerror=function(){if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit module failed to load. Check your connection and try again.');};
+              doc.body.appendChild(depositScript);
+            } else {
+              depositScript.addEventListener('load',function(){
+                var retryOpen=doc.defaultView.openHwcDepositPage;
+                if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
+              },{once:true});
+              depositScript.addEventListener('error',function(){if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit module failed to load. Check your connection and try again.');},{once:true});
+            }
+          }
           return;
         }
         if(actionName.trim().toLowerCase()==='mining'){
