@@ -91,6 +91,13 @@
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           return;
         }
+        if(actionName.trim().toLowerCase()==='deposit'){
+          e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+          var openDeposit=doc.defaultView.openHwcDepositPage;
+          if(typeof openDeposit==='function')Promise.resolve(openDeposit()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
+          else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit is still loading. Please try again in a moment.');
+          return;
+        }
         if(actionName.trim().toLowerCase()==='mining'){
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           var openMining=doc.defaultView.openHwcMiningPage;
