@@ -52,7 +52,7 @@ css.textContent=[
 document.head.appendChild(css);
 function head(icon,title,sub){return'<div class="hp-head"><div class="hp-head-icon">'+icon+'</div><h2>'+title+'</h2><p>'+sub+'</p></div>';}
 function detail(k,v,c){return'<div class="hp-detail"><span class="hp-muted">'+k+'</span><b class="hp-state '+(c||'')+'">'+v+'</b></div>';}
-function row(icon,title,sub,value,to){return'<button class="hp-row" type="button" data-hp-page="'+to+'"><span class="hp-icon">'+icon+'</span><span class="hp-copy"><span class="hp-title">'+title+'</span><span class="hp-sub">'+sub+'</span></span><span class="hp-value">'+value+'</span><span class="hp-arrow">›</span></button>';}
+function row(icon,title,sub,value,to){return'<button class="hp-row" type="button" data-hp-page="'+to+'"><span class="hp-icon">'+icon+'</span><span class="hp-copy"><span class="hp-title">'+title+'</span><span class="hp-sub">'+sub+'</span></span><span class="hp-value">'+esc(value)+'</span><span class="hp-arrow">›</span></button>';}
 function back(){return'<button class="hp-btn hp-back" type="button" data-hp-page="home">← Back to Profile</button>';}
 function shell(s){return'<div class="hp-wrap">'+s+'<div class="hp-footer">HEWAD COIN © ALL RIGHTS RESERVED</div></div>';}
 function name(){var m=me()&&me().user_metadata||{};return[profile.first_name,profile.last_name].filter(Boolean).join(' ')||m.full_name||m.name||(me()&&me().email)||'HEWAD MEMBER';}
