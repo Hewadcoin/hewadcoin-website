@@ -91,7 +91,7 @@
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           return;
         }
-        if(actionName.trim().toLowerCase()==='deposit'){
+        if(/^(?:usdt\\s+)?deposit(?:\\s+usdt)?$/i.test(actionName.trim())){
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           var openDeposit=doc.defaultView.openHwcDepositPage;
           if(typeof openDeposit==='function')Promise.resolve(openDeposit()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
