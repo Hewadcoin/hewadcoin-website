@@ -74,6 +74,58 @@
           return;
         }
       },true);
+      /* Highest-priority Deposit route: window capture runs before document-level
+         handlers in the homepage that may stop propagation. Also recognize the
+         visible tile by walking its ancestors, not only a short selector list. */
+      doc.defaultView.addEventListener('click',function(e){
+        var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+        var dashboard=doc.getElementById('dashboard');
+        if(!node||!dashboard||!dashboard.contains(node))return;
+        var tile=null;
+        while(node&&node!==dashboard){
+          if(node.closest&&node.closest('#adminPanel,#hwcAdminGift'))return;
+          var action=String(node.getAttribute&&node.getAttribute('data-action')||'').trim().toLowerCase();
+          var label=String(node.innerText||node.textContent||'').replace(/\\s+/g,' ').trim();
+          if(action==='deposit'||/^(?:usdt\\s+)?deposit(?:\\s+usdt)?(?:\\s+now)?$/i.test(label)||(label.length>0&&label.length<=90&&/\\bdeposit\\b/i.test(label))){
+            tile=node;break;
+          }
+          node=node.parentElement;
+        }
+        if(!tile)return;
+        e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+        if(requireApprovedKyc('Deposit'))return;
+        var win=doc.defaultView;
+        function openDeposit(){
+          var fn=win.openHwcDepositPage;
+          if(typeof fn==='function'){
+            Promise.resolve().then(fn).catch(function(err){
+              console.error('Deposit failed to open:',err);
+              if(typeof win.showNotice==='function')win.showNotice('Deposit could not open. Please refresh and try again.');
+              else win.alert('Deposit could not open. Please refresh and try again.');
+            });
+            return;
+          }
+          var previous=doc.getElementById('hewad-bsc-deposit-retry');
+          if(previous&&previous.parentNode)previous.parentNode.removeChild(previous);
+          var script=doc.createElement('script');
+          script.id='hewad-bsc-deposit-retry';
+          script.src='hewad-bsc-deposit.js?v=20261129-window-capture-4';
+          script.onload=function(){
+            var retry=win.openHwcDepositPage;
+            if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
+              console.error('Deposit failed to open:',err);
+              if(typeof win.showNotice==='function')win.showNotice('Deposit could not open. Please refresh and try again.');
+            });
+            else if(typeof win.showNotice==='function')win.showNotice('Deposit module could not initialize. Please refresh.');
+          };
+          script.onerror=function(){
+            if(typeof win.showNotice==='function')win.showNotice('Deposit module failed to load. Check your connection and try again.');
+            else win.alert('Deposit module failed to load. Check your connection and try again.');
+          };
+          doc.body.appendChild(script);
+        }
+        openDeposit();
+      },true);
       /* Deposit and Mining use the same central KYC gate as Gift and Withdraw. */
       doc.addEventListener('click',function(e){
         var simpleFeatureTile=e.target&&e.target.closest?e.target.closest('[data-action="Deposit" i],[data-action="Mining" i]'):null;
