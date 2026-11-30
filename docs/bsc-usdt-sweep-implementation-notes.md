@@ -43,3 +43,25 @@ Important safety behavior:
 - The ledger tracks nonce, gas limit, gas price, transaction hash, receipt block, retries, and manual-review state.
 - No private key, raw signed transaction, or seed material is stored in the database.
 - The queue is bookkeeping only; it does not fund BNB, sign transactions, or broadcast transfers.
+
+
+## Guarded worker implementation (not deployed)
+
+The feature branch now includes `supabase/functions/hewad-bsc-sweep-worker/index.ts`. It is fail-closed:
+- Requires a dedicated request secret and `BSC_SWEEP_ENABLED=true`; otherwise it returns DISABLED without claiming a job.
+- Verifies the claimed queue row against its original credited event (chain 56, correct BEP20 USDT contract, 15+ confirmations, matching user/address/amount).
+- Requires the signer XPRV's public extended key to match the configured XPUB, derives the exact saved child index, and checks the resulting address twice.
+- Sends only to the fixed treasury address in code. It checks token decimals, on-chain USDT balance, current BNB gas price cap, estimated gas cap, and a required post-gas BNB reserve.
+- Records transaction hash, nonce, gas limit, and gas price before waiting for 15 confirmations. Any ambiguous broadcast remains submitted/manual reconciliation; it is never automatically re-sent.
+- If the deposit address lacks enough BNB, the job goes to manual review. This worker does not fund gas wallets.
+
+**Important remaining operational dependency:** the treasury address has no signer configured in this system, and no treasury private key has been provided (nor should it be sent in chat). Therefore gas top-ups to deposit addresses must initially be performed manually from the treasury under an approved capped procedure. The sweep worker only spends BNB already present at each deposit address. Automated gas top-up is a separate transaction path and is not enabled.
+
+Required Edge Function secrets (must be set securely in Supabase, never in GitHub or browser code):
+- `BSC_SWEEP_WORKER_SECRET` — random request gate for the worker.
+- `BSC_DEPOSIT_XPRV` — only after confirming it exactly matches the existing XPUB and securely backing it up.
+- `BSC_SWEEP_ENABLED` — leave `false` until signer, gas policy, queue migration, and test transfer are validated.
+- `BSC_SWEEP_MAX_GAS_PRICE_GWEI`, `BSC_SWEEP_MAX_GAS_LIMIT`, `BSC_SWEEP_MIN_BNB_RESERVE` — explicit transaction caps.
+- Existing `BSC_RPC_URL`, `BSC_DEPOSIT_XPUB` are reused without replacement.
+
+The queue migration, preflight, and worker remain on this feature branch only. None are deployed or applied to production.
