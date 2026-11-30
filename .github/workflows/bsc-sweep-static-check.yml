@@ -1,0 +1,31 @@
+name: BSC sweep static checks
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/hewad-bsc-sweep-*/**"
+      - "supabase/migrations/*bsc_usdt_sweep_queue.sql"
+      - ".github/workflows/bsc-sweep-static-check.yml"
+  push:
+    branches:
+      - feature/bsc-sweep-signer-preflight
+    paths:
+      - "supabase/functions/hewad-bsc-sweep-*/**"
+      - "supabase/migrations/*bsc_usdt_sweep_queue.sql"
+      - ".github/workflows/bsc-sweep-static-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check read-only preflight
+        run: deno check supabase/functions/hewad-bsc-sweep-preflight/index.ts
+      - name: Type-check guarded sweep worker
+        run: deno check supabase/functions/hewad-bsc-sweep-worker/index.ts
