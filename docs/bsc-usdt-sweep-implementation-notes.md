@@ -4,14 +4,14 @@
 - `hewad-bsc-deposit-address` derives one child address per user from `BSC_DEPOSIT_XPUB`.
 - The derivation path implemented by the current code is exactly `root.deriveChild(index)` (one non-hardened child level). Do not silently switch to a BIP44 path.
 - `hewad-bsc-deposit-watcher` scans BSC USDT Transfer logs, waits for 15 confirmations, and credits the user's USD wallet through `hwc_credit_bsc_usdt_deposit`.
-- There is currently no sweep worker. One saved deposit address exists in production and no BSC deposit events/requests were present at the time of this audit.
+- There is currently no sweep worker. A live read-only database audit on 2026-11-30 found one saved/assigned deposit address, zero BSC deposit events, zero BSC deposit requests, zero credited event amount, scanner cursor `136492142`, and the one-minute watcher cron active. This is not proof that no tokens exist on-chain; the address balance still requires the read-only RPC preflight.
 
 ## Key custody requirements
 - Keep the existing `BSC_DEPOSIT_XPUB` unchanged until every existing saved address has been matched against the proposed signer.
 - `BSC_DEPOSIT_XPRV` must be the extended private key corresponding to the exact extended public key already stored in `BSC_DEPOSIT_XPUB`, at the same derivation depth and with the same serialization/version. A random new wallet or the user's MetaMask receive address is not a substitute.
 - Never put mnemonic, seed, XPRV, or raw private keys in source control, SQL, browser code, logs, or chat.
 - Store signer material only in a restricted server-side secret store or managed signing service. Restrict access to the sweep worker.
-- The read-only `hewad-bsc-sweep-preflight` function checks XPUB/XPRV correspondence, re-derives every saved address at its stored index, confirms BSC chain ID 56 and token decimals, and reads USDT/BNB balances. It has no transaction-signing or transfer code.
+- The read-only `hewad-bsc-sweep-preflight` function checks that the configured signer actually contains private key material and that its public extended key exactly matches the configured XPUB; it re-derives every saved address at its stored index, confirms BSC chain ID 56 and token decimals, and reads USDT/BNB balances. It has no transaction-signing or transfer code. Its Keccak import intentionally matches the existing deposit-address function's `@noble/hashes/sha3` import.
 
 ## Required sweep worker behavior before activation
 1. Authenticate scheduled invocation with a dedicated secret; never accept a user JWT as authority to sweep.
