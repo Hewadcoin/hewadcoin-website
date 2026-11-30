@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 const TOKEN = "0x55d398326f99059ff775485246999027b3197955";
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const REQUIRED_CONFIRMATIONS = 15;
-const MAX_BLOCK_RANGE = 100;
+const MAX_BLOCK_RANGE = 5000;
 const ADDRESS_BATCH = 25;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
