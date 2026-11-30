@@ -188,6 +188,49 @@ body.theme-light .admin-search-box label{color:#555b66}
 body.theme-light .admin-search-box select,body.theme-light .admin-search-box input{background:#fff;color:#20232a;border-color:#d8dbe1}
 body.theme-light .admin-pagination button{background:#fff;color:#555b66;border-color:#d8dbe1}
 </style>
+<style id="hewad-profile-approved-design">
+.profile-page .hewad-profile-wrap{width:min(100%,760px);margin:0 auto;padding:4px 0 26px}
+.profile-page .hewad-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 2px 18px}
+.profile-page .hewad-profile-heading h2{margin:3px 0 2px!important;font-size:22px!important;letter-spacing:1px}
+.profile-page .hewad-profile-heading p{margin:0;color:#aeb2bc;font-size:12px}
+.profile-page .hewad-profile-kicker,.profile-page .hewad-profile-eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:#d9aa27}
+.profile-page .hewad-profile-mark{width:48px;height:48px;flex:none;border-radius:14px;background:linear-gradient(145deg,#f2d477,#b88616);display:grid;place-items:center;color:#17130b;font-size:30px;font-weight:950;box-shadow:0 7px 20px #d9aa2730}
+.profile-page .hewad-profile-hero{padding:17px 15px 14px!important;border-radius:18px!important;border-color:#5a4825!important;background:linear-gradient(145deg,#1c1b18,#111318 72%)!important}
+.profile-page .profile-user{padding:8px 4px 17px}
+.profile-page .profile-avatar-wrap{width:94px;height:94px;border:3px solid #d9aa27;box-shadow:0 0 0 5px #d9aa2718,0 8px 22px #0006}
+.profile-page .profile-user h3{font-size:20px;margin:9px 0 2px;color:#f7f4ec}
+.profile-page .profile-user p{font-size:12px;color:#aeb2bc}
+.profile-page .profile-photo-actions{gap:8px;flex-wrap:wrap;justify-content:center}
+.profile-page .profile-action-btn{padding:8px 12px;border-radius:9px;font-weight:750}
+.profile-page .hewad-photo-primary{background:#d9aa27;color:#17130b;border-color:#d9aa27}
+.profile-page .hewad-balance-heading{padding:0 2px 9px;color:#d9aa27;font-size:10px;font-weight:850;letter-spacing:1.7px}
+.profile-page .hewad-profile-balances{margin:0!important;gap:8px}
+.profile-page .hewad-profile-balances>div{background:#25231e!important;border:1px solid #504225;border-radius:12px;padding:12px 5px!important}
+.profile-page .hewad-profile-balances small{color:#b9ad91}
+.profile-page .hewad-profile-balances strong{font-size:17px;color:#f0c85b}
+.profile-page .hewad-profile-section-label{margin:22px 3px 9px;color:#c6a34d;font-size:11px;font-weight:850;letter-spacing:1.6px}
+.profile-page .hewad-profile-list{padding:3px 12px!important;border-radius:15px!important}
+.profile-page .hewad-profile-row{min-height:66px;padding:10px 2px!important;gap:10px!important;border-bottom:1px solid #30333b!important}
+.profile-page .hewad-profile-row:last-child{border-bottom:0!important}
+.profile-page .hewad-profile-icon{width:39px;height:39px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:19px}
+.profile-page .hewad-icon-green{background:#e8f7ed;color:#159447}.profile-page .hewad-icon-purple{background:#f0eaff;color:#8055c9}.profile-page .hewad-icon-blue{background:#e5f4fc;color:#229ed9}.profile-page .hewad-icon-gold{background:#fff5d9;color:#b88712}.profile-page .hewad-icon-amber{background:#fff0df;color:#c17b18}.profile-page .hewad-icon-orange{background:#fff0e8;color:#e16a35}.profile-page .hewad-icon-red{background:#fdecec;color:#dc2626}
+.profile-page .hewad-profile-copy{display:grid;gap:3px;flex:1;min-width:0}
+.profile-page .hewad-profile-copy strong{font-size:12px;font-weight:850;color:#f1f2f4}
+.profile-page .hewad-profile-copy small{font-size:10px;font-weight:450;color:#9da2ad}
+.profile-page .hewad-profile-row>b{max-width:34%;overflow-wrap:anywhere;text-align:right;font-size:10px!important;color:#d9aa27!important}
+.profile-page .hewad-profile-arrow{font-size:20px!important;color:#8c929e!important;flex:none}
+.profile-page .hewad-profile-danger .hewad-profile-copy strong{color:#e36a6a}
+.profile-page .hewad-profile-footer{text-align:center;margin:22px 0 0;font-size:9px;letter-spacing:1.5px;color:#777d87}
+body.theme-light .profile-page .hewad-profile-heading p{color:#667085}
+body.theme-light .profile-page .hewad-profile-hero{background:linear-gradient(145deg,#fffdf7,#f5f1e7)!important;border-color:#e4d4a9!important}
+body.theme-light .profile-page .profile-user h3{color:#20232a}
+body.theme-light .profile-page .hewad-profile-balances>div{background:#fff9e9!important;border-color:#ead9ad!important}
+body.theme-light .profile-page .hewad-profile-balances small{color:#786b4e}
+body.theme-light .profile-page .hewad-profile-copy strong{color:#20232a}
+body.theme-light .profile-page .hewad-profile-copy small{color:#687386}
+body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!important}
+@media(max-width:480px){.profile-page .hewad-profile-wrap{padding-left:0;padding-right:0}.profile-page .hewad-profile-heading h2{font-size:20px!important}.profile-page .hewad-profile-row>b{max-width:30%}}
+</style>
 </head>
 <body>
 <main id="home" class="screen active" aria-label="Hewad Coin home page">
@@ -326,34 +369,45 @@ body.theme-light .admin-pagination button{background:#fff;color:#555b66;border-c
    <h2>SUPPORT</h2><div class="dash-subpage-card"><p>Support options will be added here in the next development step.</p></div>
   </section>
   <section id="profilePage" class="dash-subpage profile-page">
-   <h2>PROFILE</h2>
-   <section class="profile-panel">
-    <div class="profile-user">
-     <div class="profile-avatar-wrap"><img id="profileAvatar" alt="Profile photo" hidden><span id="profileAvatarFallback">👤</span></div>
-     <h3 id="profileDisplayName">User Name</h3><p id="profileEmail">user@email.com</p>
-     <div class="profile-photo-actions"><label class="profile-action-btn" for="profilePhotoInput">＋ Change Photo</label><input id="profilePhotoInput" type="file" accept="image/*" hidden><button type="button" class="profile-action-btn" id="removeProfilePhoto">Remove</button></div>
+   <div class="hewad-profile-wrap">
+    <div class="hewad-profile-heading">
+     <div><span class="hewad-profile-kicker">HEWAD COIN</span><h2>MY PROFILE</h2><p>Manage your personal information and account</p></div>
+     <span class="hewad-profile-mark" aria-hidden="true">H</span>
     </div>
-    <div class="profile-balances">
-     <div><small>AFN</small><strong id="profileAfn">0</strong></div><div><small>USD</small><strong id="profileUsd">$0.00</strong></div><div><small>HWC</small><strong id="profileHwc">0</strong></div>
-    </div>
-    <button class="profile-row" type="button" id="invitedByRow"><span>Invited By</span><b id="invitedByName">Not Available</b><span>›</span></button>
-    <button class="profile-row" type="button" id="kycProfileRow"><span>KYC Verification</span><b id="profileKycStatus">Not Verified</b><span>›</span></button>
-    <button class="profile-row" type="button" id="themeToggle"><span>Theme</span><b id="themeLabel">Light Mode</b><span>›</span></button>
-    <button class="profile-row" type="button" id="telegramLink"><span>Link Telegram</span><b id="telegramStatus">Not Linked</b><span>›</span></button>
-   </section>
-   <h3 class="profile-group-title">ACCOUNT SETTINGS</h3>
-   <section class="profile-panel profile-list">
-    <button class="profile-row" type="button" data-profile-action="Change Password">Change Password <span>›</span></button>
-    <button class="profile-row" type="button" data-profile-action="Change Email">Change Email <span>›</span></button>
-    <button class="profile-row" type="button" data-profile-action="Change Phone Number">Change Phone Number <span>›</span></button>
-   </section>
-   <h3 class="profile-group-title">ABOUT &amp; ACCOUNT</h3>
-   <section class="profile-panel profile-list">
-    <button class="profile-row" type="button" data-profile-action="About Us">About Us <span>›</span></button>
-    <button class="profile-row" type="button" data-profile-action="Privacy Policy">Privacy Policy <span>›</span></button>
-    <button class="profile-row" type="button" data-profile-action="Logout">Logout <span>›</span></button>
-    <button class="profile-row danger" type="button" data-profile-action="Delete Account">Delete Account <span>›</span></button>
-   </section>
+    <section class="profile-panel hewad-profile-hero">
+     <div class="profile-user">
+      <div class="profile-avatar-wrap"><img id="profileAvatar" alt="Profile photo" hidden><span id="profileAvatarFallback">👤</span></div>
+      <span class="hewad-profile-eyebrow">MEMBER PROFILE</span>
+      <h3 id="profileDisplayName">User Name</h3><p id="profileEmail">user@email.com</p>
+      <div class="profile-photo-actions"><label class="profile-action-btn hewad-photo-primary" for="profilePhotoInput">＋ Change Photo</label><input id="profilePhotoInput" type="file" accept="image/*" hidden><button type="button" class="profile-action-btn" id="removeProfilePhoto">Remove Photo</button></div>
+     </div>
+     <div class="hewad-balance-heading">MY BALANCES</div>
+     <div class="profile-balances hewad-profile-balances">
+      <div><small>AFN</small><strong id="profileAfn">0</strong></div><div><small>USD</small><strong id="profileUsd">$0.00</strong></div><div><small>HDC</small><strong id="profileHwc">0</strong></div>
+     </div>
+    </section>
+    <div class="hewad-profile-section-label">PERSONAL INFORMATION</div>
+    <section class="profile-panel hewad-profile-list">
+     <button class="profile-row hewad-profile-row" type="button" id="kycProfileRow"><span class="hewad-profile-icon hewad-icon-green">🛡️</span><span class="hewad-profile-copy"><strong>KYC Verification</strong><small>Identity verification status</small></span><b id="profileKycStatus">Not Verified</b><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" id="invitedByRow"><span class="hewad-profile-icon hewad-icon-purple">👥</span><span class="hewad-profile-copy"><strong>Invited By</strong><small>Your referral information</small></span><b id="invitedByName">Not Available</b><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" id="telegramLink"><span class="hewad-profile-icon hewad-icon-blue">➤</span><span class="hewad-profile-copy"><strong>Link Telegram</strong><small>Connect your Telegram account</small></span><b id="telegramStatus">Not Linked</b><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" id="themeToggle"><span class="hewad-profile-icon hewad-icon-gold">☀️</span><span class="hewad-profile-copy"><strong>Theme</strong><small>Customize your appearance</small></span><b id="themeLabel">Light Mode</b><span class="hewad-profile-arrow">›</span></button>
+    </section>
+    <div class="hewad-profile-section-label">ACCOUNT SETTINGS</div>
+    <section class="profile-panel hewad-profile-list">
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Password"><span class="hewad-profile-icon hewad-icon-amber">🔒</span><span class="hewad-profile-copy"><strong>Change Password</strong><small>Update your account security</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Email"><span class="hewad-profile-icon hewad-icon-blue">✉️</span><span class="hewad-profile-copy"><strong>Change Email</strong><small>Update your email address</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Phone Number"><span class="hewad-profile-icon hewad-icon-green">☎️</span><span class="hewad-profile-copy"><strong>Change Phone Number</strong><small>Update your contact number</small></span><span class="hewad-profile-arrow">›</span></button>
+    </section>
+    <div class="hewad-profile-section-label">ABOUT &amp; ACCOUNT</div>
+    <section class="profile-panel hewad-profile-list">
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="About Us"><span class="hewad-profile-icon hewad-icon-gold">🏛️</span><span class="hewad-profile-copy"><strong>About Us</strong><small>Learn more about HEWAD COIN</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Privacy Policy"><span class="hewad-profile-icon hewad-icon-blue">🛡️</span><span class="hewad-profile-copy"><strong>Privacy Policy</strong><small>How your information is handled</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Logout"><span class="hewad-profile-icon hewad-icon-orange">↪</span><span class="hewad-profile-copy"><strong>Logout</strong><small>Sign out of your account</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row hewad-profile-danger" type="button" data-profile-action="Delete Account"><span class="hewad-profile-icon hewad-icon-red">🗑️</span><span class="hewad-profile-copy"><strong>Delete Account</strong><small>Request permanent account deletion</small></span><span class="hewad-profile-arrow">›</span></button>
+    </section>
+    <p class="hewad-profile-footer">HEWAD COIN · DIGITAL FINANCE</p>
+   </div>
   </section>
   <section id="adminPanel" class="dash-subpage admin-panel">
    <div id="adminHome" class="admin-view">
