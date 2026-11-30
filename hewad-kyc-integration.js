@@ -171,7 +171,8 @@ if(typeof originalLoad==='function'){
   if(p.error)console.warn('KYC profile:',p.error.message);
   const profile=p.data||{},wallet=w.data||{},rawStatus=String(profile.kyc_status||'not_verified').trim().toLowerCase().replace(/[ -]+/g,'_'),status=['approved','verified','active','kyc_verified'].includes(rawStatus)?'approved':rawStatus;
   window.HEWAD_KYC_STATUS=status;
-  window.dispatchEvent(new CustomEvent('hewad-kyc-status-updated',{detail:{status:status}}));
+  window.HEWAD_ACCOUNT_STATUS=String(profile.account_status||'pending').trim().toLowerCase();
+  window.dispatchEvent(new CustomEvent('hewad-kyc-status-updated',{detail:{status:status,accountStatus:window.HEWAD_ACCOUNT_STATUS}}));
   window.HEWAD_USER_ROLE=(r.data||[]).some(x=>x.role==='admin')?'admin':'member';
   if(window.HEWAD_USER_ROLE==='admin')window.dispatchEvent(new CustomEvent('hewad-admin-authorized',{detail:{userId:user.id}}));
   const put=(id,v)=>{const el=$(id);if(el)el.textContent=v==null?'':String(v);};

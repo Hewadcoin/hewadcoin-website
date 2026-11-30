@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261129-deposit-page-visible-2';
+  var release='20261130-kyc-activation-deposit-auto-provision-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -53,14 +53,22 @@
         catch(error){console.warn('Could not retain the requested KYC destination:',error);}
       }
       function requireApprovedKyc(action){
-        var status=String(doc.defaultView.HEWAD_KYC_STATUS||'not_verified').trim().toLowerCase().replace(/[ -]+/g,'_');
-        /* Admin-only preview access keeps the test dashboard navigable; member accounts still require verified KYC and backend financial RPCs retain their own checks. */
-        if(doc.defaultView.HEWAD_USER_ROLE==='admin'||['approved','verified','active','kyc_verified','accepted','completed','complete'].includes(status))return false;
-        rememberKycAction(action);
-        var openKyc=doc.defaultView.openHwcKyc;
-        if(typeof openKyc==='function')Promise.resolve(openKyc()).catch(function(err){console.error('KYC gate failed:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('KYC verification could not be opened. Please try again.');});
-        else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Please complete KYC verification to use this feature.');
-        return true;
+        var win=doc.defaultView;
+        var status=String(win.HEWAD_KYC_STATUS||'not_verified').trim().toLowerCase().replace(/[ -]+/g,'_');
+        var accountStatus=String(win.HEWAD_ACCOUNT_STATUS||'pending').trim().toLowerCase();
+        if(win.HEWAD_USER_ROLE==='admin')return false;
+        if(!['approved','verified','active','kyc_verified','accepted','completed','complete'].includes(status)){
+          rememberKycAction(action);
+          var openKyc=win.openHwcKyc;
+          if(typeof openKyc==='function')Promise.resolve(openKyc()).catch(function(err){console.error('KYC gate failed:',err);if(typeof win.showNotice==='function')win.showNotice('KYC verification could not be opened. Please try again.');});
+          else if(typeof win.showNotice==='function')win.showNotice('Please complete KYC verification to use this feature.');
+          return true;
+        }
+        if(accountStatus!=='active'){
+          if(typeof win.showNotice==='function')win.showNotice('Your KYC is approved, but your account is not active yet. Please contact support.');
+          return true;
+        }
+        return false;
       }
       /* Route Withdraw before optional feature handlers so the secure form cannot be swallowed. */
       doc.addEventListener('click',function(e){
@@ -93,10 +101,8 @@
         }
         if(!tile)return;
         e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-        /* Let the secure Deposit page open even before KYC is approved.
-           The Supabase reservation RPC remains the authoritative KYC gate and
-           will show its error inside the page instead of swallowing the click. */
         var win=doc.defaultView;
+        if(requireApprovedKyc('Deposit'))return;
         function openDeposit(){
           var fn=win.openHwcDepositPage;
           if(typeof fn==='function'){
