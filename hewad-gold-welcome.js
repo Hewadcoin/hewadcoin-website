@@ -2,39 +2,52 @@
    Visual-only enhancement: preserves existing auth forms, IDs, handlers and Supabase flows. */
 (function () {
   'use strict';
-  if (window.__HEWAD_GOLD_WELCOME_V2) return;
-  window.__HEWAD_GOLD_WELCOME_V1 = true;
+  if (window.__HEWAD_GOLD_WELCOME_V4) return;
+  window.__HEWAD_GOLD_WELCOME_V4 = true;
 
   const style = document.createElement('style');
-  style.id = 'hewad-gold-welcome-v2';
+  style.id = 'hewad-gold-welcome-v4';
   style.textContent = `
-    html,body{background:#100b02!important}
-    #home{background:linear-gradient(145deg,#171006 0%,#49300a 24%,#76500f 48%,#382507 72%,#100b04 100%)!important;padding:0!important}
-    #home .home-stage{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(12px,2.2vh,20px);min-height:100%;padding:clamp(62px,9vh,90px) 22px clamp(24px,6vh,54px)!important;background:radial-gradient(ellipse at 50% 28%,#6f5018 0%,#49330f 35%,#261b0b 68%,#100b04 100%)!important;box-shadow:inset 0 0 70px #0009!important}
-    #home .home-stage:before{content:"";position:absolute;inset:10px;border:1px solid #ffe89a99;border-radius:28px;pointer-events:none}
-    .hewad-welcome-brand{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;color:#2a1900;max-width:560px}
-    .hewad-welcome-emblem{width:clamp(150px,34vw,224px);height:clamp(150px,34vw,224px);display:grid;place-items:center;border-radius:50%;border:5px ridge #ffe99a;background:radial-gradient(circle at 35% 25%,#fff5bb 0%,#f8d65b 18%,#b77a08 54%,#3a2300 76%,#e4ae29 100%);box-shadow:0 12px 30px #24130099,inset 0 0 0 5px #6b460a,inset 0 0 22px #fff1a0;text-shadow:0 3px 2px #fff6c5,0 7px 8px #4a2a00;color:#fff0a1;font:900 clamp(96px,22vw,156px)/1 Georgia,serif}
-    .hewad-welcome-name{margin:13px 0 0;font:900 clamp(29px,7vw,48px)/1.05 Georgia,serif;letter-spacing:2px;color:#fff0ad;text-shadow:0 3px 0 #805000,0 7px 16px #241400}
-    .hewad-welcome-tagline{margin:10px 0 0;color:#fff8dd;font-size:clamp(13px,3.5vw,17px);font-weight:700;letter-spacing:.7px;text-shadow:0 2px 5px #321d00}
-    #home .language-wrap{top:22px;right:24px}
-    #home .language-select{background:#271900eF!important;color:#fff0ad!important;border:1px solid #ffe28a!important}
-    #home .home-hit{position:relative!important;top:auto!important;left:auto!important;width:min(100%,420px)!important;height:clamp(52px,7.4vh,64px)!important;min-height:52px;display:flex!important;align-items:center;justify-content:center;border-radius:15px!important;text-decoration:none!important;font-size:clamp(16px,4vw,19px)!important;font-weight:900!important;letter-spacing:.5px;box-shadow:0 7px 16px #24150077,inset 0 1px 0 #ffffff88;transition:transform .15s,filter .15s}
-    #home .home-hit:active{transform:translateY(2px);filter:brightness(.94)}
-    #home .create-hit{margin-top:0;background:linear-gradient(180deg,#fff07b,#ffc400 55%,#dc8b00)!important;color:#211300!important;border:1px solid #fff0a0!important}
-    #home .login-hit{background:linear-gradient(180deg,#ff6b6b,#c8172c 55%,#870d20)!important;color:#fff!important;border:1px solid #ffaaaa!important}
-    #home .google-hit{background:linear-gradient(180deg,#fff,#ececec)!important;color:#252525!important;border:1px solid #fff!important}
+    html,body{background:#24190d!important}
+    #home{background:linear-gradient(145deg,#21180e,#72501d 48%,#302012)!important;padding:0!important}
+    #home .home-stage{box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100dvh;min-height:100dvh;overflow:hidden;gap:0;padding:clamp(24px,4vh,42px) 20px clamp(18px,3vh,28px)!important;background:radial-gradient(ellipse at 50% 22%,#86642d 0%,#59401e 42%,#392819 76%,#24190f 100%)!important;box-shadow:inset 0 0 70px #10090088!important}
+    #home .home-stage:before{content:"";position:absolute;inset:9px;border:1px solid #e9c77a88;border-radius:26px;pointer-events:none}
+    .hewad-welcome-brand{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;flex:0 0 auto;margin:0 auto!important}
+    .hewad-welcome-emblem{position:relative;width:clamp(138px,24vh,190px);height:clamp(138px,24vh,190px);display:grid;place-items:center;border-radius:50%;border:5px ridge #ffe7a0;background:radial-gradient(circle at 35% 20%,#fff9d6 0%,#f5d36b 18%,#bd8420 48%,#59380d 78%,#d5a843 100%);box-shadow:0 14px 32px #120b05aa,inset 0 0 0 5px #69460e,inset 0 0 25px #fff5b8;text-shadow:0 2px 0 #fff7d2,0 6px 8px #4a2a00;color:#fff0a1;font:900 clamp(88px,17vh,132px)/1 Georgia,serif}
+    .hewad-welcome-emblem:before{content:"";position:absolute;width:78%;height:34%;border:7px solid #f6d46b;border-left-color:#8e5b13;border-bottom-color:#b57a1d;border-radius:50%;transform:rotate(-28deg);filter:drop-shadow(0 5px 3px #170d04);pointer-events:none}
+    .hewad-welcome-emblem:after{content:"✦";position:absolute;top:9%;right:14%;font:900 25px Georgia,serif;color:#fff1a9;text-shadow:0 2px 5px #6a3e00;pointer-events:none}
+    .hewad-welcome-name{margin:12px 0 0;font:900 clamp(30px,7vw,46px)/1.05 Georgia,serif;letter-spacing:2.2px;color:#ffe5a0;text-shadow:0 2px 0 #805000,0 6px 14px #241400}
+    .hewad-welcome-description{flex:0 1 auto;margin:auto auto!important;max-width:460px;padding:16px 22px;border:1px solid #e2bd6c99;border-radius:16px;background:linear-gradient(145deg,#392a18dd,#62471fdd);color:#fff0ce;font:800 clamp(14px,3.7vw,18px)/1.65 Georgia,serif;letter-spacing:.8px;text-align:center;text-shadow:0 2px 6px #000;box-shadow:0 10px 26px #0005,inset 0 1px 0 #fff2}
+    #home .language-wrap{top:14px;right:18px;z-index:3}
+    #home .language-select{background:#332516!important;color:#fff0ad!important;border:1px solid #e6c778!important}
+    #home .home-hit{position:relative!important;top:auto!important;left:auto!important;flex:0 0 auto!important;width:min(100%,420px)!important;height:clamp(50px,7vh,60px)!important;min-height:50px;display:flex!important;align-items:center;justify-content:center;margin:0 auto 10px!important;border-radius:15px!important;text-decoration:none!important;font-size:clamp(16px,4vw,19px)!important;font-weight:900!important;letter-spacing:.5px;box-shadow:0 7px 16px #24150077,inset 0 1px 0 #ffffff88}
+    #home .create-hit{margin-top:auto!important;background:linear-gradient(180deg,#fff07b,#ffc400 55%,#dc8b00)!important;color:#211300!important;border:1px solid #fff0a0!important}
+    #home .login-hit{background:linear-gradient(180deg,#ff7777,#c8172c 55%,#870d20)!important;color:#fff!important;border:1px solid #ffaaaa!important}
+    #home .google-hit{background:linear-gradient(180deg,#fff,#ececec)!important;color:#252525!important;border:1px solid #fff!important;margin-bottom:0!important}
     #home .google-hit:before{content:"G";font:900 23px Arial,sans-serif;color:#4285f4;margin-right:12px}
-    .auth-screen{box-sizing:border-box;min-height:100vh!important;min-height:100dvh!important;padding:22px 14px!important;overflow:auto!important;background:radial-gradient(ellipse at 50% 0%,#75551b 0%,#49330e 30%,#261b0a 62%,#100b04 100%)!important;background-image:radial-gradient(ellipse at 50% 0%,#75551b 0%,#49330e 30%,#261b0a 62%,#100b04 100%)!important}
-    .auth-screen:before{content:"";position:fixed;inset:9px;border:1px solid #ffdf7b88;border-radius:24px;pointer-events:none}
-    .auth-panel{width:min(100%,590px)!important;box-sizing:border-box;background:linear-gradient(155deg,#261900f2,#100b03f5 55%,#2c1c05f2)!important;border:1px solid #f5cf5c!important;box-shadow:0 18px 55px #0009,0 0 28px #ffcc3b55!important}
-    .auth-panel .brand{font:900 clamp(29px,7vw,43px)/1.05 Georgia,serif!important;letter-spacing:2px!important;color:#ffd75c!important;text-shadow:0 2px 0 #704400,0 5px 14px #000!important}
-    .auth-panel .brand:before{content:"H";display:grid;place-items:center;width:76px;height:76px;margin:0 auto 13px;border-radius:50%;border:3px ridge #ffe58b;background:radial-gradient(circle at 35% 25%,#fff1a5,#d99b18 46%,#4c2d00 80%);color:#fff0a0;font:900 54px Georgia,serif;text-shadow:0 3px 3px #4b2c00;box-shadow:0 7px 20px #0009,inset 0 0 14px #fff5bd}
+    .auth-screen{box-sizing:border-box;min-height:100vh!important;min-height:100dvh!important;padding:18px 14px!important;overflow:auto!important;background:radial-gradient(ellipse at 50% 0%,#86642d 0%,#59401e 38%,#392819 72%,#24190f 100%)!important}
+    .auth-panel{width:min(100%,590px)!important;box-sizing:border-box;background:linear-gradient(155deg,#332516f5,#21170df5 58%,#3b2a16f5)!important;border:1px solid #e2c16d!important;box-shadow:0 18px 55px #0008,0 0 24px #ffcc3b22!important}
+    .auth-panel .brand{font:900 clamp(26px,6vw,40px)/1.05 Georgia,serif!important;letter-spacing:2px!important;color:#ffdc79!important}
+    .auth-panel .brand:before{content:"H";display:grid;place-items:center;width:66px;height:66px;margin:0 auto 10px;border-radius:50%;border:3px ridge #ffe58b;background:radial-gradient(circle at 35% 25%,#fff1a5,#d99b18 46%,#4c2d00 80%);color:#fff0a0;font:900 48px Georgia,serif;text-shadow:0 3px 3px #4b2c00;box-shadow:0 7px 20px #0009,inset 0 0 14px #fff5bd}
     .auth-panel .heading{color:#fff!important}
     .auth-panel .primary{background:linear-gradient(180deg,#ffe875,#ffc400 55%,#df8d00)!important;color:#211300!important;border:1px solid #fff0a0!important}
     #login .auth-panel .primary{background:linear-gradient(180deg,#ff7278,#d51f36 55%,#8e1022)!important;color:#fff!important;border:1px solid #ffabb1!important}
     .auth-panel .secondary{background:linear-gradient(180deg,#fff,#e9e9e9)!important;color:#202020!important;border:1px solid #fff!important}
-    .auth-panel .back,.auth-panel .text-link{color:#ffe28a!important}\n    #login .auth-panel > .links{display:none!important}\n    .hewad-welcome-brand{margin-top:auto!important;margin-bottom:auto!important}\n    #home .home-hit{flex:0 0 auto!important}\n    @media(max-height:700px){.hewad-welcome-emblem{width:132px;height:132px;font-size:92px}.hewad-welcome-brand{margin-top:auto!important;margin-bottom:auto!important}#home .home-stage{padding-top:56px!important;padding-bottom:20px!important}}
-    @media(max-height:700px){#home .home-stage{gap:12px;padding-top:54px!important;padding-bottom:18px!important}.hewad-welcome-emblem{width:100px;height:100px;font-size:70px}.hewad-welcome-name{font-size:28px}.hewad-welcome-tagline{margin-top:5px}}
+    .auth-panel .back,.auth-panel .text-link{color:#ffe28a!important}
+    #login .auth-panel .links a[href*="signup"],#signup .auth-panel .links a[href*="login"]{display:none!important}
+    #signup.auth-screen{height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;max-height:100vh!important;overflow:hidden!important;padding:6px 12px!important;align-items:center!important}
+    #signup .auth-panel{width:min(100%,590px)!important;max-height:calc(100dvh - 12px)!important;overflow:hidden!important;padding:8px 16px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+    #signup .brand{font-size:clamp(21px,4.5vw,28px)!important;margin:0 0 2px!important}
+    #signup .heading{font-size:clamp(15px,3.5vw,19px)!important;margin:0 0 5px!important}
+    #signup .hewad-auth-description{font-size:11px!important;margin:2px 0 5px!important}
+    #signup .form-grid{gap:5px 8px!important}
+    #signup .field{gap:2px!important}
+    #signup .field label{font-size:11px!important}
+    #signup .field input{height:34px!important;min-height:34px!important;font-size:13px!important;padding:0 9px!important}
+    #signup .primary{height:38px!important;min-height:38px!important;margin-top:6px!important;font-size:15px!important}
+    #signup .back{margin:3px auto 0!important;padding:2px 0!important}
+    @media(max-height:720px){#home .home-stage{padding-top:18px!important;padding-bottom:14px!important}.hewad-welcome-emblem{width:112px;height:112px;font-size:78px}.hewad-welcome-name{font-size:27px}.hewad-welcome-description{padding:10px 14px;font-size:13px}#home .home-hit{height:44px!important;min-height:44px!important;margin-bottom:7px!important}#signup .auth-panel{padding:5px 12px!important}#signup .form-grid{gap:4px 7px!important}#signup .field input{height:31px!important;min-height:31px!important}#signup .primary{height:35px!important;min-height:35px!important;margin-top:5px!important}}
+    @media(max-width:350px){#signup .field label{font-size:10px!important}#signup .field input{font-size:12px!important}}
   `;
   document.head.appendChild(style);
 
@@ -51,8 +64,11 @@
     if (language) stage.appendChild(language);
     const brand = document.createElement('div');
     brand.className = 'hewad-welcome-brand';
-    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1><p class="hewad-welcome-tagline">A trusted digital asset community</p>';
-    stage.appendChild(brand);
+    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN 3D gold emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1>';
+    const description = document.createElement('p');
+    description.className = 'hewad-welcome-description';
+    description.textContent = 'HEWAD GROUP • INVESTMENT & TRADING COMPANY';
+    stage.append(brand, description);
     create.textContent = 'CREATE ACCOUNT';
     login.textContent = 'LOGIN';
     google.textContent = 'Continue with Google';
