@@ -77,6 +77,20 @@ Deno.serve(async (req: Request) => {
     const network = await provider.getNetwork();
     if (network.chainId !== 56n) throw new Error("RPC is not BSC mainnet.");
 
+    const { data: event, error: eventError } = await admin
+      .from("bsc_deposit_events")
+      .select("chain_id,tx_hash,log_index,token_contract,amount,confirmations,status,user_id,to_address")
+      .eq("id", job.deposit_event_id)
+      .maybeSingle();
+    if (eventError || !event || event.status !== "credited" || Number(event.chain_id) !== 56 ||
+        Number(event.confirmations) < 15 ||
+        String(event.token_contract).toLowerCase() !== TOKEN.toLowerCase() ||
+        String(event.to_address).toLowerCase() !== String(job.deposit_address).toLowerCase() ||
+        String(event.user_id) !== String(job.user_id) ||
+        String(event.amount) !== String(job.amount)) {
+      throw new Error("Queued job does not match a confirmed, credited BSC USDT deposit event.");
+    }
+
     const { data: deposit, error: depositError } = await admin
       .from("bsc_deposit_addresses")
       .select("derivation_index,address")
