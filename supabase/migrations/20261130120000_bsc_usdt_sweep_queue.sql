@@ -59,8 +59,8 @@ begin
   from public.bsc_usdt_sweep_jobs
   where status in ('pending','retry') and next_attempt_at <= now()
   order by created_at
-  for update skip locked
-  limit 1;
+  limit 1
+  for update skip locked;
 
   if v_job_id is null then return; end if;
 
