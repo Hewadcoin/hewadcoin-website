@@ -39,6 +39,7 @@
     /* Final requested layout: top brand, centered description, bottom actions */
     #home .home-stage{height:100%!important;min-height:100%!important;overflow:hidden!important;justify-content:flex-start!important;gap:0!important;padding:clamp(34px,5vh,54px) 22px clamp(20px,3.5vh,32px)!important;background:radial-gradient(ellipse at 50% 20%,#74551d 0%,#50390f 38%,#2c210f 72%,#171109 100%)!important}
     .hewad-welcome-brand{flex:0 0 auto!important;margin:0 auto!important;max-width:560px!important}
+    .hewad-welcome-description{flex:0 1 auto!important;margin:auto auto!important;max-width:460px!important;padding:15px 22px!important;border:1px solid #d5ad5d99!important;border-radius:16px!important;background:linear-gradient(145deg,#211809dd,#4b3516dd)!important;color:#f8e7bd!important;font:800 clamp(14px,3.7vw,18px)/1.6 Georgia,serif!important;letter-spacing:.8px!important;text-align:center!important;text-shadow:0 2px 6px #000!important;box-shadow:0 10px 26px #0006,inset 0 1px 0 #fff2!important}
     .hewad-welcome-emblem{width:clamp(118px,22vh,176px)!important;height:clamp(118px,22vh,176px)!important;font-size:clamp(78px,15vh,122px)!important;border-width:6px!important;box-shadow:0 14px 32px #080500bb,inset 0 0 0 5px #73500f,inset 0 0 28px #fff4b8!important}
     .hewad-welcome-name{margin-top:10px!important;font-size:clamp(27px,6vw,43px)!important;letter-spacing:2.5px!important}
     .hewad-welcome-tagline{margin:clamp(10px,2vh,18px) auto 0!important;max-width:440px!important;padding:12px 18px!important;border:1px solid #d5ad5d99!important;border-radius:14px!important;background:linear-gradient(145deg,#211809bb,#4b3516bb)!important;color:#f8e7bd!important;font-size:clamp(13px,3.4vw,16px)!important;line-height:1.55!important;letter-spacing:.55px!important;text-shadow:0 2px 5px #000!important;box-shadow:0 8px 22px #0005,inset 0 1px 0 #fff2!important}
@@ -75,8 +76,11 @@
     if (language) stage.appendChild(language);
     const brand = document.createElement('div');
     brand.className = 'hewad-welcome-brand';
-    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1><p class="hewad-welcome-tagline">HEWAD GROUP • INVESTMENT &amp; TRADING COMPANY</p>';
-    stage.appendChild(brand);
+    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1>';
+    const description = document.createElement('p');
+    description.className = 'hewad-welcome-description';
+    description.textContent = 'HEWAD GROUP • INVESTMENT & TRADING COMPANY';
+    stage.append(brand, description);
     create.textContent = 'CREATE ACCOUNT';
     login.textContent = 'LOGIN';
     google.textContent = 'Continue with Google';
