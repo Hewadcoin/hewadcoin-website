@@ -32,21 +32,36 @@
   async function checkAndResume(){
     if(checking||resumed)return;
     var pending=readPending();
-    if(!pending)return;
     var user=win.__HWC_USER||(typeof hwcCurrentUser!=='undefined'?hwcCurrentUser:win.hwcCurrentUser);
     var client=typeof hwcSupabase!=='undefined'?hwcSupabase:win.hwcSupabase;
     if(!user||!user.id||!client)return;
     checking=true;
     try{
-      var result=await client.from('profiles').select('kyc_status').eq('id',user.id).maybeSingle();
+      var result=await client.from('profiles').select('kyc_status,account_status').eq('id',user.id).maybeSingle();
       if(result.error)throw result.error;
-      var status=String(result.data&&result.data.kyc_status||'').toLowerCase();
+      var status=String(result.data&&result.data.kyc_status||'').trim().toLowerCase();
+      var accountStatus=String(result.data&&result.data.account_status||'').trim().toLowerCase();
+      win.HEWAD_KYC_STATUS=status;
+      win.HEWAD_ACCOUNT_STATUS=accountStatus;
       if(status==='rejected'){
-        if(!rejectionShown&&typeof win.openHwcKyc==='function'){rejectionShown=true;win.openHwcKyc();}
+        if(pending&&!rejectionShown&&typeof win.openHwcKyc==='function'){rejectionShown=true;win.openHwcKyc();}
         return;
       }
-      if(status!=='approved')return;
-      win.HEWAD_KYC_STATUS='approved';
+      if(status!=='approved'||accountStatus!=='active')return;
+
+      // Provision the unique BSC address server-side as soon as approval is visible.
+      // The endpoint is idempotent; failed attempts are retried without exposing any key.
+      if(win.__HWC_BSC_ADDRESS_PROVISIONED_FOR!==user.id &&
+         Date.now()-Number(win.__HWC_BSC_ADDRESS_ATTEMPT_AT||0)>=60000){
+        win.__HWC_BSC_ADDRESS_ATTEMPT_AT=Date.now();
+        var provision=await client.functions.invoke('hewad-bsc-deposit-address',{body:{}});
+        if(provision.error)throw provision.error;
+        var address=String(provision.data&&provision.data.address||'');
+        if(!/^0x[a-fA-F0-9]{40}$/.test(address))throw new Error((provision.data&&provision.data.error)||'Deposit address provisioning did not return a valid address.');
+        win.__HWC_BSC_ADDRESS_PROVISIONED_FOR=user.id;
+        win.HEWAD_BSC_DEPOSIT_ADDRESS_STATUS='ready';
+      }
+      if(!pending)return;
       if(typeof win.loadHwcProfile==='function')await win.loadHwcProfile(user);
       var stillPending=readPending();
       if(!stillPending||stillPending.action!==pending.action)return;
@@ -56,8 +71,10 @@
       clearPending();
       resumed=true;
       win.setTimeout(function(){openRequestedAction(pending.action);},300);
-    }catch(error){console.warn('KYC approval check will retry:',error&&error.message||error);}
-    finally{checking=false;}
+    }catch(error){
+      win.HEWAD_BSC_DEPOSIT_ADDRESS_STATUS='retry';
+      console.warn('KYC activation/address provisioning will retry:',error&&error.message||error);
+    }finally{checking=false;}
   }
   function scheduleCheck(){if(readPending())checkAndResume();}
   win.addEventListener('focus',scheduleCheck);
