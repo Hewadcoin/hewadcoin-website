@@ -30,20 +30,25 @@ Deno.serve(async (req: Request) => {
     if (reserveError) return json({ error: reserveError.message || "Could not reserve a deposit address." }, 403);
     const index = Number(reservation?.derivation_index);
     if (!Number.isSafeInteger(index) || index < 0 || index > 2147483647) throw new Error("Invalid BSC deposit derivation index.");
-    let address = String(reservation?.deposit_address || "").toLowerCase();
-    if (!/^0x[a-f0-9]{40}$/.test(address)) {
-      // Accept either an xpub (preferred) or a server-side xprv. If the
-      // configured key is private, immediately convert it to a public-only
-      // HDKey and wipe the private material before deriving any user address.
-      const configuredKey = HDKey.fromExtendedKey(xpub);
-      const publicExtendedKey = configuredKey.publicExtendedKey;
-      configuredKey.wipePrivateData();
-      const branch = HDKey.fromExtendedKey(publicExtendedKey);
-      const child = branch.deriveChild(index);
-      if (!child.publicKey) throw new Error("Could not derive the public child key.");
-      const uncompressed = secp256k1.ProjectivePoint.fromHex(child.publicKey).toRawBytes(false);
-      const hash = keccak_256(uncompressed.slice(1));
-      address = "0x" + Array.from(hash.slice(-20)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const storedAddress = String(reservation?.deposit_address || "").toLowerCase();
+    // Always derive from the configured branch XPUB. Never silently reuse or overwrite a stored address unless it matches.
+    const configuredKey = HDKey.fromExtendedKey(xpub);
+    const publicExtendedKey = configuredKey.publicExtendedKey;
+    configuredKey.wipePrivateData();
+    const branch = HDKey.fromExtendedKey(publicExtendedKey);
+    const child = branch.deriveChild(index);
+    if (!child.publicKey) throw new Error("Could not derive the public child key.");
+    const uncompressed = secp256k1.ProjectivePoint.fromHex(child.publicKey).toRawBytes(false);
+    const hash = keccak_256(uncompressed.slice(1));
+    const derivedAddress = "0x" + Array.from(hash.slice(-20)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (storedAddress && /^0x[a-f0-9]{40}$/.test(storedAddress) && storedAddress !== derivedAddress) {
+      return json({ error: "Stored deposit address does not match the configured XPUB. Deposits are paused for safety; contact support before using this address." }, 409);
+    }
+    if (storedAddress && !/^0x[a-f0-9]{40}$/.test(storedAddress)) {
+      throw new Error("Stored deposit address is malformed. Deposits are paused for safety.");
+    }
+    const address = derivedAddress;
+    if (!storedAddress) {
       const { error: saveError } = await admin.rpc("hwc_save_bsc_deposit_address", {
         p_user_id: userId, p_derivation_index: index, p_address: address,
       });
