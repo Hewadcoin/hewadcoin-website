@@ -76,7 +76,7 @@
       console.warn('KYC activation/address provisioning will retry:',error&&error.message||error);
     }finally{checking=false;}
   }
-  function scheduleCheck(){if(readPending())checkAndResume();}
+  function scheduleCheck(){checkAndResume();}
   win.addEventListener('focus',scheduleCheck);
   doc.addEventListener('visibilitychange',function(){if(!doc.hidden)scheduleCheck();});
   win.addEventListener('pageshow',scheduleCheck);
