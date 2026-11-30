@@ -37,8 +37,10 @@ create index if not exists bsc_usdt_sweep_jobs_lease_idx
 alter table public.bsc_usdt_sweep_jobs enable row level security;
 revoke all on public.bsc_usdt_sweep_jobs from public, anon, authenticated;
 
--- Lease only one ready job per call. The lease token is a fencing token:
--- a stale worker cannot finalize a job after another worker has reclaimed it.
+-- Lease only pending/retry jobs. An expired lease is deliberately NOT
+-- auto-reclaimed: a worker may have broadcast a transaction just before
+-- crashing. That ambiguous case must be reconciled on-chain/manual-review
+-- before another transaction can be signed, preventing duplicate sweeps.
 create or replace function public.hwc_claim_bsc_usdt_sweep_job(p_lease_seconds integer default 180)
 returns setof public.bsc_usdt_sweep_jobs
 language plpgsql
@@ -55,11 +57,7 @@ begin
 
   select id into v_job_id
   from public.bsc_usdt_sweep_jobs
-  where (
-    status in ('pending','retry') and next_attempt_at <= now()
-  ) or (
-    status='leased' and lease_expires_at < now()
-  )
+  where status in ('pending','retry') and next_attempt_at <= now()
   order by created_at
   for update skip locked
   limit 1;
