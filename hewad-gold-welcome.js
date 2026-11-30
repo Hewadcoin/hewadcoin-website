@@ -2,7 +2,7 @@
    Visual-only enhancement: preserves existing auth forms, IDs, handlers and Supabase flows. */
 (function () {
   'use strict';
-  if (window.__HEWAD_GOLD_WELCOME_V2) return;
+  if (window.__HEWAD_GOLD_WELCOME_V3) return;
   window.__HEWAD_GOLD_WELCOME_V1 = true;
 
   const style = document.createElement('style');
@@ -35,6 +35,30 @@
     .auth-panel .secondary{background:linear-gradient(180deg,#fff,#e9e9e9)!important;color:#202020!important;border:1px solid #fff!important}
     .auth-panel .back,.auth-panel .text-link{color:#ffe28a!important}\n    #login .auth-panel > .links{display:none!important}\n    .hewad-welcome-brand{margin-top:auto!important;margin-bottom:auto!important}\n    #home .home-hit{flex:0 0 auto!important}\n    @media(max-height:700px){.hewad-welcome-emblem{width:132px;height:132px;font-size:92px}.hewad-welcome-brand{margin-top:auto!important;margin-bottom:auto!important}#home .home-stage{padding-top:56px!important;padding-bottom:20px!important}}
     @media(max-height:700px){#home .home-stage{gap:12px;padding-top:54px!important;padding-bottom:18px!important}.hewad-welcome-emblem{width:100px;height:100px;font-size:70px}.hewad-welcome-name{font-size:28px}.hewad-welcome-tagline{margin-top:5px}}
+
+    /* Final requested layout: top brand, centered description, bottom actions */
+    #home .home-stage{height:100%!important;min-height:100%!important;overflow:hidden!important;justify-content:flex-start!important;gap:0!important;padding:clamp(34px,5vh,54px) 22px clamp(20px,3.5vh,32px)!important;background:radial-gradient(ellipse at 50% 20%,#74551d 0%,#50390f 38%,#2c210f 72%,#171109 100%)!important}
+    .hewad-welcome-brand{flex:0 0 auto!important;margin:0 auto!important;max-width:560px!important}
+    .hewad-welcome-emblem{width:clamp(118px,22vh,176px)!important;height:clamp(118px,22vh,176px)!important;font-size:clamp(78px,15vh,122px)!important;border-width:6px!important;box-shadow:0 14px 32px #080500bb,inset 0 0 0 5px #73500f,inset 0 0 28px #fff4b8!important}
+    .hewad-welcome-name{margin-top:10px!important;font-size:clamp(27px,6vw,43px)!important;letter-spacing:2.5px!important}
+    .hewad-welcome-tagline{margin:clamp(10px,2vh,18px) auto 0!important;max-width:440px!important;padding:12px 18px!important;border:1px solid #d5ad5d99!important;border-radius:14px!important;background:linear-gradient(145deg,#211809bb,#4b3516bb)!important;color:#f8e7bd!important;font-size:clamp(13px,3.4vw,16px)!important;line-height:1.55!important;letter-spacing:.55px!important;text-shadow:0 2px 5px #000!important;box-shadow:0 8px 22px #0005,inset 0 1px 0 #fff2!important}
+    #home .home-hit{flex:0 0 auto!important;width:min(100%,420px)!important;height:clamp(50px,7vh,60px)!important;margin:0 auto 12px!important}
+    #home .create-hit{margin-top:auto!important}
+    #home .google-hit{margin-bottom:0!important}
+    #signup.auth-screen{height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important;padding:6px 12px!important;align-items:center!important}
+    #signup .auth-panel{width:min(100%,590px)!important;max-height:calc(100dvh - 12px)!important;overflow:hidden!important;padding:10px 18px 8px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+    #signup .brand{font-size:clamp(22px,4.5vw,29px)!important;margin:0 0 2px!important}
+    #signup .heading{font-size:clamp(16px,3.5vw,20px)!important;margin:0 0 7px!important}
+    #signup .hewad-auth-description{font-size:12px!important;margin:2px 0 7px!important}
+    #signup .form-grid{gap:7px 10px!important}
+    #signup .field{gap:3px!important}
+    #signup .field label{font-size:12px!important}
+    #signup .field input{height:39px!important;min-height:39px!important;font-size:14px!important;padding:0 10px!important}
+    #signup .primary{height:43px!important;min-height:43px!important;margin-top:9px!important;font-size:16px!important}
+    #signup .back{margin:4px auto 0!important;padding:3px 0!important}
+    @media(max-height:720px){#home .home-stage{padding-top:24px!important;padding-bottom:16px!important}.hewad-welcome-emblem{width:104px!important;height:104px!important;font-size:70px!important}.hewad-welcome-name{font-size:26px!important}.hewad-welcome-tagline{margin-top:7px!important;padding:8px 12px!important}#home .home-hit{height:46px!important;margin-bottom:8px!important}#signup .auth-panel{padding:6px 14px 5px!important}#signup .form-grid{gap:5px 8px!important}#signup .field input{height:35px!important;min-height:35px!important}#signup .primary{height:39px!important;min-height:39px!important;margin-top:6px!important}}
+    @media(max-width:350px){#signup .field label{font-size:11px!important}#signup .field input{font-size:13px!important}}
+
   `;
   document.head.appendChild(style);
 
@@ -51,7 +75,7 @@
     if (language) stage.appendChild(language);
     const brand = document.createElement('div');
     brand.className = 'hewad-welcome-brand';
-    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1><p class="hewad-welcome-tagline">A trusted digital asset community</p>';
+    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1><p class="hewad-welcome-tagline">HEWAD GROUP • INVESTMENT &amp; TRADING COMPANY</p>';
     stage.appendChild(brand);
     create.textContent = 'CREATE ACCOUNT';
     login.textContent = 'LOGIN';
