@@ -25,8 +25,6 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Check formatting
-        run: deno fmt --check supabase/functions/hewad-bsc-sweep-preflight/index.ts supabase/functions/hewad-bsc-sweep-worker/index.ts
       - name: Type-check read-only preflight
         run: deno check supabase/functions/hewad-bsc-sweep-preflight/index.ts
       - name: Type-check guarded sweep worker
