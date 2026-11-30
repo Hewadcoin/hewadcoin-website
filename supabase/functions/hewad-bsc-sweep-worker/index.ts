@@ -153,6 +153,28 @@ Deno.serve(async (req: Request) => {
       return json({ ok: false, stage: "receipt", tx_hash: tx.hash,
         message: "Transaction has not reached a successful 15-confirmation receipt. It remains submitted for reconciliation." }, 202);
     }
+
+    // Do not mark a sweep complete merely because a transaction succeeded.
+    // Verify the actual BEP20 Transfer log, exact sender, treasury, and amount.
+    const transferTopic = "0x" + Array.from(keccak_256(new TextEncoder().encode("Transfer(address,address,uint256)")))
+      .map((b) => b.toString(16).padStart(2, "0")).join("");
+    const topicAddress = (address: string) => "0x" + "0".repeat(24) + address.slice(2).toLowerCase();
+    const matchingTransfers = receipt.logs.filter((log) =>
+      log.address.toLowerCase() === TOKEN.toLowerCase() &&
+      log.topics[0]?.toLowerCase() === transferTopic.toLowerCase() &&
+      log.topics[1]?.toLowerCase() === topicAddress(signer.address).toLowerCase() &&
+      log.topics[2]?.toLowerCase() === topicAddress(TREASURY).toLowerCase() &&
+      BigInt(log.data) === amount
+    );
+    const latestBlock = await provider.getBlockNumber();
+    const confirmations = latestBlock - receipt.blockNumber + 1;
+    if (matchingTransfers.length !== 1 || confirmations < 15) {
+      return json({ ok: false, stage: "receipt_verification", tx_hash: tx.hash,
+        receipt_block: receipt.blockNumber, confirmations,
+        matching_transfer_logs: matchingTransfers.length,
+        message: "Receipt did not prove exactly one matching USDT transfer to treasury with 15 confirmations. Job remains submitted for manual reconciliation." }, 202);
+    }
+
     const { data: finished, error: finishError } = await admin.rpc("hwc_finish_bsc_usdt_sweep_job", {
       p_job_id: job.id, p_tx_hash: tx.hash, p_status: "confirmed",
       p_receipt_block: receipt.blockNumber, p_retry_seconds: 300,
