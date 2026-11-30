@@ -30,3 +30,16 @@
 - Never deploy an active sweeper before signer match, address-by-address validation, gas funding controls, and a test on a separately funded test address.
 - Do not broadcast a real transfer without the owner's separate confirmation of the exact amount and destination.
 - Production website deployment/merge remains a separate approval step.
+
+
+## Staged sweep ledger (feature branch only)
+
+A new migration, `20261130120000_bsc_usdt_sweep_queue.sql`, adds a durable `bsc_usdt_sweep_jobs` ledger and service-role-only claim/record/finish RPCs. Crediting a confirmed deposit and creating its sweep job happen in the same database transaction. Existing credited events are backfilled once using a unique event key. The migration is not applied to production.
+
+Important safety behavior:
+- Jobs are idempotent by unique `deposit_event_id`.
+- Workers lease one ready job using `FOR UPDATE SKIP LOCKED`.
+- An expired lease is intentionally not auto-reclaimed. A worker could have broadcast immediately before crashing; that ambiguous case must be reconciled on-chain before another signing attempt.
+- The ledger tracks nonce, gas limit, gas price, transaction hash, receipt block, retries, and manual-review state.
+- No private key, raw signed transaction, or seed material is stored in the database.
+- The queue is bookkeeping only; it does not fund BNB, sign transactions, or broadcast transfers.
