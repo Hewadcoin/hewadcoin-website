@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { HDKey } from "npm:@scure/bip32@1.6.2";
-import { keccak_256 } from "npm:@noble/hashes@1.8.0";
+import { keccak_256 } from "npm:@noble/hashes@1.8.0/sha3";
 import { secp256k1 } from "npm:@noble/curves@1.9.7/secp256k1";
 
 const TOKEN = "0x55d398326f99059ff775485246999027b3197955";
@@ -59,7 +59,8 @@ Deno.serve(async (req: Request) => {
 
     const xpub = HDKey.fromExtendedKey(xpubText);
     const signerRoot = HDKey.fromExtendedKey(xprvText);
-    const signerMatchesXpub = signerRoot.publicExtendedKey === xpub.publicExtendedKey;
+    const signerHasPrivateKey = signerRoot.privateKey !== undefined && signerRoot.privateKey !== null;
+    const signerMatchesXpub = signerHasPrivateKey && signerRoot.publicExtendedKey === xpub.publicExtendedKey;
     xpub.wipePrivateData();
     if (!signerMatchesXpub) {
       signerRoot.wipePrivateData();
