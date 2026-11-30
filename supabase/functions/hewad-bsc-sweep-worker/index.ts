@@ -28,8 +28,10 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Unauthorized." }, 401);
   }
 
-  let admin: ReturnType<typeof createClient> | null = null;
+  let admin: any = null;
   let job: any = null;
+  let root: HDKey | null = null;
+  let child: HDKey | null = null;
   try {
     const enabled = Deno.env.get("BSC_SWEEP_ENABLED") === "true";
     if (!enabled) return json({ ok: true, mode: "DISABLED", message: "Sweep worker is safely disabled; no job claimed and no transaction sent." });
@@ -55,7 +57,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const xpub = HDKey.fromExtendedKey(xpubText);
-    const root = HDKey.fromExtendedKey(xprvText);
+    root = HDKey.fromExtendedKey(xprvText);
     const signerMatches = root.privateKey !== undefined && root.privateKey !== null &&
       root.publicExtendedKey === xpub.publicExtendedKey;
     xpub.wipePrivateData();
@@ -97,12 +99,14 @@ Deno.serve(async (req: Request) => {
       .eq("address", job.deposit_address)
       .maybeSingle();
     if (depositError || !deposit) throw new Error("Could not verify the assigned deposit address.");
-    const child = root.deriveChild(Number(deposit.derivation_index));
+    child = root.deriveChild(Number(deposit.derivation_index));
     root.wipePrivateData();
+    root = null;
     if (!child.privateKey) throw new Error("Derived child has no private key.");
     const derivedAddress = addressFromPublicKey(child.publicKey!).toLowerCase();
     const signer = new Wallet("0x" + Array.from(child.privateKey).map((b) => b.toString(16).padStart(2, "0")).join(""), provider);
     child.wipePrivateData();
+    child = null;
     if (derivedAddress !== String(deposit.address).toLowerCase() ||
         signer.address.toLowerCase() !== String(deposit.address).toLowerCase()) {
       throw new Error("Derived signer does not match the saved deposit address.");
@@ -163,6 +167,8 @@ Deno.serve(async (req: Request) => {
       confirmations_required: 15, gas_used: receipt.gasUsed.toString(),
       gas_price_wei: gasPrice.toString(), bnb_balance_before_wei: nativeBalance.toString() });
   } catch (error) {
+    root?.wipePrivateData();
+    child?.wipePrivateData();
     if (admin && job?.id && job?.lease_token) {
       // Only pre-broadcast failures should be retried. If a tx was submitted,
       // record_submission clears lease_token and the catch path cannot retry it.
