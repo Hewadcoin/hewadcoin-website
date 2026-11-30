@@ -126,8 +126,113 @@ begin
   if p_status not in ('confirmed','retry','manual_review') then
     raise exception 'Invalid terminal sweep state.';
   end if;
-  if p_status='confirmed' and (p_tx_hash is null or p_tx_hash !~ '^0x[a-fA-F0-9]{64}$') then
-    raise exception 'Confirmed sweep requires a transaction hash.';
+  if p_status='confirmed' and (
+    p_tx_hash is null or p_tx_hash !~ '^0x[a-fA-F0-9]{64}
+  if p_retry_seconds < 60 or p_retry_seconds > 86400 then
+    raise exception 'Invalid retry delay.';
+  end if;
+
+  update public.bsc_usdt_sweep_jobs
+  set status=p_status,
+      tx_hash=coalesce(lower(p_tx_hash),tx_hash),
+      receipt_block=coalesce(p_receipt_block,receipt_block),
+      confirmed_at=case when p_status='confirmed' then now() else confirmed_at end,
+      next_attempt_at=case when p_status='retry' then now()+make_interval(secs=>p_retry_seconds) else next_attempt_at end,
+      lease_token=null, lease_expires_at=null,
+      last_error_code=p_error_code,
+      last_error_message=left(p_error_message,500),
+      updated_at=now()
+  where id=p_job_id and (
+    (p_status='confirmed' and status='submitted'
+      and lower(tx_hash)=lower(p_tx_hash)) or
+    (p_status in ('retry','manual_review') and status in ('leased','submitted'))
+  );
+  get diagnostics v_rows=row_count;
+  return v_rows=1;
+end;
+$$;
+
+revoke all on function public.hwc_claim_bsc_usdt_sweep_job(integer) from public, anon, authenticated;
+revoke all on function public.hwc_record_bsc_usdt_sweep_submission(uuid,uuid,text,bigint,numeric,numeric) from public, anon, authenticated;
+revoke all on function public.hwc_finish_bsc_usdt_sweep_job(uuid,text,text,bigint,text,text,integer) from public, anon, authenticated;
+grant execute on function public.hwc_claim_bsc_usdt_sweep_job(integer) to service_role;
+grant execute on function public.hwc_record_bsc_usdt_sweep_submission(uuid,uuid,text,bigint,numeric,numeric) to service_role;
+grant execute on function public.hwc_finish_bsc_usdt_sweep_job(uuid,text,text,bigint,text,text,integer) to service_role;
+
+-- Queue jobs for existing and future credited events. Existing credits are
+-- included once; unique deposit_event_id makes this safe to rerun.
+insert into public.bsc_usdt_sweep_jobs(deposit_event_id,user_id,deposit_address,amount)
+select id,user_id,to_address,amount
+from public.bsc_deposit_events
+where status='credited' and user_id is not null
+on conflict (deposit_event_id) do nothing;
+
+-- Replace credit RPC so queue creation and user wallet credit are atomic.
+create or replace function public.hwc_credit_bsc_usdt_deposit(
+ p_tx_hash text,p_log_index bigint,p_block_number bigint,p_from_address text,p_to_address text,
+ p_amount numeric,p_confirmations integer,p_token_contract text
+)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+ v_user uuid; v_event uuid; v_request uuid; v_amount numeric(28,8);
+begin
+ if lower(coalesce(p_token_contract,''))<>'0x55d398326f99059ff775485246999027b3197955'
+  or p_confirmations<15 or p_amount is null or p_amount<=0
+  or p_tx_hash !~ '^0x[a-fA-F0-9]{64}$'
+  or p_to_address !~ '^0x[a-fA-F0-9]{40}$'
+  or p_from_address !~ '^0x[a-fA-F0-9]{40}$'
+  or p_log_index < 0 or p_block_number < 0 then
+  raise exception 'Invalid or unconfirmed BSC USDT transfer.';
+ end if;
+
+ select user_id into v_user from public.bsc_deposit_addresses where address=lower(p_to_address);
+ if v_user is null then raise exception 'Deposit address is not assigned.'; end if;
+ v_amount:=round(p_amount,8);
+
+ insert into public.bsc_deposit_events(
+  chain_id,tx_hash,log_index,block_number,from_address,to_address,token_contract,
+  amount,confirmations,user_id,status,credited_at
+ ) values(
+  56,lower(p_tx_hash),p_log_index,p_block_number,lower(p_from_address),lower(p_to_address),
+  lower(p_token_contract),v_amount,p_confirmations,v_user,
+  case when v_amount<1 then 'below_minimum' else 'credited' end,
+  case when v_amount<1 then null else now() end
+ ) on conflict(chain_id,tx_hash,log_index) do nothing returning id into v_event;
+
+ if v_event is null then return jsonb_build_object('credited',false,'duplicate',true); end if;
+ if v_amount<1 then return jsonb_build_object('credited',false,'below_minimum',true,'amount',v_amount); end if;
+
+ insert into public.deposit_requests(
+  user_id,asset,amount,payment_method,reference,status,network,deposit_address,
+  chain_id,token_contract,log_index,block_number,confirmations,credited_at,reviewed_at
+ ) values(
+  v_user,'USD',v_amount,'USDT_BEP20',lower(p_tx_hash),'approved','BSC',lower(p_to_address),
+  56,lower(p_token_contract),p_log_index,p_block_number,p_confirmations,now(),now()
+ ) returning id into v_request;
+
+ -- A durable sweep job is recorded in the same transaction as the credit.
+ insert into public.bsc_usdt_sweep_jobs(deposit_event_id,user_id,deposit_address,amount)
+ values(v_event,v_user,lower(p_to_address),v_amount)
+ on conflict(deposit_event_id) do nothing;
+
+ insert into public.wallets(user_id) values(v_user) on conflict(user_id) do nothing;
+ update public.wallets set balance_usd=balance_usd+v_amount,updated_at=now() where user_id=v_user;
+ insert into public.wallet_transactions(user_id,asset,amount,transaction_type,status,description,reference,created_by)
+ values(v_user,'USD',v_amount,'deposit','completed',
+  'Automatic BSC USDT deposit; 15+ block confirmations.',lower(p_tx_hash)||':'||p_log_index::text,null);
+ update public.bsc_deposit_events set deposit_request_id=v_request where id=v_event;
+ insert into public.notifications(user_id,title,body,notification_type)
+ values(v_user,'USDT deposit confirmed',
+  'Your BSC USDT deposit of '||v_amount::text||' USDT has been confirmed and credited to your HEWAD wallet.','deposit');
+ return jsonb_build_object('credited',true,'deposit_request_id',v_request,'sweep_queued',true,'amount',v_amount);
+end; $$;
+
+revoke all on function public.hwc_credit_bsc_usdt_deposit(text,bigint,bigint,text,text,numeric,integer,text) from public,anon,authenticated;
+grant execute on function public.hwc_credit_bsc_usdt_deposit(text,bigint,bigint,text,text,numeric,integer,text) to service_role;
+
+    or p_receipt_block is null or p_receipt_block <= 0
+  ) then
+    raise exception 'Confirmed sweep requires a transaction hash and receipt block.';
   end if;
   if p_retry_seconds < 60 or p_retry_seconds > 86400 then
     raise exception 'Invalid retry delay.';
