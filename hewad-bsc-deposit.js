@@ -41,7 +41,12 @@ var css=doc.createElement('style');css.id='hwc-bsc-deposit-style';
 css.textContent=`
 .hwc-deposit{max-width:880px;margin:0 auto;color:#f6f4ec;padding-bottom:28px}
 .hwc-deposit *{box-sizing:border-box}
-.hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px 14px;border:1px solid #16875f;border-radius:13px;background:linear-gradient(135deg,#087c50,#056442);margin-bottom:10px}
+.hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:14px 16px;border:1px solid #16875f;border-radius:13px;background:linear-gradient(135deg,#087c50,#056442);margin:12px 0 22px}
+.hwc-deposit #hd-back{display:block;margin:0 0 22px!important}
+.hwc-deposit .hd-rules{display:flex;flex-direction:column;gap:17px;padding:20px 18px;margin:0 0 18px;border:1px solid #3b493f;border-radius:14px;background:linear-gradient(130deg,#142a25,#171c25)}
+.hwc-deposit .hd-rule{font-size:15px;font-weight:900;line-height:1.65;letter-spacing:.25px;overflow-wrap:anywhere}
+.hwc-deposit .hd-rule-min{color:#ff7777}
+.hwc-deposit .hd-rule-network{color:#42dfa8}
 .hwc-deposit .hd-brand{display:flex;align-items:center;gap:12px;min-width:0}
 .hwc-deposit .hd-logo{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#ffffff;border:1px solid #d8eee5;box-shadow:0 2px 7px #003d2b55}\n.hwc-deposit .hd-logo svg{width:25px;height:25px;filter:none}
 .hwc-deposit h2,.hwc-deposit h3,.hwc-deposit p{margin:0}
@@ -69,7 +74,7 @@ css.textContent=`
 .hwc-deposit .hd-history a{color:#f0cf78;text-decoration:none}
 .hwc-deposit .hd-status{color:#77dfb5;font-weight:800}
 .hwc-deposit .hd-empty{padding:18px;text-align:center;color:#aeb9c4;font-size:12px}
-@media(max-width:520px){.hwc-deposit .hd-hero{padding:9px 12px}.hwc-deposit .hd-logo{width:36px;height:36px;flex-basis:36px}.hwc-deposit .hd-hero h2{font-size:16px}.hwc-deposit .hd-pill{font-size:9px}.hwc-deposit .hd-card{padding:13px}.hwc-deposit .hd-total{font-size:21px}.hwc-deposit .hd-network{grid-template-columns:minmax(88px,.9fr) minmax(0,1.3fr);gap:8px;padding:10px}.hwc-deposit .hd-network b{font-size:11px}}
+@media(max-width:520px){.hwc-deposit .hd-hero{padding:14px 13px;margin:10px 0 20px}.hwc-deposit #hd-back{margin-bottom:20px!important}.hwc-deposit .hd-rules{padding:18px 15px;gap:15px}.hwc-deposit .hd-rule{font-size:14px}.hwc-deposit .hd-logo{width:36px;height:36px;flex-basis:36px}.hwc-deposit .hd-hero h2{font-size:16px}.hwc-deposit .hd-pill{font-size:9px}.hwc-deposit .hd-card{padding:13px}.hwc-deposit .hd-network{grid-template-columns:minmax(88px,.9fr) minmax(0,1.3fr);gap:8px;padding:10px}.hwc-deposit .hd-network b{font-size:11px}}
 `;
 if(!doc.getElementById(css.id))doc.head.appendChild(css);
 function loadQr(){
@@ -111,14 +116,12 @@ async function openPage(){
   var info=result.data||{};
   if(!/^0x[a-fA-F0-9]{40}$/.test(info.address||''))throw new Error(info.error||'A deposit address could not be generated.');
   currentAddress=info.address;
-  var [wallet,history,qrOk]=await Promise.all([
-   db.from('wallets').select('balance_usd').eq('user_id',user.id).maybeSingle(),
+  var [history,qrOk]=await Promise.all([
    db.from('deposit_requests').select('id,amount,status,reference,created_at,deposit_address,confirmations').eq('user_id',user.id).eq('payment_method','USDT_BEP20').order('created_at',{ascending:false}).limit(8),
    loadQr()
   ]);
-  if(wallet.error)throw wallet.error;
   if(history.error)throw history.error;
-  content.innerHTML='<div class="hd-balance"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="hd-muted" style="color:#e5c35a;font-weight:800">AVAILABLE USDT BALANCE</div><span class="hd-status">ACTIVE</span></div><div class="hd-total">'+fmt(wallet.data&&wallet.data.balance_usd,8)+' USDT</div><div style="font-size:11px;font-weight:800;color:#ff6666;margin-top:7px">MINIMUM DEPOSIT: 1 USDT</div><div style="font-size:11px;font-weight:800;color:#36d69a;margin-top:5px">BNB SMART CHAIN (BEP20)</div></div>'+
+  content.innerHTML='<div class="hd-rules"><div class="hd-rule hd-rule-min">MINIMUM DEPOSIT: 1 USDT</div><div class="hd-rule hd-rule-network">BNB SMART CHAIN (BEP20)</div></div>'+
    '<div class="hd-card"><h3 style="text-align:center">YOUR DEPOSIT QR CODE</h3>'+
    '<div class="hd-qrwrap" id="hd-qr"><span style="color:#333;font-size:12px">Preparing QR code…</span></div>'+
    '<div class="hd-muted" style="margin:0 0 7px">YOUR UNIQUE DEPOSIT ADDRESS</div><div class="hd-address" id="hd-address">'+esc(currentAddress)+'</div>'+
