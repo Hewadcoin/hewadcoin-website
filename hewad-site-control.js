@@ -155,8 +155,8 @@ document.addEventListener('click',function(e){
 },true);
 function addEntry(){
  if(window.__HWC_SITE_CONTROL_OWNER__!==true)return;
- var grid=$('adminHome')&&$('adminHome').querySelector('.hwc-admin-grid');if(!grid||$('hwcSiteControlEntry'))return;
- var b=document.createElement('button');b.type='button';b.id='hwcSiteControlEntry';b.className='hwc-admin-option';b.innerHTML='<span class="ico">⚙</span><span><strong>Site Control</strong><small>Dashboard, website modules and feature availability</small></span><span class="arrow">›</span>';
+ var homeNode=$('adminHome');var grid=homeNode&&(homeNode.querySelector('.hwc-admin-grid')||homeNode.querySelector('.admin-menu'));if(!grid||$('hwcSiteControlEntry'))return;
+ var b=document.createElement('button');b.type='button';b.id='hwcSiteControlEntry';b.className='admin-menu-card';b.innerHTML='<span class="admin-menu-icon">⚙</span><span class="admin-menu-copy"><strong>Site Control</strong><small>Dashboard, website modules and feature availability</small></span><span class="admin-chevron">›</span>';
  b.addEventListener('click',function(){fetchRows().then(home).catch(function(err){console.error(err);say(err.message||'Site Control access denied.');});});grid.appendChild(b);
 }
 function start(){if(!db||!db.rpc||!db.auth||!db.auth.getUser)return;installMemberGates();db.auth.getUser().then(function(r){var email=r&&r.data&&r.data.user&&r.data.user.email;var uid=r&&r.data&&r.data.user&&r.data.user.id;window.__HWC_SITE_CONTROL_OWNER__=String(email||'').toLowerCase()==='hewadcoin@gmail.com'&&uid==='2d92f1b7-5134-4026-837f-fb3056923a04';if(!window.__HWC_SITE_CONTROL_OWNER__)return;addEntry();var obs=new MutationObserver(addEntry);obs.observe(document.getElementById('adminHome')||document.body,{childList:true,subtree:true});window.addEventListener('hewad-admin-authorized',addEntry);}).catch(function(e){console.warn('Site Control owner check failed:',e);});}
