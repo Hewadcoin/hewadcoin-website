@@ -133,7 +133,9 @@ document.addEventListener('click',function(e){
  var b=e.target.closest('[data-sc],[data-sc-feature],[data-sc-save],[data-sc-history],[data-sc-restore]');if(!b)return;
  var action=b.getAttribute('data-sc');
  if(action==='exit'){e.preventDefault();var h=host();h.hidden=true;h.style.display='none';var homeEl=$('adminHome');if(homeEl){homeEl.hidden=false;homeEl.style.display='block';}return;}
- if(action){e.preventDefault();if(action==='home')home();else if(action==='dashboard'||action==='site')listPage(action);else if(action==='future_open'||action==='future_closed')futurePage(action);return;}\n if(b.hasAttribute('data-sc-history')){e.preventDefault();historyPage();return;}\n var restoreId=b.getAttribute('data-sc-restore');if(restoreId){e.preventDefault();db.rpc('hwc_site_control_restore',{p_audit_id:Number(restoreId)}).then(function(r){if(r.error)throw r.error;say('Previous settings restored.');stateCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();}).catch(function(err){console.error('Site Control restore failed:',err);say(err.message||'Could not restore settings.');});return;}
+ if(action){e.preventDefault();if(action==='home')home();else if(action==='dashboard'||action==='site')listPage(action);else if(action==='future_open'||action==='future_closed')futurePage(action);return;}
+ if(b.hasAttribute('data-sc-history')){e.preventDefault();historyPage();return;}
+ var restoreId=b.getAttribute('data-sc-restore');if(restoreId){e.preventDefault();db.rpc('hwc_site_control_restore',{p_audit_id:Number(restoreId)}).then(function(r){if(r.error)throw r.error;say('Previous settings restored.');stateCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();}).catch(function(err){console.error('Site Control restore failed:',err);say(err.message||'Could not restore settings.');});return;}
  var feature=b.getAttribute('data-sc-feature');if(feature){e.preventDefault();detail(feature);return;}
  var key=b.getAttribute('data-sc-save');if(key){e.preventDefault();save(key);}
 },true);
