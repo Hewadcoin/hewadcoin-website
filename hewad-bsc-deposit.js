@@ -152,7 +152,7 @@ async function openPage(){
    '<button class="hd-copy" id="hd-copy" type="button">COPY DEPOSIT ADDRESS</button>'+
    '</div>'+
    '<div class="hd-card hd-history-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0;color:#f4d58a;text-align:left">Deposit history</h3><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
-   '<div id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
+   '<div class="hd-history-list" id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
   if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:128,height:128,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
   else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
   $('hd-copy').addEventListener('click',function(e){
