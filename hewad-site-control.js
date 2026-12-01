@@ -33,22 +33,29 @@ var featureAliases={
  'kyc verification':['site.profile.kyc'],'telegram bot':['site.profile.telegram'],
  'support tickets':['site.support.tickets'],'transaction history':['site.wallet.history'],register:['site.registration'],'sign up':['site.registration'],'create account':['site.registration'],login:['site.login'],'sign in':['site.login'],notifications:['site.notifications'],settings:['site.settings']
 };
-var stateCache=Object.create(null),gateBusy=Object.create(null);
+var configCache=Object.create(null),gateBusy=Object.create(null);
 function featureKeys(el){
+ var saved=el.getAttribute('data-hwc-sc-keys');if(saved)return saved.split(',').filter(Boolean);
  var action=String(el.getAttribute('data-action')||'').trim().toLowerCase();
  var labelNode=el.querySelector&&el.querySelector('.dash-tile-name');var label=String(labelNode?labelNode.textContent:(el.innerText||el.textContent||'')).replace(/\s+/g,' ').trim().toLowerCase();
- return featureAliases[action]||featureAliases[label]||null;
+ var keys=featureAliases[action]||featureAliases[label]||null;if(keys)el.setAttribute('data-hwc-sc-keys',keys.join(','));return keys;
 }
-function getFeatureState(key){
- if(stateCache[key])return Promise.resolve(stateCache[key]);
+function getFeatureConfig(key){
+ if(configCache[key])return Promise.resolve(configCache[key]);
  if(gateBusy[key])return gateBusy[key];
- gateBusy[key]=db.rpc('hwc_site_feature_state',{p_feature_key:key}).then(function(r){
-  if(r.error)throw r.error;stateCache[key]=String(r.data||'off');return stateCache[key];
- }).catch(function(err){console.warn('Site Control state unavailable for '+key,err);return 'on';}).finally(function(){delete gateBusy[key];});
+ gateBusy[key]=db.rpc('hwc_site_feature_config',{p_feature_key:key}).then(function(r){
+  if(r.error)throw r.error;configCache[key]=r.data||{status:'off'};return configCache[key];
+ }).catch(function(err){console.warn('Site Control state unavailable for '+key,err);return {status:'on'};}).finally(function(){delete gateBusy[key];});
  return gateBusy[key];
 }
-function applyTile(el,status){
+function applyTile(el,status,config){
  if(!el||!el.isConnected)return;
+ config=config||{};
+ var nameNode=el.querySelector&&el.querySelector('.dash-tile-name');
+ var iconNode=el.querySelector&&el.querySelector('.dash-tile-icon');
+ if(nameNode&&config.label){if(!nameNode.hasAttribute('data-hwc-sc-original-label'))nameNode.setAttribute('data-hwc-sc-original-label',nameNode.textContent||'');nameNode.textContent=config.label;}
+ if(iconNode&&config.icon){if(!iconNode.hasAttribute('data-hwc-sc-original-icon'))iconNode.setAttribute('data-hwc-sc-original-icon',iconNode.textContent||'');iconNode.textContent=config.icon;}
+ if(config.coming_soon_message)el.setAttribute('data-hwc-sc-message',config.coming_soon_message);else el.removeAttribute('data-hwc-sc-message');
  if(status==='off'){
   if(!el.hasAttribute('data-hwc-sc-original-display')){
    el.setAttribute('data-hwc-sc-original-display',el.style.getPropertyValue('display'));
@@ -71,9 +78,10 @@ function scanMemberControls(){
  nodes.forEach(function(el){
   if(el.closest('#adminPanel,#hwcAdminGift,#hwcSiteControl'))return;
   var keys=featureKeys(el);if(!keys)return;
-  Promise.all(keys.map(getFeatureState)).then(function(states){
+  Promise.all(keys.map(getFeatureConfig)).then(function(configs){
+   var states=configs.map(function(c){return c.status||'off';});
    var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   applyTile(el,effective);
+   applyTile(el,effective,configs[configs.length-1]);
   });
  });
 }
@@ -85,7 +93,7 @@ function installMemberGates(){
  var observer=new MutationObserver(function(){scanMemberControls();});
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-action']});
  window.addEventListener('focus',scanMemberControls);
- window.addEventListener('hewad-site-control-updated',function(){stateCache=Object.create(null);scanMemberControls();});
+ window.addEventListener('hewad-site-control-updated',function(){configCache=Object.create(null);scanMemberControls();});
  window.addEventListener('click',function(e){
   if(e.__hwcSiteControlPassed)return;
   var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
@@ -93,11 +101,12 @@ function installMemberGates(){
   if(!el||el.closest('#adminPanel,#hwcAdminGift,#hwcSiteControl'))return;
   var keys=featureKeys(el);if(!keys)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  Promise.all(keys.map(getFeatureState)).then(function(states){
+  Promise.all(keys.map(getFeatureConfig)).then(function(configs){
+   var states=configs.map(function(c){return c.status||'off';});
    var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   applyTile(el,effective);
+   var config=configs[configs.length-1]||{};applyTile(el,effective,config);
    if(effective==='off')return;
-   if(effective==='coming_soon'){say('COMING SOON — This feature is coming soon.');return;}
+   if(effective==='coming_soon'){say('COMING SOON — '+(config.coming_soon_message||'This feature is coming soon.'));return;}
    var replay=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
    Object.defineProperty(replay,'__hwcSiteControlPassed',{value:true});
    el.dispatchEvent(replay);
@@ -117,7 +126,7 @@ function listPage(scope){
 function detail(key){
  selected=key;section='detail';var item=rows.find(function(x){return x.feature_key===key;});if(!item)return;
  var children=rows.filter(function(x){return x.parent_key===key;}).sort(function(a,b){return a.sort_order-b.sort_order||a.label.localeCompare(b.label);});
- var h=host();h.innerHTML='<button class="sc-back" data-sc="'+esc(item.scope)+'">‹ Back</button><div class="sc-hero"><div class="sc-tag">'+esc(item.scope.toUpperCase())+' CONTROL</div><h2>'+esc(item.label)+'</h2><div class="sc-muted">'+esc(item.description)+'</div></div><div class="sc-panel"><label>Master / Feature Status</label><select id="scStatus"><option value="on" '+(item.status==='on'?'selected':'')+'>ON — Enabled</option><option value="off" '+(item.status==='off'?'selected':'')+'>OFF — Hidden / Disabled</option><option value="coming_soon" '+(item.status==='coming_soon'?'selected':'')+'>COMING SOON — Visible but unavailable</option></select><label>Coming Soon message</label><input id="scMessage" maxlength="240" value="'+esc(item.settings&&item.settings.coming_soon_message||'This feature is coming soon.')+'"><p class="sc-muted">OFF hides the feature from members. COMING SOON keeps it visible and shows the configured message. A master OFF/COMING SOON state overrides its children without erasing their saved settings.</p><button class="sc-save" data-sc-save="'+esc(key)+'">Save Changes</button></div>'+(children.length?'<div class="sc-panel"><h2>Internal Options</h2>'+children.map(function(c){return '<div class="sc-row"><b>'+esc(c.label)+'</b> <span class="sc-tag">'+statusText(c.status)+'</span><p class="sc-muted">'+esc(c.description)+'</p><button class="sc-save" data-sc-feature="'+esc(c.feature_key)+'">Manage Option</button></div>';}).join('')+'</div>':'');
+ var h=host();h.innerHTML='<button class="sc-back" data-sc="'+esc(item.scope)+'">‹ Back</button><div class="sc-hero"><div class="sc-tag">'+esc(item.scope.toUpperCase())+' CONTROL</div><h2>'+esc(item.label)+'</h2><div class="sc-muted">'+esc(item.description)+'</div></div><div class="sc-panel"><label>Feature Name</label><input id="scLabel" maxlength="80" value="'+esc(item.label)+'"><label>Description</label><input id="scDescription" maxlength="240" value="'+esc(item.description)+'"><label>Icon (emoji or short text)</label><input id="scIcon" maxlength="12" value="'+esc(item.settings&&item.settings.icon||'')+'"><label>Master / Feature Status</label><select id="scStatus"><option value="on" '+(item.status==='on'?'selected':'')+'>ON — Enabled</option><option value="off" '+(item.status==='off'?'selected':'')+'>OFF — Hidden / Disabled</option><option value="coming_soon" '+(item.status==='coming_soon'?'selected':'')+'>COMING SOON — Visible but unavailable</option></select><label>Coming Soon message</label><input id="scMessage" maxlength="240" value="'+esc(item.settings&&item.settings.coming_soon_message||'This feature is coming soon.')+'"><p class="sc-muted">OFF hides the feature from members. COMING SOON keeps it visible and shows the configured message. A master OFF/COMING SOON state overrides its children without erasing their saved settings.</p><button class="sc-save" data-sc-save="'+esc(key)+'">Save Changes</button></div>'+(children.length?'<div class="sc-panel"><h2>Internal Options</h2>'+children.map(function(c){return '<div class="sc-row"><b>'+esc(c.label)+'</b> <span class="sc-tag">'+statusText(c.status)+'</span><p class="sc-muted">'+esc(c.description)+'</p><button class="sc-save" data-sc-feature="'+esc(c.feature_key)+'">Manage Option</button></div>';}).join('')+'</div>':'');
  show('hwcSiteControl');
 }
 function futurePage(kind){
@@ -128,7 +137,7 @@ function futurePage(kind){
 function refresh(){return fetchRows().then(function(){if(section==='dashboard'||section==='site')listPage(section);else if(section==='future_open'||section==='future_closed')futurePage(section);else if(section==='detail'&&selected)detail(selected);else home();});}
 function save(key){
  var item=rows.find(function(x){return x.feature_key===key;});if(!item)return;
- var settings=Object.assign({},item.settings||{},{coming_soon_message:($('scMessage')&&$('scMessage').value.trim())||'This feature is coming soon.'});
+ var settings=Object.assign({},item.settings||{},{label:($('scLabel')&&$('scLabel').value.trim())||item.label,description:($('scDescription')&&$('scDescription').value.trim())||item.description,icon:$('scIcon')?$('scIcon').value.trim():'',coming_soon_message:($('scMessage')&&$('scMessage').value.trim())||'This feature is coming soon.'});
  return db.rpc('hwc_site_control_set',{p_feature_key:key,p_status:$('scStatus').value,p_settings:settings}).then(function(r){
   if(r.error)throw r.error;say('Site Control setting saved.');stateCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();
  }).catch(function(e){console.error('Site Control save failed:',e);say(e.message||'Could not save Site Control setting.');});
