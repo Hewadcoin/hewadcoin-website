@@ -444,6 +444,13 @@
 
   function addDashboardTile(){
     if(document.querySelector('[data-hwc-afn-manual-deposit-open]'))return true;
+    var existing=Array.prototype.slice.call(document.querySelectorAll('#dashboard .dash-tile')).find(function(tile){
+      return (tile.innerText||tile.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase()==='afn wallet';
+    });
+    if(existing){
+      existing.setAttribute('data-hwc-afn-manual-deposit-open','1');
+      return true;
+    }
     var grid=document.querySelector('#dashboard .dash-grid')||document.querySelector('#dashboard .dash-grid-container');
     if(!grid)return false;
     var button=document.createElement('button');
@@ -459,8 +466,9 @@
     observer=new MutationObserver(tryTile);
     observer.observe(document.body,{childList:true,subtree:true});
   }
-  document.addEventListener('click',function(event){
-    var tile=event.target&&event.target.closest?event.target.closest('[data-hwc-afn-manual-deposit-open]'):null;
+  window.addEventListener('click',function(event){
+    var node=event.target&&(event.target.nodeType===1?event.target:event.target.parentElement);
+    var tile=node&&node.closest?node.closest('[data-hwc-afn-manual-deposit-open]'):null;
     if(!tile)return;
     event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
     open();
