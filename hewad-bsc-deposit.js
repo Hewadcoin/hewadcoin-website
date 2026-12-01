@@ -43,7 +43,7 @@ css.textContent=`
 .hwc-deposit *{box-sizing:border-box}
 .hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border:1px solid #9a7536;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#d7aa4524,transparent 48%),linear-gradient(135deg,#282317,#151923);margin-bottom:14px}
 .hwc-deposit .hd-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.hwc-deposit .hd-logo{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:linear-gradient(145deg,#b8ffd8 0%,#20c878 38%,#087c49 100%);box-shadow:inset 0 2px 2px #eafff0a8,inset 0 -4px 7px #004b2b9c,0 5px 0 #075b39,0 8px 14px #0008;border:1px solid #63e9a8}\n.hwc-deposit .hd-logo svg{width:31px;height:31px;filter:drop-shadow(0 2px 2px #00351f)}
+.hwc-deposit .hd-logo{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:#26a17b;border:0;box-shadow:none}\n.hwc-deposit .hd-logo svg{width:29px;height:29px;filter:none}
 .hwc-deposit h2,.hwc-deposit h3,.hwc-deposit p{margin:0}
 .hwc-deposit .hd-hero h2{font-size:19px;color:#ffe3a0}
 .hwc-deposit .hd-hero p{font-size:12px;color:#c5b995;margin-top:5px}
@@ -55,8 +55,10 @@ css.textContent=`
 .hwc-deposit .hd-card h3{font-size:15px;color:#f4d58a;margin-bottom:12px}
 .hwc-deposit .hd-network{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:11px 13px;border-radius:12px;background:#222936;margin-bottom:10px;font-size:12px;line-height:1.45}
 .hwc-deposit .hd-network b{color:#f4d58a;text-align:right;overflow-wrap:anywhere}
-.hwc-deposit .hd-qrwrap{display:grid;place-items:center;padding:0;background:transparent;border-radius:0;width:180px;max-width:100%;margin:8px auto 14px;min-height:180px;min-width:180px;overflow:hidden}
-.hwc-deposit .hd-qrwrap img{max-width:100%;height:auto}
+.hwc-deposit .hd-qrwrap{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:0;border-radius:0;width:196px;height:196px;max-width:100%;margin:10px auto 16px;min-height:0;min-width:0;overflow:visible;line-height:0}
+.hwc-deposit .hd-qrwrap table{border-collapse:collapse!important;border-spacing:0!important;margin:0!important;padding:0!important}
+.hwc-deposit .hd-qrwrap td{padding:0!important;margin:0!important;line-height:0!important}
+.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{display:block;width:196px!important;height:196px!important;max-width:100%;object-fit:contain;margin:0!important;padding:0!important}
 .hwc-deposit .hd-address{padding:13px;border:1px dashed #81652e;border-radius:12px;background:#111720;color:#f7e4b0;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all;text-align:center}
 .hwc-deposit .hd-copy{display:block;width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;background:linear-gradient(135deg,#f0d17a,#b27a27);color:#21180a;font-weight:900;font-size:13px;cursor:pointer}
 .hwc-deposit .hd-note{padding:11px 12px;border-radius:12px;background:#242a33;color:#c4cbd4;font-size:11px;line-height:1.55;margin-top:11px}
@@ -93,7 +95,7 @@ function base(){
   root=doc.createElement('section');root.id=rootId;root.className='dash-subpage';root.setAttribute('aria-live','polite');mount.appendChild(root);
  }
  activatePage();
- root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo" aria-label="USDT"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#f3fff8"/><path d="M14 17h36v8H37v5.2c9.1.5 15.5 2.1 15.5 4.2 0 2.5-9.2 4.5-20.5 4.5s-20.5-2-20.5-4.5c0-2.1 6.4-3.7 15.5-4.2V25H14v-8zm18 19.3c-9.4 0-16.1-1.1-16.1-2.3 0-1 5.2-1.9 12.1-2.2v5.1c1.3.1 2.7.1 4 .1s2.7 0 4-.1v-5.1c6.9.3 12.1 1.2 12.1 2.2 0 1.2-6.7 2.3-16.1 2.3zm-4 2.5v8.2h8v-8.2c-1.3.1-2.7.1-4 .1s-2.7 0-4-.1z" fill="#087c49"/></svg></div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
+ root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo" aria-label="USDT"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><path d="M12 13h40v9H36.5v5.2c10 .5 17 2.3 17 4.8 0 2.8-9.6 5-21.5 5s-21.5-2.2-21.5-5c0-2.5 7-4.3 17-4.8V22H12v-9zm20 21.5c-7.2 0-13.2-.8-15.7-1.8 2.1-.8 7.4-1.5 13.7-1.7v5h4v-5c6.3.2 11.6.9 13.7 1.7-2.5 1-8.5 1.8-15.7 1.8zm-4 5.3h8V53h-8z" fill="#fff"/></svg></div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
  var back=$('hd-back');if(back)back.addEventListener('click',closePage);
  return $('hd-content');
 }
@@ -125,17 +127,32 @@ async function openPage(){
    '<div id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
   if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:180,height:180,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
   else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
-  $('hd-copy').addEventListener('click',async function(){
+  $('hd-copy').addEventListener('click',async function(e){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    var addressToCopy=currentAddress;
+   if(!addressToCopy)return;
    try{
-    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(addressToCopy);}
-    else{
-     var t=doc.createElement('textarea');t.value=addressToCopy;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';doc.body.appendChild(t);t.select();t.setSelectionRange(0,t.value.length);
-     var copied=doc.execCommand('copy');t.remove();if(!copied)throw new Error('Copy command was blocked.');
+    if(navigator.clipboard&&window.isSecureContext){
+     await navigator.clipboard.writeText(addressToCopy);
+    }else{
+     var t=doc.createElement('textarea');t.value=addressToCopy;t.setAttribute('readonly','');
+     t.style.position='fixed';t.style.left='-9999px';t.style.top='0';t.style.opacity='0';
+     doc.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,t.value.length);
+     var copied=doc.execCommand('copy');t.remove();
+     if(!copied)throw new Error('Copy command was blocked.');
     }
     say('Deposit address copied.');
-   }catch(e){say('Could not copy automatically. Please select and copy the address.');}
-  });
+   }catch(err){
+    try{
+     var fallback=doc.createElement('textarea');fallback.value=addressToCopy;fallback.setAttribute('readonly','');
+     fallback.style.position='fixed';fallback.style.left='-9999px';doc.body.appendChild(fallback);
+     fallback.focus();fallback.select();fallback.setSelectionRange(0,fallback.value.length);
+     var ok=doc.execCommand('copy');fallback.remove();
+     if(!ok)throw err;
+     say('Deposit address copied.');
+    }catch(copyError){say('Copy failed. Please select the address and copy it manually.');}
+   }
+  },true);
   $('hd-refresh').addEventListener('click',function(){openPage();});
  }catch(error){
   console.error('HEWAD USDT deposit page:',error);
