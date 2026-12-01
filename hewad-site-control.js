@@ -52,12 +52,12 @@ document.addEventListener('click',function(e){
  var key=b.getAttribute('data-sc-save');if(key){e.preventDefault();save(key);}
 },true);
 function addEntry(){
- if(window.HEWAD_USER_ROLE!=='admin')return;
+ if(window.__HWC_SITE_CONTROL_OWNER__!==true)return;
  var grid=$('adminHome')&&$('adminHome').querySelector('.hwc-admin-grid');if(!grid||$('hwcSiteControlEntry'))return;
  var b=document.createElement('button');b.type='button';b.id='hwcSiteControlEntry';b.className='hwc-admin-option';b.innerHTML='<span class="ico">⚙</span><span><strong>Site Control</strong><small>Dashboard, website modules and feature availability</small></span><span class="arrow">›</span>';
  b.addEventListener('click',function(){fetchRows().then(home).catch(function(err){console.error(err);say(err.message||'Site Control access denied.');});});grid.appendChild(b);
 }
-function start(){if(!db||!db.rpc)return;addEntry();var obs=new MutationObserver(addEntry);obs.observe(document.getElementById('adminHome')||document.body,{childList:true,subtree:true});window.addEventListener('hewad-admin-authorized',addEntry);}
+function start(){if(!db||!db.rpc||!db.auth||!db.auth.getUser)return;db.auth.getUser().then(function(r){var email=r&&r.data&&r.data.user&&r.data.user.email;window.__HWC_SITE_CONTROL_OWNER__=String(email||'').toLowerCase()==='hewadcoin@gmail.com';if(!window.__HWC_SITE_CONTROL_OWNER__)return;addEntry();var obs=new MutationObserver(addEntry);obs.observe(document.getElementById('adminHome')||document.body,{childList:true,subtree:true});window.addEventListener('hewad-admin-authorized',addEntry);}).catch(function(e){console.warn('Site Control owner check failed:',e);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 console.info('HEWAD Site Control UI initialized.');
 })();
