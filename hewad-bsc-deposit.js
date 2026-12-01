@@ -125,7 +125,7 @@ async function openPage(){
    '<div class="hd-note"><strong>Important:</strong> Send USDT only via BNB Smart Chain (BEP20). Credited automatically after 15 confirmations. Minimum: 1 USDT; no transaction proof needed.</div></div>'+
    '<div class="hd-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0">Deposit history</h3><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
    '<div id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
-  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:180,height:180,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
+  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:196,height:196,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
   else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
   $('hd-copy').addEventListener('click',async function(e){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
