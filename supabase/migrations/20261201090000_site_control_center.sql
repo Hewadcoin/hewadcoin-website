@@ -458,7 +458,7 @@ begin
     'status','pending'
   );
 end
-$function$
+$function$;
 
 
 
