@@ -139,7 +139,7 @@ function save(key){
  var item=rows.find(function(x){return x.feature_key===key;});if(!item)return;
  var settings=Object.assign({},item.settings||{},{label:($('scLabel')&&$('scLabel').value.trim())||item.label,description:($('scDescription')&&$('scDescription').value.trim())||item.description,icon:$('scIcon')?$('scIcon').value.trim():'',coming_soon_message:($('scMessage')&&$('scMessage').value.trim())||'This feature is coming soon.'});
  return db.rpc('hwc_site_control_set',{p_feature_key:key,p_status:$('scStatus').value,p_settings:settings}).then(function(r){
-  if(r.error)throw r.error;say('Site Control setting saved.');stateCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();
+  if(r.error)throw r.error;say('Site Control setting saved.');configCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();
  }).catch(function(e){console.error('Site Control save failed:',e);say(e.message||'Could not save Site Control setting.');});
 }
 document.addEventListener('click',function(e){
