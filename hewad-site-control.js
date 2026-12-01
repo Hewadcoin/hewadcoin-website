@@ -54,7 +54,7 @@ function applyTile(el,status,config){
  var nameNode=el.querySelector&&el.querySelector('.dash-tile-name');
  var iconNode=el.querySelector&&el.querySelector('.dash-tile-icon');
  if(nameNode&&config.label){if(!nameNode.hasAttribute('data-hwc-sc-original-label'))nameNode.setAttribute('data-hwc-sc-original-label',nameNode.textContent||'');nameNode.textContent=config.label;}
- if(iconNode&&config.icon){if(!iconNode.hasAttribute('data-hwc-sc-original-icon'))iconNode.setAttribute('data-hwc-sc-original-icon',iconNode.textContent||'');iconNode.textContent=config.icon;}
+ if(iconNode){if(config.icon){if(!iconNode.hasAttribute('data-hwc-sc-original-icon'))iconNode.setAttribute('data-hwc-sc-original-icon',iconNode.textContent||'');iconNode.textContent=config.icon;}else if(iconNode.hasAttribute('data-hwc-sc-original-icon')){iconNode.textContent=iconNode.getAttribute('data-hwc-sc-original-icon')||'';iconNode.removeAttribute('data-hwc-sc-original-icon');}}
  if(config.coming_soon_message)el.setAttribute('data-hwc-sc-message',config.coming_soon_message);else el.removeAttribute('data-hwc-sc-message');
  if(status==='off'){
   if(!el.hasAttribute('data-hwc-sc-original-display')){
@@ -81,7 +81,7 @@ function scanMemberControls(){
   Promise.all(keys.map(getFeatureConfig)).then(function(configs){
    var states=configs.map(function(c){return c.status||'off';});
    var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   applyTile(el,effective,configs[configs.length-1]);
+   applyTile(el,effective,keys.indexOf('dashboard.afn_wallet')>=0?configs[0]:configs[configs.length-1]);
   });
  });
 }
@@ -104,7 +104,7 @@ function installMemberGates(){
   Promise.all(keys.map(getFeatureConfig)).then(function(configs){
    var states=configs.map(function(c){return c.status||'off';});
    var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   var config=configs[configs.length-1]||{};applyTile(el,effective,config);
+   var config=(keys.indexOf('dashboard.afn_wallet')>=0?configs[0]:configs[configs.length-1])||{};applyTile(el,effective,config);
    if(effective==='off')return;
    if(effective==='coming_soon'){say('COMING SOON — '+(config.coming_soon_message||'This feature is coming soon.'));return;}
    var replay=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
