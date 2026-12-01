@@ -188,3 +188,162 @@ grant execute on function public.hwc_site_control_list() to authenticated;
 grant execute on function public.hwc_site_control_set(text,text,jsonb) to authenticated;
 grant execute on function public.hwc_site_feature_state(text) to authenticated;
 grant execute on function public.hwc_site_feature_state(text) to anon;
+
+
+-- Server-side guards for member-initiated financial and reward actions.
+-- Existing records and background settlement/credit jobs are intentionally untouched.
+create or replace function public.hdc_send_hewad_v2(
+  p_recipient_code text,
+  p_amount numeric,
+  p_request_id uuid,
+  p_note text default null
+)
+returns uuid
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null then raise exception 'Authentication required.'; end if;
+  if public.hwc_site_feature_state('dashboard.send_hdc') is distinct from 'on'
+     or public.hwc_site_feature_state('site.wallet.send_hdc') is distinct from 'on' then
+    raise exception 'Send Hewad is temporarily unavailable.' using errcode='55000';
+  end if;
+  return hewad_api.hdc_send_hewad_v2(p_recipient_code,p_amount,p_request_id,p_note);
+end;
+$function$;
+
+create or replace function public.hwc_afn_deposit_request(p_amount numeric)
+returns uuid
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if public.hwc_site_feature_state('dashboard.deposit') is distinct from 'on'
+     or public.hwc_site_feature_state('site.wallet.deposit.afn') is distinct from 'on' then
+    raise exception 'AFN Deposit is temporarily unavailable.' using errcode='55000';
+  end if;
+  if auth.uid() is null or not exists (
+    select 1 from public.profiles p where p.id=(select auth.uid()) and p.kyc_status='approved'
+  ) then
+    raise exception 'KYC verification must be approved before making a deposit.';
+  end if;
+  return private.hwc_afn_deposit_request(p_amount);
+end;
+$function$;
+
+create or replace function public.hwc_afn_withdraw_request(p_amount numeric,p_account text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if public.hwc_site_feature_state('dashboard.withdraw') is distinct from 'on'
+     or public.hwc_site_feature_state('site.wallet.withdraw.afn') is distinct from 'on' then
+    raise exception 'AFN Withdraw is temporarily unavailable.' using errcode='55000';
+  end if;
+  return private.hwc_afn_withdraw_request(p_amount,p_account);
+end;
+$function$;
+
+create or replace function public.hwc_create_withdrawal_request(
+  p_asset text,
+  p_amount numeric,
+  p_withdrawal_method text,
+  p_destination text,
+  p_request_key uuid default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_feature text;
+begin
+  v_feature := case upper(coalesce(p_asset,''))
+    when 'AFN' then 'site.wallet.withdraw.afn'
+    when 'HDC' then 'site.wallet.withdraw.hdc'
+    else 'site.wallet.withdraw.usdt'
+  end;
+  if public.hwc_site_feature_state('dashboard.withdraw') is distinct from 'on'
+     or public.hwc_site_feature_state(v_feature) is distinct from 'on' then
+    raise exception 'Withdraw is temporarily unavailable.' using errcode='55000';
+  end if;
+  return private.hwc_create_withdrawal_request(p_asset,p_amount,p_withdrawal_method,p_destination,p_request_key);
+end;
+$function$;
+
+create or replace function public.hwc_mining_click()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if public.hwc_site_feature_state('dashboard.mining') is distinct from 'on'
+     or public.hwc_site_feature_state('site.mining.start') is distinct from 'on' then
+    raise exception 'Mining is temporarily unavailable.' using errcode='55000';
+  end if;
+  if auth.uid() is null or not exists (
+    select 1 from public.profiles p where p.id=(select auth.uid()) and p.kyc_status='approved'
+  ) then
+    raise exception 'KYC verification must be approved before using Mining.';
+  end if;
+  return private.hwc_mining_click();
+end;
+$function$;
+
+create or replace function public.hwc_redeem_gift_code(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if public.hwc_site_feature_state('dashboard.gift') is distinct from 'on'
+     or public.hwc_site_feature_state('site.gift.code') is distinct from 'on' then
+    raise exception 'Gift Code is temporarily unavailable.' using errcode='55000';
+  end if;
+  if auth.uid() is null or not exists (
+    select 1 from public.profiles p where p.id=(select auth.uid()) and p.kyc_status='approved'
+  ) then
+    raise exception 'KYC verification must be approved before redeeming a Gift Code.';
+  end if;
+  return private.hwc_redeem_gift_code(p_code);
+end;
+$function$;
+
+create or replace function public.hwc_reserve_bsc_deposit_index(p_user_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_index bigint;
+  v_address text;
+  v_status text;
+  v_account text;
+begin
+  if public.hwc_site_feature_state('dashboard.deposit') is distinct from 'on'
+     or public.hwc_site_feature_state('site.wallet.deposit.usdt') is distinct from 'on' then
+    raise exception 'USDT Deposit is temporarily unavailable.' using errcode='55000';
+  end if;
+  if p_user_id is null then raise exception 'User id required.'; end if;
+  select kyc_status,account_status into v_status,v_account
+  from public.profiles where id=p_user_id;
+  if v_status is distinct from 'approved' or v_account is distinct from 'active' then
+    raise exception 'Approved KYC and an active account are required.';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text,0));
+  select derivation_index,address into v_index,v_address
+  from public.bsc_deposit_addresses where user_id=p_user_id;
+  if not found then
+    v_index:=nextval('private.bsc_deposit_derivation_index_seq'::regclass);
+    insert into public.bsc_deposit_addresses(user_id,derivation_index) values(p_user_id,v_index);
+    v_address:=null;
+  end if;
+  return jsonb_build_object('derivation_index',v_index,'deposit_address',v_address);
+end;
+$function$;
