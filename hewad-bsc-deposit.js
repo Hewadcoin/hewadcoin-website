@@ -232,3 +232,34 @@ doc.addEventListener('click',function(e){
  openPage();
 },true);
 })();
+
+
+/* Final mobile layout correction: narrower content, natural full-page scrolling, and a roomier QR frame. */
+css.textContent += `
+#modulePage[data-hwc-active-module="deposit"].active{
+ position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);
+ bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
+ width:min(100%,360px);overflow-x:hidden;overflow-y:auto;padding:0 10px 18px;
+ display:block;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+}
+#modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit{
+ width:100%;max-width:340px;margin:0 auto;display:flex;flex:none;min-height:0;overflow:visible;
+}
+.hwc-deposit{width:100%;max-width:340px;gap:10px;padding-bottom:18px;overflow:visible}
+.hwc-deposit .hd-hero,.hwc-deposit .hd-rules{width:100%;max-width:340px}
+.hwc-deposit .hd-hero h2{color:#111!important}
+.hwc-deposit .hd-qr-card{
+ width:100%;max-width:340px;flex:none;padding:13px 14px;gap:9px;overflow:visible;
+}
+.hwc-deposit .hd-qr-card h3{color:#111!important;margin:0 0 2px}
+.hwc-deposit .hd-qrwrap{width:152px;height:152px;padding:9px;margin:0 auto 4px}
+.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{width:128px!important;height:128px!important}
+.hwc-deposit .hd-history-card{
+ width:100%;max-width:340px;flex:none;height:auto;min-height:88px;margin:0 0 10px;overflow:visible;
+}
+.hwc-deposit .hd-history-list{max-height:none;overflow:visible}
+@media(max-width:380px){
+ #modulePage[data-hwc-active-module="deposit"].active{width:100%;padding-left:10px;padding-right:10px}
+ .hwc-deposit,.hwc-deposit .hd-hero,.hwc-deposit .hd-rules,.hwc-deposit .hd-qr-card,.hwc-deposit .hd-history-card{max-width:340px}
+}
+`;
