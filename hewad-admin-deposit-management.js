@@ -72,6 +72,7 @@
   style.id = 'hwc-admin-deposit-style';
   style.textContent = [
     '#hwcAdminDepositPage{color:#f5f2e8;padding:4px 0 24px;font-family:inherit}',
+    '#hwcAfnManualDeposit #amdAdminOpen{display:none!important}',
     '#hwcAdminDepositPage .hdm-hero{padding:17px;border:1px solid #665126;border-radius:16px;background:radial-gradient(circle at 90% 0%,#55421d 0,transparent 48%),linear-gradient(135deg,#20232a,#111319);margin:8px 0 14px}',
     '#hwcAdminDepositPage .hdm-kicker{font-size:9px;letter-spacing:2px;color:#e8c66e;font-weight:850}',
     '#hwcAdminDepositPage h2{color:#f0cf78;font-size:19px;margin:8px 0 12px}',
