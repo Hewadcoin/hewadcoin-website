@@ -180,3 +180,4 @@ revoke all on function public.hwc_site_feature_state(text) from public, anon;
 grant execute on function public.hwc_site_control_list() to authenticated;
 grant execute on function public.hwc_site_control_set(text,text,jsonb) to authenticated;
 grant execute on function public.hwc_site_feature_state(text) to authenticated;
+grant execute on function public.hwc_site_feature_state(text) to anon;
