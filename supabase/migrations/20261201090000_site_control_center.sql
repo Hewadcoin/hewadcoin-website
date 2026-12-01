@@ -185,9 +185,7 @@ as $$
   )
   select case
     when not exists (select 1 from ancestors) then 'off'
-    when exists (select 1 from ancestors where status='off') then 'off'
-    when exists (select 1 from ancestors where status='coming_soon') then 'coming_soon'
-    else 'on'
+    else coalesce((select status from ancestors where status in ('off','coming_soon') order by depth desc limit 1),'on')
   end;
 $$;
 
