@@ -1,21 +1,23 @@
-/* HEWAD COIN — refreshed gold welcome and authentication presentation.
+/* HEWAD COIN — 3D trading-arrow emblem and authentication presentation.
    Visual-only enhancement: preserves existing auth forms, IDs, handlers and Supabase flows. */
 (function () {
   'use strict';
-  if (window.__HEWAD_GOLD_WELCOME_V4) return;
-  window.__HEWAD_GOLD_WELCOME_V4 = true;
+  if (window.__HEWAD_TRADING_LOGO_V5) return;
+  window.__HEWAD_TRADING_LOGO_V5 = true;
+
+  const tradingLogoSvg = `<svg class="hewad-trading-logo" viewBox="0 0 220 220" role="img" aria-label="HEWAD COIN H logo with rising market chart"><defs><linearGradient id="hdc-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".24" stop-color="#b9c8d2"/><stop offset=".48" stop-color="#f4f7f8"/><stop offset=".72" stop-color="#718493"/><stop offset="1" stop-color="#e4edf1"/></linearGradient><linearGradient id="hdc-gold" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".35" stop-color="#d8ae58"/><stop offset=".7" stop-color="#9b6a20"/><stop offset="1" stop-color="#f5d88a"/></linearGradient><linearGradient id="hdc-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#294c62"/><stop offset="1" stop-color="#101d2a"/></linearGradient><filter id="hdc-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feOffset dy="4" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="110" cy="110" r="99" fill="url(#hdc-blue)" stroke="url(#hdc-gold)" stroke-width="5"/><circle cx="110" cy="110" r="88" fill="none" stroke="#8ca3b0" stroke-opacity=".45" stroke-width="1.5"/><g opacity=".8" stroke="url(#hdc-gold)" stroke-width="5" stroke-linecap="round" fill="none"><path d="M43 133 L75 111 L100 119 L132 82 L158 91 L183 53"/><path d="M166 53 H183 V70"/></g><g fill="url(#hdc-gold)" stroke="#533d1e" stroke-width="1.5" opacity=".88"><path d="M47 145 V121 H57 V145 Z"/><path d="M68 128 V101 H78 V128 Z"/><path d="M146 125 V98 H156 V125 Z"/><path d="M168 91 V66 H178 V91 Z"/></g><g filter="url(#hdc-shadow)" stroke="#526574" stroke-width="2" stroke-linejoin="round"><path d="M75 58 L98 58 L98 101 L139 101 L139 58 L162 58 L162 163 L139 163 L139 122 L98 122 L98 163 L75 163 Z" fill="url(#hdc-silver)"/><path d="M75 58 L86 49 L109 49 L98 58 Z M139 58 L150 49 L173 49 L162 58 Z M139 163 L150 154 L173 154 L162 163 Z" fill="#f5f7f8" opacity=".85"/></g><path d="M75 58 L86 49 L86 154 L75 163 Z M98 101 L109 92 L150 92 L139 101 Z" fill="#657b89" opacity=".85"/><path d="M54 178 H166" stroke="url(#hdc-gold)" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></svg>`;
 
   const style = document.createElement('style');
-  style.id = 'hewad-gold-welcome-v4';
+  style.id = 'hewad-trading-logo-v5';
   style.textContent = `
     html,body{background:#24190d!important}
     #home{background:linear-gradient(145deg,#21180e,#72501d 48%,#302012)!important;padding:0!important}
     #home .home-stage{box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100dvh;min-height:100dvh;overflow:hidden;gap:0;padding:clamp(24px,4vh,42px) 20px clamp(18px,3vh,28px)!important;background:radial-gradient(ellipse at 50% 22%,#86642d 0%,#59401e 42%,#392819 76%,#24190f 100%)!important;box-shadow:inset 0 0 70px #10090088!important}
     #home .home-stage:before{content:"";position:absolute;inset:9px;border:1px solid #e9c77a88;border-radius:26px;pointer-events:none}
     .hewad-welcome-brand{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;flex:0 0 auto;margin:0 auto!important}
-    .hewad-welcome-emblem{position:relative;width:clamp(138px,24vh,190px);height:clamp(138px,24vh,190px);display:grid;place-items:center;border-radius:50%;border:5px ridge #fff36a;background:radial-gradient(circle at 32% 18%,#fffed0 0%,#fff52b 18%,#ffda00 42%,#e89a00 68%,#754400 100%);box-shadow:0 14px 32px #120b05aa,0 0 30px #ffdf00aa,inset 0 0 0 5px #a96b00,inset 0 0 25px #fffbd0;color:#fff900;font:900 clamp(88px,17vh,132px)/1 Georgia,serif;text-shadow:1px 1px 0 #fffba8,2px 2px 0 #fff000,3px 3px 0 #e5b900,4px 4px 0 #bd7900,7px 9px 12px #382000;transform:perspective(500px) rotateX(7deg)}
-    .hewad-welcome-emblem:before{content:"";position:absolute;width:78%;height:34%;border:7px solid #fff56b;border-left-color:#c17b00;border-bottom-color:#e3a500;border-radius:50%;transform:rotate(-28deg);filter:drop-shadow(0 5px 3px #170d04);pointer-events:none}
-    .hewad-welcome-emblem:after{content:"✦";position:absolute;top:9%;right:14%;font:900 25px Georgia,serif;color:#fffed0;text-shadow:0 2px 5px #6a3e00;pointer-events:none}
+    .hewad-welcome-emblem{position:relative;width:clamp(138px,24vh,190px);height:clamp(138px,24vh,190px);display:grid;place-items:center;border-radius:50%;border:4px ridge #d8ae58;background:radial-gradient(circle at 32% 18%,#31495a 0%,#172735 52%,#080f17 100%);box-shadow:0 14px 32px #050a10cc,0 0 26px #b88a3d55,inset 0 0 0 4px #6d5129,inset 0 0 22px #c7d9e522;transform:perspective(500px) rotateX(7deg);overflow:hidden}
+    .hewad-welcome-emblem .hewad-trading-logo{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 7px #0009)}
+    .hewad-trading-logo{display:block;width:64px;height:64px;margin:0 auto 9px;filter:drop-shadow(0 5px 8px #0009)}
     .hewad-welcome-name{margin:12px 0 0;font:900 clamp(30px,7vw,46px)/1.05 Georgia,serif;letter-spacing:2.2px;color:#fff200;text-shadow:1px 1px 0 #fffba8,2px 2px 0 #f2c900,4px 5px 0 #a96800,0 8px 16px #241400}
     .hewad-welcome-description{flex:0 1 auto;margin:auto auto!important;max-width:460px;padding:16px 22px;border:1px solid #e2bd6c99;border-radius:16px;background:linear-gradient(145deg,#392a18dd,#62471fdd);color:#fff0ce;font:800 clamp(14px,3.7vw,18px)/1.65 Georgia,serif;letter-spacing:.8px;text-align:center;text-shadow:0 2px 6px #000;box-shadow:0 10px 26px #0005,inset 0 1px 0 #fff2}
     #home .language-wrap{top:14px;right:18px;z-index:3}
@@ -28,7 +30,9 @@
     .auth-screen{box-sizing:border-box;min-height:100vh!important;min-height:100dvh!important;padding:18px 14px!important;overflow:auto!important;background:radial-gradient(ellipse at 50% 0%,#86642d 0%,#59401e 38%,#392819 72%,#24190f 100%)!important}
     .auth-panel{width:min(100%,590px)!important;box-sizing:border-box;background:linear-gradient(155deg,#332516f5,#21170df5 58%,#3b2a16f5)!important;border:1px solid #e2c16d!important;box-shadow:0 18px 55px #0008,0 0 24px #ffcc3b22!important}
     .auth-panel .brand{font:900 clamp(26px,6vw,40px)/1.05 Georgia,serif!important;letter-spacing:2px!important;color:#ffdc79!important}
-    .auth-panel .brand:before{content:"H";display:grid;place-items:center;width:66px;height:66px;margin:0 auto 10px;border-radius:50%;border:3px ridge #ffe58b;background:radial-gradient(circle at 35% 25%,#fff1a5,#d99b18 46%,#4c2d00 80%);color:#fff0a0;font:900 48px Georgia,serif;text-shadow:0 3px 3px #4b2c00;box-shadow:0 7px 20px #0009,inset 0 0 14px #fff5bd}
+    .auth-panel .brand:before{content:none!important;display:none!important}
+    .auth-panel .brand{display:flex!important;flex-direction:column;align-items:center}
+    .auth-panel .brand .hewad-trading-logo{width:64px;height:64px;margin:0 auto 9px}
     .auth-panel .heading{color:#fff!important}
     .auth-panel .primary{background:linear-gradient(180deg,#ffe875,#ffc400 55%,#df8d00)!important;color:#211300!important;border:1px solid #fff0a0!important}
     #login .auth-panel .primary{background:linear-gradient(180deg,#ff7278,#d51f36 55%,#8e1022)!important;color:#fff!important;border:1px solid #ffabb1!important}
@@ -64,7 +68,7 @@
     if (language) stage.appendChild(language);
     const brand = document.createElement('div');
     brand.className = 'hewad-welcome-brand';
-    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN 3D gold emblem">H</div><h1 class="hewad-welcome-name">HEWAD COIN</h1>';
+    brand.innerHTML = '<div class="hewad-welcome-emblem" aria-label="HEWAD COIN 3D trading emblem">' + tradingLogoSvg + '</div><h1 class="hewad-welcome-name">HEWAD COIN</h1>';
     const description = document.createElement('p');
     description.className = 'hewad-welcome-description';
     description.textContent = 'HEWAD COIN IS YOUR FUTURE';
@@ -86,6 +90,8 @@
       const screen = document.getElementById(id);
       const panel = screen && screen.querySelector('.auth-panel');
       if (!panel || panel.dataset.goldBrand === '1') return;
+      const authBrand = panel.querySelector('.brand');
+      if (authBrand && !authBrand.querySelector('.hewad-trading-logo')) authBrand.insertAdjacentHTML('afterbegin', tradingLogoSvg);
       const heading = panel.querySelector('.heading');
       if (heading) {
         const desc = document.createElement('p');
