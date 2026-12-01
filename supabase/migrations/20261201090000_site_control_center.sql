@@ -96,7 +96,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if auth.uid() is null or not public.admin_mgmt_has_permission('settings') then
+  if auth.uid() is null or not public.is_hewad_owner() then
     raise exception 'Site Control permission required.' using errcode='42501';
   end if;
   return coalesce((
@@ -124,7 +124,7 @@ declare
   v_old public.site_feature_controls%rowtype;
   v_new public.site_feature_controls%rowtype;
 begin
-  if auth.uid() is null or not public.admin_mgmt_has_permission('settings') then
+  if auth.uid() is null or not public.is_hewad_owner() then
     raise exception 'Site Control permission required.' using errcode='42501';
   end if;
   if p_status not in ('on','off','coming_soon') then
