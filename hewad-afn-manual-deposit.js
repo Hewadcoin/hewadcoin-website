@@ -56,7 +56,7 @@
               <div><span>مقدار</span><b class="amd-green" id="amdAmountSummary">0 AFN</b></div>
             </div>
             <div class="amd-receive"><span>تاسو ته رسېدونکي HDC</span><b id="amdHdcExpected">— HDC</b></div>
-            <button type="submit" class="amd-primary" id="amdContinue">حساب پای ته دوام ورکړئ <span>→</span></button>
+            <button type="submit" class="amd-primary" id="amdContinue">د HesabPay له لارې پیسې ورکړئ <span>→</span></button>
           </form>
         </section>
 
@@ -164,7 +164,7 @@
     #hwcAfnManualDeposit .amd-calculation>div:last-child{border-bottom:0}
     #hwcAfnManualDeposit .amd-calculation span{color:#a9bfd2;font-size:12px}
     #hwcAfnManualDeposit .amd-calculation b{font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
-    #hwcAfnManualDeposit .amd-white{color:#fff}.amd-red{color:#ff5967}.amd-green{color:#36dda0}
+    #hwcAfnManualDeposit .amd-white{color:#fff}#hwcAfnManualDeposit .amd-red{color:#ff5967}#hwcAfnManualDeposit .amd-green{color:#36dda0}
     #hwcAfnManualDeposit .amd-receive{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 15px;padding:13px;border-radius:11px;background:#0d3b32}
     #hwcAfnManualDeposit .amd-receive span{color:#b6ead7;font-size:11px}
     #hwcAfnManualDeposit .amd-receive b{color:#41e3a6;font-size:17px;text-align:right}
