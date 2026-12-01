@@ -18,7 +18,7 @@ function fetchRows(){return db.rpc('hwc_site_control_list').then(function(r){if(
 /* Member-facing availability gates. These only hide/disable existing controls;
    they never remove DOM nodes, alter records, or touch balances. */
 var featureAliases={
- convert:['dashboard.convert'],ambassador:['dashboard.ambassador'],leaderboard:['dashboard.leaderboard'],'afn wallet':['dashboard.afn_wallet','site.wallet.afn_balance'],'withdrawal stats':['dashboard.withdrawal_stats','site.wallet.withdraw'],'transactions':['dashboard.transactions','site.wallet.history'],'social media':['dashboard.social_media'],wallet:['dashboard.wallet','site.wallet'],support:['dashboard.support','site.support'],profile:['dashboard.profile','site.profile'],
+ convert:['dashboard.convert'],ambassador:['dashboard.ambassador'],leaderboard:['dashboard.leaderboard'],'home page':['site.home'],homepage:['site.home'],'usdt balance':['site.wallet.usdt_balance'],'hdc balance':['site.wallet.hdc_balance'],'afn balance':['site.wallet.afn_balance'],'deposit history':['site.wallet.deposit.history'],'deposit approval':['site.wallet.deposit.approval'],'withdrawal requests':['site.wallet.withdraw.requests'],'profit distribution':['site.staking.profit'],'loss distribution':['site.staking.loss'],'maturity / unlock':['site.staking.unlock'],'level 1 rewards':['site.referral.level1'],'level 2 rewards':['site.referral.level2'],'level 3 rewards':['site.referral.level3'],'afn wallet':['dashboard.afn_wallet','site.wallet.afn_balance'],'withdrawal stats':['dashboard.withdrawal_stats','site.wallet.withdraw'],'transactions':['dashboard.transactions','site.wallet.history'],'social media':['dashboard.social_media'],wallet:['dashboard.wallet','site.wallet'],support:['dashboard.support','site.support'],profile:['dashboard.profile','site.profile'],
  deposit:['dashboard.deposit','site.wallet.deposit'], 'usdt deposit':['dashboard.deposit','site.wallet.deposit','site.wallet.deposit.usdt'],
  'afn deposit':['dashboard.deposit','site.wallet.deposit','site.wallet.deposit.afn'],
  withdraw:['dashboard.withdraw','site.wallet.withdraw'], 'usdt withdraw':['dashboard.withdraw','site.wallet.withdraw','site.wallet.withdraw.usdt'],
@@ -36,7 +36,7 @@ var featureAliases={
 var configCache=Object.create(null),gateBusy=Object.create(null);
 function featureKeys(el){
  var saved=el.getAttribute('data-hwc-sc-keys');if(saved)return saved.split(',').filter(Boolean);
- var action=String(el.getAttribute('data-action')||'').trim().toLowerCase();
+ var action=String(el.getAttribute('data-action')||el.getAttribute('data-nav')||'').trim().toLowerCase();
  var labelNode=el.querySelector&&el.querySelector('.dash-tile-name');var label=String(labelNode?labelNode.textContent:(el.innerText||el.textContent||'')).replace(/\s+/g,' ').trim().toLowerCase();
  var keys=featureAliases[action]||featureAliases[label]||null;if(keys)el.setAttribute('data-hwc-sc-keys',keys.join(','));return keys;
 }
@@ -81,7 +81,7 @@ function scanMemberControls(){
   Promise.all(keys.map(getFeatureConfig)).then(function(configs){
    var states=configs.map(function(c){return c.status||'off';});
    var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   applyTile(el,effective,keys.indexOf('dashboard.afn_wallet')>=0?configs[0]:configs[configs.length-1]);
+   applyTile(el,effective,keys[0]&&keys[0].indexOf('dashboard.')===0?configs[0]:configs[configs.length-1]);
   });
  });
 }
@@ -104,7 +104,7 @@ function installMemberGates(){
   Promise.all(keys.map(getFeatureConfig)).then(function(configs){
    var states=configs.map(function(c){return c.status||'off';});
    var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   var config=(keys.indexOf('dashboard.afn_wallet')>=0?configs[0]:configs[configs.length-1])||{};applyTile(el,effective,config);
+   var config=(keys[0]&&keys[0].indexOf('dashboard.')===0?configs[0]:configs[configs.length-1])||{};applyTile(el,effective,config);
    if(effective==='off')return;
    if(effective==='coming_soon'){say('COMING SOON — '+(config.coming_soon_message||'This feature is coming soon.'));return;}
    var replay=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
