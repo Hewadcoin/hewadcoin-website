@@ -347,3 +347,20 @@ begin
   return jsonb_build_object('derivation_index',v_index,'deposit_address',v_address);
 end;
 $function$;
+
+
+-- New staking positions are gated; existing positions, maturity and unlock flows remain intact.
+create or replace function public.hwc_start_staking(p_plan_id uuid,p_amount numeric)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if public.hwc_site_feature_state('dashboard.staking') is distinct from 'on'
+     or public.hwc_site_feature_state('site.staking.create') is distinct from 'on' then
+    raise exception 'Creating a staking position is temporarily unavailable.' using errcode='55000';
+  end if;
+  return private.hwc_start_staking(p_plan_id,p_amount);
+end;
+$function$;
