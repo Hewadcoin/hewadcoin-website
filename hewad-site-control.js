@@ -31,7 +31,7 @@ var featureAliases={
  gift:['dashboard.gift','site.gift'],'daily gift':['dashboard.gift','site.gift','site.gift.daily'],
  'gift code':['dashboard.gift','site.gift','site.gift.code'],
  'kyc verification':['site.profile.kyc'],'telegram bot':['site.profile.telegram'],
- 'support tickets':['site.support.tickets'],'transaction history':['site.wallet.history']
+ 'support tickets':['site.support.tickets'],'transaction history':['site.wallet.history'],register:['site.registration'],'sign up':['site.registration'],'create account':['site.registration'],login:['site.login'],'sign in':['site.login'],notifications:['site.notifications'],settings:['site.settings']
 };
 var stateCache=Object.create(null),gateBusy=Object.create(null);
 function featureKeys(el){
