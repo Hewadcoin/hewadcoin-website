@@ -1,4 +1,4 @@
-/* HEWAD COIN — Site Control Center. Persisted admin controls; feature execution gates are rolled out separately. */
+/* HEWAD COIN — Site Control Center. Persistent owner-only controls and non-destructive availability gates. */
 (function(){
 'use strict';
 if(window.__HWC_SITE_CONTROL__)return;window.__HWC_SITE_CONTROL__=true;
@@ -50,13 +50,18 @@ function getFeatureState(key){
 function applyTile(el,status){
  if(!el||!el.isConnected)return;
  if(status==='off'){
-  if(!el.hasAttribute('data-hwc-sc-original-display'))el.setAttribute('data-hwc-sc-original-display',el.style.display||'');
-  el.setAttribute('data-hwc-sc-hidden','1');el.style.display='none';
+  if(!el.hasAttribute('data-hwc-sc-original-display')){
+   el.setAttribute('data-hwc-sc-original-display',el.style.getPropertyValue('display'));
+   el.setAttribute('data-hwc-sc-original-priority',el.style.getPropertyPriority('display'));
+  }
+  el.setAttribute('data-hwc-sc-hidden','1');el.style.setProperty('display','none','important');
   el.removeAttribute('data-hwc-sc-coming');
  }else{
   if(el.getAttribute('data-hwc-sc-hidden')==='1'){
-   el.style.display=el.getAttribute('data-hwc-sc-original-display')||'';
-   el.removeAttribute('data-hwc-sc-hidden');el.removeAttribute('data-hwc-sc-original-display');
+   var original=el.getAttribute('data-hwc-sc-original-display')||'';
+   var priority=el.getAttribute('data-hwc-sc-original-priority')||'';
+   if(original)el.style.setProperty('display',original,priority);else el.style.removeProperty('display');
+   el.removeAttribute('data-hwc-sc-hidden');el.removeAttribute('data-hwc-sc-original-display');el.removeAttribute('data-hwc-sc-original-priority');
   }
   if(status==='coming_soon')el.setAttribute('data-hwc-sc-coming','1');else el.removeAttribute('data-hwc-sc-coming');
  }
