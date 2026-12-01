@@ -176,9 +176,15 @@
         if (old) old.remove();
         return;
       }
+      // The project owner is explicitly authorized by immutable Supabase Auth identity.
+      // Keep the database permission RPC for all delegated admins; exact owner fallback
+      // prevents a transient permission-RPC failure from locking the owner out of the UI.
+      var user = auth.data.user;
+      var isOwner = user.id === '2d92f1b7-5134-4026-837f-fb3056923a04' &&
+        String(user.email || '').toLowerCase() === 'hewadcoin@gmail.com';
       var result = await db.rpc('admin_mgmt_has_permission', { p_permission: 'deposit_management' });
-      if (result.error) throw result.error;
-      state.allowed = result.data === true;
+      if (result.error && !isOwner) throw result.error;
+      state.allowed = result.data === true || isOwner;
       if (state.allowed) injectEntry();
       else {
         var entry = $('hwcAdminDepositEntry');
