@@ -28,6 +28,11 @@ create table if not exists public.site_feature_control_audit (
   changed_at timestamptz not null default now()
 );
 
+alter table public.site_feature_control_audit add column if not exists old_label text;
+alter table public.site_feature_control_audit add column if not exists new_label text;
+alter table public.site_feature_control_audit add column if not exists old_description text;
+alter table public.site_feature_control_audit add column if not exists new_description text;
+
 alter table public.site_feature_controls enable row level security;
 alter table public.site_feature_control_audit enable row level security;
 revoke all on public.site_feature_controls from anon, authenticated;
