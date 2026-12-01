@@ -139,6 +139,7 @@
   }
 
   function showAdminHome() {
+    state.page = 'home';
     root.hidden = true;
     root.style.display = 'none';
     panel.querySelectorAll('.admin-view,.hwc-admin-page').forEach(function (el) {
@@ -237,6 +238,7 @@
 
   async function loadRows(section, category) {
     state.section = section;
+    state.page = 'list';
     state.category = category;
     state.asset = section === 'dollar' ? 'USD' : 'AFN';
     state.selected = null;
@@ -261,7 +263,7 @@
         rows = result.data || [];
       } else {
         var aq = db.from('afn_hdc_deposit_requests')
-          .select('id,user_id,amount_afn,fee_afn,net_amount_afn,hdc_rate_afn,hdc_amount,transaction_id,receipt_path,status,admin_note,created_at,reviewed_at,admin_viewed_at,funding_at,reviewed_by')
+          .select('id,user_id,amount_afn,fee_afn,net_amount_afn,hdc_rate_afn,hdc_amount,payment_method,recipient_number,transaction_id,receipt_path,status,admin_note,created_at,reviewed_at,admin_viewed_at,funding_at,reviewed_by')
           .order('created_at', { ascending: false })
           .limit(500);
         if (category === 'request') {
@@ -378,6 +380,7 @@
   }
 
   async function renderDetail() {
+    state.page = 'detail';
     var row = state.selected;
     var summary = state.selectedSummary || {};
     if (!row) return;
@@ -387,7 +390,7 @@
     var status = String(row.status || '').toUpperCase();
     var walletTransfer = isAfn
       ? (row.status === 'approved' ? 'Transferred · HDC credited' : 'Not transferred')
-      : (row.credited_at ? 'Transferred · automatic' : 'Not confirmed');
+      : ((row.credited_at || row.status === 'approved' || row.status === 'completed') ? 'Transferred · automatic' : 'Not confirmed');
     var balance = isAfn ? money(summary.current_balance, 'AFN') : money(summary.current_balance, 'USD');
     var withdrawn = money(summary.withdrawn_amount, state.asset);
     var proofHtml = '';
@@ -537,11 +540,9 @@
       if (state.page === 'home') showAdminHome();
       else if (state.page === 'dollar' || state.page === 'afn') renderHome();
       else if (state.page === 'stats') state.section === 'dollar' ? renderDollarHome() : renderAfnHome();
-      else if (state.page === 'list' || state.page === 'detail') {
-        if (state.section === 'dollar') renderDollarHome();
-        else if (state.category === 'stats') renderAfnHome();
-        else loadRows('afn', state.category || 'request');
-      } else renderHome();
+      else if (state.page === 'list') state.section === 'dollar' ? renderDollarHome() : renderAfnHome();
+      else if (state.page === 'detail') loadRows(state.section, state.category || 'confirmed');
+      else renderHome();
       return;
     }
     if (action === 'dollar') return renderDollarHome();
