@@ -36,7 +36,7 @@ var featureAliases={
 var stateCache=Object.create(null),gateBusy=Object.create(null);
 function featureKeys(el){
  var action=String(el.getAttribute('data-action')||'').trim().toLowerCase();
- var label=String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+ var labelNode=el.querySelector&&el.querySelector('.dash-tile-name');var label=String(labelNode?labelNode.textContent:(el.innerText||el.textContent||'')).replace(/\s+/g,' ').trim().toLowerCase();
  return featureAliases[action]||featureAliases[label]||null;
 }
 function getFeatureState(key){
