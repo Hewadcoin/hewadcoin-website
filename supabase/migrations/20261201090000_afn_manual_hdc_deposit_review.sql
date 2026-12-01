@@ -169,7 +169,7 @@ begin
   if v_admin is null or not public.admin_mgmt_has_permission('deposit_management') then
     raise exception 'Deposit management permission required.' using errcode='42501';
   end if;
-  if p_request_id is null or p_decision not in ('approve','reject') then
+  if p_request_id is null or p_decision is null or p_decision not in ('approve','reject') then
     raise exception 'Invalid AFN deposit review action.';
   end if;
 
