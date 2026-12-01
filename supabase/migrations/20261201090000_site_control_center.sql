@@ -508,7 +508,7 @@ begin
     'expires_at',v_code.expires_at
   );
 end
-$function$
+$function$;
 
 
 
@@ -531,9 +531,7 @@ as $$
   effective as (
     select case
       when not exists (select 1 from ancestors) then 'off'
-      when exists (select 1 from ancestors where status='off') then 'off'
-      when exists (select 1 from ancestors where status='coming_soon') then 'coming_soon'
-      else 'on'
+      else coalesce((select status from ancestors where status in ('off','coming_soon') order by depth desc limit 1),'on')
     end as status
   )
   select jsonb_build_object(
@@ -543,7 +541,7 @@ as $$
     'description',f.description,
     'icon',coalesce(f.settings->>'icon',''),
     'coming_soon_message',case when e.status='coming_soon' then
-      coalesce((select a.settings->>'coming_soon_message' from ancestors a where a.status='coming_soon' order by a.depth limit 1),'This feature is coming soon.')
+      coalesce((select a.settings->>'coming_soon_message' from ancestors a where a.status='coming_soon' order by a.depth desc limit 1),'This feature is coming soon.')
       else '' end
   )
   from public.site_feature_controls f cross join effective e
