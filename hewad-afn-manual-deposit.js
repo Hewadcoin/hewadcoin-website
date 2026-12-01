@@ -443,19 +443,23 @@
   document.addEventListener('keydown',function(event){if(event.key==='Escape'&&root.classList.contains('amd-open'))close();});
 
   function addDashboardTile(){
-    if(document.querySelector('[data-hwc-afn-manual-deposit-open]'))return true;
-    var existing=Array.prototype.slice.call(document.querySelectorAll('#dashboard .dash-tile')).find(function(tile){
-      return (tile.innerText||tile.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase()==='afn wallet';
+    var tiles=Array.prototype.slice.call(document.querySelectorAll('#dashboard .dash-tile'));
+    var matches=tiles.filter(function(tile){
+      var label=tile.querySelector('.dash-tile-name,.dash-label');
+      var text=String(label?(label.textContent||''):(tile.textContent||'')).replace(/\s+/g,' ').trim().toLowerCase();
+      return text==='afn wallet';
     });
-    if(existing){
-      existing.setAttribute('data-hwc-afn-manual-deposit-open','1');
+    if(matches.length){
+      matches.forEach(function(tile){tile.setAttribute('data-hwc-afn-manual-deposit-open','1');});
       return true;
     }
+    var alreadyAdded=document.querySelector('#dashboard [data-hwc-afn-manual-deposit-open]');
+    if(alreadyAdded)return true;
     var grid=document.querySelector('#dashboard .dash-grid')||document.querySelector('#dashboard .dash-grid-container');
     if(!grid)return false;
     var button=document.createElement('button');
     button.type='button';button.className='dash-tile';button.setAttribute('data-hwc-afn-manual-deposit-open','1');
-    button.innerHTML='<span class="dash-icon" aria-hidden="true">؋</span><span class="dash-label">AFN Wallet</span>';
+    button.innerHTML='<span class="dash-tile-icon" aria-hidden="true">؋</span><span class="dash-tile-name">AFN Wallet</span>';
     button.style.cssText='border:1px solid #1684e8;background:linear-gradient(145deg,#123d60,#102b42);color:#d8efff;';
     grid.appendChild(button);return true;
   }
