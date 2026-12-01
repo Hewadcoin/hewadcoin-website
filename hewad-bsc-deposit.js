@@ -43,7 +43,7 @@ css.textContent=`
 .hwc-deposit *{box-sizing:border-box}
 .hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border:1px solid #9a7536;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#d7aa4524,transparent 48%),linear-gradient(135deg,#282317,#151923);margin-bottom:14px}
 .hwc-deposit .hd-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.hwc-deposit .hd-logo{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:linear-gradient(145deg,#b8ffd8 0%,#20c878 38%,#087c49 100%);font-size:26px;font-weight:900;color:#f3fff8;text-shadow:0 1px 0 #baffd7,0 2px 0 #15965c,0 4px 7px #001e12;box-shadow:inset 0 2px 2px #eafff0a8,inset 0 -4px 7px #004b2b9c,0 5px 0 #075b39,0 8px 14px #0008;border:1px solid #63e9a8}
+.hwc-deposit .hd-logo{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:linear-gradient(145deg,#b8ffd8 0%,#20c878 38%,#087c49 100%);box-shadow:inset 0 2px 2px #eafff0a8,inset 0 -4px 7px #004b2b9c,0 5px 0 #075b39,0 8px 14px #0008;border:1px solid #63e9a8}\n.hwc-deposit .hd-logo svg{width:31px;height:31px;filter:drop-shadow(0 2px 2px #00351f)}
 .hwc-deposit h2,.hwc-deposit h3,.hwc-deposit p{margin:0}
 .hwc-deposit .hd-hero h2{font-size:19px;color:#ffe3a0}
 .hwc-deposit .hd-hero p{font-size:12px;color:#c5b995;margin-top:5px}
@@ -55,7 +55,7 @@ css.textContent=`
 .hwc-deposit .hd-card h3{font-size:15px;color:#f4d58a;margin-bottom:12px}
 .hwc-deposit .hd-network{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:11px 13px;border-radius:12px;background:#222936;margin-bottom:10px;font-size:12px;line-height:1.45}
 .hwc-deposit .hd-network b{color:#f4d58a;text-align:right;overflow-wrap:anywhere}
-.hwc-deposit .hd-qrwrap{display:grid;place-items:center;padding:14px;background:#fff;border-radius:15px;width:fit-content;max-width:100%;margin:8px auto 14px;min-height:190px;min-width:190px}
+.hwc-deposit .hd-qrwrap{display:grid;place-items:center;padding:0;background:transparent;border-radius:0;width:180px;max-width:100%;margin:8px auto 14px;min-height:180px;min-width:180px;overflow:hidden}
 .hwc-deposit .hd-qrwrap img{max-width:100%;height:auto}
 .hwc-deposit .hd-address{padding:13px;border:1px dashed #81652e;border-radius:12px;background:#111720;color:#f7e4b0;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all;text-align:center}
 .hwc-deposit .hd-copy{display:block;width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;background:linear-gradient(135deg,#f0d17a,#b27a27);color:#21180a;font-weight:900;font-size:13px;cursor:pointer}
@@ -93,7 +93,7 @@ function base(){
   root=doc.createElement('section');root.id=rootId;root.className='dash-subpage';root.setAttribute('aria-live','polite');mount.appendChild(root);
  }
  activatePage();
- root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo">₮</div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
+ root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo" aria-label="USDT"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#f3fff8"/><path d="M14 17h36v8H37v5.2c9.1.5 15.5 2.1 15.5 4.2 0 2.5-9.2 4.5-20.5 4.5s-20.5-2-20.5-4.5c0-2.1 6.4-3.7 15.5-4.2V25H14v-8zm18 19.3c-9.4 0-16.1-1.1-16.1-2.3 0-1 5.2-1.9 12.1-2.2v5.1c1.3.1 2.7.1 4 .1s2.7 0 4-.1v-5.1c6.9.3 12.1 1.2 12.1 2.2 0 1.2-6.7 2.3-16.1 2.3zm-4 2.5v8.2h8v-8.2c-1.3.1-2.7.1-4 .1s-2.7 0-4-.1z" fill="#087c49"/></svg></div><div><h2>USDT Deposit</h2><p>Automatic deposits on BNB Smart Chain</p></div></div><span class="hd-pill">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
  var back=$('hd-back');if(back)back.addEventListener('click',closePage);
  return $('hd-content');
 }
