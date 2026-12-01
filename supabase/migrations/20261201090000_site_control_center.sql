@@ -552,3 +552,70 @@ $$;
 revoke all on function public.hwc_site_feature_config(text) from public;
 revoke all on function public.hwc_site_feature_config(text) from anon, authenticated;
 grant execute on function public.hwc_site_feature_config(text) to anon, authenticated;
+
+
+-- Owner-only audit history and non-destructive restoration of prior settings.
+create or replace function public.hwc_site_control_history(p_feature_key text default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not public.is_hewad_owner() then
+    raise exception 'Site Control permission required.' using errcode='42501';
+  end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id',a.id,'feature_key',a.feature_key,'old_status',a.old_status,
+      'new_status',a.new_status,'old_settings',a.old_settings,
+      'new_settings',a.new_settings,'old_label',a.old_label,'new_label',a.new_label,
+      'old_description',a.old_description,'new_description',a.new_description,
+      'changed_at',a.changed_at
+    ) order by a.changed_at desc,a.id desc)
+    from public.site_feature_control_audit a
+    where p_feature_key is null or a.feature_key=p_feature_key
+  ),'[]'::jsonb);
+end;
+$$;
+
+create or replace function public.hwc_site_control_restore(p_audit_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_audit public.site_feature_control_audit%rowtype;
+  v_current public.site_feature_controls%rowtype;
+  v_restored public.site_feature_controls%rowtype;
+begin
+  if auth.uid() is null or not public.is_hewad_owner() then
+    raise exception 'Site Control permission required.' using errcode='42501';
+  end if;
+  select * into v_audit from public.site_feature_control_audit where id=p_audit_id;
+  if not found then raise exception 'History record not found.'; end if;
+  select * into v_current from public.site_feature_controls where feature_key=v_audit.feature_key for update;
+  if not found then raise exception 'Feature no longer exists.'; end if;
+  update public.site_feature_controls
+    set status=coalesce(v_audit.old_status,'on'),
+        label=coalesce(v_audit.old_label,v_current.label),
+        description=coalesce(v_audit.old_description,v_current.description),
+        settings=coalesce(v_audit.old_settings,'{}'::jsonb),
+        updated_by=auth.uid(),updated_at=now()
+    where feature_key=v_audit.feature_key returning * into v_restored;
+  insert into public.site_feature_control_audit
+    (feature_key,old_status,new_status,old_settings,new_settings,changed_by,old_label,new_label,old_description,new_description)
+  values
+    (v_restored.feature_key,v_current.status,v_restored.status,v_current.settings,v_restored.settings,auth.uid(),
+     v_current.label,v_restored.label,v_current.description,v_restored.description);
+  return jsonb_build_object('success',true,'feature_key',v_restored.feature_key,
+    'status',v_restored.status,'updated_at',v_restored.updated_at);
+end;
+$$;
+
+revoke all on function public.hwc_site_control_history(text) from public, anon;
+revoke all on function public.hwc_site_control_restore(bigint) from public, anon;
+grant execute on function public.hwc_site_control_history(text) to authenticated;
+grant execute on function public.hwc_site_control_restore(bigint) to authenticated;
