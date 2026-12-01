@@ -18,7 +18,7 @@ function fetchRows(){return db.rpc('hwc_site_control_list').then(function(r){if(
 /* Member-facing availability gates. These only hide/disable existing controls;
    they never remove DOM nodes, alter records, or touch balances. */
 var featureAliases={
- wallet:['dashboard.wallet','site.wallet'],support:['dashboard.support','site.support'],profile:['dashboard.profile','site.profile'],
+ convert:['dashboard.convert'],ambassador:['dashboard.ambassador'],leaderboard:['dashboard.leaderboard'],'afn wallet':['dashboard.afn_wallet','site.wallet.afn_balance'],'withdrawal stats':['dashboard.withdrawal_stats','site.wallet.withdraw'],'transactions':['dashboard.transactions','site.wallet.history'],'social media':['dashboard.social_media'],wallet:['dashboard.wallet','site.wallet'],support:['dashboard.support','site.support'],profile:['dashboard.profile','site.profile'],
  deposit:['dashboard.deposit','site.wallet.deposit'], 'usdt deposit':['dashboard.deposit','site.wallet.deposit','site.wallet.deposit.usdt'],
  'afn deposit':['dashboard.deposit','site.wallet.deposit','site.wallet.deposit.afn'],
  withdraw:['dashboard.withdraw','site.wallet.withdraw'], 'usdt withdraw':['dashboard.withdraw','site.wallet.withdraw','site.wallet.withdraw.usdt'],
@@ -111,7 +111,7 @@ function listPage(scope){
 }
 function detail(key){
  selected=key;section='detail';var item=rows.find(function(x){return x.feature_key===key;});if(!item)return;
- var children=rows.filter(function(x){return x.parent_key===key;});
+ var children=rows.filter(function(x){return x.parent_key===key;}).sort(function(a,b){return a.sort_order-b.sort_order||a.label.localeCompare(b.label);});
  var h=host();h.innerHTML='<button class="sc-back" data-sc="'+esc(item.scope)+'">‹ Back</button><div class="sc-hero"><div class="sc-tag">'+esc(item.scope.toUpperCase())+' CONTROL</div><h2>'+esc(item.label)+'</h2><div class="sc-muted">'+esc(item.description)+'</div></div><div class="sc-panel"><label>Master / Feature Status</label><select id="scStatus"><option value="on" '+(item.status==='on'?'selected':'')+'>ON — Enabled</option><option value="off" '+(item.status==='off'?'selected':'')+'>OFF — Hidden / Disabled</option><option value="coming_soon" '+(item.status==='coming_soon'?'selected':'')+'>COMING SOON — Visible but unavailable</option></select><label>Coming Soon message</label><input id="scMessage" maxlength="240" value="'+esc(item.settings&&item.settings.coming_soon_message||'This feature is coming soon.')+'"><p class="sc-muted">OFF hides the feature from members. COMING SOON keeps it visible and shows the configured message. A master OFF/COMING SOON state overrides its children without erasing their saved settings.</p><button class="sc-save" data-sc-save="'+esc(key)+'">Save Changes</button></div>'+(children.length?'<div class="sc-panel"><h2>Internal Options</h2>'+children.map(function(c){return '<div class="sc-row"><b>'+esc(c.label)+'</b> <span class="sc-tag">'+statusText(c.status)+'</span><p class="sc-muted">'+esc(c.description)+'</p><button class="sc-save" data-sc-feature="'+esc(c.feature_key)+'">Manage Option</button></div>';}).join('')+'</div>':'');
  show('hwcSiteControl');
 }
