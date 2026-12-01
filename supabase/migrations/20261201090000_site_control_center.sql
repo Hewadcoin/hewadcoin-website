@@ -36,6 +36,13 @@ values
 ('dashboard.wallet','dashboard','dashboard','Wallet','Wallet dashboard section',20),
 ('dashboard.support','dashboard','dashboard','Support','Support dashboard section',30),
 ('dashboard.profile','dashboard','dashboard','Profile','Member profile section',40),
+('dashboard.deposit','dashboard','dashboard','Deposit','Deposit dashboard entry',50),
+('dashboard.withdraw','dashboard','dashboard','Withdraw','Withdraw dashboard entry',60),
+('dashboard.send_hdc','dashboard','dashboard','Send HDC','Internal transfer dashboard entry',70),
+('dashboard.staking','dashboard','dashboard','Staking','Staking dashboard entry',80),
+('dashboard.mining','dashboard','dashboard','Mining','Mining dashboard entry',90),
+('dashboard.referral','dashboard','dashboard','Referral','Referral dashboard entry',100),
+('dashboard.gift','dashboard','dashboard','Gift','Gift dashboard entry',110),
 ('site.home','site',null,'Home Page','Public website home page',10),
 ('site.registration','site',null,'Registration','New member registration',20),
 ('site.login','site',null,'Login','Member sign-in',30),
@@ -144,25 +151,24 @@ $$;
 
 create or replace function public.hwc_site_feature_state(p_feature_key text)
 returns text
-language plpgsql
+language sql
 stable
 security definer
 set search_path = ''
 as $$
-declare
-  v_feature public.site_feature_controls%rowtype;
-  v_parent_status text;
-begin
-  select * into v_feature from public.site_feature_controls where feature_key=p_feature_key;
-  if not found then return 'on'; end if;
-  if v_feature.status <> 'on' then return v_feature.status; end if;
-  if v_feature.parent_key is not null then
-    select status into v_parent_status from public.site_feature_controls
-      where feature_key=v_feature.parent_key;
-    if v_parent_status in ('off','coming_soon') then return v_parent_status; end if;
-  end if;
-  return 'on';
-end;
+  with recursive ancestors as (
+    select f.feature_key,f.parent_key,f.status,0 as depth
+    from public.site_feature_controls f
+    where f.feature_key=p_feature_key
+    union all
+    select p.feature_key,p.parent_key,p.status,a.depth+1
+    from public.site_feature_controls p
+    join ancestors a on a.parent_key=p.feature_key
+  )
+  select coalesce(
+    (select status from ancestors where status in ('off','coming_soon') order by depth asc limit 1),
+    'on'
+  );
 $$;
 
 revoke all on function public.hwc_site_control_list() from public, anon;
