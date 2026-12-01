@@ -87,12 +87,16 @@ Deno.serve(async (req: Request) => {
     // Reconcile transactions that were already broadcast. Never create a second transaction for these rows.
     const { data: recoveryRows, error: recoveryError } = await admin.from("bsc_deposit_sweep_jobs")
       .select("id,status,gas_funding_tx_hash,sweep_tx_hash")
-      .in("status", ["gas_funding", "submitted", "manual_review"])
+      .in("status", ["gas_funding", "submitted", "manual_review", "confirmed"])
       .limit(20);
     if (recoveryError) throw recoveryError;
     const recovered = [];
     for (const row of recoveryRows || []) {
-      if (row.status === "manual_review" && !row.sweep_tx_hash) {
+      if (row.status === "confirmed" && row.sweep_tx_hash) {
+        const { error: finalizedError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: row.id });
+        if (finalizedError) throw finalizedError;
+        recovered.push({ job_id: row.id, status: "confirmed_and_credited" });
+      } else if (row.status === "manual_review" && !row.sweep_tx_hash) {
         // No saved sweep hash means this row is deliberately non-retryable; do not broadcast again.
         recovered.push({ job_id: row.id, status: "manual_review" });
       } else if (row.status === "gas_funding" && !row.gas_funding_tx_hash) {
@@ -105,8 +109,11 @@ Deno.serve(async (req: Request) => {
           const head = await provider.getBlockNumber();
           const confirmations = head - receipt.blockNumber + 1;
           if (confirmations >= 15) {
-            await admin.from("bsc_deposit_sweep_jobs").update({ status: "confirmed", confirmed_at: now(), locked_at: null, last_error: null, updated_at: now() }).eq("id", row.id);
-            recovered.push({ job_id: row.id, status: "confirmed", sweep_tx_hash: hash, confirmations });
+            const { error: recoveredUpdateError } = await admin.from("bsc_deposit_sweep_jobs").update({ status: "confirmed", confirmed_at: now(), locked_at: null, last_error: null, updated_at: now() }).eq("id", row.id);
+            if (recoveredUpdateError) throw recoveredUpdateError;
+            const { error: recoveredCreditError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: row.id });
+            if (recoveredCreditError) throw recoveredCreditError;
+            recovered.push({ job_id: row.id, status: "confirmed_and_credited", sweep_tx_hash: hash, confirmations });
           } else {
             recovered.push({ job_id: row.id, status: "awaiting_confirmations", sweep_tx_hash: hash, confirmations });
           }
@@ -210,7 +217,9 @@ Deno.serve(async (req: Request) => {
       if (sweepConfirmations >= 15) {
         const { error: completeError } = await admin.from("bsc_deposit_sweep_jobs").update({ status: "confirmed", confirmed_at: now(), locked_at: null, last_error: null, updated_at: now() }).eq("id", job.id);
         if (completeError) throw completeError;
-        return json({ ok: true, mode: "process", job_id: job.id, status: "confirmed", gas_funding_tx_hash: job.gas_funding_tx_hash, sweep_tx_hash: sweepTx.hash, amount_usdt: formatUnits(amount, 18), confirmations: sweepConfirmations, transactions_sent: gasFundingSent ? 2 : 1 });
+        const { error: creditError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: job.id });
+        if (creditError) throw creditError;
+        return json({ ok: true, mode: "process", job_id: job.id, status: "confirmed_and_credited", gas_funding_tx_hash: job.gas_funding_tx_hash, sweep_tx_hash: sweepTx.hash, amount_usdt: formatUnits(amount, 18), confirmations: sweepConfirmations, transactions_sent: gasFundingSent ? 2 : 1 });
       }
       return json({ ok: true, mode: "process", job_id: job.id, status: "submitted", sweep_tx_hash: sweepTx.hash, amount_usdt: formatUnits(amount, 18), confirmations: sweepConfirmations, message: "Sweep broadcast; waiting for 15 confirmations.", transactions_sent: gasFundingSent ? 2 : 1 });
     } catch (error) {
