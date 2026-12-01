@@ -89,6 +89,10 @@
         var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
         var dashboard=doc.getElementById('dashboard');
         if(!node||!dashboard||!dashboard.contains(node))return;
+        /* Do not route clicks made inside an already-open deposit page.
+           In particular, COPY DEPOSIT ADDRESS contains the word "deposit";
+           treating it as a dashboard tile swallows the clipboard click. */
+        if(node.closest&&node.closest('#modulePage[data-hwc-active-module="deposit"]'))return;
         var tile=null;
         while(node&&node!==dashboard){
           if(node.closest&&node.closest('#adminPanel,#hwcAdminGift'))return;
