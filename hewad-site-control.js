@@ -14,6 +14,91 @@ function host(){if(root)return root;root=$('hwcSiteControl');if(!root){root=docu
 function show(id){['adminHome','adminUsers','adminKyc','adminKycList','adminNotifications','hwcAdminRates','hwcAdminRequests','hwcAdminBalance','hwcAdminGift','hwcAdminManagement','hwcAdminDepositPage','hwcSiteControl'].forEach(function(k){var e=$(k);if(e){e.hidden=k!==id;e.style.display=k===id?'block':'none';}});}
 function statusText(s){return s==='on'?'ON':s==='off'?'OFF':'COMING SOON';}
 function fetchRows(){return db.rpc('hwc_site_control_list').then(function(r){if(r.error)throw r.error;rows=Array.isArray(r.data)?r.data:[];return rows;});}
+
+/* Member-facing availability gates. These only hide/disable existing controls;
+   they never remove DOM nodes, alter records, or touch balances. */
+var featureAliases={
+ wallet:['dashboard.wallet','site.wallet'],support:['dashboard.support','site.support'],profile:['dashboard.profile','site.profile'],
+ deposit:['dashboard.deposit','site.wallet.deposit'], 'usdt deposit':['dashboard.deposit','site.wallet.deposit','site.wallet.deposit.usdt'],
+ 'afn deposit':['dashboard.deposit','site.wallet.deposit','site.wallet.deposit.afn'],
+ withdraw:['dashboard.withdraw','site.wallet.withdraw'], 'usdt withdraw':['dashboard.withdraw','site.wallet.withdraw','site.wallet.withdraw.usdt'],
+ 'afn withdraw':['dashboard.withdraw','site.wallet.withdraw','site.wallet.withdraw.afn'],
+ 'hdc withdraw':['dashboard.withdraw','site.wallet.withdraw','site.wallet.withdraw.hdc'],
+ 'send hewad':['dashboard.send_hdc','site.wallet.send_hdc'],'send hdc':['dashboard.send_hdc','site.wallet.send_hdc'],
+ staking:['dashboard.staking','site.staking'], 'create position':['site.staking.create'],'my positions':['site.staking.positions'],
+ mining:['dashboard.mining','site.mining'], 'start mining':['site.mining.start'],'mining rewards':['site.mining.rewards'],
+ referral:['dashboard.referral','site.referral'],'referral link':['site.referral.link'],
+ gift:['dashboard.gift','site.gift'],'daily gift':['dashboard.gift','site.gift','site.gift.daily'],
+ 'gift code':['dashboard.gift','site.gift','site.gift.code'],
+ 'kyc verification':['site.profile.kyc'],'telegram bot':['site.profile.telegram'],
+ 'support tickets':['site.support.tickets'],'transaction history':['site.wallet.history']
+};
+var stateCache=Object.create(null),gateBusy=Object.create(null);
+function featureKeys(el){
+ var action=String(el.getAttribute('data-action')||'').trim().toLowerCase();
+ var label=String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+ return featureAliases[action]||featureAliases[label]||null;
+}
+function getFeatureState(key){
+ if(stateCache[key])return Promise.resolve(stateCache[key]);
+ if(gateBusy[key])return gateBusy[key];
+ gateBusy[key]=db.rpc('hwc_site_feature_state',{p_feature_key:key}).then(function(r){
+  if(r.error)throw r.error;stateCache[key]=String(r.data||'off');return stateCache[key];
+ }).catch(function(err){console.warn('Site Control state unavailable for '+key,err);return 'on';}).finally(function(){delete gateBusy[key];});
+ return gateBusy[key];
+}
+function applyTile(el,status){
+ if(!el||!el.isConnected)return;
+ if(status==='off'){
+  if(!el.hasAttribute('data-hwc-sc-original-display'))el.setAttribute('data-hwc-sc-original-display',el.style.display||'');
+  el.setAttribute('data-hwc-sc-hidden','1');el.style.display='none';
+  el.removeAttribute('data-hwc-sc-coming');
+ }else{
+  if(el.getAttribute('data-hwc-sc-hidden')==='1'){
+   el.style.display=el.getAttribute('data-hwc-sc-original-display')||'';
+   el.removeAttribute('data-hwc-sc-hidden');el.removeAttribute('data-hwc-sc-original-display');
+  }
+  if(status==='coming_soon')el.setAttribute('data-hwc-sc-coming','1');else el.removeAttribute('data-hwc-sc-coming');
+ }
+}
+function scanMemberControls(){
+ var nodes=document.querySelectorAll('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card');
+ nodes.forEach(function(el){
+  if(el.closest('#adminPanel,#hwcAdminGift,#hwcSiteControl'))return;
+  var keys=featureKeys(el);if(!keys)return;
+  Promise.all(keys.map(getFeatureState)).then(function(states){
+   var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
+   applyTile(el,effective);
+  });
+ });
+}
+function installMemberGates(){
+ var style=document.createElement('style');style.id='hwc-site-control-member-style';
+ style.textContent='[data-hwc-sc-coming="1"]{position:relative!important;opacity:.78!important;cursor:not-allowed!important}[data-hwc-sc-coming="1"]:after{content:"COMING SOON";display:inline-block;margin-inline-start:8px;padding:3px 7px;border-radius:20px;background:#49391b;color:#f2d27d;font-size:9px;font-weight:900;letter-spacing:.5px;vertical-align:middle}[data-hwc-sc-coming="1"]{pointer-events:auto!important}';
+ document.head.appendChild(style);
+ scanMemberControls();
+ var observer=new MutationObserver(function(){scanMemberControls();});
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-action']});
+ window.addEventListener('focus',scanMemberControls);
+ window.addEventListener('hewad-site-control-updated',function(){stateCache=Object.create(null);scanMemberControls();});
+ window.addEventListener('click',function(e){
+  if(e.__hwcSiteControlPassed)return;
+  var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+  var el=node&&node.closest?node.closest('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card'):null;
+  if(!el||el.closest('#adminPanel,#hwcAdminGift,#hwcSiteControl'))return;
+  var keys=featureKeys(el);if(!keys)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  Promise.all(keys.map(getFeatureState)).then(function(states){
+   var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
+   applyTile(el,effective);
+   if(effective==='off')return;
+   if(effective==='coming_soon'){say('COMING SOON — This feature is coming soon.');return;}
+   var replay=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
+   Object.defineProperty(replay,'__hwcSiteControlPassed',{value:true});
+   el.dispatchEvent(replay);
+  });
+ },true);
+}
 function home(){
  var h=host();section='home';h.innerHTML='<button class="sc-back" data-sc="exit">‹ Control Panel</button><div class="sc-hero"><div class="sc-tag">HEWAD COIN · ADMIN AUTHORITY</div><h2>SITE CONTROL</h2><div class="sc-muted">Control dashboard modules, website systems and individual features. Changes are saved with an administrator audit record.</div></div><div class="sc-grid"><button class="sc-card" data-sc="dashboard"><b>▦ Dashboard Control</b><small>Manage dashboard menu and dashboard features</small></button><button class="sc-card" data-sc="site"><b>⚙ Site Control</b><small>Manage website systems and their internal features</small></button><button class="sc-card" data-sc="future_open"><b>◷ Future Open Options</b><small>All features currently marked Coming Soon</small></button><button class="sc-card" data-sc="future_closed"><b>▣ Future Closed Options</b><small>All features currently switched OFF</small></button></div>';
  show('hwcSiteControl');
@@ -40,7 +125,7 @@ function save(key){
  var item=rows.find(function(x){return x.feature_key===key;});if(!item)return;
  var settings=Object.assign({},item.settings||{},{coming_soon_message:($('scMessage')&&$('scMessage').value.trim())||'This feature is coming soon.'});
  return db.rpc('hwc_site_control_set',{p_feature_key:key,p_status:$('scStatus').value,p_settings:settings}).then(function(r){
-  if(r.error)throw r.error;say('Site Control setting saved.');return refresh();
+  if(r.error)throw r.error;say('Site Control setting saved.');stateCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();
  }).catch(function(e){console.error('Site Control save failed:',e);say(e.message||'Could not save Site Control setting.');});
 }
 document.addEventListener('click',function(e){
@@ -57,7 +142,7 @@ function addEntry(){
  var b=document.createElement('button');b.type='button';b.id='hwcSiteControlEntry';b.className='hwc-admin-option';b.innerHTML='<span class="ico">⚙</span><span><strong>Site Control</strong><small>Dashboard, website modules and feature availability</small></span><span class="arrow">›</span>';
  b.addEventListener('click',function(){fetchRows().then(home).catch(function(err){console.error(err);say(err.message||'Site Control access denied.');});});grid.appendChild(b);
 }
-function start(){if(!db||!db.rpc||!db.auth||!db.auth.getUser)return;db.auth.getUser().then(function(r){var email=r&&r.data&&r.data.user&&r.data.user.email;var uid=r&&r.data&&r.data.user&&r.data.user.id;window.__HWC_SITE_CONTROL_OWNER__=String(email||'').toLowerCase()==='hewadcoin@gmail.com'&&uid==='2d92f1b7-5134-4026-837f-fb3056923a04';if(!window.__HWC_SITE_CONTROL_OWNER__)return;addEntry();var obs=new MutationObserver(addEntry);obs.observe(document.getElementById('adminHome')||document.body,{childList:true,subtree:true});window.addEventListener('hewad-admin-authorized',addEntry);}).catch(function(e){console.warn('Site Control owner check failed:',e);});}
+function start(){if(!db||!db.rpc||!db.auth||!db.auth.getUser)return;installMemberGates();db.auth.getUser().then(function(r){var email=r&&r.data&&r.data.user&&r.data.user.email;var uid=r&&r.data&&r.data.user&&r.data.user.id;window.__HWC_SITE_CONTROL_OWNER__=String(email||'').toLowerCase()==='hewadcoin@gmail.com'&&uid==='2d92f1b7-5134-4026-837f-fb3056923a04';if(!window.__HWC_SITE_CONTROL_OWNER__)return;addEntry();var obs=new MutationObserver(addEntry);obs.observe(document.getElementById('adminHome')||document.body,{childList:true,subtree:true});window.addEventListener('hewad-admin-authorized',addEntry);}).catch(function(e){console.warn('Site Control owner check failed:',e);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 console.info('HEWAD Site Control UI initialized.');
 })();
