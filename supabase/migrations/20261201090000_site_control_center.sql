@@ -21,6 +21,10 @@ create table if not exists public.site_feature_control_audit (
   old_settings jsonb not null default '{}'::jsonb,
   new_settings jsonb not null default '{}'::jsonb,
   changed_by uuid references auth.users(id) on delete set null,
+  old_label text,
+  new_label text,
+  old_description text,
+  new_description text,
   changed_at timestamptz not null default now()
 );
 
@@ -142,15 +146,17 @@ begin
   if not found then raise exception 'Feature not found.'; end if;
   update public.site_feature_controls
     set status=p_status,
-        settings=coalesce(p_settings,'{}'::jsonb),
+        label=coalesce(nullif(p_settings->>'label',''),label),
+        description=coalesce(p_settings->>'description',description),
+        settings=coalesce(p_settings,'{}'::jsonb) - 'label' - 'description',
         updated_by=auth.uid(),
         updated_at=now()
     where feature_key=p_feature_key
     returning * into v_new;
   insert into public.site_feature_control_audit
-    (feature_key,old_status,new_status,old_settings,new_settings,changed_by)
+    (feature_key,old_status,new_status,old_settings,new_settings,changed_by,old_label,new_label,old_description,new_description)
   values
-    (v_new.feature_key,v_old.status,v_new.status,v_old.settings,v_new.settings,auth.uid());
+    (v_new.feature_key,v_old.status,v_new.status,v_old.settings,v_new.settings,auth.uid(),v_old.label,v_new.label,v_old.description,v_new.description);
   return jsonb_build_object('success',true,'feature_key',v_new.feature_key,
     'status',v_new.status,'updated_at',v_new.updated_at);
 end;
@@ -174,10 +180,9 @@ as $$
   )
   select case
     when not exists (select 1 from ancestors) then 'off'
-    else coalesce(
-      (select status from ancestors where status in ('off','coming_soon') order by depth asc limit 1),
-      'on'
-    )
+    when exists (select 1 from ancestors where status='off') then 'off'
+    when exists (select 1 from ancestors where status='coming_soon') then 'coming_soon'
+    else 'on'
   end;
 $$;
 
@@ -502,3 +507,45 @@ begin
 end
 $function$
 
+
+
+create or replace function public.hwc_site_feature_config(p_feature_key text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with recursive ancestors as (
+    select f.feature_key,f.parent_key,f.status,f.settings,0 as depth
+    from public.site_feature_controls f
+    where f.feature_key=p_feature_key
+    union all
+    select p.feature_key,p.parent_key,p.status,p.settings,a.depth+1
+    from public.site_feature_controls p
+    join ancestors a on a.parent_key=p.feature_key
+  ),
+  effective as (
+    select case
+      when not exists (select 1 from ancestors) then 'off'
+      when exists (select 1 from ancestors where status='off') then 'off'
+      when exists (select 1 from ancestors where status='coming_soon') then 'coming_soon'
+      else 'on'
+    end as status
+  )
+  select jsonb_build_object(
+    'feature_key',f.feature_key,
+    'status',e.status,
+    'label',f.label,
+    'description',f.description,
+    'icon',coalesce(f.settings->>'icon',''),
+    'coming_soon_message',case when e.status='coming_soon' then
+      coalesce((select a.settings->>'coming_soon_message' from ancestors a where a.status='coming_soon' order by a.depth limit 1),'This feature is coming soon.')
+      else '' end
+  )
+  from public.site_feature_controls f cross join effective e
+  where f.feature_key=p_feature_key;
+$$;
+revoke all on function public.hwc_site_feature_config(text) from public;
+revoke all on function public.hwc_site_feature_config(text) from anon, authenticated;
+grant execute on function public.hwc_site_feature_config(text) to anon, authenticated;
