@@ -217,7 +217,7 @@
     root.innerHTML = pageHeading('‹ Deposit Management', 'AFGHANI DEPOSIT', 'AFN · Manual HesabPay payment review · HDC is credited only after approval') +
       '<div class="hdm-grid">' +
       '<button class="hdm-option" type="button" data-deposit-action="afn-request"><span class="hdm-ico">▤</span><span><strong>REQUEST</strong><small>New, not-yet-viewed requests</small></span><span class="hdm-arrow">›</span></button>' +
-      '<button class="hdm-option" type="button" data-deposit-action="afn-confirmed"><span class="hdm-ico">✓</span><span><strong>CONFIRMED</strong><small>Approved deposits · 30-day history</small></span><span class="hdm-arrow">›</span></button>' +
+      '<button class="hdm-option" type="button" data-deposit-action="afn-confirmed"><span class="hdm-ico">✓</span><span><strong>CONFIRMED</strong><small>Approved deposits · 3-month history</small></span><span class="hdm-arrow">›</span></button>' +
       '<button class="hdm-option" type="button" data-deposit-action="afn-rejected"><span class="hdm-ico">×</span><span><strong>REJECTED</strong><small>Rejected deposits · 30-day history</small></span><span class="hdm-arrow">›</span></button>' +
       '<button class="hdm-option" type="button" data-deposit-action="afn-pending"><span class="hdm-ico">◷</span><span><strong>PENDING</strong><small>Requests already opened by an administrator</small></span><span class="hdm-arrow">›</span></button>' +
       '</div>' +
@@ -274,7 +274,7 @@
         } else if (category === 'funding') {
           aq = aq.eq('status', 'pending').not('funding_at', 'is', null);
         } else if (category === 'confirmed') {
-          aq = aq.eq('status', 'approved').gte('created_at', nowMinusDays(30));
+          aq = aq.eq('status', 'approved').gte('created_at', nowMinusDays(90));
         } else if (category === 'rejected') {
           aq = aq.eq('status', 'rejected').gte('created_at', nowMinusDays(30));
         }
@@ -309,7 +309,7 @@
     var subtitle = state.section === 'dollar'
       ? 'Only the last 30 days of deposit detail are shown. Statistics remain available for older transactions.'
       : state.category === 'confirmed'
-        ? 'Approved AFN deposits · last 30 days'
+        ? 'Approved AFN deposits · last 3 months'
         : state.category === 'rejected'
           ? 'Rejected AFN deposits · last 30 days'
           : state.category === 'funding'
@@ -529,7 +529,7 @@
           '</td><td>' + esc(money(r.deposits_amount, state.asset)) + '</td><td>' + fmt(r.withdrawals_count, 0) +
           '</td><td>' + esc(money(r.withdrawals_amount, state.asset)) + '</td></tr>';
       });
-      html += '</tbody></table></div><div class="hdm-note">Only the last 30 days of individual deposit records are displayed in the history pages. Older transactions continue to contribute to these statistics.</div>';
+      html += '</tbody></table></div><div class="hdm-note">Dollar deposit details are retained for 30 days, AFN confirmed details for 3 months and AFN rejected details for 1 month. Financial statistics remain available beyond these periods.</div>';
       host.innerHTML = html;
     } catch (error) {
       host.innerHTML = '<div class="hdm-empty">' + esc(error && error.message ? error.message : 'Statistics could not be loaded.') + '</div>';
