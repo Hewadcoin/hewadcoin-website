@@ -76,7 +76,7 @@ css.textContent=`
 .hwc-deposit .hd-status{color:#77dfb5;font-weight:800}
 .hwc-deposit .hd-empty{padding:7px;text-align:center;color:#aeb9c4;font-size:10px}
 #modulePage[data-hwc-active-module="deposit"].active{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + 62px);bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(100%,560px);min-height:0;height:auto;overflow:hidden;padding:0 12px 7px;margin:0;display:flex;flex-direction:column;background:#090c11}
-#modulePage[data-hwc-active-module="deposit"].active>.dash-back-home{display:none}
+#modulePage[data-hwc-active-module="deposit"].active>.dash-back-home{display:block;flex:0 0 32px;height:32px;padding:5px 10px;margin:0 0 6px!important;font-size:11px;line-height:20px;align-self:flex-start}
 #modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit{flex:1;min-height:0}
 @media(max-width:380px){
  #modulePage[data-hwc-active-module="deposit"].active{top:calc(env(safe-area-inset-top,0px) + 58px);padding-left:9px;padding-right:9px}
