@@ -364,3 +364,91 @@ begin
   return private.hwc_start_staking(p_plan_id,p_amount);
 end;
 $function$;
+
+
+-- Gate AFN deposit submission without changing existing requests or history.
+CREATE OR REPLACE FUNCTION public.hwc_afn_hdc_deposit_submit(p_request_id uuid, p_amount_afn numeric, p_transaction_id text, p_receipt_path text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_user uuid := (select auth.uid());
+  v_profile public.profiles%rowtype;
+  v_settings public.afn_wallet_settings%rowtype;
+  v_rate numeric(20,8);
+  v_amount numeric(18,2);
+  v_fee numeric(18,2) := 0;
+  v_net numeric(18,2);
+  v_hdc numeric(28,8);
+  v_tx text;
+begin
+  if public.hwc_site_feature_state('dashboard.deposit') is distinct from 'on'
+     or public.hwc_site_feature_state('site.wallet.deposit.afn') is distinct from 'on' then
+    raise exception 'AFN Deposit is temporarily unavailable.' using errcode='55000';
+  end if;
+  if v_user is null then raise exception 'Please sign in first.'; end if;
+  if p_request_id is null then raise exception 'Invalid deposit request.'; end if;
+  if p_amount_afn is null or p_amount_afn <= 0 or p_amount_afn > 1000000000 then
+    raise exception 'Enter a valid AFN amount.';
+  end if;
+  v_amount := round(p_amount_afn,2);
+  if v_amount <= 0 then raise exception 'Enter a valid AFN amount.'; end if;
+  v_tx := nullif(left(trim(coalesce(p_transaction_id,'')),120),'');
+  if p_transaction_id is not null and length(trim(p_transaction_id)) > 120 then
+    raise exception 'Transaction ID is too long.';
+  end if;
+  if p_receipt_path is null
+    or p_receipt_path !~ ('^' || v_user::text || '/' || p_request_id::text || '\.(jpg|jpeg|png|webp)$') then
+    raise exception 'Upload a valid payment screenshot first.';
+  end if;
+  if not exists (
+    select 1 from storage.objects o
+    where o.bucket_id='afn-hdc-deposit-proofs' and o.name=p_receipt_path
+  ) then
+    raise exception 'Payment screenshot was not uploaded.';
+  end if;
+
+  select * into v_profile from public.profiles where id=v_user;
+  if not found or v_profile.kyc_status <> 'approved' or v_profile.account_status <> 'active' then
+    raise exception 'An active account with approved KYC is required for AFN deposits.';
+  end if;
+
+  select * into v_settings from public.afn_wallet_settings where id=true;
+  if not found or v_settings.usd_to_afn <= 0 or v_settings.hdc_to_usdt <= 0 then
+    raise exception 'The HDC/AFN exchange rate is not configured.';
+  end if;
+  v_rate := round(v_settings.usd_to_afn * v_settings.hdc_to_usdt,8);
+  v_net := round(v_amount - v_fee,2);
+  v_hdc := round(v_net / v_rate,8);
+  if v_hdc <= 0 then raise exception 'The calculated HDC amount is too small.'; end if;
+
+  insert into public.afn_hdc_deposit_requests(
+    id,user_id,amount_afn,fee_afn,net_amount_afn,hdc_rate_afn,hdc_amount,
+    payment_method,recipient_number,transaction_id,receipt_path,status
+  ) values (
+    p_request_id,v_user,v_amount,v_fee,v_net,v_rate,v_hdc,
+    'HesabPay','0766484932',v_tx,p_receipt_path,'pending'
+  );
+
+  insert into public.notifications(user_id,title,body,notification_type)
+  values (
+    v_user,
+    'AFN deposit request submitted',
+    'Your HesabPay payment receipt was submitted. Your HDC will be credited after administrator approval.',
+    'deposit'
+  );
+  return jsonb_build_object(
+    'success',true,
+    'request_id',p_request_id,
+    'amount_afn',v_amount,
+    'fee_afn',v_fee,
+    'net_amount_afn',v_net,
+    'hdc_rate_afn',v_rate,
+    'hdc_amount',v_hdc,
+    'status','pending'
+  );
+end
+$function$
+
