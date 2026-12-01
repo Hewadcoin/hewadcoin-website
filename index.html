@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261201-usdt-deposit-spacing-2';
+  var release='20261201-usdt-deposit-fullscreen-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -89,6 +89,10 @@
         var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
         var dashboard=doc.getElementById('dashboard');
         if(!node||!dashboard||!dashboard.contains(node))return;
+        /* Do not route clicks made inside an already-open deposit page.
+           In particular, COPY DEPOSIT ADDRESS contains the word "deposit";
+           treating it as a dashboard tile swallows the clipboard click. */
+        if(node.closest&&node.closest('#modulePage[data-hwc-active-module="deposit"]'))return;
         var tile=null;
         while(node&&node!==dashboard){
           if(node.closest&&node.closest('#adminPanel,#hwcAdminGift'))return;
@@ -117,7 +121,7 @@
           if(previous&&previous.parentNode)previous.parentNode.removeChild(previous);
           var script=doc.createElement('script');
           script.id='hewad-bsc-deposit-retry';
-          script.src='hewad-bsc-deposit.js?v=20261129-deposit-page-visible-2';
+          script.src='hewad-bsc-deposit.js?v=20261201-deposit-fullscreen-copy-1';
           script.onload=function(){
             var retry=win.openHwcDepositPage;
             if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
@@ -161,7 +165,7 @@
             if(oldDepositScript&&oldDepositScript.parentNode)oldDepositScript.parentNode.removeChild(oldDepositScript);
             var depositScript=doc.createElement('script');
             depositScript.id='hewad-bsc-deposit-retry';
-            depositScript.src='hewad-bsc-deposit.js?v=20261129-deposit-page-visible-2';
+            depositScript.src='hewad-bsc-deposit.js?v=20261201-deposit-fullscreen-copy-1';
             depositScript.onload=function(){
               var retryOpen=doc.defaultView.openHwcDepositPage;
               if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
