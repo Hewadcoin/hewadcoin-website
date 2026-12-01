@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261201-usdt-deposit-narrow-history-1';
+  var release='20261201-usdt-deposit-narrow-scroll-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -121,7 +121,7 @@
           if(previous&&previous.parentNode)previous.parentNode.removeChild(previous);
           var script=doc.createElement('script');
           script.id='hewad-bsc-deposit-retry';
-          script.src='hewad-bsc-deposit.js?v=20261201-usdt-deposit-narrow-history-1';
+          script.src='hewad-bsc-deposit.js?v=20261201-usdt-deposit-narrow-scroll-2';
           script.onload=function(){
             var retry=win.openHwcDepositPage;
             if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
@@ -165,7 +165,7 @@
             if(oldDepositScript&&oldDepositScript.parentNode)oldDepositScript.parentNode.removeChild(oldDepositScript);
             var depositScript=doc.createElement('script');
             depositScript.id='hewad-bsc-deposit-retry';
-            depositScript.src='hewad-bsc-deposit.js?v=20261201-usdt-deposit-narrow-history-1';
+            depositScript.src='hewad-bsc-deposit.js?v=20261201-usdt-deposit-narrow-scroll-2';
             depositScript.onload=function(){
               var retryOpen=doc.defaultView.openHwcDepositPage;
               if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
