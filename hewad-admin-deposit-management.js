@@ -190,6 +190,15 @@
     }
   }
 
+  window.openHwcAdminDepositManagement = async function () {
+    await checkAccess();
+    if (!state.allowed) {
+      notice('You do not have permission to access Deposit Management.');
+      return;
+    }
+    renderHome();
+  };
+
   function renderHome() {
     state.page = 'home';
     root.innerHTML = pageHeading('‹ Control Panel', 'DEPOSIT MANAGEMENT', 'Select the deposit currency. Dollar deposits are automatic; Afghani deposits require manual administrator review.') +
