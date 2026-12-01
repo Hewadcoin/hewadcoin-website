@@ -39,42 +39,66 @@ var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{minimumFract
 var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
 var css=doc.createElement('style');css.id='hwc-bsc-deposit-style';
 css.textContent=`
-.hwc-deposit{max-width:880px;margin:0 auto;color:#f6f4ec;padding-bottom:28px}
+
+.hwc-deposit{height:100%;width:100%;max-width:560px;margin:0 auto;color:#f6f4ec;padding:0;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
 .hwc-deposit *{box-sizing:border-box}
-.hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:14px 16px;border:1px solid #16875f;border-radius:13px;background:linear-gradient(135deg,#087c50,#056442);margin:12px 0 22px}
-.hwc-deposit #hd-back{display:block;margin:0 0 22px!important}
-.hwc-deposit .hd-rules{display:flex;flex-direction:column;gap:17px;padding:20px 18px;margin:0 0 18px;border:1px solid #3b493f;border-radius:14px;background:linear-gradient(130deg,#142a25,#171c25)}
-.hwc-deposit .hd-rule{font-size:15px;font-weight:900;line-height:1.65;letter-spacing:.25px;overflow-wrap:anywhere}
-.hwc-deposit .hd-rule-min{color:#ff7777}
-.hwc-deposit .hd-rule-network{color:#42dfa8}
-.hwc-deposit .hd-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.hwc-deposit .hd-logo{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#ffffff;border:1px solid #d8eee5;box-shadow:0 2px 7px #003d2b55}\n.hwc-deposit .hd-logo svg{width:25px;height:25px;filter:none}
+.hwc-deposit #hd-back{display:block;flex:0 0 34px;height:34px;padding:6px 12px;margin:0!important;font-size:12px;line-height:20px}
+.hwc-deposit .hd-hero{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex:0 0 46px;min-height:46px;padding:6px 12px;border:1px solid #16875f;border-radius:11px;background:linear-gradient(135deg,#087c50,#056442);margin:0}
+.hwc-deposit .hd-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.hwc-deposit .hd-logo{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#fff;border:1px solid #d8eee5;box-shadow:0 2px 7px #003d2b55}
+.hwc-deposit .hd-logo svg{width:22px;height:22px;filter:none}
 .hwc-deposit h2,.hwc-deposit h3,.hwc-deposit p{margin:0}
-.hwc-deposit .hd-hero h2{font-size:16px;color:#ffffff;font-weight:900;letter-spacing:.2px}
-.hwc-deposit .hd-hero p{font-size:10px;color:#d8f5e7;margin-top:2px}
-.hwc-deposit .hd-pill{display:none}
-.hwc-deposit .hd-balance{padding:13px 15px;border:1px solid #3b493f;border-radius:14px;background:linear-gradient(130deg,#142a25,#171c25);margin-bottom:10px}
-.hwc-deposit .hd-muted{color:#aeb9c4;font-size:11px}
-.hwc-deposit .hd-total{font-size:23px;font-weight:900;color:#f4c84a;margin-top:5px;overflow-wrap:anywhere}
-.hwc-deposit .hd-card{padding:17px;border:1px solid #343b46;border-radius:18px;background:#171d27;margin-bottom:14px}
-.hwc-deposit .hd-card h3{font-size:15px;color:#f4d58a;margin-bottom:12px}
-.hwc-deposit .hd-network{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:11px 13px;border-radius:12px;background:#222936;margin-bottom:10px;font-size:12px;line-height:1.45}
-.hwc-deposit .hd-network b{color:#f4d58a;text-align:right;overflow-wrap:anywhere}
-.hwc-deposit .hd-qrwrap{display:flex;align-items:center;justify-content:center;padding:7px;background:#ffffff;border:1px solid #ffffff;border-radius:12px;width:210px;height:210px;max-width:100%;margin:10px auto 15px;min-height:0;min-width:0;overflow:visible;line-height:0;box-shadow:0 2px 12px #0005}
+.hwc-deposit .hd-hero h2{font-size:15px;color:#fff;font-weight:900;letter-spacing:.2px}
+.hwc-deposit .hd-hero p{font-size:10px;color:#d8f5e7;margin-top:1px}
+.hwc-deposit .hd-rules{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:8px;padding:9px 11px;margin:0;flex:0 0 auto;min-height:52px;border:1px solid #34483f;border-radius:11px;background:linear-gradient(130deg,#142a25,#171c25)}
+.hwc-deposit .hd-rule{font-size:11px;font-weight:900;line-height:1.35;letter-spacing:.1px;overflow-wrap:anywhere}
+.hwc-deposit .hd-rule-min{color:#ff7777}
+.hwc-deposit .hd-rule-network{color:#42dfa8;text-align:right}
+.hwc-deposit .hd-card{padding:10px 11px;border:1px solid #343b46;border-radius:13px;background:#171d27;margin:0;min-height:0}
+.hwc-deposit .hd-qr-card{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#f5f7f8;border-color:#d8dde2;color:#17191f;min-height:0}
+.hwc-deposit .hd-card h3{font-size:12px;color:#15191f;font-weight:900;text-align:center;line-height:1.2;margin:0}
+.hwc-deposit .hd-qrwrap{display:flex;align-items:center;justify-content:center;padding:5px;background:#fff;border:1px solid #d8dde2;border-radius:10px;width:140px;height:140px;max-width:100%;margin:0 auto 2px;min-height:0;min-width:0;overflow:hidden;line-height:0;box-shadow:0 2px 8px #00000012;flex:0 0 auto}
 .hwc-deposit .hd-qrwrap table{border-collapse:collapse!important;border-spacing:0!important;margin:0!important;padding:0!important}
 .hwc-deposit .hd-qrwrap td{padding:0!important;margin:0!important;line-height:0!important}
-.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{display:block;width:194px!important;height:194px!important;max-width:100%;object-fit:contain;margin:0!important;padding:0!important}
-.hwc-deposit .hd-address{padding:13px;border:1px dashed #81652e;border-radius:12px;background:#111720;color:#f7e4b0;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-all;text-align:center}
-.hwc-deposit .hd-copy{display:block;width:100%;border:1px solid #c49b3c;border-radius:9px;padding:8px 10px;margin-top:8px;background:linear-gradient(135deg,#f0d17a,#c18a32);color:#21180a;font-weight:850;font-size:11px;cursor:pointer;min-height:34px}
-.hwc-deposit .hd-note{padding:11px 12px;border-radius:12px;background:#242a33;color:#c4cbd4;font-size:11px;line-height:1.55;margin-top:11px}
+.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{display:block;width:128px!important;height:128px!important;max-width:100%;object-fit:contain;margin:0!important;padding:0!important}
+.hwc-deposit .hd-muted{color:#3f4852;font-size:10px;font-weight:850;line-height:1.25}
+.hwc-deposit .hd-address{padding:8px 10px;border:1px dashed #9a7a36;border-radius:9px;background:#111720;color:#f7e4b0;font-family:monospace;font-size:11px;line-height:1.35;overflow-wrap:anywhere;word-break:break-all;text-align:center}
+.hwc-deposit .hd-copy{display:block;width:100%;border:1px solid #b78b2c;border-radius:8px;padding:7px 10px;margin:0;background:linear-gradient(135deg,#f0d17a,#c18a32);color:#21180a;font-weight:900;font-size:10px;cursor:pointer;min-height:32px;touch-action:manipulation}
+.hwc-deposit .hd-copy:active{transform:scale(.99);filter:brightness(.96)}
+.hwc-deposit .hd-note{padding:8px 10px;border-radius:9px;background:#242a33;color:#c4cbd4;font-size:10px;line-height:1.4;margin-top:5px}
 .hwc-deposit .hd-note strong{color:#f3d47d}
-.hwc-deposit .hd-refresh{border:1px solid #80612d;background:#2c2418;color:#f4d58a;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}
-.hwc-deposit .hd-history{padding:12px 0;border-bottom:1px solid #2c3440;display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.hwc-deposit .hd-history-card{flex:0 0 88px;display:flex;flex-direction:column;gap:5px;padding:8px 10px;overflow:hidden}
+.hwc-deposit .hd-refresh{border:1px solid #80612d;background:#2c2418;color:#f4d58a;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer}
+.hwc-deposit .hd-history-list{min-height:0;overflow:auto;overscroll-behavior:contain}
+.hwc-deposit .hd-history{padding:6px 0;border-bottom:1px solid #2c3440;display:flex;justify-content:space-between;gap:10px;font-size:10px}
 .hwc-deposit .hd-history:last-child{border:0}
 .hwc-deposit .hd-history a{color:#f0cf78;text-decoration:none}
 .hwc-deposit .hd-status{color:#77dfb5;font-weight:800}
-.hwc-deposit .hd-empty{padding:18px;text-align:center;color:#aeb9c4;font-size:12px}
-@media(max-width:520px){.hwc-deposit .hd-hero{padding:14px 13px;margin:10px 0 20px}.hwc-deposit #hd-back{margin-bottom:20px!important}.hwc-deposit .hd-rules{padding:18px 15px;gap:15px}.hwc-deposit .hd-rule{font-size:14px}.hwc-deposit .hd-logo{width:36px;height:36px;flex-basis:36px}.hwc-deposit .hd-hero h2{font-size:16px}.hwc-deposit .hd-pill{font-size:9px}.hwc-deposit .hd-card{padding:13px}.hwc-deposit .hd-network{grid-template-columns:minmax(88px,.9fr) minmax(0,1.3fr);gap:8px;padding:10px}.hwc-deposit .hd-network b{font-size:11px}}
+.hwc-deposit .hd-empty{padding:7px;text-align:center;color:#aeb9c4;font-size:10px}
+#modulePage[data-hwc-active-module="deposit"].active{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + 62px);bottom:calc(76px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(100%,560px);min-height:0;height:auto;overflow:hidden;padding:0 12px 7px;margin:0;display:flex;flex-direction:column;background:#090c11}
+#modulePage[data-hwc-active-module="deposit"].active>.dash-back-home{display:none}
+#modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit{flex:1;min-height:0}
+@media(max-width:380px){
+ #modulePage[data-hwc-active-module="deposit"].active{top:calc(env(safe-area-inset-top,0px) + 58px);padding-left:9px;padding-right:9px}
+ .hwc-deposit{gap:6px}
+ .hwc-deposit .hd-hero{flex-basis:42px;min-height:42px;padding:5px 10px}
+ .hwc-deposit .hd-rules{grid-template-columns:1fr 1.1fr;gap:5px;padding:7px 8px;min-height:46px}
+ .hwc-deposit .hd-rule{font-size:10px}
+ .hwc-deposit .hd-qrwrap{width:124px;height:124px}
+ .hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{width:112px!important;height:112px!important}
+ .hwc-deposit .hd-history-card{flex-basis:76px}
+}
+@media(max-height:700px){
+ #modulePage[data-hwc-active-module="deposit"].active{top:calc(env(safe-area-inset-top,0px) + 55px)}
+ .hwc-deposit{gap:5px}
+ .hwc-deposit .hd-hero{flex-basis:39px;min-height:39px}
+ .hwc-deposit .hd-rules{min-height:42px;padding:6px 8px}
+ .hwc-deposit .hd-qrwrap{width:112px;height:112px}
+ .hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{width:100px!important;height:100px!important}
+ .hwc-deposit .hd-history-card{flex-basis:70px}
+ .hwc-deposit .hd-address{padding:6px 8px;font-size:10px}
+ .hwc-deposit .hd-copy{min-height:29px;padding:5px 8px}
+}
 `;
 if(!doc.getElementById(css.id))doc.head.appendChild(css);
 function loadQr(){
@@ -122,40 +146,33 @@ async function openPage(){
   ]);
   if(history.error)throw history.error;
   content.innerHTML='<div class="hd-rules"><div class="hd-rule hd-rule-min">MINIMUM DEPOSIT: 1 USDT</div><div class="hd-rule hd-rule-network">BNB SMART CHAIN (BEP20)</div></div>'+
-   '<div class="hd-card"><h3 style="text-align:center">YOUR DEPOSIT QR CODE</h3>'+
+   '<div class="hd-card hd-qr-card"><h3>YOUR DEPOSIT QR CODE</h3>'+
    '<div class="hd-qrwrap" id="hd-qr"><span style="color:#333;font-size:12px">Preparing QR code…</span></div>'+
    '<div class="hd-muted" style="margin:0 0 7px">YOUR UNIQUE DEPOSIT ADDRESS</div><div class="hd-address" id="hd-address">'+esc(currentAddress)+'</div>'+
    '<button class="hd-copy" id="hd-copy" type="button">COPY DEPOSIT ADDRESS</button>'+
    '</div>'+
-   '<div class="hd-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0">Deposit history</h3><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
+   '<div class="hd-card hd-history-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0;color:#f4d58a;text-align:left">Deposit history</h3><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
    '<div id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
-  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:196,height:196,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
+  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:128,height:128,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
   else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
-  $('hd-copy').addEventListener('click',async function(e){
+  $('hd-copy').addEventListener('click',function(e){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    var addressToCopy=currentAddress;
    if(!addressToCopy)return;
+   var copied=false,field=null;
    try{
-    if(navigator.clipboard&&window.isSecureContext){
-     await navigator.clipboard.writeText(addressToCopy);
-    }else{
-     var t=doc.createElement('textarea');t.value=addressToCopy;t.setAttribute('readonly','');
-     t.style.position='fixed';t.style.left='-9999px';t.style.top='0';t.style.opacity='0';
-     doc.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,t.value.length);
-     var copied=doc.execCommand('copy');t.remove();
-     if(!copied)throw new Error('Copy command was blocked.');
-    }
-    say('Deposit address copied.');
-   }catch(err){
-    try{
-     var fallback=doc.createElement('textarea');fallback.value=addressToCopy;fallback.setAttribute('readonly','');
-     fallback.style.position='fixed';fallback.style.left='-9999px';doc.body.appendChild(fallback);
-     fallback.focus();fallback.select();fallback.setSelectionRange(0,fallback.value.length);
-     var ok=doc.execCommand('copy');fallback.remove();
-     if(!ok)throw err;
-     say('Deposit address copied.');
-    }catch(copyError){say('Copy failed. Please select the address and copy it manually.');}
+    field=doc.createElement('textarea');field.value=addressToCopy;field.setAttribute('readonly','');field.setAttribute('aria-hidden','true');
+    field.style.cssText='position:fixed!important;left:0!important;top:0!important;width:2px!important;height:2px!important;padding:0!important;margin:0!important;border:0!important;opacity:.02!important;font-size:16px!important;z-index:2147483647!important;background:#fff!important;color:#000!important;';
+    doc.body.appendChild(field);field.focus({preventScroll:true});field.select();field.setSelectionRange(0,field.value.length);
+    copied=!!(doc.execCommand&&doc.execCommand('copy'));
+   }catch(copyErr){console.warn('Synchronous clipboard fallback failed:',copyErr);}
+   finally{if(field&&field.parentNode)field.parentNode.removeChild(field);}
+   if(copied){say('Deposit address copied.');return;}
+   if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+    navigator.clipboard.writeText(addressToCopy).then(function(){say('Deposit address copied.');}).catch(function(err){console.warn('Clipboard API failed:',err);say('Copy was blocked by this browser. Press and hold the address to copy it.');});
+    return;
    }
+   say('Copy was blocked by this browser. Press and hold the address to copy it.');
   },true);
   loaded=true;
   $('hd-refresh').addEventListener('click',async function(){
