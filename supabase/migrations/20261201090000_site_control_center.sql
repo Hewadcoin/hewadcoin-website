@@ -165,10 +165,13 @@ as $$
     from public.site_feature_controls p
     join ancestors a on a.parent_key=p.feature_key
   )
-  select coalesce(
-    (select status from ancestors where status in ('off','coming_soon') order by depth asc limit 1),
-    'on'
-  );
+  select case
+    when not exists (select 1 from ancestors) then 'off'
+    else coalesce(
+      (select status from ancestors where status in ('off','coming_soon') order by depth asc limit 1),
+      'on'
+    )
+  end;
 $$;
 
 revoke all on function public.hwc_site_control_list() from public, anon;
