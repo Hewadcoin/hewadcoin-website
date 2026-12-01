@@ -452,3 +452,53 @@ begin
 end
 $function$
 
+
+
+-- Respect Site Control for the Telegram daily-gift code generator.
+CREATE OR REPLACE FUNCTION public.hwc_bot_get_daily_gift()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'extensions', 'pg_temp'
+AS $function$
+declare
+  v_code public.gift_codes%rowtype;
+  v_amount numeric;
+  v_code_text text;
+begin
+  if public.hwc_site_feature_state('dashboard.gift') is distinct from 'on'
+     or public.hwc_site_feature_state('site.gift.daily') is distinct from 'on' then
+    raise exception 'Daily Gift is temporarily unavailable.' using errcode='55000';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('hewad-daily-gift-global'));
+  select reward_amount into v_amount
+  from public.daily_gift_settings where id=true;
+  if v_amount is null then v_amount:=8; end if;
+
+  select * into v_code
+  from public.gift_codes
+  where gift_type='daily' and active=true
+    and starts_at <= now() and expires_at > now()
+  order by created_at desc
+  limit 1
+  for update;
+
+  if not found then
+    loop
+      v_code_text := 'HDC-' || upper(substr(encode(gen_random_bytes(8),'hex'),1,12));
+      exit when not exists(select 1 from public.gift_codes where code=v_code_text);
+    end loop;
+
+    insert into public.gift_codes(code,asset,reward_amount,starts_at,expires_at,max_claims,active,created_by,gift_type)
+    values(v_code_text,'HDC',v_amount,now(),now()+interval '24 hours',null,true,null,'daily')
+    returning * into v_code;
+  end if;
+
+  return jsonb_build_object(
+    'code',v_code.code,
+    'date',(now() at time zone 'Asia/Kabul')::date,
+    'expires_at',v_code.expires_at
+  );
+end
+$function$
+
