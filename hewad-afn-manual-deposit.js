@@ -376,13 +376,13 @@
       if (result.error) throw result.error;
       var rows = result.data || [];
       if (!rows.length) { list.innerHTML = '<div class="amd-empty">تر اوسه د AFN Deposit غوښتنه نشته.</div>'; return; }
-      var profiles = await db.from('profiles').select('id,email,full_name,first_name,last_name').in('id', rows.map(function(x){return x.user_id;}));
+      var profiles = await db.from('profiles').select('id,first_name,last_name,username,mobile_number').in('id', rows.map(function(x){return x.user_id;}));
       var pmap = {};
       (profiles.data || []).forEach(function(p){pmap[p.id]=p;});
       var cards = await Promise.all(rows.map(async function(row){
         var signed = await db.storage.from(BUCKET).createSignedUrl(row.receipt_path,300);
         var profile = pmap[row.user_id] || {};
-        var name = profile.full_name || [profile.first_name,profile.last_name].filter(Boolean).join(' ') || profile.email || row.user_id;
+        var name = [profile.first_name,profile.last_name].filter(Boolean).join(' ') || profile.username || profile.mobile_number || row.user_id;
         var url = signed.data && signed.data.signedUrl || '';
         return '<article class="amd-admin-item" data-amd-request="'+esc(row.id)+'"><h3>'+esc(name)+'</h3>'+
           '<p><b>'+fmt(row.amount_afn,2)+' AFN</b> · '+fmt(row.hdc_amount,8)+' HDC</p>'+
