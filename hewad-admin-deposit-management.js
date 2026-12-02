@@ -256,8 +256,8 @@
       '<button class="hdm-option" type="button" data-deposit-action="afn-rejected"><span class="hdm-ico">×</span><span><strong>REJECTED</strong><small>Rejected deposits · 30-day history</small></span><span class="hdm-arrow">›</span></button>' +
       '<button class="hdm-option" type="button" data-deposit-action="afn-pending"><span class="hdm-ico">◷</span><span><strong>PENDING</strong><small>Requests already opened by an administrator</small></span><span class="hdm-arrow">›</span></button>' +
       '</div>' +
-      '<div class="hdm-card"><div class="hdm-row"><strong>FUNDING QUEUE</strong><button class="hdm-btn secondary" type="button" data-deposit-action="afn-funding">Open Funding ›</button></div><div class="hdm-muted">Requests that were not opened within 24 hours are automatically moved here.</div></div>' +
-      '<div class="hdm-card"><div class="hdm-row"><strong>ALL STATISTICS</strong><button class="hdm-btn secondary" type="button" data-deposit-action="afn-stats">Open statistics ›</button></div><div class="hdm-muted">Daily, weekly, previous-month and previous-year deposit and withdrawal totals.</div></div>';
+      '<button class="hdm-option" type="button" data-deposit-action="afn-stats"><span class="hdm-ico">▥</span><span><strong>ALL STATISTICS</strong><small>Daily, weekly, previous-month and previous-year deposit and withdrawal totals</small></span><span class="hdm-arrow">›</span></button>' +
+      '</div>';
     showRoot();
   }
 
