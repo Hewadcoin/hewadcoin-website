@@ -167,11 +167,30 @@
     grid.appendChild(button);
   }
 
+  async function getAuthenticatedUser() {
+    if (!db || !db.auth) throw new Error('Authentication client unavailable.');
+    if (typeof db.auth.getUser === 'function') {
+      try {
+        var result = await db.auth.getUser();
+        if (result && !result.error && result.data && result.data.user) return result.data.user;
+      } catch (error) {
+        console.warn('Deposit Management getUser check failed; trying session fallback.', error);
+      }
+    }
+    if (typeof db.auth.getSession === 'function') {
+      var sessionResult = await db.auth.getSession();
+      if (sessionResult && !sessionResult.error && sessionResult.data && sessionResult.data.session) {
+        return sessionResult.data.session.user || null;
+      }
+    }
+    return null;
+  }
+
   async function checkAccess() {
     var isOwner = false;
     try {
-      var auth = await db.auth.getUser();
-      if (!auth.data || !auth.data.user) {
+      var user = await getAuthenticatedUser();
+      if (!user) {
         state.allowed = false;
         var old = $('hwcAdminDepositEntry');
         if (old) old.remove();
@@ -180,7 +199,6 @@
       // The project owner is explicitly authorized by immutable Supabase Auth identity.
       // Keep the database permission RPC for all delegated admins; exact owner fallback
       // prevents a transient permission-RPC failure from locking the owner out of the UI.
-      var user = auth.data.user;
       isOwner = user.id === '2d92f1b7-5134-4026-837f-fb3056923a04' &&
         String(user.email || '').toLowerCase() === 'hewadcoin@gmail.com';
       var result = await db.rpc('admin_mgmt_has_permission', { p_permission: 'deposit_management' });
