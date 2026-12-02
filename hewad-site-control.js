@@ -33,12 +33,46 @@ var featureAliases={
  'kyc verification':['site.profile.kyc'],'telegram bot':['site.profile.telegram'],
  'support tickets':['site.support.tickets'],'transaction history':['site.wallet.history'],register:['site.registration'],'sign up':['site.registration'],'create account':['site.registration'],login:['site.login'],'sign in':['site.login'],notifications:['site.notifications'],settings:['site.settings']
 };
-var configCache=Object.create(null),gateBusy=Object.create(null);
+var configCache=Object.create(null),gateBusy=Object.create(null),registrationPending=Object.create(null);
+function autoDashboardKey(value){
+ var slug=String(value||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,70).replace(/\.+$/g,'');
+ return slug?'dashboard.auto.'+slug:null;
+}
+function registerDashboardFeature(key,label){
+ if(!key||!window.__HWC_SITE_CONTROL_OWNER__||registrationPending[key])return;
+ configCache[key]=configCache[key]||{status:'on'};
+ registrationPending[key]=true;
+ db.rpc('hwc_site_control_register_dashboard_feature',{p_feature_key:key,p_label:String(label||'New Dashboard Option').slice(0,80),p_description:'Automatically registered dashboard option'}).then(function(r){
+  if(r.error)throw r.error;
+  var data=r.data||{};
+  configCache[key]={status:data.status||'on',label:data.label||label};
+  if(data.created&&section==='dashboard'){
+   fetchRows().then(function(){if(section==='dashboard')listPage('dashboard');}).catch(function(err){console.warn('New dashboard option registered; list refresh deferred:',err);});
+  }
+ }).catch(function(err){
+  console.warn('Automatic dashboard option registration failed:',key,err);
+  delete configCache[key];
+ }).finally(function(){delete registrationPending[key];});
+}
 function featureKeys(el){
- var saved=el.getAttribute('data-hwc-sc-keys');if(saved)return saved.split(',').filter(Boolean);
- var action=String(el.getAttribute('data-action')||el.getAttribute('data-nav')||'').trim().toLowerCase();
- var labelNode=el.querySelector&&el.querySelector('.dash-tile-name');var label=String(labelNode?labelNode.textContent:(el.innerText||el.textContent||'')).replace(/\s+/g,' ').trim().toLowerCase();
- var keys=featureAliases[action]||featureAliases[label]||null;if(keys)el.setAttribute('data-hwc-sc-keys',keys.join(','));return keys;
+ var labelNode=el.querySelector&&el.querySelector('.dash-tile-name');
+ var rawLabel=String(labelNode?labelNode.textContent:(el.innerText||el.textContent||'')).replace(/\s+/g,' ').trim();
+ var saved=el.getAttribute('data-hwc-sc-keys');
+ if(saved){
+  var savedKeys=saved.split(',').filter(Boolean);
+  savedKeys.forEach(function(key){if(key.indexOf('dashboard.auto.')===0)registerDashboardFeature(key,rawLabel);});
+  return savedKeys;
+ }
+ var actionRaw=String(el.getAttribute('data-action')||el.getAttribute('data-nav')||'').trim();
+ var action=actionRaw.toLowerCase(),label=rawLabel.toLowerCase();
+ var keys=featureAliases[action]||featureAliases[label]||null;
+ if(keys){el.setAttribute('data-hwc-sc-keys',keys.join(','));return keys;}
+ var dashboardTile=el.matches&&el.matches('.dash-grid .dash-tile')&&el.closest('#dashboard');
+ if(dashboardTile&&window.__HWC_SITE_CONTROL_OWNER__){
+  var key=autoDashboardKey(actionRaw||rawLabel);
+  if(key){el.setAttribute('data-hwc-sc-keys',key);registerDashboardFeature(key,rawLabel||actionRaw);return [key];}
+ }
+ return null;
 }
 function getFeatureConfig(key){
  if(configCache[key])return Promise.resolve(configCache[key]);
@@ -176,7 +210,7 @@ function addEntry(){
  var b=document.createElement('button');b.type='button';b.id='hwcSiteControlEntry';b.className='admin-menu-card';b.innerHTML='<span class="admin-menu-icon">⚙</span><span class="admin-menu-copy"><strong>Site Control</strong><small>Dashboard, website modules and feature availability</small></span><span class="admin-chevron">›</span>';
  b.addEventListener('click',function(){fetchRows().then(home).catch(function(err){console.error(err);say(err.message||'Site Control access denied.');});});grid.appendChild(b);
 }
-function verifyOwnerAndAddEntry(){if(!db||!db.auth||!db.auth.getUser)return;db.auth.getUser().then(function(r){var user=r&&r.data&&r.data.user;var email=user&&user.email;var uid=user&&user.id;window.__HWC_SITE_CONTROL_OWNER__=String(email||'').toLowerCase()==='hewadcoin@gmail.com'&&uid==='2d92f1b7-5134-4026-837f-fb3056923a04';if(window.__HWC_SITE_CONTROL_OWNER__)addEntry();}).catch(function(e){console.warn('Site Control owner check failed:',e);});}
+function verifyOwnerAndAddEntry(){if(!db||!db.auth||!db.auth.getUser)return;db.auth.getUser().then(function(r){var user=r&&r.data&&r.data.user;var email=user&&user.email;var uid=user&&user.id;window.__HWC_SITE_CONTROL_OWNER__=String(email||'').toLowerCase()==='hewadcoin@gmail.com'&&uid==='2d92f1b7-5134-4026-837f-fb3056923a04';if(window.__HWC_SITE_CONTROL_OWNER__){addEntry();scanMemberControls();}}).catch(function(e){console.warn('Site Control owner check failed:',e);});}
 function start(){if(!db||!db.rpc||!db.auth||!db.auth.getUser)return;installMemberGates();verifyOwnerAndAddEntry();window.addEventListener('hewad-admin-authorized',verifyOwnerAndAddEntry);if(db.auth.onAuthStateChange)db.auth.onAuthStateChange(function(_event,session){if(session&&session.user)verifyOwnerAndAddEntry();else window.__HWC_SITE_CONTROL_OWNER__=false;});var obs=new MutationObserver(function(){if(window.__HWC_SITE_CONTROL_OWNER__)addEntry();});obs.observe(document.body,{childList:true,subtree:true});window.addEventListener('focus',function(){if(window.__HWC_SITE_CONTROL_OWNER__)addEntry();});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 console.info('HEWAD Site Control UI initialized.');
