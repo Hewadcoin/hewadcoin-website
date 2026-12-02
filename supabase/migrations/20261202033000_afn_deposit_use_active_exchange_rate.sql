@@ -36,7 +36,7 @@ BEGIN
     RAISE EXCEPTION 'Transaction ID is too long.';
   END IF;
   IF p_receipt_path IS NULL
-    OR p_receipt_path !~ ('^' || v_user::text || '/' || p_request_id::text || '\\.(jpg|jpeg|png|webp)$') THEN
+    OR p_receipt_path !~ ('^' || v_user::text || '/' || p_request_id::text || '\.(jpg|jpeg|png|webp)$') THEN
     RAISE EXCEPTION 'Upload a valid payment screenshot first.';
   END IF;
   IF NOT EXISTS (
