@@ -183,7 +183,7 @@ if(typeof originalLoad==='function'){
   syncMemberCardChrome();
   const cardDate=profile.card_created_at||null;
   const cardDateText=status==='approved'&&cardDate?new Date(cardDate).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}):'—';
-  const cardDateEl=$('memberCardCreatedAt')||$('cardCreatedAt')||document.querySelector('[data-card-created-at]');
+  const cardDateEl=$('cardCreatedDate')||$('memberCardCreatedAt')||$('cardCreatedAt')||document.querySelector('[data-card-created-at]');
   if(cardDateEl)cardDateEl.textContent=cardDateText;
   const cardRoot=$('memberCard');
   if(cardRoot){
@@ -213,7 +213,8 @@ if(typeof originalLoad==='function'){
   const fmt=(v,d)=>Number(v||0).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
   /* The member card displays each asset's actual wallet balance independently. Exchange rates are for conversion only. */
   put('hwcBalance',fmt(wallet.balance_hwc,4)+' HDC');
-  put('usdBalance','
+  put('usdBalance','$'+fmt(wallet.balance_usd,2));
+  put('afnBalance',fmt(wallet.balance_afn,2)+' AFN');
   put('walletHwcBalance',fmt(wallet.balance_hwc,4)+' HDC');
   put('walletUsdBalance',fmt(wallet.balance_usd,2)+' USDT');
   put('walletAfnBalance',fmt(wallet.balance_afn,2)+' AFN');
