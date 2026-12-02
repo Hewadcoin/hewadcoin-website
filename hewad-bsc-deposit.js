@@ -173,10 +173,10 @@ async function openPage(){
    '<div class="hd-note"><span class="hd-note-icon">ⓘ</span><span>Only send USD on BEP20 (BSC) network. Other networks may result in loss of funds.</span></div>'+
    '</div>'+
    '<div class="hd-metrics"><div class="hd-metric hd-min"><span>Min</span><strong>1 USD</strong></div><div class="hd-metric hd-confirm"><span>Confirmations</span><strong>~1 min</strong></div></div>'+
-   '<div class="hd-history-card"><button class="hd-history-toggle" id="hd-history-toggle" type="button" aria-expanded="false" aria-controls="hd-history-body"><span>Deposit History</span><span class="hd-chevron">⌄</span></button>'+
-   '<div class="hd-history-body" id="hd-history-body" hidden><div class="hd-history-tools"><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
+   '<div class="hd-history-card"><button class="hd-history-toggle" id="hd-history-toggle" type="button" aria-expanded="true" aria-controls="hd-history-body"><span>Deposit History</span><span class="hd-chevron">⌄</span></button>'+
+   '<div class="hd-history-body" id="hd-history-body"><div class="hd-history-tools"><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
    '<div class="hd-history-list" id="hd-history">'+historyMarkup(history.data||[])+'</div></div></div>';
-  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:128,height:128,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
+  if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:208,height:208,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
   else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
   $('hd-copy').addEventListener('click',function(e){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
@@ -397,6 +397,85 @@ css.textContent += `
  .hwc-deposit .hd-qr-card{padding:7px 9px!important;gap:5px!important}
  .hwc-deposit .hd-metric{min-height:46px!important}
  .hwc-deposit .hd-note{padding:5px 8px!important}
+}
+`;
+
+
+/* Full-screen USDT deposit view: generous QR/address sizing and natural scroll to expanded history. */
+css.textContent += `
+#modulePage[data-hwc-active-module="deposit"].active{
+ position:fixed!important;z-index:19!important;
+ top:calc(env(safe-area-inset-top,0px) + 58px)!important;
+ bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
+ left:0!important;right:0!important;transform:none!important;
+ width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ padding:0 14px 24px!important;margin:0!important;
+ display:block!important;background:#090c11!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+}
+#modulePage[data-hwc-active-module="deposit"].active>.dash-back-home{
+ position:relative!important;display:block!important;flex:none!important;
+ height:36px!important;padding:7px 12px!important;margin:0 0 10px!important;
+ font-size:13px!important;line-height:20px!important;
+}
+#modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit,
+.hwc-deposit{
+ display:flex!important;flex-direction:column!important;
+ width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;
+ flex:none!important;gap:14px!important;padding:0 0 18px!important;
+ margin:0 auto!important;overflow:visible!important;
+}
+.hwc-deposit .hd-hero{
+ width:100%!important;max-width:none!important;min-height:70px!important;height:auto!important;
+ padding:12px 16px!important;border-radius:18px!important;
+}
+.hwc-deposit .hd-hero h2{font-size:22px!important}
+.hwc-deposit .hd-hero p{font-size:13px!important}
+.hwc-deposit .hd-rules{
+ width:100%!important;max-width:none!important;min-height:62px!important;
+ padding:12px 14px!important;gap:12px!important;
+}
+.hwc-deposit .hd-rule{font-size:13px!important;line-height:1.4!important}
+.hwc-deposit .hd-qr-card{
+ width:100%!important;max-width:none!important;flex:none!important;
+ padding:18px 16px!important;gap:14px!important;border-radius:22px!important;
+ overflow:visible!important;
+}
+.hwc-deposit .hd-qr-card h3{font-size:15px!important;line-height:1.3!important}
+.hwc-deposit .hd-qrwrap{
+ width:min(64vw,236px)!important;height:auto!important;aspect-ratio:1/1!important;
+ max-width:236px!important;padding:10px!important;margin:4px auto 8px!important;
+ border-radius:18px!important;flex:none!important;
+}
+.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;object-fit:contain!important;
+}
+.hwc-deposit .hd-address-panel{padding:16px 14px!important;border-radius:18px!important}
+.hwc-deposit .hd-address-label{font-size:12px!important;margin-bottom:9px!important}
+.hwc-deposit .hd-address{font-size:14px!important;line-height:1.55!important}
+.hwc-deposit .hd-copy{width:58px!important;height:58px!important;min-height:58px!important;flex:0 0 58px!important}
+.hwc-deposit .hd-note{font-size:13px!important;line-height:1.5!important;padding:13px 12px!important}
+.hwc-deposit .hd-metrics{gap:12px!important}
+.hwc-deposit .hd-metric{min-height:76px!important;padding:12px 8px!important}
+.hwc-deposit .hd-metric span{font-size:12px!important}
+.hwc-deposit .hd-metric strong{font-size:19px!important}
+.hwc-deposit .hd-history-card{
+ width:100%!important;max-width:none!important;flex:none!important;
+ height:auto!important;min-height:0!important;overflow:visible!important;
+ border-radius:18px!important;margin:0 0 12px!important;
+}
+.hwc-deposit .hd-history-toggle{min-height:62px!important;padding:14px 16px!important;font-size:17px!important}
+.hwc-deposit .hd-history-body{display:block!important;padding:0 14px 14px!important}
+.hwc-deposit .hd-history-body[hidden]{display:none!important}
+.hwc-deposit .hd-history-list{max-height:none!important;overflow:visible!important}
+.hwc-deposit .hd-history{font-size:12px!important;padding:12px 0!important}
+@media(max-width:380px){
+ #modulePage[data-hwc-active-module="deposit"].active{padding-left:11px!important;padding-right:11px!important}
+ .hwc-deposit .hd-qrwrap{width:min(66vw,220px)!important;max-width:220px!important}
+ .hwc-deposit .hd-hero h2{font-size:19px!important}
+ .hwc-deposit .hd-rule{font-size:11px!important}
 }
 `;
 
