@@ -95,22 +95,21 @@ function installMemberGates(){
  window.addEventListener('focus',scanMemberControls);
  window.addEventListener('hewad-site-control-updated',function(){configCache=Object.create(null);scanMemberControls();});
  window.addEventListener('click',function(e){
-  if(e.__hwcSiteControlPassed)return;
   var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
   var el=node&&node.closest?node.closest('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card'):null;
   if(!el||el.closest('#adminPanel,#hwcAdminGift,#hwcSiteControl'))return;
   var keys=featureKeys(el);if(!keys)return;
+  /* Never hold up a member click while a network request is pending.
+     The background scanner preloads settings; until then, let the app work normally. */
+  var configs=keys.map(function(key){return configCache[key];});
+  if(configs.some(function(config){return !config;}))return;
+  var states=configs.map(function(config){return config.status||'off';});
+  var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
+  var config=(keys[0]&&keys[0].indexOf('dashboard.')===0?configs[0]:configs[configs.length-1])||{};
+  if(effective==='on')return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  Promise.all(keys.map(getFeatureConfig)).then(function(configs){
-   var states=configs.map(function(c){return c.status||'off';});
-   var effective=states.indexOf('off')>=0?'off':states.indexOf('coming_soon')>=0?'coming_soon':'on';
-   var config=(keys[0]&&keys[0].indexOf('dashboard.')===0?configs[0]:configs[configs.length-1])||{};applyTile(el,effective,config);
-   if(effective==='off')return;
-   if(effective==='coming_soon'){say('COMING SOON — '+(config.coming_soon_message||'This feature is coming soon.'));return;}
-   var replay=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
-   Object.defineProperty(replay,'__hwcSiteControlPassed',{value:true});
-   el.dispatchEvent(replay);
-  });
+  applyTile(el,effective,config);
+  if(effective==='coming_soon')say('COMING SOON — '+(config.coming_soon_message||'This feature is coming soon.'));
  },true);
 }
 function home(){
