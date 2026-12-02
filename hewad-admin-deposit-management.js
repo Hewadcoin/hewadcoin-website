@@ -196,9 +196,10 @@
     try {
       var user = await getAuthenticatedUser();
       if (!user) {
+        // Session restoration can briefly return no user even while the main
+        // Control Panel has already authenticated the administrator. Keep the
+        // static entry visible; access is still re-checked before opening.
         state.allowed = false;
-        var old = $('hwcAdminDepositEntry');
-        if (old) old.remove();
         return;
       }
       // The project owner is explicitly authorized by immutable Supabase Auth identity.
@@ -220,10 +221,8 @@
       // must still pass the database permission check.
       state.allowed = isOwner;
       if (state.allowed) injectEntry();
-      else {
-        var failedEntry = $('hwcAdminDepositEntry');
-        if (failedEntry) failedEntry.remove();
-      }
+      // On a transient RPC/network error, do not delete the static Control
+      // Panel entry. The open action performs this permission check again.
       console.warn('HEWAD deposit permission check failed:', error && error.message ? error.message : error);
     }
   }
