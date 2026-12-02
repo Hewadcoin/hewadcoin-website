@@ -195,37 +195,23 @@
   }
 
   async function checkAccess() {
-    var isOwner = false;
+    // Authorization is decided by the database using the signed-in JWT.
+    // Do not gate the RPC on client-side getUser/getSession: those can briefly
+    // return null during session restoration even while the admin panel is active.
+    // admin_mgmt_has_permission checks the immutable owner identity and delegated
+    // permissions server-side, so this does not grant access to ordinary members.
     try {
-      var user = await getAuthenticatedUser();
-      if (!user) {
-        // Session restoration can briefly return no user even while the main
-        // Control Panel has already authenticated the administrator. Keep the
-        // static entry visible; access is still re-checked before opening.
-        state.allowed = false;
-        return;
-      }
-      // The project owner is explicitly authorized by immutable Supabase Auth identity.
-      // Keep the database permission RPC for all delegated admins; exact owner fallback
-      // prevents a transient permission-RPC failure from locking the owner out of the UI.
-      isOwner = user.id === '2d92f1b7-5134-4026-837f-fb3056923a04' &&
-        String(user.email || '').toLowerCase() === 'hewadcoin@gmail.com';
       var result = await db.rpc('admin_mgmt_has_permission', { p_permission: 'deposit_management' });
-      if (result.error && !isOwner) throw result.error;
-      state.allowed = result.data === true || isOwner;
-      if (state.allowed) injectEntry();
-      else {
+      if (result.error) throw result.error;
+      state.allowed = result.data === true;
+      if (state.allowed) {
+        injectEntry();
+      } else {
         var entry = $('hwcAdminDepositEntry');
         if (entry) entry.remove();
       }
     } catch (error) {
-      // Preserve the exact immutable owner fallback if the permission RPC itself
-      // rejects (for example, a transient network failure). Delegated admins
-      // must still pass the database permission check.
-      state.allowed = isOwner;
-      if (state.allowed) injectEntry();
-      // On a transient RPC/network error, do not delete the static Control
-      // Panel entry. The open action performs this permission check again.
+      state.allowed = false;
       console.warn('HEWAD deposit permission check failed:', error && error.message ? error.message : error);
     }
   }
