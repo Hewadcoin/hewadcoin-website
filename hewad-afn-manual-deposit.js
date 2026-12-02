@@ -4,7 +4,7 @@
   if (window.__HWC_AFN_MANUAL_DEPOSIT__) return;
   window.__HWC_AFN_MANUAL_DEPOSIT__ = true;
 
-  var db = window.hwcSupabase || window.supabase || null;
+  var db = window.hwcSupabase || (typeof hwcSupabase !== 'undefined' ? hwcSupabase : null) || null;
   if (!db || !db.rpc || !db.storage) {
     console.error('HEWAD AFN deposit: Supabase client is not ready.');
     window.__HWC_AFN_MANUAL_DEPOSIT__ = false;
