@@ -379,7 +379,16 @@ document.addEventListener('click',function(e){
 
 const nav=$('.admin-nav-btn');if(nav)nav.addEventListener('click',()=>{if(window.HEWAD_USER_ROLE==='admin')setTimeout(()=>{const v=$('adminKyc');if(v&&!v.hidden)loadKyc('requests');},0);});
 window.hwcLoadAdminKyc=loadKyc;
-if(window.hwcSessionRestorePromise)window.hwcSessionRestorePromise.then(()=>{if(window.__HWC_USER&&window.loadHwcProfile)window.loadHwcProfile(window.__HWC_USER).catch(e=>console.warn(e));});
+/* Session restoration starts in the core page before optional feature scripts load.
+   Re-read the already-restored auth session here so the enhanced card is populated
+   even when the original profile load finished before this integration was injected. */
+if(window.loadHwcProfile&&hwcSupabase&&hwcSupabase.auth){
+ hwcSupabase.auth.getSession().then(({data,error})=>{
+  if(error){console.warn('HEWAD member card session refresh:',error.message);return;}
+  const user=data&&data.session&&data.session.user;
+  if(user)window.loadHwcProfile(user).catch(e=>console.warn('HEWAD member card refresh:',e));
+ }).catch(e=>console.warn('HEWAD member card session refresh:',e));
+}
 const cardChromeObserver=new MutationObserver(()=>{syncMemberCardChrome();applyAddCardVisibility();});
 ['memberCountry','cardKycStatus'].forEach(id=>{const el=$(id);if(el)cardChromeObserver.observe(el,{childList:true,characterData:true,subtree:true});});
 syncMemberCardChrome();applyAddCardVisibility();
