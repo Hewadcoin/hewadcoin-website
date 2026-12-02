@@ -135,12 +135,30 @@ function futurePage(kind){
 }
 function historyPage(){section='history';var h=host();h.innerHTML='<button class="sc-back" data-sc="home">‹ Site Control</button><div class="sc-hero"><h2>CHANGE HISTORY</h2><div class="sc-muted">Every administrator change is recorded. Restore returns the feature to the state saved immediately before that change.</div></div><div class="sc-panel" id="scHistoryList"><p class="sc-muted">Loading history…</p></div>';show('hwcSiteControl');db.rpc('hwc_site_control_history',{p_feature_key:null}).then(function(r){if(r.error)throw r.error;var items=Array.isArray(r.data)?r.data:[];var box=$('scHistoryList');if(!box)return;box.innerHTML=items.length?items.map(function(a){var stamp=a.changed_at?new Date(a.changed_at).toLocaleString():'—';return '<div class="sc-row"><b>'+esc(a.feature_key)+'</b><p class="sc-muted">'+esc(statusText(a.old_status||'on'))+' → '+esc(statusText(a.new_status))+' · '+esc(stamp)+'</p><button class="sc-save" data-sc-restore="'+Number(a.id)+'">Restore Previous State</button></div>';}).join(''):'<p class="sc-muted">No changes have been recorded yet.</p>';}).catch(function(e){var box=$('scHistoryList');if(box)box.innerHTML='<p class="sc-muted">'+esc(e.message||'Could not load history.')+'</p>';});}
 function refresh(){return fetchRows().then(function(){if(section==='dashboard'||section==='site')listPage(section);else if(section==='future_open'||section==='future_closed')futurePage(section);else if(section==='history')historyPage();else if(section==='detail'&&selected)detail(selected);else home();});}
-function save(key){
- var item=rows.find(function(x){return x.feature_key===key;});if(!item)return;
+var saving=false;
+function save(key,button){
+ if(saving)return Promise.resolve();
+ var item=rows.find(function(x){return x.feature_key===key;});if(!item)return Promise.resolve();
+ var status=$('scStatus');if(!status){say('Could not read the selected feature status.');return Promise.resolve();}
+ saving=true;
+ if(button){button.disabled=true;button.textContent='Saving…';}
  var settings=Object.assign({},item.settings||{},{label:($('scLabel')&&$('scLabel').value.trim())||item.label,description:($('scDescription')&&$('scDescription').value.trim())||item.description,icon:$('scIcon')?$('scIcon').value.trim():'',coming_soon_message:($('scMessage')&&$('scMessage').value.trim())||'This feature is coming soon.'});
- return db.rpc('hwc_site_control_set',{p_feature_key:key,p_status:$('scStatus').value,p_settings:settings}).then(function(r){
-  if(r.error)throw r.error;say('Site Control setting saved.');configCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();
- }).catch(function(e){console.error('Site Control save failed:',e);say(e.message||'Could not save Site Control setting.');});
+ return db.rpc('hwc_site_control_set',{p_feature_key:key,p_status:status.value,p_settings:settings}).then(function(r){
+  if(r.error)throw r.error;
+  configCache=Object.create(null);
+  window.dispatchEvent(new Event('hewad-site-control-updated'));
+  say('Saved successfully.');
+  return refresh().catch(function(refreshError){
+   console.warn('Site Control saved, but screen refresh failed:',refreshError);
+   say('Saved successfully. Reopen Site Control to refresh the displayed settings.');
+  });
+ }).catch(function(e){
+  console.error('Site Control save failed:',e);
+  say('Save failed: '+(e.message||'Please try again.'));
+ }).finally(function(){
+  saving=false;
+  if(button&&button.isConnected){button.disabled=false;button.textContent='Save Changes';}
+ });
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-sc],[data-sc-feature],[data-sc-save],[data-sc-history],[data-sc-restore]');if(!b)return;
@@ -150,7 +168,7 @@ document.addEventListener('click',function(e){
  if(b.hasAttribute('data-sc-history')){e.preventDefault();historyPage();return;}
  var restoreId=b.getAttribute('data-sc-restore');if(restoreId){e.preventDefault();db.rpc('hwc_site_control_restore',{p_audit_id:Number(restoreId)}).then(function(r){if(r.error)throw r.error;say('Previous settings restored.');configCache=Object.create(null);window.dispatchEvent(new Event('hewad-site-control-updated'));return refresh();}).catch(function(err){console.error('Site Control restore failed:',err);say(err.message||'Could not restore settings.');});return;}
  var feature=b.getAttribute('data-sc-feature');if(feature){e.preventDefault();detail(feature);return;}
- var key=b.getAttribute('data-sc-save');if(key){e.preventDefault();save(key);}
+ var key=b.getAttribute('data-sc-save');if(key){e.preventDefault();save(key,b);}
 },true);
 function addEntry(){
  if(window.__HWC_SITE_CONTROL_OWNER__!==true)return;
