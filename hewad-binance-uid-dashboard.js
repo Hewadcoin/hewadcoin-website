@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(window.__HWC_BINANCE_UID_UI__)return;window.__HWC_BINANCE_UID_UI__=true;
-var d=document,w=window,db=w.hwcSupabase;
+var d=document,w=window,db=typeof hwcSupabase!=='undefined'?hwcSupabase:w.hwcSupabase;
 function note(m){if(typeof w.showNotice==='function')w.showNotice(m);else alert(m);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(v,n){return Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:n==null?8:n});}
