@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261201-emergency-recovery-1';
+  var release='20261202-afn-wallet-route-fix-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -81,6 +81,53 @@
           else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Withdraw is still loading. Please try again in a moment.');
           return;
         }
+      },true);
+      /* Highest-priority AFN Wallet route. Keep it in the iframe window capture phase
+         so dashboard feature handlers cannot swallow the tap on mobile. */
+      doc.defaultView.addEventListener('click',function(e){
+        var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+        var dashboard=doc.getElementById('dashboard');
+        if(!node||!dashboard||!dashboard.contains(node))return;
+        if(node.closest&&node.closest('#hwcAfnManualDeposit'))return;
+        var tile=node.closest&&node.closest('[data-hwc-afn-manual-deposit-open],[data-action="AFN Wallet" i]');
+        if(!tile){
+          var candidate=node.closest&&node.closest('.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card,button,a,[role="button"],[onclick]');
+          var label=candidate&&candidate.querySelector?candidate.querySelector('.dash-tile-name,.dash-label'):null;
+          var text=String(label?(label.textContent||''):(candidate?(candidate.innerText||candidate.textContent||''):'' )).replace(/\\s+/g,' ').trim();
+          if(candidate&&/^afn\\s+wallet$/i.test(text))tile=candidate;
+        }
+        if(!tile)return;
+        e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+        var win=doc.defaultView;
+        if(requireApprovedKyc('AFN Wallet'))return;
+        function openAfn(){
+          var fn=win.openHwcAfnManualDeposit;
+          if(typeof fn==='function'){
+            Promise.resolve().then(fn).catch(function(err){
+              console.error('AFN Wallet failed to open:',err);
+              if(typeof win.showNotice==='function')win.showNotice('AFN Wallet could not open. Please refresh and try again.');
+            });
+            return;
+          }
+          var old=doc.getElementById('hewad-afn-manual-deposit-route-retry');
+          if(old&&old.parentNode)old.parentNode.removeChild(old);
+          var script=doc.createElement('script');
+          script.id='hewad-afn-manual-deposit-route-retry';
+          script.src='hewad-afn-manual-deposit.js?v=20261202-afn-wallet-route-fix-1';
+          script.onload=function(){
+            var retry=win.openHwcAfnManualDeposit;
+            if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
+              console.error('AFN Wallet failed to open:',err);
+              if(typeof win.showNotice==='function')win.showNotice('AFN Wallet could not open. Please refresh and try again.');
+            });
+            else if(typeof win.showNotice==='function')win.showNotice('AFN Wallet module could not initialize. Please refresh.');
+          };
+          script.onerror=function(){
+            if(typeof win.showNotice==='function')win.showNotice('AFN Wallet module failed to load. Check your connection and try again.');
+          };
+          doc.body.appendChild(script);
+        }
+        openAfn();
       },true);
       /* Highest-priority Deposit route: window capture runs before document-level
          handlers in the homepage that may stop propagation. Also recognize the
