@@ -240,9 +240,6 @@ doc.addEventListener('click',function(e){
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  openPage();
 },true);
-})();
-
-
 /* Final mobile layout correction: narrower content, natural full-page scrolling, and a roomier QR frame. */
 css.textContent += `
 #modulePage[data-hwc-active-module="deposit"].active{
@@ -274,6 +271,7 @@ css.textContent += `
 `;
 
 
+css.textContent += `
 /* Azad reference layout: keep HEWAD deposit data and actions dynamic. */
 .hwc-deposit{max-width:360px!important;gap:12px!important;padding-bottom:18px!important;color:#f4f5f7}
 .hwc-deposit .hd-hero{
@@ -338,3 +336,5 @@ css.textContent += `
  .hwc-deposit .hd-note{font-size:12px}
  .hwc-deposit .hd-history-toggle{min-height:64px;font-size:16px}
 }
+`;
+})();
