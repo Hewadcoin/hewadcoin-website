@@ -168,6 +168,7 @@
   }
 
   async function checkAccess() {
+    var isOwner = false;
     try {
       var auth = await db.auth.getUser();
       if (!auth.data || !auth.data.user) {
@@ -180,7 +181,7 @@
       // Keep the database permission RPC for all delegated admins; exact owner fallback
       // prevents a transient permission-RPC failure from locking the owner out of the UI.
       var user = auth.data.user;
-      var isOwner = user.id === '2d92f1b7-5134-4026-837f-fb3056923a04' &&
+      isOwner = user.id === '2d92f1b7-5134-4026-837f-fb3056923a04' &&
         String(user.email || '').toLowerCase() === 'hewadcoin@gmail.com';
       var result = await db.rpc('admin_mgmt_has_permission', { p_permission: 'deposit_management' });
       if (result.error && !isOwner) throw result.error;
@@ -191,7 +192,15 @@
         if (entry) entry.remove();
       }
     } catch (error) {
-      state.allowed = false;
+      // Preserve the exact immutable owner fallback if the permission RPC itself
+      // rejects (for example, a transient network failure). Delegated admins
+      // must still pass the database permission check.
+      state.allowed = isOwner;
+      if (state.allowed) injectEntry();
+      else {
+        var failedEntry = $('hwcAdminDepositEntry');
+        if (failedEntry) failedEntry.remove();
+      }
       console.warn('HEWAD deposit permission check failed:', error && error.message ? error.message : error);
     }
   }
