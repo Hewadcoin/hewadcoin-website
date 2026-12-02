@@ -31,6 +31,9 @@ dashboardPolish.textContent=`
 #memberCard .hwc-field-label{font-size:7px!important;letter-spacing:1px!important;margin-bottom:2px!important}
 #memberCard .hwc-field-value{font-size:12px!important;line-height:1.2!important}
 #memberCard .hwc-balance-main{font-size:18px!important;line-height:1.05!important}
+#memberCard #usdBalance{color:#22c55e!important}
+#memberCard #hwcBalance{color:#e8bd4a!important}
+#memberCard #afnBalance{color:#ffffff!important}
 #memberCard #usdBalance,#memberCard #hwcBalance,#memberCard #afnBalance{font-size:18px!important;line-height:1.05!important;font-weight:800!important}
 #memberCard #usdBalance{color:#22c55e!important}
 #memberCard #hwcBalance{color:#e8bd4a!important}
