@@ -153,10 +153,19 @@ AS $function$ SELECT private.hwc_admin_update_binance_uid_withdrawal_policy(p_fe
 
 CREATE OR REPLACE FUNCTION public.hwc_create_binance_uid_withdrawal_request(p_amount numeric, p_account_name text, p_binance_uid text, p_request_key uuid DEFAULT NULL::uuid)
  RETURNS uuid
- LANGUAGE sql
+ LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$ SELECT private.hwc_create_binance_uid_withdrawal_request(p_amount,p_account_name,p_binance_uid,p_request_key); $function$
+AS $function$
+BEGIN
+ IF public.hwc_site_feature_state('dashboard.withdraw') IS DISTINCT FROM 'on'
+    OR public.hwc_site_feature_state('site.wallet.withdraw') IS DISTINCT FROM 'on'
+    OR public.hwc_site_feature_state('site.wallet.withdraw.usdt') IS DISTINCT FROM 'on' THEN
+  RAISE EXCEPTION 'Binance UID withdrawal is temporarily unavailable.' USING errcode='55000';
+ END IF;
+ RETURN private.hwc_create_binance_uid_withdrawal_request(p_amount,p_account_name,p_binance_uid,p_request_key);
+END
+$function$
 
 
 CREATE OR REPLACE FUNCTION public.hwc_get_binance_uid_withdrawal_policy()
