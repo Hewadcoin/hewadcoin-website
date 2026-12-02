@@ -3,7 +3,9 @@
   'use strict';
   if (window.__HWC_ADMIN_DEPOSIT_MANAGEMENT__) return;
 
-  var db = window.hwcSupabase || window.supabase;
+  // The main app declares hwcSupabase as a top-level const (not window.hwcSupabase).
+  // Resolve that shared lexical binding first; window.supabase is only the SDK namespace.
+  var db = (typeof hwcSupabase !== 'undefined' && hwcSupabase) || window.hwcSupabase || null;
   var panel = document.getElementById('adminPanel');
   var home = document.getElementById('adminHome');
   if (!db || !panel || !home) {
@@ -186,7 +188,8 @@
     // The main admin panel already holds the authenticated app user. Use it only
     // as a fallback; checkAccess still validates the immutable owner ID + email
     // or the database permission RPC before granting access.
-    var appUser = window.hwcCurrentUser;
+    // The main app declares hwcCurrentUser with top-level let, so it is not a window property.
+    var appUser = (typeof hwcCurrentUser !== 'undefined' && hwcCurrentUser) || window.hwcCurrentUser;
     if (appUser && appUser.id) return appUser;
     return null;
   }
