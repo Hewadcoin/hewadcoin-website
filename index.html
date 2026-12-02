@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261202-admin-deposit-menu-visibility-fix-1';
+  var release='20261202-afn-wallet-supabase-fix-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -113,7 +113,7 @@
           if(old&&old.parentNode)old.parentNode.removeChild(old);
           var script=doc.createElement('script');
           script.id='hewad-afn-manual-deposit-route-retry';
-          script.src='hewad-afn-manual-deposit.js?v=20261202-afn-wallet-route-fix-1';
+          script.src='hewad-afn-manual-deposit.js?v=20261202-afn-wallet-supabase-fix-2';
           script.onload=function(){
             var retry=win.openHwcAfnManualDeposit;
             if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
