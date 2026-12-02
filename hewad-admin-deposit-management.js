@@ -89,6 +89,14 @@
     '#hwcAdminDepositPage .hdm-arrow{margin-left:auto;color:#d9b24f;font-size:20px}',
     '#hwcAdminDepositPage .hdm-back{border:0;background:transparent;color:#edc75d;padding:8px 0;font-weight:800;cursor:pointer}',
     '#hwcAdminDepositPage .hdm-card{padding:13px;margin:10px 0;border:1px solid #39332a;border-radius:13px;background:#15171c}',
+    '#hwcAdminDepositPage .hdm-info-section{padding:13px;margin:10px 0;border-radius:13px;background:#15171c;border:1px solid #4b4d52}',
+    '#hwcAdminDepositPage .hdm-info-section h3{margin:0 0 10px;font-size:14px}',
+    '#hwcAdminDepositPage .hdm-info-section.personal{border-color:#e8e8e8}',
+    '#hwcAdminDepositPage .hdm-info-section.personal h3{color:#fff}',
+    '#hwcAdminDepositPage .hdm-info-section.deposit{border-color:#16845a}',
+    '#hwcAdminDepositPage .hdm-info-section.deposit h3{color:#45d59a}',
+    '#hwcAdminDepositPage .hdm-info-section.receive{border-color:#a83a43}',
+    '#hwcAdminDepositPage .hdm-info-section.receive h3{color:#ff727c}',
     '#hwcAdminDepositPage .hdm-record{display:block;width:100%;padding:12px 0;border:0;border-bottom:1px solid #34363d;background:transparent;color:#f7f2e5;text-align:left;cursor:pointer}',
     '#hwcAdminDepositPage .hdm-record:last-child{border-bottom:0}',
     '#hwcAdminDepositPage .hdm-row{display:flex;justify-content:space-between;align-items:center;gap:10px}',
@@ -446,31 +454,41 @@
         field('Confirmations', row.confirmations == null ? '—' : row.confirmations) + '</div></div>';
     }
 
-    var details = '<div class="hdm-card"><h3>USER INFORMATION</h3><div class="hdm-user-grid">' +
-      field('Name', summary.full_name) +
-      field('Email', summary.email) +
-      field('Country', summary.country) +
-      field('Phone', summary.phone) +
-      field('Deposit Status', status) +
-      field(isAfn ? 'Deposit Amount' : 'Dollar Amount', money(amount, state.asset)) +
-      field('Wallet Transfer', walletTransfer) +
-      field(isAfn ? 'Current AFN Balance' : 'Current USD Balance', balance) +
-      field('Current HDC Balance', fmt(summary.current_hdc_balance, 8) + ' HDC') +
-      field('Withdrawals Count', fmt(summary.withdrawals_count, 0)) +
-      field(isAfn ? 'Withdrawn AFN' : 'Withdrawn USD', withdrawn) +
-      field('Staked Coins', fmt(summary.staked_hdc, 8) + ' HDC') +
-      field('Deposit Date', dateText(row.created_at)) +
-      (isAfn ? field('Calculated HDC', fmt(row.hdc_amount, 8) + ' HDC') +
-        field('HDC Rate', '1 HDC = ' + fmt(row.hdc_rate_afn, 8) + ' AFN') +
-        field('Payment Method', row.payment_method || 'HesabPay') +
-        field('Recipient Number', row.recipient_number || '0766484932') +
-        field('Transaction ID', row.transaction_id || '—') +
-        field('Reviewed At', dateText(row.reviewed_at)) +
-        field('Funding Queue Time', dateText(row.funding_at)) +
-        field('Admin Note', row.admin_note || '—') :
+    var details;
+    if (isAfn) {
+      details = '<div class="hdm-info-section personal"><h3>PERSONAL INFORMATION</h3><div class="hdm-user-grid">' +
+        field('Name', summary.full_name) +
+        field('Email', summary.email) +
+        field('Country', summary.country) +
+        '</div></div>' +
+        '<div class="hdm-info-section deposit"><h3>DEPOSIT INFORMATION</h3><div class="hdm-user-grid">' +
+        field('Request', String(row.id).slice(0, 8).toUpperCase()) +
+        field('AFN Amount Sent', money(row.amount_afn, 'AFN')) +
+        '</div></div>' +
+        '<div class="hdm-info-section receive"><h3>RECEIVING INFORMATION</h3><div class="hdm-user-grid">' +
+        field('Price of 1 HDC', '1 HDC = ' + fmt(row.hdc_rate_afn, 8) + ' AFN') +
+        field('HDC to Receive', fmt(row.hdc_amount, 8) + ' HDC') +
+        field('Status', status) +
+        '</div></div>';
+    } else {
+      details = '<div class="hdm-card"><h3>USER INFORMATION</h3><div class="hdm-user-grid">' +
+        field('Name', summary.full_name) +
+        field('Email', summary.email) +
+        field('Country', summary.country) +
+        field('Phone', summary.phone) +
+        field('Deposit Status', status) +
+        field('Dollar Amount', money(amount, state.asset)) +
+        field('Wallet Transfer', walletTransfer) +
+        field('Current USD Balance', balance) +
+        field('Current HDC Balance', fmt(summary.current_hdc_balance, 8) + ' HDC') +
+        field('Withdrawals Count', fmt(summary.withdrawals_count, 0)) +
+        field('Withdrawn USD', withdrawn) +
+        field('Staked Coins', fmt(summary.staked_hdc, 8) + ' HDC') +
+        field('Deposit Date', dateText(row.created_at)) +
         field('Payment Method', row.payment_method || 'USDT_BEP20') +
-        field('Credited At', dateText(row.credited_at))) +
-      '</div></div>';
+        field('Credited At', dateText(row.credited_at)) +
+        '</div></div>';
+    }
 
     var actions = '';
     if (isAfn && row.status === 'pending') {
@@ -479,7 +497,7 @@
     }
 
     root.innerHTML = pageHeading('‹ ' + (state.category || 'Deposits').toUpperCase(), 'DEPOSIT DETAILS', 'Full user and transaction information') +
-      details + proofHtml + actions;
+      (isAfn ? proofHtml + details : details + proofHtml) + actions;
     showRoot();
   }
 
