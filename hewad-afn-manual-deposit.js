@@ -292,7 +292,6 @@
     root.classList.add('amd-open');
     state.step = 1; state.receipt = null; state.request = null; state.transactionId = '';
     $('amdAmount').value = '';
-    $('amdTransactionId').value = '';
     clearReceipt();
     showStep(1);
     try { await loadRate(); }
@@ -422,7 +421,7 @@
   });
   $('amdBack').addEventListener('click',close);
   $('amdBackOne').addEventListener('click',function(){showStep(1);});
-  $('amdToConfirm').addEventListener('click',function(){state.transactionId=$('amdTransactionId').value.trim();showStep(3);});
+  $('amdToConfirm').addEventListener('click',function(){showStep(3);});
   $('amdBackTwo').addEventListener('click',function(){showStep(2);});
   $('amdSubmit').addEventListener('click',submitRequest);
   $('amdDone').addEventListener('click',close);
