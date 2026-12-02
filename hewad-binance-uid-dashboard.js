@@ -70,11 +70,24 @@ function openPage(){
   review.scrollIntoView({behavior:'smooth',block:'start'});
  };
 }
-var grid=d.querySelector('#dashboardMain .dash-grid');
-if(grid&&!grid.querySelector('[data-hwc-binance-uid-tile]')){
+function addDashboardTile(){
+ var grid=d.querySelector('#dashboard .dash-grid')||d.querySelector('#dashboard .dash-grid-container');
+ if(!grid)return false;
+ if(grid.querySelector('[data-hwc-binance-uid-tile]'))return true;
  var t=d.createElement('button');t.type='button';t.className='dash-tile hwc-binance-tile';t.setAttribute('data-hwc-binance-uid-tile','1');
  t.innerHTML='<span class="dash-tile-icon"><span class="hwc-binance-mark">'+logo+'</span></span><span class="dash-tile-name">Binance UID</span>';
- var wd=grid.querySelector('[data-action="Withdraw"]');if(wd&&wd.parentNode)wd.parentNode.insertBefore(t,wd.nextSibling);else grid.appendChild(t);
+ var wd=Array.prototype.slice.call(grid.querySelectorAll('.dash-tile')).find(function(tile){
+  var label=tile.querySelector('.dash-tile-name,.dash-label');return String(label?(label.textContent||''):(tile.textContent||'')).replace(/\\s+/g,' ').trim().toLowerCase()==='withdraw';
+ });
+ if(wd&&wd.parentNode)wd.parentNode.insertBefore(t,wd.nextSibling);else grid.appendChild(t);
+ return true;
+}
+var tileObserver=null;
+function tryDashboardTile(){if(addDashboardTile()&&tileObserver){tileObserver.disconnect();tileObserver=null;}}
+tryDashboardTile();
+if(!d.querySelector('#dashboard [data-hwc-binance-uid-tile]')&&w.MutationObserver){
+ tileObserver=new MutationObserver(tryDashboardTile);
+ tileObserver.observe(d.body,{childList:true,subtree:true});
 }
 d.addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-hwc-binance-uid-tile]'):null;if(!t)return;
