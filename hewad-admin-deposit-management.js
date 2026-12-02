@@ -183,6 +183,11 @@
         return sessionResult.data.session.user || null;
       }
     }
+    // The main admin panel already holds the authenticated app user. Use it only
+    // as a fallback; checkAccess still validates the immutable owner ID + email
+    // or the database permission RPC before granting access.
+    var appUser = window.hwcCurrentUser;
+    if (appUser && appUser.id) return appUser;
     return null;
   }
 
@@ -647,9 +652,14 @@
   });
   var nav = document.querySelector('.admin-nav-btn');
   if (nav) nav.addEventListener('click', function () { setTimeout(checkAccess, 100); }, true);
+  // Re-evaluate when Supabase finishes restoring or changing the signed-in session.
+  if (db.auth && typeof db.auth.onAuthStateChange === 'function') {
+    db.auth.onAuthStateChange(function () { setTimeout(checkAccess, 0); });
+  }
 
   checkAccess();
   setTimeout(checkAccess, 800);
+  setTimeout(checkAccess, 2000);
 
   console.info('HEWAD admin Deposit Management initialized.');
 })();
