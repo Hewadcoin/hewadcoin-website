@@ -183,7 +183,7 @@ if(typeof originalLoad==='function'){
   syncMemberCardChrome();
   const cardDate=profile.card_created_at||null;
   const cardDateText=status==='approved'&&cardDate?new Date(cardDate).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}):'—';
-  const cardDateEl=$('memberCardCreatedAt')||$('cardCreatedAt')||document.querySelector('[data-card-created-at]');
+  const cardDateEl=$('cardCreatedDate')||$('memberCardCreatedAt')||$('cardCreatedAt')||document.querySelector('[data-card-created-at]');
   if(cardDateEl)cardDateEl.textContent=cardDateText;
   const cardRoot=$('memberCard');
   if(cardRoot){
@@ -214,6 +214,347 @@ if(typeof originalLoad==='function'){
   /* The member card displays each asset's actual wallet balance independently. Exchange rates are for conversion only. */
   put('hwcBalance',fmt(wallet.balance_hwc,4)+' HDC');
   put('usdBalance','
+  put('walletUsdBalance',fmt(wallet.balance_usd,2)+' USDT');
+  put('walletAfnBalance',fmt(wallet.balance_afn,2)+' AFN');
+ };
+}
+function statusBadge(s){return '<strong class="hwc-kyc-status-badge">'+(s==='approved'?'Approved':s==='rejected'?'Rejected':'Pending')+'</strong>';}
+function ensureHost(){
+ const list=$('adminKycList');if(!list)return null;
+ Array.from(list.children).forEach(el=>{if(el.id!=='adminKycRecords'&&/No KYC applications|KYC application records will appear here after the secure backend is connected/i.test(el.textContent||''))el.remove();});
+ let search=$('hwcKycSearch');
+ if(!search){
+  const wrap=document.createElement('div');wrap.className='hwc-kyc-search';
+  wrap.innerHTML='<label for="hwcKycSearch">Search KYC records by</label><div class="hwc-kyc-search-controls"><select id="hwcKycSearchType" aria-label="Choose search field"><option value="name">Full name</option><option value="tazkira_id">Tazkira / Passport ID</option><option value="card">Card number</option><option value="referral">Referral code</option></select><input id="hwcKycSearch" type="search" autocomplete="off" placeholder="Enter search value"><button type="button" id="hwcKycSearchClear">Clear</button></div>';
+  const title=$('adminKycListTitle');if(title&&title.parentNode)title.parentNode.insertBefore(wrap,title.nextSibling);else list.appendChild(wrap);
+  search=$('hwcKycSearch');
+  const type=wrap.querySelector('#hwcKycSearchType');
+  const runSearch=()=>{selectedKycId=null;clearTimeout(kycSearchTimer);kycSearchTimer=setTimeout(()=>loadKyc(window.currentAdminKycCategory||'requests',search.value,type.value).catch(err=>notify(err.message||'KYC search failed.')),300);};
+  search.addEventListener('input',runSearch);
+  type.addEventListener('change',runSearch);
+  wrap.querySelector('#hwcKycSearchClear').addEventListener('click',()=>{search.value='';selectedKycId=null;clearTimeout(kycSearchTimer);loadKyc(window.currentAdminKycCategory||'requests','',type.value).catch(err=>notify(err.message||'Could not load KYC applications.'));});
+ }
+ let h=$('adminKycRecords');if(!h){h=document.createElement('div');h.id='adminKycRecords';h.className='admin-empty';list.appendChild(h);}
+ return h;
+}
+function normalizeKycSearch(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');}
+let selectedKycId=null;
+let kycSearchTimer=null;
+function renderKycRecords(){
+ const host=$('adminKycRecords'),input=$('hwcKycSearch');if(!host)return;
+ const all=window.__HWC_KYC_RECORDS||[],q=normalizeKycSearch(input&&input.value),type=$('hwcKycSearchType')&&$('hwcKycSearchType').value||'name';
+ const filtered=q?all.filter(item=>{
+  const x=item.record,m=item.member||{};
+  const value=type==='tazkira_id'?x.national_id_number:type==='card'?m.card_number:type==='referral'?m.referral_code:[m.first_name||x.first_name,m.last_name||x.last_name].join(' ');
+  return normalizeKycSearch(value).includes(q);
+ }):all;
+ if(selectedKycId&&!filtered.some(x=>String(x.record.id)===String(selectedKycId)))selectedKycId=null;
+ if(!filtered.length){const searching=!!q;host.innerHTML='<div class="admin-empty"><strong>'+(searching?'No matching KYC applications':'No KYC applications have been submitted yet')+'</strong><p>'+(searching?'Try another value or choose a different search field.':'New KYC submissions will appear here automatically.')+'</p></div>';return;}
+ if(!selectedKycId){
+  host.innerHTML='<div class="hwc-kyc-result-count">'+filtered.length+' application(s) found</div>'+filtered.map(({record:x,member})=>{
+   const name=[x.first_name,x.last_name].filter(Boolean).join(' ')||'KYC Applicant';
+   const extra=member?[member.card_number,member.referral_code,member.email].filter(Boolean).join(' · '):'';
+   const submitted=x.created_at?new Date(x.created_at).toLocaleString():'Date unavailable';
+   return '<button type="button" class="hwc-kyc-result" data-kyc-open="'+esc(x.id)+'"><span class="hwc-kyc-result-copy"><strong>'+esc(name)+'</strong><small>Submitted: '+esc(submitted)+' · ID: '+esc(x.national_id_number||'—')+' · '+esc(x.country||'—')+' · '+esc(x.province||'—')+(extra?' · '+esc(extra):'')+'</small></span>'+statusBadge(x.status)+'<span class="hwc-kyc-result-arrow">›</span></button>';
+  }).join('');
+  return;
+ }
+ const selected=filtered.find(x=>String(x.record.id)===String(selectedKycId));
+ if(!selected){selectedKycId=null;renderKycRecords();return;}
+ const x=selected.record,photos=selected.photos||[],duplicates=selected.duplicates||[];
+ const m=selected.member||{};
+ const rows=[['Application ID',x.id],['First name',x.first_name],['Last name',x.last_name],['Full name',[x.first_name,x.last_name].filter(Boolean).join(' ')],['Tazkira / Passport ID',x.national_id_number],['Member card number',m.card_number||'—'],['Referral code',m.referral_code||'—'],['Email address',m.email||'—'],['Document type',x.document_type],['Country',x.country],['Province',x.province],['District',x.district||'—'],['Date of birth',x.date_of_birth||'—'],['Mobile number',x.mobile_number||m.mobile_number||'—'],['Account ID',x.user_id],['Submitted',x.created_at?new Date(x.created_at).toLocaleString():'—'],['Status',x.status],['Rejection reason',x.rejection_reason||'—']];
+ const photoHtml=photos.map(p=>'<div class="hwc-kyc-admin-photo '+(p.label==='Selfie'?'hwc-kyc-admin-photo-selfie':'')+'"><b>'+esc(p.label)+'</b>'+(p.url?'<img data-kyc-zoom src="'+esc(p.url)+'" alt="'+esc(p.label)+'" loading="lazy">':'<div class="hwc-kyc-admin-photo-empty">Image unavailable</div>')+'</div>').join('');
+ host.innerHTML='<button type="button" class="hwc-kyc-back-results" data-kyc-back-to-results>‹ Back to results</button><article class="hwc-kyc-admin-card"><div class="hwc-kyc-review-layout"><div class="hwc-kyc-photo-column">'+photoHtml+'</div><div class="hwc-kyc-info-column"><div class="hwc-kyc-record-heading"><strong>'+esc([x.first_name,x.last_name].filter(Boolean).join(' ')||'KYC Applicant')+'</strong>'+statusBadge(x.status)+'</div><table class="hwc-kyc-admin-table"><tbody>'+rows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table>'+(duplicates.length?'<div class="hwc-kyc-duplicate-alert"><b>⚠ Duplicate document number found</b><p>'+esc(x.national_id_number)+' appears in '+duplicates.length+' other account(s).</p></div>':'')+(x.status==='pending'?'<div class="hwc-kyc-admin-actions"><button data-kyc-review="approved" data-kyc-id="'+esc(x.id)+'">Approve KYC</button><button data-kyc-review="rejected" data-kyc-id="'+esc(x.id)+'">Reject KYC</button></div>':'')+'</div></div></article>';
+}
+async function loadKyc(category,searchTerm,searchType){
+ const host=ensureHost();if(!host)return;
+ selectedKycId=null;
+ const status=category==='requests'?null:category;window.currentAdminKycCategory=category;
+ const applyCategory=q=>q.eq('status',status||'pending');
+ const title=$('adminKycListTitle');if(title)title.textContent=category==='requests'?'KYC Requests':category==='approved'?'KYC Approved':'KYC Rejected';
+ host.innerHTML='<p>Loading KYC applications…</p>';
+ const allStatusRows=[];let offset=0;
+ const selectKyc='id,user_id,first_name,last_name,country,province,district,mobile_number,document_type,national_id_number,date_of_birth,passport_expiry_date,status,rejection_reason,created_at,front_document_path,back_document_path,selfie_document_path';
+ const term=String(searchTerm||'').trim();
+ if(term){
+  host.innerHTML='<p>Searching KYC applications...</p>';
+  const kind=searchType||'name';
+  const matchedMembers=[];let memberOffset=0;
+  if(kind!=='tazkira_id'){
+   const rpcType=kind==='name'?'name':kind==='card'?'card':'referral';
+   while(true){
+    const page=await hwcSupabase.rpc('admin_search_users',{p_search_type:rpcType,p_search_value:term,p_limit:50,p_offset:memberOffset});
+    if(page.error){host.textContent='Member search failed: '+page.error.message;return;}
+    matchedMembers.push(...(page.data||[]));if(!page.data||page.data.length<50)break;memberOffset+=50;
+   }
+  }
+  const memberMap=new Map(matchedMembers.map(m=>[String(m.id),m]));
+  const userIds=[...memberMap.keys()];
+  const found=[];
+  if(userIds.length){
+   const byMember=await applyCategory(hwcSupabase.from('kyc_applications').select(selectKyc).in('user_id',userIds)).order('created_at',{ascending:false});
+   if(byMember.error){host.textContent=byMember.error.message;return;}
+   found.push(...(byMember.data||[]));
+  }
+  if(kind==='tazkira_id'){
+   const byDocument=await applyCategory(hwcSupabase.from('kyc_applications').select(selectKyc).ilike('national_id_number','%'+term+'%')).order('created_at',{ascending:false});
+   if(byDocument.error){host.textContent=byDocument.error.message;return;}
+   found.push(...(byDocument.data||[]));
+  }
+  const unique=new Map(found.map(x=>[String(x.id),x]));
+  allStatusRows.push(...[...unique.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)));
+  window.__HWC_KYC_MEMBER_MATCHES=memberMap;
+ }else{
+  window.__HWC_KYC_MEMBER_MATCHES=new Map();
+  while(true){
+   const page=await applyCategory(hwcSupabase.from('kyc_applications').select(selectKyc)).order('created_at',{ascending:false}).range(offset,offset+499);
+   if(page.error){host.textContent=page.error.message;return;}
+   allStatusRows.push(...(page.data||[]));if(!page.data||page.data.length<500)break;offset+=500;
+  }
+ }
+ if(!allStatusRows.length){window.__HWC_KYC_RECORDS=[];renderKycRecords();return;}
+ const allRecords=[];offset=0;
+ while(true){
+  const page=await hwcSupabase.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,district,mobile_number,document_type,national_id_number,status,created_at').range(offset,offset+999);
+  if(page.error){host.textContent='Could not check duplicate documents: '+page.error.message;return;}
+  allRecords.push(...(page.data||[]));if(!page.data||page.data.length<1000)break;offset+=1000;
+ }
+ const normalizeId=v=>normalizeKycSearch(v);
+ const records=await Promise.all(allStatusRows.map(async x=>{
+  const isPassport=String(x.document_type||'').toLowerCase().includes('passport');
+  const photoPaths=isPassport?[
+   {label:'Passport page',path:x.front_document_path},
+   {label:'Selfie',path:x.selfie_document_path}
+  ]:[
+   {label:'Tazkira front',path:x.front_document_path},
+   {label:'Tazkira back',path:x.back_document_path},
+   {label:'Selfie',path:x.selfie_document_path}
+  ];
+  const photos=await Promise.all(photoPaths.map(async p=>{
+   if(!p.path)return {label:p.label,url:''};
+   try{const r=await hwcSupabase.storage.from('kyc-documents').createSignedUrl(p.path,1800);return {label:p.label,url:r.error?'':r.data.signedUrl};}
+   catch(e){return {label:p.label,url:''};}
+  }));
+  const normalized=normalizeId(x.national_id_number);
+  const docType=String(x.document_type||'').toLowerCase().includes('passport')?'passport':'tazkira';
+  const duplicates=normalized?allRecords.filter(y=>y.user_id!==x.user_id&&normalizeId(y.national_id_number)===normalized&&(String(y.document_type||'').toLowerCase().includes('passport')?'passport':'tazkira')===docType):[];
+  return {record:x,photos,duplicates,member:(window.__HWC_KYC_MEMBER_MATCHES||new Map()).get(String(x.user_id))||null};
+ }));
+ window.__HWC_KYC_RECORDS=records;
+ renderKycRecords();
+}
+/* Delegated KYC tabs: also works when the admin panel is inserted after this script loads. */
+document.addEventListener('click',function(e){const back=e.target.closest('[data-admin-kyc-back]');if(back){e.preventDefault();e.stopImmediatePropagation();const list=$('adminKycList'),menu=$('adminKyc');if(list){list.hidden=true;list.style.display='none';}if(menu){menu.hidden=false;menu.style.display='block';}return;}const b=e.target.closest('[data-kyc-category]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const menu=$('adminKyc'),list=$('adminKycList');if(menu){menu.hidden=true;menu.style.display='none';}if(list){list.hidden=false;list.style.display='block';}loadKyc(b.dataset.kycCategory).catch(err=>notify(err.message||'Could not load KYC applications.'));},true);
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#adminKycList'))return;
+ const open=e.target.closest('[data-kyc-open]');if(open){selectedKycId=open.dataset.kycOpen;renderKycRecords();return;}
+ const backToResults=e.target.closest('[data-kyc-back-to-results]');if(backToResults){selectedKycId=null;renderKycRecords();return;}
+ const file=e.target.closest('[data-kyc-file]');if(file){try{const {data,error}=await hwcSupabase.storage.from('kyc-documents').createSignedUrl(file.dataset.kycFile,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(err){notify(err.message);}return;}
+ const review=e.target.closest('[data-kyc-review]');if(review){
+  let reason=null;
+  if(review.dataset.kycReview==='rejected'){reason=prompt('Write the rejection reason. This message will be sent to the member:')||'';if(!reason.trim())return notify('A rejection reason is required.');}
+  review.disabled=true;
+  try{
+   const {data,error}=await hwcSupabase.from('kyc_applications')
+    .update({status:review.dataset.kycReview,rejection_reason:reason})
+    .eq('id',review.dataset.kycId).select('id,status').single();
+   if(error)throw error;
+   if(!data)throw new Error('The review could not be confirmed.');
+   notify(review.dataset.kycReview==='approved'?'KYC approved. The member card is now activated.':'KYC rejected. The reason was sent to the member.');
+   await loadKyc(window.currentAdminKycCategory||'requests');
+   if(window.__HWC_USER)await window.loadHwcProfile(window.__HWC_USER);
+  }catch(err){console.error('HEWAD admin KYC review:',err);notify(err.message||'KYC review failed.');review.disabled=false;}
+ }
+});
+
+document.addEventListener('click',function(e){
+ const img=e.target.closest('img[data-kyc-zoom]');if(!img)return;
+ let box=document.querySelector('.hwc-kyc-lightbox');
+ if(!box){box=document.createElement('div');box.className='hwc-kyc-lightbox';box.innerHTML='<button type="button" aria-label="Close">×</button><img alt="KYC document full screen">';document.body.appendChild(box);box.addEventListener('click',function(ev){if(ev.target===box||ev.target.tagName==='BUTTON')box.remove();});}
+ box.querySelector('img').src=img.src;box.querySelector('img').alt=img.alt||'KYC document'; 
+});
+
+const nav=$('.admin-nav-btn');if(nav)nav.addEventListener('click',()=>{if(window.HEWAD_USER_ROLE==='admin')setTimeout(()=>{const v=$('adminKyc');if(v&&!v.hidden)loadKyc('requests');},0);});
+window.hwcLoadAdminKyc=loadKyc;
+if(window.hwcSessionRestorePromise)window.hwcSessionRestorePromise.then(()=>{if(window.__HWC_USER&&window.loadHwcProfile)window.loadHwcProfile(window.__HWC_USER).catch(e=>console.warn(e));});
+const cardChromeObserver=new MutationObserver(()=>{syncMemberCardChrome();applyAddCardVisibility();});
+['memberCountry','cardKycStatus'].forEach(id=>{const el=$(id);if(el)cardChromeObserver.observe(el,{childList:true,characterData:true,subtree:true});});
+syncMemberCardChrome();applyAddCardVisibility();
+})();
++fmt(wallet.balance_usd,2));
+  put('afnBalance',fmt(wallet.balance_afn,2)+' AFN');
+  put('walletHwcBalance',fmt(wallet.balance_hwc,4)+' HDC');
+  put('walletUsdBalance',fmt(wallet.balance_usd,2)+' USDT');
+  put('walletAfnBalance',fmt(wallet.balance_afn,2)+' AFN');
+ };
+}
+function statusBadge(s){return '<strong class="hwc-kyc-status-badge">'+(s==='approved'?'Approved':s==='rejected'?'Rejected':'Pending')+'</strong>';}
+function ensureHost(){
+ const list=$('adminKycList');if(!list)return null;
+ Array.from(list.children).forEach(el=>{if(el.id!=='adminKycRecords'&&/No KYC applications|KYC application records will appear here after the secure backend is connected/i.test(el.textContent||''))el.remove();});
+ let search=$('hwcKycSearch');
+ if(!search){
+  const wrap=document.createElement('div');wrap.className='hwc-kyc-search';
+  wrap.innerHTML='<label for="hwcKycSearch">Search KYC records by</label><div class="hwc-kyc-search-controls"><select id="hwcKycSearchType" aria-label="Choose search field"><option value="name">Full name</option><option value="tazkira_id">Tazkira / Passport ID</option><option value="card">Card number</option><option value="referral">Referral code</option></select><input id="hwcKycSearch" type="search" autocomplete="off" placeholder="Enter search value"><button type="button" id="hwcKycSearchClear">Clear</button></div>';
+  const title=$('adminKycListTitle');if(title&&title.parentNode)title.parentNode.insertBefore(wrap,title.nextSibling);else list.appendChild(wrap);
+  search=$('hwcKycSearch');
+  const type=wrap.querySelector('#hwcKycSearchType');
+  const runSearch=()=>{selectedKycId=null;clearTimeout(kycSearchTimer);kycSearchTimer=setTimeout(()=>loadKyc(window.currentAdminKycCategory||'requests',search.value,type.value).catch(err=>notify(err.message||'KYC search failed.')),300);};
+  search.addEventListener('input',runSearch);
+  type.addEventListener('change',runSearch);
+  wrap.querySelector('#hwcKycSearchClear').addEventListener('click',()=>{search.value='';selectedKycId=null;clearTimeout(kycSearchTimer);loadKyc(window.currentAdminKycCategory||'requests','',type.value).catch(err=>notify(err.message||'Could not load KYC applications.'));});
+ }
+ let h=$('adminKycRecords');if(!h){h=document.createElement('div');h.id='adminKycRecords';h.className='admin-empty';list.appendChild(h);}
+ return h;
+}
+function normalizeKycSearch(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');}
+let selectedKycId=null;
+let kycSearchTimer=null;
+function renderKycRecords(){
+ const host=$('adminKycRecords'),input=$('hwcKycSearch');if(!host)return;
+ const all=window.__HWC_KYC_RECORDS||[],q=normalizeKycSearch(input&&input.value),type=$('hwcKycSearchType')&&$('hwcKycSearchType').value||'name';
+ const filtered=q?all.filter(item=>{
+  const x=item.record,m=item.member||{};
+  const value=type==='tazkira_id'?x.national_id_number:type==='card'?m.card_number:type==='referral'?m.referral_code:[m.first_name||x.first_name,m.last_name||x.last_name].join(' ');
+  return normalizeKycSearch(value).includes(q);
+ }):all;
+ if(selectedKycId&&!filtered.some(x=>String(x.record.id)===String(selectedKycId)))selectedKycId=null;
+ if(!filtered.length){const searching=!!q;host.innerHTML='<div class="admin-empty"><strong>'+(searching?'No matching KYC applications':'No KYC applications have been submitted yet')+'</strong><p>'+(searching?'Try another value or choose a different search field.':'New KYC submissions will appear here automatically.')+'</p></div>';return;}
+ if(!selectedKycId){
+  host.innerHTML='<div class="hwc-kyc-result-count">'+filtered.length+' application(s) found</div>'+filtered.map(({record:x,member})=>{
+   const name=[x.first_name,x.last_name].filter(Boolean).join(' ')||'KYC Applicant';
+   const extra=member?[member.card_number,member.referral_code,member.email].filter(Boolean).join(' · '):'';
+   const submitted=x.created_at?new Date(x.created_at).toLocaleString():'Date unavailable';
+   return '<button type="button" class="hwc-kyc-result" data-kyc-open="'+esc(x.id)+'"><span class="hwc-kyc-result-copy"><strong>'+esc(name)+'</strong><small>Submitted: '+esc(submitted)+' · ID: '+esc(x.national_id_number||'—')+' · '+esc(x.country||'—')+' · '+esc(x.province||'—')+(extra?' · '+esc(extra):'')+'</small></span>'+statusBadge(x.status)+'<span class="hwc-kyc-result-arrow">›</span></button>';
+  }).join('');
+  return;
+ }
+ const selected=filtered.find(x=>String(x.record.id)===String(selectedKycId));
+ if(!selected){selectedKycId=null;renderKycRecords();return;}
+ const x=selected.record,photos=selected.photos||[],duplicates=selected.duplicates||[];
+ const m=selected.member||{};
+ const rows=[['Application ID',x.id],['First name',x.first_name],['Last name',x.last_name],['Full name',[x.first_name,x.last_name].filter(Boolean).join(' ')],['Tazkira / Passport ID',x.national_id_number],['Member card number',m.card_number||'—'],['Referral code',m.referral_code||'—'],['Email address',m.email||'—'],['Document type',x.document_type],['Country',x.country],['Province',x.province],['District',x.district||'—'],['Date of birth',x.date_of_birth||'—'],['Mobile number',x.mobile_number||m.mobile_number||'—'],['Account ID',x.user_id],['Submitted',x.created_at?new Date(x.created_at).toLocaleString():'—'],['Status',x.status],['Rejection reason',x.rejection_reason||'—']];
+ const photoHtml=photos.map(p=>'<div class="hwc-kyc-admin-photo '+(p.label==='Selfie'?'hwc-kyc-admin-photo-selfie':'')+'"><b>'+esc(p.label)+'</b>'+(p.url?'<img data-kyc-zoom src="'+esc(p.url)+'" alt="'+esc(p.label)+'" loading="lazy">':'<div class="hwc-kyc-admin-photo-empty">Image unavailable</div>')+'</div>').join('');
+ host.innerHTML='<button type="button" class="hwc-kyc-back-results" data-kyc-back-to-results>‹ Back to results</button><article class="hwc-kyc-admin-card"><div class="hwc-kyc-review-layout"><div class="hwc-kyc-photo-column">'+photoHtml+'</div><div class="hwc-kyc-info-column"><div class="hwc-kyc-record-heading"><strong>'+esc([x.first_name,x.last_name].filter(Boolean).join(' ')||'KYC Applicant')+'</strong>'+statusBadge(x.status)+'</div><table class="hwc-kyc-admin-table"><tbody>'+rows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table>'+(duplicates.length?'<div class="hwc-kyc-duplicate-alert"><b>⚠ Duplicate document number found</b><p>'+esc(x.national_id_number)+' appears in '+duplicates.length+' other account(s).</p></div>':'')+(x.status==='pending'?'<div class="hwc-kyc-admin-actions"><button data-kyc-review="approved" data-kyc-id="'+esc(x.id)+'">Approve KYC</button><button data-kyc-review="rejected" data-kyc-id="'+esc(x.id)+'">Reject KYC</button></div>':'')+'</div></div></article>';
+}
+async function loadKyc(category,searchTerm,searchType){
+ const host=ensureHost();if(!host)return;
+ selectedKycId=null;
+ const status=category==='requests'?null:category;window.currentAdminKycCategory=category;
+ const applyCategory=q=>q.eq('status',status||'pending');
+ const title=$('adminKycListTitle');if(title)title.textContent=category==='requests'?'KYC Requests':category==='approved'?'KYC Approved':'KYC Rejected';
+ host.innerHTML='<p>Loading KYC applications…</p>';
+ const allStatusRows=[];let offset=0;
+ const selectKyc='id,user_id,first_name,last_name,country,province,district,mobile_number,document_type,national_id_number,date_of_birth,passport_expiry_date,status,rejection_reason,created_at,front_document_path,back_document_path,selfie_document_path';
+ const term=String(searchTerm||'').trim();
+ if(term){
+  host.innerHTML='<p>Searching KYC applications...</p>';
+  const kind=searchType||'name';
+  const matchedMembers=[];let memberOffset=0;
+  if(kind!=='tazkira_id'){
+   const rpcType=kind==='name'?'name':kind==='card'?'card':'referral';
+   while(true){
+    const page=await hwcSupabase.rpc('admin_search_users',{p_search_type:rpcType,p_search_value:term,p_limit:50,p_offset:memberOffset});
+    if(page.error){host.textContent='Member search failed: '+page.error.message;return;}
+    matchedMembers.push(...(page.data||[]));if(!page.data||page.data.length<50)break;memberOffset+=50;
+   }
+  }
+  const memberMap=new Map(matchedMembers.map(m=>[String(m.id),m]));
+  const userIds=[...memberMap.keys()];
+  const found=[];
+  if(userIds.length){
+   const byMember=await applyCategory(hwcSupabase.from('kyc_applications').select(selectKyc).in('user_id',userIds)).order('created_at',{ascending:false});
+   if(byMember.error){host.textContent=byMember.error.message;return;}
+   found.push(...(byMember.data||[]));
+  }
+  if(kind==='tazkira_id'){
+   const byDocument=await applyCategory(hwcSupabase.from('kyc_applications').select(selectKyc).ilike('national_id_number','%'+term+'%')).order('created_at',{ascending:false});
+   if(byDocument.error){host.textContent=byDocument.error.message;return;}
+   found.push(...(byDocument.data||[]));
+  }
+  const unique=new Map(found.map(x=>[String(x.id),x]));
+  allStatusRows.push(...[...unique.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)));
+  window.__HWC_KYC_MEMBER_MATCHES=memberMap;
+ }else{
+  window.__HWC_KYC_MEMBER_MATCHES=new Map();
+  while(true){
+   const page=await applyCategory(hwcSupabase.from('kyc_applications').select(selectKyc)).order('created_at',{ascending:false}).range(offset,offset+499);
+   if(page.error){host.textContent=page.error.message;return;}
+   allStatusRows.push(...(page.data||[]));if(!page.data||page.data.length<500)break;offset+=500;
+  }
+ }
+ if(!allStatusRows.length){window.__HWC_KYC_RECORDS=[];renderKycRecords();return;}
+ const allRecords=[];offset=0;
+ while(true){
+  const page=await hwcSupabase.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,district,mobile_number,document_type,national_id_number,status,created_at').range(offset,offset+999);
+  if(page.error){host.textContent='Could not check duplicate documents: '+page.error.message;return;}
+  allRecords.push(...(page.data||[]));if(!page.data||page.data.length<1000)break;offset+=1000;
+ }
+ const normalizeId=v=>normalizeKycSearch(v);
+ const records=await Promise.all(allStatusRows.map(async x=>{
+  const isPassport=String(x.document_type||'').toLowerCase().includes('passport');
+  const photoPaths=isPassport?[
+   {label:'Passport page',path:x.front_document_path},
+   {label:'Selfie',path:x.selfie_document_path}
+  ]:[
+   {label:'Tazkira front',path:x.front_document_path},
+   {label:'Tazkira back',path:x.back_document_path},
+   {label:'Selfie',path:x.selfie_document_path}
+  ];
+  const photos=await Promise.all(photoPaths.map(async p=>{
+   if(!p.path)return {label:p.label,url:''};
+   try{const r=await hwcSupabase.storage.from('kyc-documents').createSignedUrl(p.path,1800);return {label:p.label,url:r.error?'':r.data.signedUrl};}
+   catch(e){return {label:p.label,url:''};}
+  }));
+  const normalized=normalizeId(x.national_id_number);
+  const docType=String(x.document_type||'').toLowerCase().includes('passport')?'passport':'tazkira';
+  const duplicates=normalized?allRecords.filter(y=>y.user_id!==x.user_id&&normalizeId(y.national_id_number)===normalized&&(String(y.document_type||'').toLowerCase().includes('passport')?'passport':'tazkira')===docType):[];
+  return {record:x,photos,duplicates,member:(window.__HWC_KYC_MEMBER_MATCHES||new Map()).get(String(x.user_id))||null};
+ }));
+ window.__HWC_KYC_RECORDS=records;
+ renderKycRecords();
+}
+/* Delegated KYC tabs: also works when the admin panel is inserted after this script loads. */
+document.addEventListener('click',function(e){const back=e.target.closest('[data-admin-kyc-back]');if(back){e.preventDefault();e.stopImmediatePropagation();const list=$('adminKycList'),menu=$('adminKyc');if(list){list.hidden=true;list.style.display='none';}if(menu){menu.hidden=false;menu.style.display='block';}return;}const b=e.target.closest('[data-kyc-category]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const menu=$('adminKyc'),list=$('adminKycList');if(menu){menu.hidden=true;menu.style.display='none';}if(list){list.hidden=false;list.style.display='block';}loadKyc(b.dataset.kycCategory).catch(err=>notify(err.message||'Could not load KYC applications.'));},true);
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#adminKycList'))return;
+ const open=e.target.closest('[data-kyc-open]');if(open){selectedKycId=open.dataset.kycOpen;renderKycRecords();return;}
+ const backToResults=e.target.closest('[data-kyc-back-to-results]');if(backToResults){selectedKycId=null;renderKycRecords();return;}
+ const file=e.target.closest('[data-kyc-file]');if(file){try{const {data,error}=await hwcSupabase.storage.from('kyc-documents').createSignedUrl(file.dataset.kycFile,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(err){notify(err.message);}return;}
+ const review=e.target.closest('[data-kyc-review]');if(review){
+  let reason=null;
+  if(review.dataset.kycReview==='rejected'){reason=prompt('Write the rejection reason. This message will be sent to the member:')||'';if(!reason.trim())return notify('A rejection reason is required.');}
+  review.disabled=true;
+  try{
+   const {data,error}=await hwcSupabase.from('kyc_applications')
+    .update({status:review.dataset.kycReview,rejection_reason:reason})
+    .eq('id',review.dataset.kycId).select('id,status').single();
+   if(error)throw error;
+   if(!data)throw new Error('The review could not be confirmed.');
+   notify(review.dataset.kycReview==='approved'?'KYC approved. The member card is now activated.':'KYC rejected. The reason was sent to the member.');
+   await loadKyc(window.currentAdminKycCategory||'requests');
+   if(window.__HWC_USER)await window.loadHwcProfile(window.__HWC_USER);
+  }catch(err){console.error('HEWAD admin KYC review:',err);notify(err.message||'KYC review failed.');review.disabled=false;}
+ }
+});
+
+document.addEventListener('click',function(e){
+ const img=e.target.closest('img[data-kyc-zoom]');if(!img)return;
+ let box=document.querySelector('.hwc-kyc-lightbox');
+ if(!box){box=document.createElement('div');box.className='hwc-kyc-lightbox';box.innerHTML='<button type="button" aria-label="Close">×</button><img alt="KYC document full screen">';document.body.appendChild(box);box.addEventListener('click',function(ev){if(ev.target===box||ev.target.tagName==='BUTTON')box.remove();});}
+ box.querySelector('img').src=img.src;box.querySelector('img').alt=img.alt||'KYC document'; 
+});
+
+const nav=$('.admin-nav-btn');if(nav)nav.addEventListener('click',()=>{if(window.HEWAD_USER_ROLE==='admin')setTimeout(()=>{const v=$('adminKyc');if(v&&!v.hidden)loadKyc('requests');},0);});
+window.hwcLoadAdminKyc=loadKyc;
+if(window.hwcSessionRestorePromise)window.hwcSessionRestorePromise.then(()=>{if(window.__HWC_USER&&window.loadHwcProfile)window.loadHwcProfile(window.__HWC_USER).catch(e=>console.warn(e));});
+const cardChromeObserver=new MutationObserver(()=>{syncMemberCardChrome();applyAddCardVisibility();});
+['memberCountry','cardKycStatus'].forEach(id=>{const el=$(id);if(el)cardChromeObserver.observe(el,{childList:true,characterData:true,subtree:true});});
+syncMemberCardChrome();applyAddCardVisibility();
+})();
++fmt(wallet.balance_usd,2));
+  put('afnBalance',fmt(wallet.balance_afn,2)+' AFN');
   put('walletHwcBalance',fmt(wallet.balance_hwc,4)+' HDC');
   put('walletUsdBalance',fmt(wallet.balance_usd,2)+' USDT');
   put('walletAfnBalance',fmt(wallet.balance_afn,2)+' AFN');
