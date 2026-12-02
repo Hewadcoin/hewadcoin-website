@@ -337,4 +337,67 @@ css.textContent += `
  .hwc-deposit .hd-history-toggle{min-height:64px;font-size:16px}
 }
 `;
+
+/* Final compact mobile pass: fit the deposit screen without page scrolling. */
+css.textContent += `
+.hwc-deposit{width:100%!important;max-width:340px!important;gap:7px!important;padding:0 0 2px!important;overflow:hidden!important}
+.hwc-deposit .hd-hero{min-height:50px!important;height:50px!important;padding:6px 10px!important;border-radius:13px!important;gap:8px!important}
+.hwc-deposit .hd-brand{gap:8px!important}
+.hwc-deposit .hd-logo{width:34px!important;height:34px!important;flex-basis:34px!important;border-radius:10px!important}
+.hwc-deposit .hd-logo svg{width:21px!important;height:21px!important}
+.hwc-deposit .hd-hero h2{font-size:17px!important;line-height:1.1!important}
+.hwc-deposit .hd-hero p{font-size:10px!important;margin-top:1px!important}
+.hwc-deposit .hd-network{font-size:10px!important;padding:6px 8px!important;border-radius:18px!important}
+.hwc-deposit .hd-rules{min-height:44px!important;padding:6px 9px!important;gap:6px!important;border-radius:11px!important}
+.hwc-deposit .hd-rule{font-size:10px!important;line-height:1.25!important}
+.hwc-deposit .hd-qr-card{max-width:340px!important;padding:9px 10px!important;gap:7px!important;border-radius:16px!important}
+.hwc-deposit .hd-qr-card h3{font-size:10px!important;line-height:1.15!important}
+.hwc-deposit .hd-qrwrap{width:116px!important;height:116px!important;max-width:116px!important;padding:6px!important;border-radius:12px!important;margin:0 auto 1px!important}
+.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{width:104px!important;height:104px!important}
+.hwc-deposit .hd-address-panel{padding:8px 9px!important;border-radius:12px!important}
+.hwc-deposit .hd-address-label{font-size:9px!important;gap:5px!important;margin-bottom:5px!important}
+.hwc-deposit .hd-shield{font-size:13px!important}
+.hwc-deposit .hd-sparkle{font-size:15px!important}
+.hwc-deposit .hd-address-row{gap:7px!important}
+.hwc-deposit .hd-address{font-size:10px!important;line-height:1.35!important}
+.hwc-deposit .hd-copy{width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;border-radius:10px!important;padding:0!important}
+.hwc-deposit .hd-copy svg{width:18px!important;height:18px!important}
+.hwc-deposit .hd-note{padding:7px 9px!important;gap:6px!important;border-radius:11px!important;font-size:10px!important;line-height:1.35!important}
+.hwc-deposit .hd-note-icon{font-size:14px!important}
+.hwc-deposit .hd-metrics{gap:7px!important}
+.hwc-deposit .hd-metric{min-height:52px!important;padding:6px 5px!important;gap:3px!important;border-radius:12px!important}
+.hwc-deposit .hd-metric span{font-size:9px!important}
+.hwc-deposit .hd-metric strong{font-size:15px!important}
+.hwc-deposit .hd-history-card{min-height:0!important;border-radius:13px!important}
+.hwc-deposit .hd-history-toggle{min-height:42px!important;padding:8px 12px!important;font-size:13px!important}
+.hwc-deposit .hd-chevron{font-size:18px!important}
+.hwc-deposit .hd-history-body{padding:0 10px 8px!important}
+.hwc-deposit .hd-history-tools{padding:6px 0 2px!important}
+.hwc-deposit .hd-refresh{padding:4px 8px!important;font-size:9px!important}
+#modulePage[data-hwc-active-module="deposit"].active{
+ top:calc(env(safe-area-inset-top,0px) + 58px)!important;
+ bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
+ width:min(100%,370px)!important;max-width:370px!important;
+ overflow:hidden!important;padding:0 10px 3px!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+}
+#modulePage[data-hwc-active-module="deposit"].active>.dash-back-home{
+ flex:0 0 27px!important;height:27px!important;padding:3px 8px!important;
+ margin:0 0 5px!important;font-size:10px!important;line-height:19px!important;
+}
+#modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit{
+ flex:0 1 auto!important;width:100%!important;max-width:340px!important;
+ min-height:0!important;overflow:hidden!important;margin:0 auto!important;
+}
+@media(max-height:740px){
+ #modulePage[data-hwc-active-module="deposit"].active{top:calc(env(safe-area-inset-top,0px) + 52px)!important;bottom:calc(65px + env(safe-area-inset-bottom,0px))!important}
+ .hwc-deposit{gap:5px!important}
+ .hwc-deposit .hd-qrwrap{width:96px!important;height:96px!important;padding:5px!important}
+ .hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{width:86px!important;height:86px!important}
+ .hwc-deposit .hd-qr-card{padding:7px 9px!important;gap:5px!important}
+ .hwc-deposit .hd-metric{min-height:46px!important}
+ .hwc-deposit .hd-note{padding:5px 8px!important}
+}
+`;
+
 })();
