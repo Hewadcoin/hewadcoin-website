@@ -144,7 +144,7 @@ function base(){
   root=doc.createElement('section');root.id=rootId;root.className='dash-subpage';root.setAttribute('aria-live','polite');mount.appendChild(root);
  }
  activatePage();
- root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo" aria-label="Tether USDT"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><path d="M12 13h40v9H36.5v5.2c10 .5 17 2.3 17 4.8 0 2.8-9.6 5-21.5 5s-21.5-2.2-21.5-5c0-2.5 7-4.3 17-4.8V22H12v-9zm20 21.5c-7.2 0-13.2-.8-15.7-1.8 2.1-.8 7.4-1.5 13.7-1.7v5h4v-5c6.3.2 11.6.9 13.7 1.7-2.5 1-8.5 1.8-15.7 1.8zm-4 5.3h8V53h-8z" fill="#009b72"/></svg></div><div><h2>USDT DEPOSIT</h2><p>Tether · Automatic Deposit</p></div></div></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
+ root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo" aria-label="Tether USD"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><path d="M12 13h40v9H36.5v5.2c10 .5 17 2.3 17 4.8 0 2.8-9.6 5-21.5 5s-21.5-2.2-21.5-5c0-2.5 7-4.3 17-4.8V22H12v-9zm20 21.5c-7.2 0-13.2-.8-15.7-1.8 2.1-.8 7.4-1.5 13.7-1.7v5h4v-5c6.3.2 11.6.9 13.7 1.7-2.5 1-8.5 1.8-15.7 1.8zm-4 5.3h8V53h-8z" fill="#fff"/></svg></div><div><h2>USD</h2><p>Tether USD</p></div></div><span class="hd-network">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
  var back=$('hd-back');if(back)back.addEventListener('click',closePage);
  return $('hd-content');
 }
@@ -165,14 +165,17 @@ async function openPage(){
    loadQr()
   ]);
   if(history.error)throw history.error;
-  content.innerHTML='<div class="hd-rules"><div class="hd-rule hd-rule-min">MINIMUM DEPOSIT: 1 USDT</div><div class="hd-rule hd-rule-network">BNB SMART CHAIN (BEP20)</div></div>'+
-   '<div class="hd-card hd-qr-card"><h3>YOUR DEPOSIT QR CODE</h3>'+
+  content.innerHTML='<div class="hd-card hd-qr-card">'+
    '<div class="hd-qrwrap" id="hd-qr"><span style="color:#333;font-size:12px">Preparing QR code…</span></div>'+
-   '<div class="hd-muted" style="margin:0 0 7px">YOUR UNIQUE DEPOSIT ADDRESS</div><div class="hd-address" id="hd-address">'+esc(currentAddress)+'</div>'+
-   '<button class="hd-copy" id="hd-copy" type="button">COPY DEPOSIT ADDRESS</button>'+
+   '<div class="hd-address-panel"><div class="hd-address-label"><span class="hd-shield">♧</span><span>DEPOSIT ADDRESS</span><span class="hd-sparkle">✧</span></div>'+
+   '<div class="hd-address-row"><div class="hd-address" id="hd-address">'+esc(currentAddress)+'</div>'+
+   '<button class="hd-copy" id="hd-copy" type="button" aria-label="Copy deposit address" title="Copy deposit address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div></div>'+
+   '<div class="hd-note"><span class="hd-note-icon">ⓘ</span><span>Only send USD on BEP20 (BSC) network. Other networks may result in loss of funds.</span></div>'+
    '</div>'+
-   '<div class="hd-card hd-history-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0;color:#f4d58a;text-align:left">Deposit history</h3><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
-   '<div class="hd-history-list" id="hd-history">'+historyMarkup(history.data||[])+'</div></div>';
+   '<div class="hd-metrics"><div class="hd-metric hd-min"><span>Min</span><strong>1 USD</strong></div><div class="hd-metric hd-confirm"><span>Confirmations</span><strong>~1 min</strong></div></div>'+
+   '<div class="hd-history-card"><button class="hd-history-toggle" id="hd-history-toggle" type="button" aria-expanded="false" aria-controls="hd-history-body"><span>Deposit History</span><span class="hd-chevron">⌄</span></button>'+
+   '<div class="hd-history-body" id="hd-history-body" hidden><div class="hd-history-tools"><button class="hd-refresh" id="hd-refresh" type="button">Refresh</button></div>'+
+   '<div class="hd-history-list" id="hd-history">'+historyMarkup(history.data||[])+'</div></div></div>';
   if(qrOk){var holder=$('hd-qr');holder.innerHTML='';new window.QRCode(holder,{text:currentAddress,width:128,height:128,colorDark:'#111111',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});}
   else $('hd-qr').innerHTML='<span style="color:#333;font-size:12px">QR unavailable — copy the address below.</span>';
   $('hd-copy').addEventListener('click',function(e){
@@ -195,6 +198,12 @@ async function openPage(){
    say('Copy was blocked by this browser. Press and hold the address to copy it.');
   },true);
   loaded=true;
+  var historyToggle=$('hd-history-toggle'),historyBody=$('hd-history-body');
+  if(historyToggle&&historyBody)historyToggle.addEventListener('click',function(){
+   var expanded=historyToggle.getAttribute('aria-expanded')==='true';
+   historyToggle.setAttribute('aria-expanded',expanded?'false':'true');
+   historyBody.hidden=expanded;
+  });
   $('hd-refresh').addEventListener('click',async function(){
    var button=$('hd-refresh');if(!button||button.disabled)return;
    button.disabled=true;button.textContent='Refreshing…';
@@ -263,3 +272,69 @@ css.textContent += `
  .hwc-deposit,.hwc-deposit .hd-hero,.hwc-deposit .hd-rules,.hwc-deposit .hd-qr-card,.hwc-deposit .hd-history-card{max-width:340px}
 }
 `;
+
+
+/* Azad reference layout: keep HEWAD deposit data and actions dynamic. */
+.hwc-deposit{max-width:360px!important;gap:12px!important;padding-bottom:18px!important;color:#f4f5f7}
+.hwc-deposit .hd-hero{
+ min-height:72px!important;flex:0 0 auto!important;padding:12px 16px!important;
+ border:1px solid #176b50!important;border-radius:23px!important;
+ background:linear-gradient(120deg,#09241d 0%,#101d1b 55%,#17251c 100%)!important;
+ box-shadow:0 0 20px #00c68a12!important;justify-content:space-between!important;
+}
+.hwc-deposit .hd-brand{gap:13px!important}
+.hwc-deposit .hd-logo{width:48px!important;height:48px!important;flex-basis:48px!important;border:0!important;border-radius:15px!important;background:linear-gradient(145deg,#00d7a1,#00a879)!important;box-shadow:0 5px 14px #00bd8a45!important}
+.hwc-deposit .hd-logo svg{width:28px!important;height:28px!important}
+.hwc-deposit .hd-hero h2{font-size:23px!important;color:#f7f8f8!important;font-weight:850!important}
+.hwc-deposit .hd-hero p{font-size:14px!important;color:#a9b7b6!important;margin-top:2px!important}
+.hwc-deposit .hd-network{display:inline-flex;align-items:center;white-space:nowrap;padding:10px 13px;border:1px solid #92700c;border-radius:30px;background:#473b0c;color:#ffc400;font-size:13px;font-weight:850}
+.hwc-deposit .hd-qr-card{
+ width:100%!important;max-width:360px!important;flex:none!important;gap:14px!important;
+ padding:18px 17px!important;border:1px solid #167354!important;border-radius:28px!important;
+ background:linear-gradient(145deg,#09271f 0%,#0c201b 52%,#081b1a 100%)!important;
+ box-shadow:inset 0 0 24px #00b77d0b,0 8px 30px #00b77d12!important;overflow:visible!important;
+}
+.hwc-deposit .hd-qrwrap{
+ width:100%!important;height:auto!important;aspect-ratio:1/1!important;max-width:260px!important;
+ padding:10px!important;border:0!important;border-radius:24px!important;background:#fff!important;
+ margin:2px auto 4px!important;box-shadow:0 10px 30px #0005!important;
+}
+.hwc-deposit .hd-qrwrap img,.hwc-deposit .hd-qrwrap canvas{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important}
+.hwc-deposit .hd-address-panel{padding:15px 14px 13px;border:1px solid #26313e;border-radius:23px;background:#171d27;box-shadow:0 5px 18px #0002}
+.hwc-deposit .hd-address-label{display:flex;align-items:center;gap:8px;color:#8d98a6;font-size:12px;letter-spacing:.6px;font-weight:750;margin-bottom:10px}
+.hwc-deposit .hd-shield{color:#00d4a1;font-size:17px}
+.hwc-deposit .hd-sparkle{margin-left:auto;color:#00d4a1;font-size:21px}
+.hwc-deposit .hd-address-row{display:flex;align-items:center;gap:10px}
+.hwc-deposit .hd-address{flex:1;min-width:0;padding:0;border:0;background:transparent;color:#f2f4f7;text-align:left;font-size:14px;line-height:1.55;overflow-wrap:anywhere;word-break:break-all}
+.hwc-deposit .hd-copy{width:66px;height:66px;min-height:66px;flex:0 0 66px;display:grid;place-items:center;padding:0;border:0;border-radius:19px;background:linear-gradient(145deg,#ffd000,#ffb900);color:#17202a;box-shadow:0 5px 15px #ffbd0038}
+.hwc-deposit .hd-copy svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hwc-deposit .hd-note{display:flex;align-items:flex-start;gap:10px;padding:15px 14px;margin:0;border:1px solid #81521c;border-radius:21px;background:linear-gradient(120deg,#302516,#29251c);color:#f1d09b;font-size:14px;line-height:1.55}
+.hwc-deposit .hd-note-icon{flex:0 0 auto;color:#ffa23a;font-size:20px;line-height:1.2}
+.hwc-deposit .hd-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hwc-deposit .hd-metric{min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:12px 8px;border:1px solid #17634e;border-radius:23px;background:linear-gradient(135deg,#102b2a,#172b37);color:#a9b2be}
+.hwc-deposit .hd-metric span{font-size:13px}
+.hwc-deposit .hd-metric strong{font-size:21px;line-height:1.1;font-weight:900}
+.hwc-deposit .hd-min strong{color:#00d7a1}
+.hwc-deposit .hd-confirm{border-color:#66511c;background:linear-gradient(135deg,#302a20,#2b2c20)}
+.hwc-deposit .hd-confirm strong{color:#ffc400}
+.hwc-deposit .hd-history-card{width:100%;max-width:360px;flex:none;height:auto;min-height:0;padding:0;border:1px solid #303844;border-radius:22px;background:linear-gradient(135deg,#111821,#11151d);overflow:hidden}
+.hwc-deposit .hd-history-toggle{width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border:0;background:transparent;color:#ffc400;font-size:18px;font-weight:850;text-align:left;cursor:pointer}
+.hwc-deposit .hd-chevron{font-size:25px;line-height:1;transition:transform .2s ease}
+.hwc-deposit .hd-history-toggle[aria-expanded="true"] .hd-chevron{transform:rotate(180deg)}
+.hwc-deposit .hd-history-body{padding:0 16px 14px;border-top:1px solid #28313d}
+.hwc-deposit .hd-history-body[hidden]{display:none!important}
+.hwc-deposit .hd-history-tools{display:flex;justify-content:flex-end;padding:10px 0 4px}
+.hwc-deposit .hd-history-list{max-height:none;overflow:visible}
+.hwc-deposit .hd-history{font-size:12px;padding:10px 0}
+#modulePage[data-hwc-active-module="deposit"].active{width:min(100%,390px)!important;max-width:390px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 13px 18px!important;display:block!important;-webkit-overflow-scrolling:touch!important}
+#modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit{width:100%!important;max-width:360px!important;display:flex!important;flex:none!important;overflow:visible!important}
+@media(max-width:380px){
+ .hwc-deposit .hd-hero{padding:10px 12px!important}
+ .hwc-deposit .hd-network{font-size:11px;padding:8px 10px}
+ .hwc-deposit .hd-qr-card{padding:15px 13px!important}
+ .hwc-deposit .hd-qrwrap{max-width:236px!important}
+ .hwc-deposit .hd-address{font-size:12px}
+ .hwc-deposit .hd-copy{width:58px;height:58px;min-height:58px;flex-basis:58px}
+ .hwc-deposit .hd-note{font-size:12px}
+ .hwc-deposit .hd-history-toggle{min-height:64px;font-size:16px}
+}
