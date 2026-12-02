@@ -2,15 +2,15 @@
 (function () {
   'use strict';
   if (window.__HWC_ADMIN_DEPOSIT_MANAGEMENT__) return;
-  window.__HWC_ADMIN_DEPOSIT_MANAGEMENT__ = true;
 
   var db = window.hwcSupabase || window.supabase;
   var panel = document.getElementById('adminPanel');
   var home = document.getElementById('adminHome');
   if (!db || !panel || !home) {
-    console.warn('HEWAD admin deposits: required app elements are not ready.');
+    console.warn('HEWAD admin deposits: required app elements are not ready; initialization can be retried.');
     return;
   }
+  window.__HWC_ADMIN_DEPOSIT_MANAGEMENT__ = true;
 
   var state = {
     allowed: false,
