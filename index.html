@@ -93,8 +93,8 @@
         if(!tile){
           var candidate=node.closest&&node.closest('.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card,button,a,[role="button"],[onclick]');
           var label=candidate&&candidate.querySelector?candidate.querySelector('.dash-tile-name,.dash-label'):null;
-          var text=String(label?(label.textContent||''):(candidate?(candidate.innerText||candidate.textContent||''):'' )).replace(/\\s+/g,' ').trim();
-          if(candidate&&/^afn\\s+wallet$/i.test(text))tile=candidate;
+          var text=String(label?(label.textContent||''):(candidate?(candidate.innerText||candidate.textContent||''):'' )).replace(/\s+/g,' ').trim().toLowerCase();
+          if(candidate&&text==='afn wallet')tile=candidate;
         }
         if(!tile)return;
         e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
