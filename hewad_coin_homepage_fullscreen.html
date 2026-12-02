@@ -231,6 +231,37 @@ body.theme-light .profile-page .hewad-profile-copy small{color:#687386}
 body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!important}
 @media(max-width:480px){.profile-page .hewad-profile-wrap{padding-left:0;padding-right:0}.profile-page .hewad-profile-heading h2{font-size:20px!important}.profile-page .hewad-profile-row>b{max-width:30%}}
 </style>
+<style id="hewad-member-card-restore-20261202">
+#dashboard #memberCard:not([hidden]){display:block!important;position:relative!important;width:calc(100% - 8px)!important;max-width:none!important;min-width:0!important;margin:0 4px 6px!important;padding:9px 10px 7px!important;border-radius:15px!important;box-sizing:border-box!important;transform:none!important;zoom:1!important}
+#dashboard #memberCard[hidden]{display:none!important}
+#memberCard .hwc-card-head{margin-bottom:6px!important;gap:6px!important}
+#memberCard .hwc-logo-name{gap:7px!important}
+#memberCard .hwc-coin-logo{width:35px!important;height:35px!important;font-size:23px!important}
+#memberCard .hwc-card-title{font-size:13px!important;letter-spacing:1px!important}
+#memberCard .hwc-card-subtitle{font-size:8px!important;letter-spacing:1.4px!important}
+#memberCard .hwc-status{font-size:8px!important;letter-spacing:.5px!important;padding:4px 7px!important;white-space:nowrap!important}
+#memberCard .hwc-card-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+#memberCard .hwc-card-col{min-width:0!important}
+#memberCard .hwc-card-col+.hwc-card-col{padding-left:8px!important}
+#memberCard .hwc-section-label{font-size:8px!important;letter-spacing:1.1px!important;margin-bottom:4px!important}
+#memberCard .hwc-field{margin:3px 0 5px!important}
+#memberCard .hwc-field-label{font-size:7px!important;letter-spacing:1px!important;margin-bottom:2px!important}
+#memberCard .hwc-field-value{font-size:12px!important;line-height:1.2!important}
+#memberCard .hwc-balance-main{font-size:18px!important;line-height:1.05!important}
+#memberCard #usdBalance{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important;font-weight:800!important}
+#memberCard #hwcBalance{color:#e8bd4a!important}
+#memberCard #afnBalance{color:#ffffff!important}
+#memberCard .hwc-number-line{gap:4px!important;flex-wrap:wrap!important}
+#memberCard .hwc-copy{font-size:9px!important;padding:4px 6px!important}
+#memberCard .hwc-card-foot{margin-top:5px!important;padding-top:5px!important;gap:6px!important}
+#memberCard .hwc-card-chip{width:29px!important;height:20px!important;border-radius:5px!important}
+#memberCard .hwc-card-chip-group{display:inline-flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important}
+#memberCard .hwc-card-country-flag{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:29px!important;height:20px!important;min-width:29px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:17px!important;line-height:1!important;overflow:hidden!important;box-sizing:border-box!important}
+#memberCard .hwc-card-country-flag[hidden]{display:none!important}
+#memberCard .hwc-card-date{font-size:8px!important;letter-spacing:.7px!important}
+#memberCard .add-card-btn{width:100%!important;margin-top:6px!important;padding:7px 8px!important;font-size:12px!important;border-radius:9px!important}
+@media(max-width:380px){#memberCard .hwc-card-title{font-size:12px!important}#memberCard .hwc-field-value{font-size:11px!important}#memberCard .hwc-balance-main{font-size:16px!important}}
+</style>
 </head>
 <body>
 <main id="home" class="screen active" aria-label="Hewad Coin home page">
@@ -328,7 +359,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
     <div class="hwc-card-col">
      <div class="hwc-section-label">BALANCE</div>
      <div class="hwc-field"><div class="hwc-field-label">USD</div><div class="hwc-balance-main" id="usdBalance">$0.00</div></div>
-     <div class="hwc-field"><div class="hwc-field-label">HEWAD COIN</div><div class="hwc-field-value" id="hwcBalance">0 HWC</div></div>
+     <div class="hwc-field"><div class="hwc-field-label">HEWAD COIN</div><div class="hwc-field-value" id="hwcBalance">0 HDC</div></div>
      <div class="hwc-field"><div class="hwc-field-label">AFN</div><div class="hwc-field-value" id="afnBalance">0 AFN</div></div>
     </div>
    </div>
@@ -744,5 +775,41 @@ restoreHwcSession();
 applyLanguage("en");
 </script>
 <script src="hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up"></script>
+<script id="hewad-member-card-state-restore-20261202">
+(function(){
+ 'use strict';
+ const byId=id=>document.getElementById(id);
+ function sync(){
+  const card=byId('memberCard');
+  if(!card)return;
+  const chip=card.querySelector('.hwc-card-chip');
+  const country=byId('memberCountry');
+  if(chip&&chip.parentNode){
+   let group=byId('memberCardChipGroup');
+   if(!group){
+    group=document.createElement('span');group.id='memberCardChipGroup';group.className='hwc-card-chip-group';
+    chip.parentNode.insertBefore(group,chip);group.appendChild(chip);
+   }
+   let flag=byId('memberCardCountryFlag');
+   if(!flag){flag=document.createElement('span');flag.id='memberCardCountryFlag';flag.className='hwc-card-country-flag';flag.setAttribute('aria-label','Country flag');group.appendChild(flag);}
+   const name=(country&&country.textContent||'').trim();
+   const countryFlags={'Afghanistan':'🇦🇫'};
+   flag.textContent=countryFlags[name]||'';
+   flag.hidden=!flag.textContent;
+   flag.title=name||'Country';
+  }
+  const badge=(byId('cardKycStatus')?.textContent||'').trim().toUpperCase();
+  const approved=window.HEWAD_KYC_STATUS==='approved'||['ACTIVE','KYC VERIFIED','VERIFIED','APPROVED'].includes(badge);
+  const add=byId('addCardBtn');
+  if(add){add.hidden=approved;add.style.setProperty('display',approved?'none':'','important');add.setAttribute('aria-hidden',approved?'true':'false');}
+  const hdc=byId('hwcBalance');
+  if(hdc&&/HWC\s*$/.test(hdc.textContent))hdc.textContent=hdc.textContent.replace(/HWC\s*$/,'HDC');
+ }
+ const observer=new MutationObserver(sync);
+ ['memberCountry','cardKycStatus','hwcBalance'].forEach(id=>{const el=byId(id);if(el)observer.observe(el,{childList:true,characterData:true,subtree:true});});
+ sync();
+ window.addEventListener('hewad-kyc-status-updated',sync);
+})();
+</script>
 </body>
 </html>
