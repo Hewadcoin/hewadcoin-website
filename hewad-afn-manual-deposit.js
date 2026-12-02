@@ -73,8 +73,6 @@
             <input id="amdReceipt" type="file" accept="image/jpeg,image/png,image/webp">
           </label>
           <div class="amd-preview" id="amdPreview" hidden><img id="amdPreviewImage" alt="Payment receipt preview"><div><b id="amdFileName"></b><small>رسید انتخاب شو</small></div><button type="button" id="amdRemoveReceipt" aria-label="Remove receipt">×</button></div>
-          <label class="amd-tx-label" for="amdTransactionId">Transaction ID <small>(اختیاري)</small></label>
-          <input class="amd-text-input" id="amdTransactionId" type="text" maxlength="120" placeholder="د معاملې شمېره">
           <div class="amd-hint">د پیسو له لېږلو وروسته د تادیې رسید حتمي پورته کړئ. ستاسو HDC به د اډمین له تایید مخکې نه اضافه کېږي.</div>
           <div class="amd-actions"><button type="button" class="amd-secondary" id="amdBackOne">بېرته</button><button type="button" class="amd-primary" id="amdToConfirm" disabled>بل پړاو <span>→</span></button></div>
         </section>
@@ -88,7 +86,6 @@
             <div><span>فیس</span><b class="amd-red" id="amdReviewFee">0 AFN</b></div>
             <div><span>مقدار</span><b class="amd-green" id="amdReviewAmount">— AFN</b></div>
             <div><span>اټکلي HDC</span><b class="amd-green" id="amdReviewHdc">— HDC</b></div>
-            <div><span>Transaction ID</span><b id="amdReviewTx">—</b></div>
             <div><span>رسید</span><b id="amdReviewReceipt">—</b></div>
           </div>
           <div class="amd-hint">په تایید سره ستاسو غوښتنه اډمین ته استول کېږي. د اډمین تر منظورۍ وروسته به HDC ستاسو حساب ته اضافه شي.</div>
@@ -277,7 +274,6 @@
     $('amdReviewFee').textContent = fmt(FEE_AFN,2) + ' AFN';
     $('amdReviewAmount').textContent = fmt(state.amount,2) + ' AFN';
     $('amdReviewHdc').textContent = fmt(hdc,8) + ' HDC';
-    $('amdReviewTx').textContent = state.transactionId || '—';
     $('amdReviewReceipt').textContent = state.receipt ? state.receipt.name : '—';
   }
   async function loadRate() {
@@ -347,7 +343,7 @@
       var result = await db.rpc('hwc_afn_hdc_deposit_submit', {
         p_request_id: requestId,
         p_amount_afn: state.amount,
-        p_transaction_id: state.transactionId || null,
+        p_transaction_id: null,
         p_receipt_path: path
       });
       if (result.error) throw result.error;
@@ -420,7 +416,6 @@
   });
   $('amdReceipt').addEventListener('change',function(){readReceipt(this.files && this.files[0]);});
   $('amdRemoveReceipt').addEventListener('click',clearReceipt);
-  $('amdTransactionId').addEventListener('input',function(){state.transactionId=this.value.trim();});
   $('amdCopyNumber').addEventListener('click',async function(){
     try { await navigator.clipboard.writeText(RECIPIENT); notice('د HesabPay شمېره کاپي شوه.'); }
     catch(error) { var field=document.createElement('textarea');field.value=RECIPIENT;document.body.appendChild(field);field.select();try{document.execCommand('copy');notice('د HesabPay شمېره کاپي شوه.');}catch(e){notice('شمېره په لاس کاپي کړئ: '+RECIPIENT,true);}field.remove(); }
