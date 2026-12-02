@@ -113,7 +113,7 @@
           if(old&&old.parentNode)old.parentNode.removeChild(old);
           var script=doc.createElement('script');
           script.id='hewad-afn-manual-deposit-route-retry';
-          script.src='hewad-afn-manual-deposit.js?v=20261202-afn-repeat-requests-1';
+          script.src='hewad-afn-manual-deposit.js?v=20261202-afn-rate-load-fix-2';
           script.onload=function(){
             var retry=win.openHwcAfnManualDeposit;
             if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
