@@ -937,7 +937,7 @@ function renderKyc(){
  if(profile.kyc_rejection_reason&&s==="rejected"){let r=$("hewadKycReason");if(!r){r=document.createElement("p");r.id="hewadKycReason";r.className="kyc-muted";panel.after(r)}r.textContent="Review note: "+profile.kyc_rejection_reason}
 }
 function renderTelegram(){
- let p=$("hewadTelegramPanel");if(!p){p=document.createElement("section");p.id="hewadTelegramPanel";p.className="hewad-hub-card";p.innerHTML='<h3>TELEGRAM BOT LINK</h3><p>Generate a one-time code, open the official bot and send the code. It expires after 60 seconds.</p><div id="telegramState" class="hewad-hub-status pending">Checking connection…</div><div id="tgCode" class="hewad-hub-code" hidden></div><p id="tgTimer" class="hewad-hub-muted" hidden></p><button type="button" class="hewad-hub-btn" id="tgGenerate">GENERATE CODE</button> <button type="button" class="hewad-hub-btn secondary" id="tgCopy" hidden>COPY CODE</button><p><a class="hewad-hub-btn secondary" href="'+botUrl+'" target="_blank" rel="noopener">OPEN @HewadCoin_bot</a></p><button type="button" class="hewad-hub-btn danger" id="tgDisconnect" hidden>DISCONNECT TELEGRAM</button>';$("kycForm")?.after(p)}
+ let p=$("hewadTelegramPanel");if(!p){p=document.createElement("section");p.id="hewadTelegramPanel";p.className="hewad-hub-card";p.innerHTML='<h3>TELEGRAM BOT LINK</h3><p>Generate a one-time code, open the official bot and send the code. It expires after 60 seconds.</p><div id="telegramState" class="hewad-hub-status pending">Checking connection…</div><div id="tgCode" class="hewad-hub-code" hidden></div><p id="tgTimer" class="hewad-hub-muted" hidden></p><button type="button" class="hewad-hub-btn" id="tgGenerate">GENERATE CODE</button> <button type="button" class="hewad-hub-btn secondary" id="tgCopy" hidden>COPY CODE</button> <button type="button" class="hewad-hub-btn secondary" id="tgRefresh">REFRESH STATUS</button><p><a class="hewad-hub-btn secondary" href="'+botUrl+'" target="_blank" rel="noopener">OPEN @HewadCoin_bot</a></p><button type="button" class="hewad-hub-btn danger" id="tgDisconnect" hidden>DISCONNECT TELEGRAM</button>';$("kycForm")?.after(p)}
  telegramStatus();
 }
 async function makeCode(){
@@ -986,7 +986,7 @@ document.addEventListener("click",function(e){
   case "Logout":if(confirm("Log out of your HEWAD COIN account?"))hwcSupabase.auth.signOut().then(({error})=>{if(error)note(error.message);else{hub.hidden=true;hwcCurrentUser=null;showScreen("login");note("You have been logged out.")}});break;
   case "Delete Account":note("Account deletion is temporarily disabled.");break;
  }return}
- if(t.id==="tgGenerate"){makeCode();return}
+ if(t.id==="tgGenerate"){makeCode();return}if(t.id==="tgRefresh"){telegramStatus();return}
  if(t.id==="tgCopy"){navigator.clipboard?.writeText($("tgCode").textContent).then(()=>note("Code copied."),()=>note("Please copy the code manually."));return}
  if(t.id==="tgDisconnect"){unlinkTelegram();return}
  if(t.id==="hubRemovePhoto"){removePhoto();return}
@@ -1005,7 +1005,7 @@ document.addEventListener("submit",async function(e){
  }
 },true);
 $("closeKyc")?.addEventListener("click",()=>{if(returnToProfile){returnToProfile=false;hub.hidden=true}},true);
-const bal=document.querySelector(".hewad-profile-balances");if(bal){bal.style.cursor="pointer";bal.setAttribute("role","button");bal.addEventListener("click",()=>openPage("wallet"))}
+const bal=document.querySelector(".hewad-profile-balances");if(bal){bal.style.cursor="pointer";bal.setAttribute("role","button");bal.setAttribute("tabindex","0");bal.addEventListener("click",()=>openPage("wallet"));bal.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPage("wallet")}})}
 const input=$("profilePhotoInput");if(input)input.addEventListener("change",e=>{e.stopImmediatePropagation();const file=e.target.files?.[0];if(file){openPage("photo");const f=$("hubPhotoFile");if(f){const dt=new DataTransfer();dt.items.add(file);f.files=dt.files}}},true);
 const kycNote=$("kycForm")?.querySelector(".kyc-muted");if(kycNote)kycNote.textContent="Your private documents are uploaded securely and remain Pending until admin review.";
 if(profile.id)sync(profile,wallet,referrer);else syncGates();
