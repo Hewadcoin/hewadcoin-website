@@ -376,7 +376,7 @@
       if (result.error) throw result.error;
       if (!result.data || result.data.success !== true) throw new Error('ستاسو غوښتنه ثبت نه شوه.');
       state.request = result.data;
-      if(state.proofHash){var fingerprint=await db.from('afn_deposit_proof_fingerprints').insert({user_id:state.user.id,request_id:requestId,amount_afn:state.amount,proof_sha256:state.proofHash,file_size:state.receipt.size});if(fingerprint.error)console.warn('AFN proof fingerprint could not be saved',fingerprint.error);}
+      try{var finalHash=state.proofHash;if(!finalHash){var finalDigest=await crypto.subtle.digest('SHA-256',await state.receipt.arrayBuffer());finalHash=Array.from(new Uint8Array(finalDigest)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}var fingerprint=await db.from('afn_deposit_proof_fingerprints').insert({user_id:state.user.id,request_id:requestId,amount_afn:state.amount,proof_sha256:finalHash,file_size:state.receipt.size});if(fingerprint.error)console.warn('AFN proof fingerprint could not be saved',fingerprint.error);}catch(hashError){console.warn('AFN proof fingerprint could not be computed',hashError);}
       renderSuccess(result.data);
     } catch (error) {
       notice(error && error.message ? error.message : 'غوښتنه ونه لېږل شوه. بیا هڅه وکړئ.', true);
