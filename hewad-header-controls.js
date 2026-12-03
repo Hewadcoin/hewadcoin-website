@@ -22,11 +22,12 @@
   css.id = 'hewad-header-controls-v1-style';
   css.textContent = [
     '#dashboard .dash-top-actions select#dashboardLanguageSelect{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}',
+    'body:has(#dashboard.active) #home .language-wrap{display:none!important}',
     '.hwc-header-language{position:relative;flex:0 0 38px;width:38px;height:38px}',
     '.hwc-header-language-trigger{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid #70500f;background:#17130b;color:#f5c743;font-size:21px;line-height:1;cursor:pointer}',
-    '.hwc-header-language-menu{position:absolute;top:45px;right:0;z-index:10020;min-width:142px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
+    '.hwc-header-language-menu{position:absolute;top:45px;right:0;z-index:10020;min-width:180px;width:max-content;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
     '.hwc-header-language.open .hwc-header-language-menu{display:grid;gap:3px}',
-    '.hwc-header-language-option{width:100%;min-height:38px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer}',
+    '.hwc-header-language-option{display:flex;align-items:center;white-space:nowrap;width:100%;min-height:38px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer}',
     '.hwc-header-language-option:hover,.hwc-header-language-option[aria-selected="true"]{background:#493716;color:#ffe08a}',
     'body.theme-light .hwc-header-language-trigger{background:#fff;color:#8b6819;border-color:#d8c28b}',
     'body.theme-light .hwc-header-language-menu{background:#fff;border-color:#d8c28b}',
@@ -81,7 +82,7 @@
   actions.insertBefore(langWrap, language);
   var langButton = $('hwcHeaderLanguageTrigger');
   var langMenu = $('hwcHeaderLanguageMenu');
-  langMenu.style.cssText = 'display:none;position:absolute;top:45px;right:0;z-index:10020;min-width:142px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;gap:3px;';
+  langMenu.style.cssText = 'display:none;position:absolute;top:45px;right:0;z-index:10020;min-width:180px;width:max-content;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;gap:3px;';
 
   function renderLanguage() {
     var selected = langs.find(function (item) { return item.value === language.value; }) || langs[2];
@@ -97,7 +98,7 @@
       option.setAttribute('aria-checked', item.value === selected.value ? 'true' : 'false');
       option.setAttribute('aria-selected', item.value === selected.value ? 'true' : 'false');
       option.textContent = item.flag + '  ' + item.name;
-      option.style.cssText = 'display:block;width:100%;min-height:38px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer;';
+      option.style.cssText = 'display:block;width:100%;min-height:38px;display:flex;align-items:center;white-space:nowrap;width:100%;min-height:38px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer;';
       option.addEventListener('click', function () {
         language.value = item.value;
         language.dispatchEvent(new Event('change', { bubbles: true }));
