@@ -303,7 +303,7 @@
     try {
       window.__HWC_WALLET_RETURN_TO = 'wallet';
       var open = typeof window.openHwcAfnManualDeposit === 'function' ? window.openHwcAfnManualDeposit :
-        await ensureScript('hewad-afn-manual-deposit-wallet-retry', 'hewad-afn-manual-deposit.js?v=20261203-wallet-link-1', 'openHwcAfnManualDeposit');
+        await ensureScript('hewad-afn-manual-deposit-wallet-retry', 'hewad-afn-manual-deposit.js?v=20261203-wallet-return-3', 'openHwcAfnManualDeposit');
       open();
     } catch (error) { window.__HWC_WALLET_RETURN_TO = ''; say(error.message || 'AFN deposit page could not open.'); }
   }
@@ -311,7 +311,7 @@
     try {
       window.__HWC_WALLET_RETURN_TO = 'wallet';
       var open = typeof window.openHwcDepositPage === 'function' ? window.openHwcDepositPage :
-        await ensureScript('hewad-bsc-deposit-wallet-retry', 'hewad-bsc-deposit.js?v=20261203-wallet-link-1', 'openHwcDepositPage');
+        await ensureScript('hewad-bsc-deposit-wallet-retry', 'hewad-bsc-deposit.js?v=20261203-wallet-return-4', 'openHwcDepositPage');
       open();
     } catch (error) { window.__HWC_WALLET_RETURN_TO = ''; say(error.message || 'USDT deposit page could not open.'); }
   }
