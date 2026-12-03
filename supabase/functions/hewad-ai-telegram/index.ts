@@ -27,7 +27,7 @@ const conversations=new Map<number,{steps:any[],updated:number}>();
 const CONVERSATION_TTL=15*60*1000;
 
 async function tg(method:string,body:unknown={}) {
- if(!["sendMessage","getFile","getMe","setWebhook","getWebhookInfo","setMyCommands"].includes(method))throw new Error("Telegram method is not permitted for the read-only AI bot");
+ if(!["sendMessage","getFile"].includes(method))throw new Error("Telegram method is not permitted for the read-only AI bot");
  const r=await fetch(TG+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
  const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.description??"Telegram API error"); return j;
 }
@@ -54,13 +54,23 @@ function telegramHtml(input:string) {
  return escaped.replace(/\\*\\*(.+?)\\*\\*/gs,"<b>$1</b>").replace(/(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)/g,"<b>$1</b>");
 }
 async function send(chat:number,text:string) {
+ // Telegram rejects lone UTF-16 surrogates as invalid UTF-8. Normalize every outbound message first.
+ const safeText=new TextDecoder().decode(new TextEncoder().encode(String(text??"").replace(/\\u0000/g,"")));
  const chunks:string[]=[]; let current="";
- for(const paragraph of text.split("\\n")) {
+ for(const paragraph of safeText.split(/\\r?\\n/)) {
   if((current+"\\n"+paragraph).length>3500&&current){chunks.push(current);current=paragraph;}
   else current=current?current+"\\n"+paragraph:paragraph;
  }
  if(current)chunks.push(current);
- for(const chunk of chunks) await tg("sendMessage",{chat_id:chat,text:telegramHtml(chunk),parse_mode:"HTML",disable_web_page_preview:true});
+ for(const chunk of chunks) {
+  const html=new TextDecoder().decode(new TextEncoder().encode(telegramHtml(chunk)));
+  try {
+   await tg("sendMessage",{chat_id:chat,text:html,parse_mode:"HTML",disable_web_page_preview:true});
+  } catch(error) {
+   console.warn("Telegram HTML send failed; retrying plain UTF-8 text",String(error));
+   await tg("sendMessage",{chat_id:chat,text:safeText.slice(0,3900),disable_web_page_preview:true});
+  }
+ }
 }
 function allowedRate(id:number) {
  const now=Date.now(),a=(limits.get(id)??[]).filter(x=>now-x<60000);
@@ -162,25 +172,12 @@ async function ask(message:string,telegramId:number) {
 }
 
 
-async function setupTelegramWebhook() {
- const me=await tg("getMe");
- if((me.result?.username??"").toLowerCase()!=="hewadcoinalbot") throw new Error("Wrong Telegram bot token: expected @HewadcoinAlbot");
- await tg("setMyCommands",{commands:[
-  {command:"start",description:"د AI Bot اتصال پیل"},
-  {command:"status",description:"د اډمین اتصال حالت"},
-  {command:"help",description:"لارښوونې"}
- ]});
- const webhook=SB_URL+"/functions/v1/hewad-ai-telegram";
- await tg("setWebhook",{url:webhook,secret_token:SECRET,allowed_updates:["message"],drop_pending_updates:false});
- const info=await tg("getWebhookInfo");
- return {ready:true,username:me.result.username,webhook:info.result.url,pending_updates:info.result.pending_update_count??0,last_error_date:info.result.last_error_date??null,last_error_message:info.result.last_error_message??null};
-}
 
 Deno.serve(async(req:Request)=>{
  try {
   const missing=[["HEWAD_AI_TELEGRAM_BOT_TOKEN",TOKEN],["HEWAD_AI_TELEGRAM_WEBHOOK_SECRET",SECRET],["GEMINI_API_KEY",GEMINI_KEYS.length?"configured":""],["SUPABASE_URL",SB_URL],["SUPABASE_SERVICE_ROLE_KEY",SERVICE]].filter(x=>!x[1]).map(x=>x[0]);
   if(missing.length)return out({ready:false,missing},500);
-  if(req.method==="GET"){const u=new URL(req.url);if(u.searchParams.get("setup")==="1")return out(await setupTelegramWebhook());const info=await tg("getWebhookInfo");return out({ready:true,service:"HEWAD AI Telegram",mode:"read_only_admin_reports",webhook:info.result.url,pending_updates:info.result.pending_update_count??0,last_error_date:info.result.last_error_date??null,last_error_message:info.result.last_error_message??null});}
+  if(req.method==="GET")return out({ready:true,service:"HEWAD AI Telegram",mode:"read_only_admin_reports"});
   if(req.method!=="POST")return out({ok:true});
   if(req.headers.get("x-telegram-bot-api-secret-token")!==SECRET)return out({error:"Unauthorized"},401);
   const update=await req.json(),msg=update?.message,chat=msg?.chat,from=msg?.from,text=typeof msg?.text==="string"?msg.text.trim():"",photos=Array.isArray(msg?.photo)?msg.photo:[],caption=typeof msg?.caption==="string"?msg.caption.trim():"";
