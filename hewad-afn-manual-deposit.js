@@ -303,6 +303,7 @@
     state.receipt = null;
     state.proofHash = null;
     state.analysisText = null;
+    state.requestId = null;
     var analysisPanel=$('amdAiAnalysis');if(analysisPanel){analysisPanel.hidden=true;analysisPanel.textContent='';}
     $('amdReceipt').value = '';
     $('amdPreview').hidden = true;
@@ -344,6 +345,7 @@
       }});
       if(result.error)throw result.error;
       state.analysisText=String(result.data&&result.data.answer||'');
+      if(state.requestId&&state.user){var savedAnalysis=await db.from('afn_deposit_proof_fingerprints').update({analysis_summary:state.analysisText}).eq('user_id',state.user.id).eq('request_id',state.requestId);if(savedAnalysis.error)console.warn('AFN AI analysis summary could not be attached to request',savedAnalysis.error);}
       panel.textContent='🤖 د رسید د عکس تحلیل (یوازې د مرستې لپاره):\n'+(duplicateRows.length?'⚠️ عین فایل مخکې ثبت شوی؛ اډمین ته یې وښایئ.\n':'د عین فایل تکرار ونه موندل شو.\n')+(state.analysisText||'تحلیل ترلاسه نه شو.');
     } catch(error) {
       panel.textContent='🤖 د عکس تحلیل اوس ممکن نه شو. رسید ثبتولای شئ؛ وروستۍ کتنه د اډمین په لاس کې ده.';
@@ -365,6 +367,7 @@
     state.busy = true; $('amdSubmit').disabled = true; $('amdSubmit').textContent = 'غوښتنه استول کېږي…';
     var requestId = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});
     var ext = state.receipt.type === 'image/png' ? 'png' : state.receipt.type === 'image/webp' ? 'webp' : 'jpg';
+    state.requestId = requestId;
     var path = state.user.id + '/' + requestId + '.' + ext;
     try {
       var upload = await db.storage.from(BUCKET).upload(path, state.receipt, { contentType: state.receipt.type, upsert: false });
