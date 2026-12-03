@@ -549,7 +549,7 @@ document.getElementById("openLogin").addEventListener("click",e=>{e.preventDefau
 document.getElementById("signupBack").addEventListener("click",()=>showScreen("home"));
 document.getElementById("loginBack").addEventListener("click",()=>showScreen("home"));
 document.getElementById("goSignup").addEventListener("click",()=>showScreen("signup"));
-async function startGoogleSignIn(e){if(e)e.preventDefault();try{localStorage.setItem("hewad-coin-language",currentLang);}catch(_){}try{const {error}=await hwcSupabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.href.split("#")[0],queryParams:{prompt:"select_account"}}});if(error)throw error;}catch(err){const message=String(err&&err.message||"");showNotice(/provider.*(disabled|not enabled|not found|unsupported)/i.test(message)?msg("googleLater"):authErrorMessage(err));}}
+async function startGoogleSignIn(e){if(e)e.preventDefault();try{localStorage.setItem("hewad-coin-language",currentLang);}catch(_){}try{const {error}=await hwcSupabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:new URL("index.html",window.location.href).href,queryParams:{prompt:"select_account"}}});if(error)throw error;}catch(err){const message=String(err&&err.message||"");showNotice(/provider.*(disabled|not enabled|not found|unsupported)/i.test(message)?msg("googleLater"):authErrorMessage(err));}}
 document.getElementById("googleHome").addEventListener("click",startGoogleSignIn);
 document.getElementById("googleLogin").addEventListener("click",startGoogleSignIn);
 
