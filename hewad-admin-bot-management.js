@@ -109,7 +109,7 @@
    if(!rows.length){out.innerHTML='<p class="hb-muted">No pending requests for this bot.</p>';return;}
    out.innerHTML=rows.map(function(r){
     var perms=permissions.map(function(p){return '<label><input type="checkbox" data-permission="'+p[0]+'" data-request="'+esc(r.request_id)+'" '+(p[0]==='dashboard'?'checked':'')+'> '+esc(p[1])+'</label>';}).join('');
-    return '<div class="hb-card"><div class="hb-row"><b>'+esc(r.full_name||'Admin applicant')+'</b><span class="hb-tag">'+esc(bot==='ai'?'AI BOT':'CONTROL BOT')+'</span></div><p class="hb-muted">'+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'No username')+' · ID '+esc(r.telegram_user_id)+'<br>Requested: '+esc(new Date(r.created_at).toLocaleString())+'</p>'+(approveMode?'<b>Grant permissions</b><div class="hb-perms">'+perms+'</div><div class="hb-actions"><button class="hb-btn" data-hmbot="approve-request" data-request="'+esc(r.request_id)+'" data-bot="'+bot+'">Approve</button><button class="hb-btn danger" data-hmbot="reject-request" data-request="'+esc(r.request_id)+'" data-bot="'+bot+'">Reject</button></div>':'<span class="hb-muted">Awaiting owner decision</span>')+'</div>';
+    return '<div class="hb-card"><div class="hb-row"><b>'+esc(r.full_name||'Admin applicant')+'</b><span class="hb-tag">'+esc(bot==='ai'?'AI BOT':'CONTROL BOT')+'</span></div><p class="hb-muted">'+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'No username')+' · ID '+esc(r.telegram_user_id)+'<br>Telegram name: '+esc([r.telegram_first_name,r.telegram_last_name].filter(Boolean).join(' ')||'—')+'<br>Requested: '+esc(new Date(r.created_at).toLocaleString())+'</p>'+(approveMode?'<b>Grant permissions</b><div class="hb-perms">'+perms+'</div><div class="hb-actions"><button class="hb-btn" data-hmbot="approve-request" data-request="'+esc(r.request_id)+'" data-bot="'+bot+'">Approve</button><button class="hb-btn danger" data-hmbot="reject-request" data-request="'+esc(r.request_id)+'" data-bot="'+bot+'">Reject</button></div>':'<span class="hb-muted">Awaiting owner decision</span>')+'</div>';
    }).join('');
   }).catch(function(e){out.textContent=e.message||'Could not load requests.';});
  }
@@ -125,7 +125,7 @@
  function connections(bot,targetId){
   var out=document.getElementById(targetId);if(!out)return;out.textContent='Loading connections…';
   callRpc('hewad_bot_list_connections',{p_bot_key:bot}).then(function(rows){
-   rows=Array.isArray(rows)?rows:[];
+   rows=Array.isArray(rows)?rows.filter(function(r){return r.status==='active';}):[];
    if(!rows.length){out.innerHTML='<p class="hb-muted">No connected admins yet.</p>';return;}
    out.innerHTML=rows.map(function(r){
     var protectedOwner=r.user_id==='2d92f1b7-5134-4026-837f-fb3056923a04';
@@ -148,7 +148,7 @@
   var c=shell('ADMIN PROFILE','د دې اډمین معلومات او د '+(bot==='ai'?'AI Bot':'Control Bot')+' صلاحیتونه.');
   c.innerHTML='<div id="hbAdminDetail" class="hb-card">Loading admin profile…</div>';
   callRpc('hewad_bot_list_connections',{p_bot_key:bot}).then(function(rows){
-   var r=(rows||[]).find(function(x){return x.user_id===userId;});
+   var r=(rows||[]).find(function(x){return x.user_id===userId&&x.status==='active';});
    if(!r)throw new Error('Admin connection not found.');
    var protectedOwner=r.user_id==='2d92f1b7-5134-4026-837f-fb3056923a04';
    var checks=permissions.map(function(p){return '<label><input type="checkbox" data-admin-permission="'+p[0]+'" '+((r.permissions||[]).indexOf(p[0])>=0?'checked':'')+' '+(protectedOwner?'disabled':'')+'> '+esc(p[1])+'</label>';}).join('');
@@ -164,7 +164,7 @@
  function loadRemovalList(bot){
   var out=document.getElementById('hbRemovalList');if(!out)return;out.textContent='Loading…';
   Promise.all([callRpc('hewad_bot_list_connections',{p_bot_key:bot}),callRpc('hewad_bot_list_rejected_requests',{p_bot_key:bot})]).then(function(all){
-   var active=all[0]||[],rejected=all[1]||[];
+   var active=(all[0]||[]).filter(function(r){return r.status==='active';}),rejected=all[1]||[];
    var a='<h3>وصل شوي اډمینان</h3>'+ (active.length?active.map(function(r){var own=r.user_id==='2d92f1b7-5134-4026-837f-fb3056923a04';return '<div class="hb-card"><div class="hb-row"><b>'+esc(r.full_name||'Admin')+'</b><span class="hb-tag">'+esc(r.status)+'</span></div><p class="hb-muted">'+esc(r.email)+' · Telegram ID '+esc(r.telegram_user_id)+'</p>'+(r.status==='active'&&!own?'<button class="hb-btn danger" data-hmbot="revoke" data-user="'+esc(r.user_id)+'" data-bot="'+bot+'">Remove Admin</button>':'')+'</div>';}).join(''):'<p class="hb-muted">No admin connections.</p>');
    var b='<h3>رد شوې غوښتنې</h3>'+(rejected.length?rejected.map(function(r){return '<div class="hb-card"><b>'+esc(r.full_name||'Applicant')+'</b><p class="hb-muted">'+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'—')+' · '+esc(r.telegram_user_id)+'<br>Rejected: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'—')+'</p><button class="hb-btn danger" data-hmbot="delete-rejected" data-request="'+esc(r.request_id)+'" data-bot="'+bot+'">Delete Rejected Record</button></div>';}).join(''):'<p class="hb-muted">No rejected requests.</p>');
    out.innerHTML=a+b;
