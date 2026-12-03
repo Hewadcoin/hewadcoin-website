@@ -34,9 +34,10 @@ async function rpc(name:string,args:Record<string,unknown>) {
  const r=await fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"content-type":"application/json",apikey:SERVICE,authorization:"Bearer "+SERVICE},body:JSON.stringify(args)});
  const t=await r.text(); if(!r.ok) throw new Error("Secure database request failed"); return t?JSON.parse(t):null;
 }
-async function rest(path:string,method="GET",body?:unknown) {
- const r=await fetch(SB_URL+"/rest/v1/"+path,{method,headers:{"content-type":"application/json",apikey:SERVICE,authorization:"Bearer "+SERVICE},...(body===undefined?{}:{body:JSON.stringify(body)})});
- if(!r.ok) throw new Error("Conversation storage request failed"); return method==="GET"?await r.json():null;
+async function rest(path:string) {
+ if(!path.startsWith("afn_deposit_proof_fingerprints?"))throw new Error("Table is not on the read-only allowlist");
+ const r=await fetch(SB_URL+"/rest/v1/"+path,{method:"GET",headers:{"content-type":"application/json","apikey":SERVICE,"authorization":"Bearer "+SERVICE}});
+ if(!r.ok) throw new Error("Read-only database request failed"); return await r.json();
 }
 async function send(chat:number,text:string) {
  for(let i=0;i<text.length;i+=3900) await tg("sendMessage",{chat_id:chat,text:text.slice(i,i+3900),disable_web_page_preview:true});
@@ -132,17 +133,7 @@ Deno.serve(async(req:Request)=>{
   const update=await req.json(),msg=update?.message,chat=msg?.chat,from=msg?.from,text=typeof msg?.text==="string"?msg.text.trim():"",photos=Array.isArray(msg?.photo)?msg.photo:[],caption=typeof msg?.caption==="string"?msg.caption.trim():"";
   if(!from?.id||chat?.type!=="private"||(!text&&!photos.length))return out({ok:true});
 
-  const codeMatch=text.match(/^(?:\/start\s+)?([0-9]{10})$/i);
-  if(codeMatch) {
-   const result=await rpc("hewad_bot_submit_connection",{p_bot_key:"ai",p_code:codeMatch[1],p_telegram_user_id:from.id,p_telegram_username:from.username??null,p_telegram_first_name:from.first_name??null,p_telegram_last_name:from.last_name??null});
-   if(result?.status==="active"&&result?.owner) await send(chat.id,"✅ د HEWAD COIN AI Bot د مالک اتصال فعال شو.");
-   else {
-    await send(chat.id,"🕓 د AI Bot اډمین اتصال غوښتنه ثبت شوه. تر هغه چې مالک یې تایید نه کړي، اډمین صلاحیت نه لرئ.");
-    const ownerRows=await rest("hewad_bot_telegram_links?bot_key=eq.ai&user_id=eq."+OWNER+"&status=eq.active&select=telegram_user_id&limit=1");
-    if(Array.isArray(ownerRows)&&ownerRows[0]?.telegram_user_id) await send(Number(ownerRows[0].telegram_user_id),"🔔 د AI Bot نوې اډمین غوښتنه ثبت شوه. د وېب‌سایټ Control Center → Bot Management → Approve Bot کې یې وګورئ.");
-   }
-   return out({ok:true});
-  }
+  if(/^(?:\/start\s+)?[0-9]{10}$/i.test(text)){await send(chat.id,"🔒 د اډمین اتصال کوډونه د دې AI بوټ له لارې نه ثبتېږي. د اتصال مدیریت یوازې د وېب‌سایټ په خوندي Control Center کې ترسره کېږي.");return out({ok:true});}
 
   const access=await rpc("hewad_bot_check_access",{p_bot_key:"ai",p_telegram_user_id:from.id});
   const isAdmin=!!access?.active&&Array.isArray(access?.permissions)&&access.permissions.length>0;
