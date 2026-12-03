@@ -331,17 +331,33 @@
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1']
             ];
             loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});
-            featureScripts.forEach(function(entry){
-              if(doc.getElementById(entry[0]))return;
-              var script=doc.createElement('script'),settled=false;
-              script.id=entry[0];script.async=false;
-              script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
-              function settle(){if(settled)return;settled=true;}
-              script.onload=settle;
-              script.onerror=function(){console.error('Could not load '+entry[1]);settle();};
-              window.setTimeout(settle,12000);
-              doc.body.appendChild(script);
-            });
+            function loadFeatureBatch(startIndex){
+              var batch=featureScripts.slice(startIndex,startIndex+3);
+              if(!batch.length)return;
+              var remaining=batch.length;
+              function nextBatch(){
+                var schedule=window.requestIdleCallback||function(fn){return window.setTimeout(fn,250);};
+                schedule(function(){loadFeatureBatch(startIndex+3);},{timeout:1800});
+              }
+              function settled(){
+                remaining--;
+                if(remaining===0)nextBatch();
+              }
+              batch.forEach(function(entry){
+                if(doc.getElementById(entry[0])){settled();return;}
+                var script=doc.createElement('script'),done=false;
+                script.id=entry[0];script.async=false;
+                script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
+                function finish(){if(done)return;done=true;settled();}
+                script.onload=finish;
+                script.onerror=function(){console.error('Could not load '+entry[1]);finish();};
+                window.setTimeout(finish,12000);
+                doc.body.appendChild(script);
+              });
+            }
+            var beginFeatures=function(){loadFeatureBatch(0);};
+            if(window.requestIdleCallback)window.requestIdleCallback(beginFeatures,{timeout:1600});
+            else window.setTimeout(beginFeatures,900);
           });
         });
       });
