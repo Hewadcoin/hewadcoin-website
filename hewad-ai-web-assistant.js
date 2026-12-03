@@ -40,10 +40,10 @@
   input.value='';addMessage('user',message);var pending=addMessage('bot','ځواب لیکل کېږي…');
   try{
    var imagePayload=null;if(selectedImage){imagePayload=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){var value=String(reader.result||'').split(',');if(value.length!==2)reject(new Error('Image could not be read'));else resolve({mime_type:selectedImage.type,data:value[1]});};reader.onerror=reject;reader.readAsDataURL(selectedImage);});}var result=await db.functions.invoke('hewad-ai-web',{body:{message:message||'Please analyze this image and help me understand it.',history:history.slice(-8),image:imagePayload}});
-   if(result.error)throw result.error;
+   if(result.error)throw new Error(result.data&&result.data.error?String(result.data.error):'AI request failed');
    var answer=result.data&&result.data.answer?String(result.data.answer):'ځواب ترلاسه نه شو؛ بیا هڅه وکړئ.';
    pending.textContent=answer;selectedImage=null;var attachButton=document.querySelector('#hewad-ai-help .ha-attach');if(attachButton){attachButton.textContent='＋';attachButton.title='Attach a screenshot or image';}var imagePicker=document.querySelector('#hewad-ai-help input[type=file]');if(imagePicker)imagePicker.value='';history.push({role:'user',content:message||'[Image attached]'},{role:'assistant',content:answer});history=history.slice(-12);
-  }catch(e){pending.textContent='مرستیال اوس ځواب نه شي ورکولی. مهرباني وکړئ لږ وروسته بیا هڅه وکړئ.';console.warn('HEWAD web AI request failed',e);}
+  }catch(e){pending.textContent=(e&&e.message==='Failed to fetch')?'له سرور سره اړیکه ټینګه نه شوه؛ انټرنېټ وګورئ او بیا هڅه وکړئ.':('ستونزه: '+(e&&e.message?e.message:'مرستیال اوس ځواب نه شي ورکولی.'));console.warn('HEWAD web AI request failed',e);}
   finally{busy=false;if(send){send.disabled=false;send.textContent='Send';}if(input)input.focus();}
  }
  function sync(){db.auth.getSession().then(function(r){var user=r.data&&r.data.session&&r.data.session.user;if(user)mount();else{var host=document.getElementById('hewad-ai-help');if(host)host.remove();}}).catch(function(){});}
