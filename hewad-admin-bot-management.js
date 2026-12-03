@@ -9,7 +9,7 @@
  var bots={
   control:{name:'HEWAD COIN Control Bot',username:'@Hewadcoincontrolbot',url:'https://t.me/Hewadcoincontrolbot',key:'control',desc:'Private admin connection and platform alerts'},
   ai:{name:'HEWAD COIN AI Bot',username:'@HewadcoinAlbot',url:'https://t.me/HewadcoinAlbot',key:'ai',desc:'Private AI reports and approved non-financial admin actions'},
-  employee:{name:'HEWAD COIN Employee Bot',username:'@HewadCoin_bot',url:'https://t.me/HewadCoin_bot',desc:'Public member bot; every user can link their own account'}
+  employee:{name:'HEWAD COIN Users Bot',username:'@HewadCoin_bot',url:'https://t.me/HewadCoin_bot',desc:'Public member bot; every user can link their own account'}
  };
  var permissions=[
   ['dashboard','Dashboard'],['all_users','All Users'],['user_management','User Management'],
@@ -59,29 +59,31 @@
   c.innerHTML='<div class="hb-card"><div class="hb-row"><b>'+esc(bots.employee.name)+'</b><span class="hb-tag">PUBLIC · ALL MEMBERS</span></div><p class="hb-muted">'+esc(bots.employee.desc)+'</p><a href="'+esc(bots.employee.url)+'" target="_blank" rel="noopener noreferrer">Open '+esc(bots.employee.username)+' ↗</a></div><div class="hb-actions"><button class="hb-btn" data-hmbot="refresh-public">Refresh statistics</button></div><div id="hbPublicStats" class="hb-grid"></div>';
   loadPublicStats();
  }
+
  function loadPublicStats(){
-  var out=document.getElementById('hbPublicStats');if(!out)return;out.innerHTML='<div class="hb-card">Loading live statistics…</div>';
-  callRpc('hewad_public_bot_admin_stats',{}).then(function(r){
-   var d=r&&r.data?r.data:r||{};
-   var cards=[['Total website users',d.total_users],['Telegram-linked users',d.linked_users],['Not linked yet',d.unlinked_users],['Active in 7 days',d.active_7d],['Active in 30 days',d.active_30d],['Messages in 30 days',d.messages_30d],['Today interactions',d.messages_today]];
-   out.innerHTML=cards.map(function(x){return '<div class="hb-card"><div class="hb-muted">'+esc(x[0])+'</div><div style="font-size:25px;font-weight:800;color:#f1d17a;margin-top:7px">'+esc(Number(x[1]||0).toLocaleString())+'</div></div>';}).join('');
-  }).catch(function(e){out.innerHTML='<div class="hb-card hb-muted">Statistics could not load: '+esc(e.message||'Unknown error')+'</div>';});
+  var out=document.getElementById('hbPublicStats');if(!out)return;out.innerHTML='<div class="hb-card">احصایې لوډ کېږي…</div>';
+  callRpc('hewad_public_bot_admin_stats',{}).then(function(d){
+   d=d||{};
+   var first=d.first_linked_at?new Date(d.first_linked_at).toLocaleDateString('en-GB',{year:'numeric',month:'short',day:'2-digit',timeZone:'Asia/Kabul'}):'—';
+   var cards=[['ټول وصل شوي کاروونکي',d.total_linked_users],['د روانې میاشتې کاروونکي',d.new_users_this_month],['د نن ورځې کاروونکي',d.new_users_today],['د لومړي اتصال نېټه',first]];
+   out.innerHTML=cards.map(function(x){return '<div class="hb-card"><div class="hb-muted">'+esc(x[0])+'</div><div style="font-size:22px;font-weight:800;color:#f1d17a;margin-top:8px">'+esc(typeof x[1]==='number'?x[1].toLocaleString():x[1])+'</div></div>';}).join('')+'<p class="hb-muted">Telegram د Bot API له لارې د اصلي جوړېدو نېټه نه ښيي؛ پورته نېټه د لومړي ثبت شوي کارن د اتصال نېټه ده.</p>';
+  }).catch(function(e){out.innerHTML='<div class="hb-card hb-muted">احصایې ترلاسه نه شوې: '+esc(e.message||'Unknown error')+'</div>';});
  }
  function botControl(bot){
   bot=bot==='ai'?'ai':'control';var b=bots[bot];
-  var c=shell(bot==='ai'?'AI BOT CONTROL':'CONTROL BOT MANAGEMENT',b.desc+' · یوازې Super Admin کولی شي لاسرسی ورکړي یا لغوه کړي.');
-  c.innerHTML='<div class="hb-card"><div class="hb-row"><b>'+esc(b.name)+'</b><span class="hb-tag">PRIVATE · OWNER APPROVAL</span></div><p class="hb-muted">بوت: '+esc(b.username)+'</p><a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">Open Telegram Bot ↗</a></div>'+
+  var c=shell(bot==='ai'?'HEWAD COIN AI BOT':'HEWAD COIN CONTROL BOT',b.desc+' · یوازې Super Admin کولی شي اډمینان وصل او صلاحیتونه بدل کړي.');
+  c.innerHTML='<div class="hb-card"><div class="hb-row"><b>'+esc(b.name)+'</b><span class="hb-tag">PRIVATE · OWNER APPROVAL</span></div><p class="hb-muted">'+esc(b.username)+'</p><a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">Open Telegram Bot ↗</a></div>'+
    '<div class="hb-grid">'+
-   '<button class="hb-option" data-hmbot="generate" data-bot="'+bot+'"><strong>🔐 Add Admin / Generate Code</strong><span class="hb-muted">یو ځل کارېدونکی ۱۰ رقمي کوډ</span></button>'+
-   '<button class="hb-option" data-hmbot="requests" data-bot="'+bot+'"><strong>📨 Connection Requests</strong><span class="hb-muted">د نوي اډمین غوښتنې</span></button>'+
-   '<button class="hb-option" data-hmbot="approve" data-bot="'+bot+'"><strong>✅ Admin Control</strong><span class="hb-muted">د اډمینانو تایید او صلاحیتونه</span></button>'+
-   '<button class="hb-option" data-hmbot="admin-list" data-bot="'+bot+'"><strong>👥 Admin List</strong><span class="hb-muted">وصل شوي او لغوه شوي اډمینان</span></button>'+
-   '<button class="hb-option" data-hmbot="delete" data-bot="'+bot+'"><strong>🗑 Delete Admin</strong><span class="hb-muted">له دې بوت څخه د اډمین اتصال لغوه کول</span></button></div>';
+   '<button class="hb-option" data-hmbot="generate" data-bot="'+bot+'"><strong>🔐 Generate Code</strong><span class="hb-muted">د اډمین لپاره یو ځل کارېدونکی کوډ</span></button>'+
+   '<button class="hb-option" data-hmbot="requests" data-bot="'+bot+'"><strong>📨 Request Admin</strong><span class="hb-muted">غوښتنې وګورئ، تایید یا رد یې کړئ</span></button>'+
+   '<button class="hb-option" data-hmbot="admin-list" data-bot="'+bot+'"><strong>👥 Admin List</strong><span class="hb-muted">د اډمین معلومات او صلاحیتونه تنظیم کړئ</span></button>'+
+   '<button class="hb-option" data-hmbot="delete" data-bot="'+bot+'"><strong>🗑 Delete and Reject Admin</strong><span class="hb-muted">رد شوي غوښتونکي او د اډمین حذف</span></button></div>';
  }
 
  function generate(bot){
-  var c=shell('GENERATE BOT CODE','د ټاکل شوي بوت لپاره یو ځل کارېدونکی ۱۰ رقمي کوډ؛ کوډ په ۶۰ ثانیو کې ختمېږي.');
-  c.innerHTML=botSelect(bot)+'<div><label class="hb-muted" for="hbSearch">Target admin email</label><br><input id="hbSearch" class="hb-field" type="email" placeholder="admin@example.com" autocomplete="off"></div><div class="hb-actions"><button class="hb-btn" data-hmbot="search-user">Find Admin</button></div><div id="hbUserResult"></div><div id="hbCodeResult"></div>';
+  var b=bots[bot==='ai'?'ai':'control'];
+  var c=shell('GENERATE CODE','د '+b.name+' لپاره کوډ؛ یوازې یو ځل کارېږي او په ۶۰ ثانیو کې ختمېږي.');
+  c.innerHTML='<input type="hidden" id="hbBotKey" value="'+(bot==='ai'?'ai':'control')+'"><div><label class="hb-muted" for="hbSearch">د اډمین ایمیل</label><br><input id="hbSearch" class="hb-field" type="email" placeholder="admin@example.com" autocomplete="off"></div><div class="hb-actions"><button class="hb-btn" data-hmbot="search-user">Find Admin</button></div><div id="hbUserResult"></div><div id="hbCodeResult"></div>';
  }
  function searchUser(){
   var email=document.getElementById('hbSearch').value.trim();if(!email){say('Enter the user email.');return;}
@@ -112,21 +114,68 @@
   }).catch(function(e){out.textContent=e.message||'Could not load requests.';});
  }
 
- function requests(bot){var c=shell('CONNECTION REQUESTS','د دې بوت لپاره ټولې پاتې غوښتنې.');c.innerHTML=botSelect(bot)+'<div id="hbRequestList"></div>';loadRequests('hbRequestList',bot||'control',false);document.getElementById('hbBotKey').addEventListener('change',function(){loadRequests('hbRequestList',this.value,false);});}
 
+ function requests(bot){
+  var c=shell('REQUEST ADMIN','د '+(bot==='ai'?'AI Bot':'Control Bot')+' ټولې نوې غوښتنې. د هر غوښتونکي معلومات وګورئ او تایید یا رد یې کړئ.');
+  c.innerHTML='<input type="hidden" id="hbBotKey" value="'+(bot==='ai'?'ai':'control')+'"><div id="hbRequestList"></div>';
+  loadRequests('hbRequestList',bot,true);
+ }
  function approve(bot){var c=shell('ADMIN CONTROL','د غوښتنې ارزونه او د هر اډمین لپاره جلا صلاحیتونه وټاکئ.');c.innerHTML=botSelect(bot)+'<div id="hbApproveList"></div>';loadRequests('hbApproveList',bot||'control',true);document.getElementById('hbBotKey').addEventListener('change',function(){loadRequests('hbApproveList',this.value,true);});}
+
  function connections(bot,targetId){
   var out=document.getElementById(targetId);if(!out)return;out.textContent='Loading connections…';
   callRpc('hewad_bot_list_connections',{p_bot_key:bot}).then(function(rows){
    rows=Array.isArray(rows)?rows:[];
-   if(!rows.length){out.innerHTML='<p class="hb-muted">No connections yet.</p>';return;}
-   out.innerHTML=rows.map(function(r){return '<div class="hb-card"><div class="hb-row"><b>'+esc(r.full_name||'Admin')+'</b><span class="hb-tag">'+esc(r.status)+'</span></div><p class="hb-muted">'+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'—')+' · '+esc(r.telegram_user_id)+'<br>Permissions: '+esc((r.permissions||[]).join(', ')||'None')+'</p>'+(r.status==='active'?'<button class="hb-btn danger" data-hmbot="revoke" data-user="'+esc(r.user_id)+'" data-bot="'+bot+'">Revoke Bot Access</button>':'')+'</div>';}).join('');
+   if(!rows.length){out.innerHTML='<p class="hb-muted">No connected admins yet.</p>';return;}
+   out.innerHTML=rows.map(function(r){
+    var protectedOwner=r.user_id==='2d92f1b7-5134-4026-837f-fb3056923a04';
+    return '<button type="button" class="hb-card hb-option" style="width:100%" data-hmbot="admin-details" data-user="'+esc(r.user_id)+'" data-bot="'+bot+'"><div class="hb-row"><b>'+esc(r.full_name||'Admin')+'</b><span class="hb-tag">'+esc(r.status)+'</span></div><p class="hb-muted">'+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'—')+' · '+esc(r.telegram_user_id)+'<br>Permissions: '+esc((r.permissions||[]).join(', ')||'None')+'</p><span class="hb-muted">'+(protectedOwner?'Super Admin · Protected':'Open administrator details and permissions →')+'</span></button>';
+   }).join('');
   }).catch(function(e){out.textContent=e.message||'Could not load connections.';});
  }
 
- function deleteAdmin(bot){var c=shell('DELETE ADMIN','د اډمین اتصال یوازې له ټاکل شوي بوت څخه لغوه کېږي؛ د وېب‌سایټ اډمین حساب او صلاحیتونه نه بدلېږي.');c.innerHTML=botSelect(bot)+'<div id="hbConnectionList"></div>';loadConnections();document.getElementById('hbBotKey').addEventListener('change',loadConnections);function loadConnections(){connections(document.getElementById('hbBotKey').value,'hbConnectionList');}}
+ function deleteAdmin(bot){
+  var c=shell('DELETE AND REJECT ADMIN','د '+(bot==='ai'?'AI Bot':'Control Bot')+' رد شوي غوښتونکي او وصل شوي اډمینان. د اډمین حذف یوازې د همدې بوت اتصال لغوه کوي.');
+  c.innerHTML='<input type="hidden" id="hbBotKey" value="'+(bot==='ai'?'ai':'control')+'"><div id="hbRemovalList"></div>';
+  loadRemovalList(bot);
+ }
 
- function showConnections(bot){var c=shell('ADMIN LIST','د ټاکل شوي بوت ټول وصل شوي او لغوه شوي اډمینان او صلاحیتونه.');c.innerHTML='<div id="hbConnectionList"></div>';connections(bot,'hbConnectionList');}
+ function showConnections(bot){
+  var c=shell('ADMIN LIST','د '+(bot==='ai'?'AI Bot':'Control Bot')+' وصل شوي اډمینان. پر هر اډمین کلیک وکړئ، معلومات او صلاحیتونه یې اداره کړئ.');
+  c.innerHTML='<div id="hbConnectionList"></div>';connections(bot,'hbConnectionList');
+ }
+ function adminDetails(userId,bot){
+  var c=shell('ADMIN PROFILE','د دې اډمین معلومات او د '+(bot==='ai'?'AI Bot':'Control Bot')+' صلاحیتونه.');
+  c.innerHTML='<div id="hbAdminDetail" class="hb-card">Loading admin profile…</div>';
+  callRpc('hewad_bot_list_connections',{p_bot_key:bot}).then(function(rows){
+   var r=(rows||[]).find(function(x){return x.user_id===userId;});
+   if(!r)throw new Error('Admin connection not found.');
+   var protectedOwner=r.user_id==='2d92f1b7-5134-4026-837f-fb3056923a04';
+   var checks=permissions.map(function(p){return '<label><input type="checkbox" data-admin-permission="'+p[0]+'" '+((r.permissions||[]).indexOf(p[0])>=0?'checked':'')+' '+(protectedOwner?'disabled':'')+'> '+esc(p[1])+'</label>';}).join('');
+   document.getElementById('hbAdminDetail').innerHTML='<div class="hb-row"><b>'+esc(r.full_name||'Admin')+'</b><span class="hb-tag">'+esc(r.status)+'</span></div><p class="hb-muted">Email: '+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'—')+'<br>Telegram ID: '+esc(r.telegram_user_id)+'<br>Connected: '+esc(new Date(r.linked_at).toLocaleString())+'</p><b>Bot Permissions</b><div class="hb-perms">'+checks+'</div>'+(protectedOwner?'<p class="hb-muted">Super Admin permissions are protected.</p>':'<div class="hb-actions"><button class="hb-btn" data-hmbot="save-permissions" data-user="'+esc(userId)+'" data-bot="'+bot+'">Save Permissions</button>'+(r.status==='active'?'<button class="hb-btn danger" data-hmbot="revoke" data-user="'+esc(userId)+'" data-bot="'+bot+'">Remove Admin</button>':'')+'</div>');
+  }).catch(function(e){var out=document.getElementById('hbAdminDetail');if(out)out.textContent=e.message||'Could not load admin details.';});
+ }
+ function savePermissions(button){
+  var user=button.getAttribute('data-user'),bot=button.getAttribute('data-bot'),selected=[];
+  document.querySelectorAll('[data-admin-permission]:checked').forEach(function(x){selected.push(x.getAttribute('data-admin-permission'));});
+  button.disabled=true;
+  callRpc('hewad_bot_update_permissions',{p_user_id:user,p_bot_key:bot,p_permissions:selected}).then(function(){say('Admin permissions updated.');adminDetails(user,bot);}).catch(function(e){say(e.message||'Could not update permissions.');}).finally(function(){button.disabled=false;});
+ }
+ function loadRemovalList(bot){
+  var out=document.getElementById('hbRemovalList');if(!out)return;out.textContent='Loading…';
+  Promise.all([callRpc('hewad_bot_list_connections',{p_bot_key:bot}),callRpc('hewad_bot_list_rejected_requests',{p_bot_key:bot})]).then(function(all){
+   var active=all[0]||[],rejected=all[1]||[];
+   var a='<h3>وصل شوي اډمینان</h3>'+ (active.length?active.map(function(r){var own=r.user_id==='2d92f1b7-5134-4026-837f-fb3056923a04';return '<div class="hb-card"><div class="hb-row"><b>'+esc(r.full_name||'Admin')+'</b><span class="hb-tag">'+esc(r.status)+'</span></div><p class="hb-muted">'+esc(r.email)+' · Telegram ID '+esc(r.telegram_user_id)+'</p>'+(r.status==='active'&&!own?'<button class="hb-btn danger" data-hmbot="revoke" data-user="'+esc(r.user_id)+'" data-bot="'+bot+'">Remove Admin</button>':'')+'</div>';}).join(''):'<p class="hb-muted">No admin connections.</p>');
+   var b='<h3>رد شوې غوښتنې</h3>'+(rejected.length?rejected.map(function(r){return '<div class="hb-card"><b>'+esc(r.full_name||'Applicant')+'</b><p class="hb-muted">'+esc(r.email)+'<br>Telegram: '+esc(r.telegram_username?'@'+r.telegram_username:'—')+' · '+esc(r.telegram_user_id)+'<br>Rejected: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'—')+'</p><button class="hb-btn danger" data-hmbot="delete-rejected" data-request="'+esc(r.request_id)+'" data-bot="'+bot+'">Delete Rejected Record</button></div>';}).join(''):'<p class="hb-muted">No rejected requests.</p>');
+   out.innerHTML=a+b;
+  }).catch(function(e){out.textContent=e.message||'Could not load admin records.';});
+ }
+ function deleteRejected(button){
+  var id=button.getAttribute('data-request'),bot=button.getAttribute('data-bot');
+  if(!confirm('Delete this rejected request record?'))return;
+  button.disabled=true;
+  callRpc('hewad_bot_delete_rejected_request',{p_request_id:id,p_bot_key:bot}).then(function(){say('Rejected request record deleted.');loadRemovalList(bot);}).catch(function(e){say(e.message||'Could not delete request.');}).finally(function(){button.disabled=false;});
+ }
  document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-hmbot]');if(!b)return;ev.preventDefault();
   var action=b.getAttribute('data-hmbot');
@@ -142,6 +191,9 @@
    else if(action==='approve')approve(b.getAttribute('data-bot'));
    else if(action==='delete')deleteAdmin(b.getAttribute('data-bot'));
    else if(action==='admin-list')showConnections(b.getAttribute('data-bot'));
+   else if(action==='admin-details')adminDetails(b.getAttribute('data-user'),b.getAttribute('data-bot'));
+   else if(action==='save-permissions')savePermissions(b);
+   else if(action==='delete-rejected')deleteRejected(b);
    else if(action==='connections')showConnections(b.getAttribute('data-bot'));
    else if(action==='search-user')searchUser();
    else if(action==='make-code')makeCode(b);
@@ -150,10 +202,10 @@
     var id=b.getAttribute('data-request'),bot=b.getAttribute('data-bot'),selected=[];
     if(action==='approve-request'){document.querySelectorAll('[data-request="'+id+'"][data-permission]:checked').forEach(function(x){selected.push(x.getAttribute('data-permission'));});if(!selected.length){say('Select at least one permission.');return;}}
     b.disabled=true;
-    callRpc('hewad_bot_review_request',{p_request_id:id,p_decision:action==='approve-request'?'approved':'rejected',p_permissions:selected,p_bot_key:bot}).then(function(){say(action==='approve-request'?'Bot connection approved.':'Bot request rejected.');loadRequests('hbApproveList',document.getElementById('hbBotKey').value,true);}).catch(function(e){say(e.message||'Review failed.');}).finally(function(){b.disabled=false;});
+    callRpc('hewad_bot_review_request',{p_request_id:id,p_decision:action==='approve-request'?'approved':'rejected',p_permissions:selected,p_bot_key:bot}).then(function(){say(action==='approve-request'?'Bot connection approved.':'Bot request rejected.');loadRequests('hbRequestList',bot,true);}).catch(function(e){say(e.message||'Review failed.');}).finally(function(){b.disabled=false;});
    } else if(action==='revoke'){
     if(!confirm('Revoke this administrator’s access to this bot only? Website admin access will remain unchanged.'))return;
-    b.disabled=true;callRpc('hewad_bot_revoke_connection',{p_user_id:b.getAttribute('data-user'),p_bot_key:b.getAttribute('data-bot')}).then(function(){say('Bot access revoked.');connections(b.getAttribute('data-bot'),'hbConnectionList');}).catch(function(e){say(e.message||'Could not revoke access.');}).finally(function(){b.disabled=false;});
+    b.disabled=true;callRpc('hewad_bot_revoke_connection',{p_user_id:b.getAttribute('data-user'),p_bot_key:b.getAttribute('data-bot')}).then(function(){say('Bot access revoked.');if(document.getElementById('hbRemovalList'))loadRemovalList(b.getAttribute('data-bot'));else connections(b.getAttribute('data-bot'),'hbConnectionList');}).catch(function(e){say(e.message||'Could not revoke access.');}).finally(function(){b.disabled=false;});
    }
   }).catch(function(e){console.error(e);say('Could not verify the Super Admin.');});
  },true);
