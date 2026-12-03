@@ -58,6 +58,34 @@ stakeCss.textContent=`
 @media(max-width:560px){.hwc-staking-live .hwc-stake-hero{padding:15px}.hwc-staking-live .hwc-stake-stats{gap:9px}.hwc-staking-live .hwc-stake-stats>div{padding:13px}.hwc-staking-live .hwc-stake-stats b{font-size:14px}.hwc-staking-live .hwc-stake-pool-grid{grid-template-columns:1fr}.hwc-admin-page .hwc-user-summary{grid-template-columns:1fr}}
 `;
 document.head.appendChild(stakeCss);
+
+var stakeLayoutCss=document.createElement('style');
+stakeLayoutCss.id='hwc-staking-layout-style';
+stakeLayoutCss.textContent=`
+.hwc-staking-live .hwc-project-overview{margin:0 0 18px;padding:18px;border:2px solid #28c76f;border-radius:23px;background:linear-gradient(145deg,#10281c,#0b1712);box-shadow:inset 0 1px rgba(190,255,214,.12),0 12px 28px rgba(0,0,0,.24)}
+.hwc-staking-live .hwc-project-overview h3{margin:0 0 14px;color:#53e18d;text-align:center;font-size:15px;font-weight:900;letter-spacing:.7px}
+.hwc-staking-live .hwc-project-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hwc-staking-live .hwc-project-overview-grid>div{min-width:0;padding:15px;border:1px solid #286b43;border-radius:16px;background:linear-gradient(145deg,#1a3a28,#12251a);box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.hwc-staking-live .hwc-project-overview-grid small{display:block;color:#b8d8c2;font-size:10px;font-weight:900;letter-spacing:.55px}
+.hwc-staking-live .hwc-project-overview-grid b{display:block;margin:8px 0 3px;color:#46df83;font-size:clamp(22px,5vw,29px);font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-shadow:0 0 15px rgba(49,224,123,.22)}
+.hwc-staking-live .hwc-project-overview-grid span{display:block;color:#a8cbb5;font-size:10px}
+.hwc-staking-live .hwc-personal-staking-card{border-color:#69532d;background:linear-gradient(145deg,#201e18,#151a22)}
+.hwc-staking-live .hwc-personal-staking-card h3{color:#f0d18a}
+.hwc-staking-live .hwc-available-balance{margin:0 0 13px;padding:18px;border:1px solid #765a24;border-radius:19px;background:linear-gradient(145deg,#302819,#171a20)}
+.hwc-staking-live .hwc-available-balance small{display:block;color:#c9b887;font-size:10px;font-weight:900;letter-spacing:.7px}
+.hwc-staking-live .hwc-available-balance b{display:block;margin-top:7px;color:#f0d18a;font-size:clamp(22px,5vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hwc-staking-live .hwc-stake-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 13px}
+.hwc-staking-live .hwc-stake-tabs button{min-height:48px;padding:10px 7px;border:1px solid #69532d;border-radius:13px;background:#20232b;color:#c6c9cf;font-size:11px;font-weight:900;cursor:pointer}
+.hwc-staking-live .hwc-stake-tabs button.active{border-color:#f3c84b;background:linear-gradient(145deg,#f6d46a,#d59b1d);color:#17120a;box-shadow:0 5px 16px rgba(214,166,49,.24)}
+.hwc-staking-live .hwc-stake-table-wrap{width:100%;overflow-x:auto;border:1px solid #4c412a;border-radius:13px}
+.hwc-staking-live .hwc-stake-table{width:100%;min-width:760px;border-collapse:collapse;font-size:11px}
+.hwc-staking-live .hwc-stake-table th{padding:12px 10px;background:#28251d;color:#f0d18a;text-align:left;white-space:nowrap}
+.hwc-staking-live .hwc-stake-table td{padding:11px 10px;border-top:1px solid #30313a;color:#e9e9e9;white-space:nowrap}
+.hwc-staking-live .hwc-stake-table tr:nth-child(even) td{background:#171b24}
+@media(max-width:560px){.hwc-staking-live .hwc-project-overview{padding:14px}.hwc-staking-live .hwc-project-overview-grid{gap:8px}.hwc-staking-live .hwc-project-overview-grid>div{padding:12px}.hwc-staking-live .hwc-project-overview-grid small{font-size:9px}}
+`;
+document.head.appendChild(stakeLayoutCss);
+
 stakeCss.textContent += "\n/* Gold premium position cards — isolated to the member staking page. */\n.hwc-staking-live .hwc-position-card{position:relative;overflow:hidden;margin:0 0 16px;padding:18px;border:1px solid #8d6b30;border-radius:22px;background:radial-gradient(ellipse at 95% 0%,rgba(211,169,76,.16),transparent 42%),linear-gradient(145deg,#24221c 0%,#151820 58%,#101319 100%);box-shadow:inset 0 1px 0 rgba(255,240,190,.12),0 12px 28px rgba(0,0,0,.28);color:#f5f2e9}\n.hwc-staking-live .hwc-position-card:before{content:\"\";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#f4d88d,#b47c27,transparent)}\n.hwc-staking-live .hwc-position-top,.hwc-staking-live .hwc-position-id-row,.hwc-staking-live .hwc-position-progress-head,.hwc-staking-live .hwc-position-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}\n.hwc-staking-live .hwc-position-kicker{display:block;margin-bottom:5px;color:#c9a85c;font-size:9px;font-weight:900;letter-spacing:1.5px}\n.hwc-staking-live .hwc-position-title{display:block;color:#fff0c2;font-size:14px;letter-spacing:.4px}\n.hwc-staking-live .hwc-position-status{flex:0 0 auto;padding:7px 10px;border:1px solid #4b936c;border-radius:20px;background:#173426;color:#7fe0a6;font-size:9px;font-weight:900;letter-spacing:.5px}\n.hwc-staking-live .hwc-position-status.pending{border-color:#9a7938;background:#352b18;color:#f2ce79}\n.hwc-staking-live .hwc-position-status.blocked{border-color:#98515a;background:#351d24;color:#ff9ba5}\n.hwc-staking-live .hwc-position-status.completed{border-color:#8d6b30;background:#332918;color:#f4d58d}\n.hwc-staking-live .hwc-position-id-row{justify-content:flex-start;flex-wrap:wrap;margin:15px 0 13px;padding:10px 11px;border:1px solid rgba(196,157,77,.27);border-radius:12px;background:rgba(8,10,14,.35)}\n.hwc-staking-live .hwc-position-id-row>span:first-child,.hwc-staking-live .hwc-position-id-row>b{color:#d8c99f;font-size:10px;letter-spacing:.6px}\n.hwc-staking-live .hwc-position-id-row>b{color:#f3d58b;font-variant-numeric:tabular-nums}\n.hwc-staking-live .hwc-position-plan{margin-left:auto;padding:5px 8px;border-radius:9px;background:linear-gradient(135deg,#6f5120,#342613);color:#ffe4a0;font-size:9px;font-weight:900;white-space:nowrap}\n.hwc-staking-live .hwc-position-principal-label{color:#b8ae95;font-size:9px;font-weight:800;letter-spacing:1.4px}\n.hwc-staking-live .hwc-position-principal{margin:5px 0 15px;color:#f1d28a;font-size:clamp(21px,5vw,29px);font-weight:900;letter-spacing:-.5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}\n.hwc-staking-live .hwc-position-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}\n.hwc-staking-live .hwc-position-results>div{min-width:0;padding:12px;border:1px solid rgba(195,157,81,.24);border-radius:13px;background:rgba(8,10,14,.35)}\n.hwc-staking-live .hwc-position-results small,.hwc-staking-live .hwc-position-dates small{display:block;margin-bottom:6px;color:#b8ad91;font-size:9px;font-weight:800;letter-spacing:.55px}\n.hwc-staking-live .hwc-position-results b{display:block;font-size:clamp(12px,3.2vw,15px);overflow-wrap:anywhere}\n.hwc-staking-live .hwc-position-progress-head{margin:17px 0 8px;color:#c6b98f;font-size:9px;font-weight:900;letter-spacing:.7px}\n.hwc-staking-live .hwc-position-progress-head b{color:#f0d58f;font-size:10px}\n.hwc-staking-live .hwc-position-progress{height:9px;overflow:hidden;border:1px solid #5f4a27;border-radius:20px;background:#28251e}\n.hwc-staking-live .hwc-position-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8f641f,#d8ae51,#fff0ad);box-shadow:0 0 12px rgba(225,184,88,.35)}\n.hwc-staking-live .hwc-position-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin:17px 0 13px}\n.hwc-staking-live .hwc-position-dates>div{min-width:0}\n.hwc-staking-live .hwc-position-dates b{display:block;color:#eee6d1;font-size:11px;line-height:1.45;overflow-wrap:anywhere}\n.hwc-staking-live .hwc-position-footer{padding-top:12px;border-top:1px solid rgba(196,157,77,.2);color:#b9ad91;font-size:9px;font-weight:800;letter-spacing:.6px}\n.hwc-staking-live .hwc-position-footer b{color:#e9d49e;font-size:10px;text-align:right;letter-spacing:0}\n.hwc-staking-live .hwc-position-unlock{width:100%;margin-top:14px;border:1px solid #d7b15e;background:linear-gradient(110deg,#9a6b22,#e0b84e,#9b7029);color:#18130a;box-shadow:inset 0 1px rgba(255,255,255,.3),0 7px 16px rgba(0,0,0,.25)}\n.hwc-staking-live .hwc-position-note{display:block;margin-top:12px;padding:10px 12px;border:1px solid rgba(196,157,77,.25);border-radius:11px;background:rgba(8,10,14,.32);color:#d7c79d;font-size:11px;line-height:1.5}\n.hwc-staking-live .hwc-position-usd{margin-top:10px;color:#a9a08c;font-size:10px}\n.hwc-staking-live .hwc-position-empty{display:grid;justify-items:center;gap:7px;padding:28px 16px;border:1px dashed #735b30;border-radius:18px;background:rgba(29,26,20,.55);text-align:center}\n.hwc-staking-live .hwc-position-empty>span{color:#dcb75f;font-size:30px}\n.hwc-staking-live .hwc-position-empty strong{color:#f0d795}\n.hwc-staking-live .hwc-position-empty p{margin:0;color:#aaa18e;font-size:12px;line-height:1.5}\n@media(max-width:420px){.hwc-staking-live .hwc-position-card{padding:14px}.hwc-staking-live .hwc-position-title{font-size:12px}.hwc-staking-live .hwc-position-id-row{gap:7px}.hwc-staking-live .hwc-position-results>div{padding:10px}}\n";
 stakeCss.textContent += ".hwc-staking-live .hwc-stake-app{max-width:940px;margin:0 auto;padding-bottom:10px}\n.hwc-staking-live .hwc-stake-sticky{position:sticky;top:0;z-index:30;padding:16px 14px 14px;margin:-2px -2px 16px;background:rgba(9,13,17,.94);backdrop-filter:blur(18px);border:1px solid rgba(218,177,79,.25);border-radius:22px;box-shadow:0 14px 35px #0008}\n.hwc-staking-live .hwc-stake-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}\n.hwc-staking-live .hwc-stake-overview-head h2{margin:4px 0;color:#f7e6b2;font-size:20px}\n.hwc-staking-live .hwc-stake-overview-head p{margin:0;color:#aeb9c1;font-size:12px}\n.hwc-staking-live .hwc-stake-kicker{font-size:9px;letter-spacing:2px;color:#dcb95e;font-weight:900}\n.hwc-staking-live .hwc-stake-share{display:grid;place-items:center;min-width:76px;padding:10px 12px;border:1px solid #8d6a2c;border-radius:15px;background:linear-gradient(145deg,#4d3a19,#17130c);color:#ffe8a0;font-size:18px;font-weight:900;box-shadow:inset 0 1px #fff5,0 8px 16px #0008}\n.hwc-staking-live .hwc-stake-share small{font-size:8px;letter-spacing:1.5px;color:#c9a44e}\n.hwc-staking-live .hwc-stake-premium-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}\n.hwc-staking-live .hwc-stake-premium-stats>div{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:112px;padding:11px 9px 10px;border:1px solid #725b2e;border-radius:15px;background:linear-gradient(145deg,#2b2a24,#11151a 72%);box-shadow:inset 0 1px #fff2,0 8px 18px #0007;overflow:hidden}\n.hwc-staking-live .hwc-stake-premium-stats>div:after{content:'';position:absolute;inset:0;background:linear-gradient(125deg,#fff1,transparent 42%);pointer-events:none}\n.hwc-staking-live .hwc-stake-premium-stats small{font-size:8px;letter-spacing:.5px;color:#c7b989;margin:8px 0 5px}\n.hwc-staking-live .hwc-stake-premium-stats b{font-size:clamp(10px,2.5vw,14px);line-height:1.3;color:#f4df9f}\n.hwc-staking-live .hwc-stake-stat-icon{width:39px;height:39px;display:grid;place-items:center;filter:drop-shadow(0 5px 5px #000b)}\n.hwc-staking-live .hwc-stake-stat-icon svg{width:100%;height:100%}\n.hwc-staking-live .hwc-stake-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}\n.hwc-staking-live .hwc-stake-section-head h3{margin:0 0 14px}\n.hwc-staking-live .hwc-live-dot{margin-bottom:14px;color:#56d7a7;font-size:9px;letter-spacing:1.5px;font-weight:900}\n.hwc-staking-live .hwc-live-dot:before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#48d6a0;box-shadow:0 0 10px #48d6a0}\n.hwc-staking-live .hwc-stake-tabs{position:sticky;top:176px;z-index:20;display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 14px;border:1px solid #3d3527;border-radius:15px;background:rgba(17,20,27,.96);backdrop-filter:blur(14px)}\n.hwc-staking-live .hwc-stake-tab{flex:1;min-width:max-content;padding:10px 12px;border:1px solid #3c4148;border-radius:11px;background:#171b22;color:#c9cbd0;font-size:11px;font-weight:800}\n.hwc-staking-live .hwc-stake-tab.active{border-color:#d6ae4b;background:linear-gradient(145deg,#73541f,#302515);color:#ffe9a7;box-shadow:inset 0 1px #fff4,0 4px 12px #0008}\n.hwc-staking-live .hwc-stake-bottom{position:sticky;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:18px;padding:9px 6px;border:1px solid #3b3325;border-radius:17px;background:rgba(12,15,20,.97);backdrop-filter:blur(16px);box-shadow:0 -8px 25px #0007}\n.hwc-staking-live .hwc-stake-bottom button{display:grid;justify-items:center;gap:3px;border:0;background:transparent;color:#aeb4bd;font-size:9px;font-weight:700}\n.hwc-staking-live .hwc-stake-bottom button span{font-size:19px;color:#e2bd62}\n@media(max-width:560px){.hwc-staking-live .hwc-stake-sticky{padding:12px 9px 10px}.hwc-staking-live .hwc-stake-premium-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hwc-staking-live .hwc-stake-premium-stats>div{min-height:105px;padding:10px}.hwc-staking-live .hwc-stake-tabs{top:230px}.hwc-staking-live .hwc-stake-share{min-width:66px;font-size:16px}.hwc-staking-live .hwc-stake-overview-head h2{font-size:18px}}";
 
@@ -78,7 +106,8 @@ function showUserPage(title,html){
  $('hwcStakeBack').onclick=function(){page.classList.remove('active');page.hidden=true;if(page.getAttribute('data-hwc-active-module')==='staking')page.removeAttribute('data-hwc-active-module');if($('dashboardMain'))$('dashboardMain').classList.add('active');memberCards.forEach(function(el){if(el.getAttribute('data-hwc-staking-card-hidden')==='1'){el.hidden=false;el.removeAttribute('data-hwc-staking-card-hidden');}});if(card)card.hidden=false;window.scrollTo(0,0);};
  window.scrollTo(0,0);
 }
-async function renderStaking(){
+async function renderStaking(mode){
+ mode=mode==='readonly'?'readonly':'home';
  var u;try{u=await me();}catch(authError){say(authError.message||'Please sign in first.');return;}
  showUserPage('Digital Staking','<div class="dash-subpage-card">Loading your staking account…</div>');
  var rs=await Promise.all([
@@ -91,12 +120,15 @@ async function renderStaking(){
  var err=rs.find(function(x){return x.error;});
  if(err){showUserPage('Digital Staking','<div class="dash-subpage-card hwc-error">'+esc(err.error.message)+'</div>');return;}
  var plans=rs[0].data||[],positions=rs[1].data||[],wallet=rs[2].data||{},history=rs[3].data||[],overview=rs[4].data||{};
- var cutoff=Date.now()-3*86400000,recent=history.filter(function(x){return new Date(x.created_at).getTime()>=cutoff;}),sums={};
+ var recent=history,sums={};
  history.forEach(function(x){var z=sums[x.position_id]||(sums[x.position_id]={profit:0,loss:0});z[x.result_type==='profit'?'profit':'loss']+=Number(x.amount||0);});
  var profit=Number(overview.my_profit||0),loss=Number(overview.my_loss||0);
  var available=Math.max(0,Number(wallet.balance_hwc||0)-Number(wallet.reserved_hwc||0));
  var staked=Number(wallet.staked_hwc||overview.my_staked||0);
  var activeCount=positions.filter(function(p){return p.status==='active';}).length;
+ var unlockedPositions=positions.filter(function(p){return p.status==='completed';});
+ var unlockedCount=unlockedPositions.length;
+ var unlockedCoins=unlockedPositions.reduce(function(total,p){return total+Number(p.original_principal||p.principal||0);},0);
  var plan=plans[0]||null;
  var icon=function(type){
   var paths={
@@ -128,28 +160,44 @@ async function renderStaking(){
    '<div class="hwc-position-progress-head"><span>STAKING COMPLETION</span><b>'+fmt(progress,1)+'%</b></div><div class="hwc-position-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+fmt(progress,1)+'"><span style="width:'+progress+'%"></span></div>'+
   '</article>';
  }).join(''):'<div class="hwc-position-empty"><span>✧</span><strong>No Active Positions</strong><p>Your staking positions will appear here after starting a stake.</p></div>';
- var historyHtml=recent.length?recent.map(function(x){
-  return '<article class="hwc-record"><div><strong>'+esc(x.result_type==='profit'?'Daily Profit':'Daily Loss')+'</strong><small>'+esc(dt(x.created_at))+' · '+fmt(x.percent,4)+'%</small></div><b class="'+(x.result_type==='profit'?'hwc-stake-profit':'hwc-stake-loss')+'">'+(x.result_type==='profit'?'+':'−')+fmt(x.amount)+' HDC</b></article>';
- }).join(''):'<p class="hwc-empty">No daily staking results yet.</p>';
+ var historyHtml=recent.length?'<div class="hwc-stake-table-wrap"><table class="hwc-stake-table"><thead><tr><th>POSITION ID</th><th>DATE</th><th>DAY</th><th>RESULT</th><th>AMOUNT</th></tr></thead><tbody>'+recent.map(function(x){
+  var position=positions.find(function(p){return String(p.id)===String(x.position_id);});
+  var day=position&&position.started_at?Math.max(1,Math.floor((new Date(x.created_at).getTime()-new Date(position.started_at).getTime())/86400000)+1):'—';
+  var id='HDC-'+String(x.position_id||'').replace(/-/g,'').slice(0,8).toUpperCase();
+  return '<tr><td>'+esc(id)+'</td><td>'+esc(new Date(x.created_at).toLocaleDateString())+'</td><td>'+esc(day)+'</td><td class="'+(x.result_type==='profit'?'hwc-stake-profit':'hwc-stake-loss')+'">'+esc(x.result_type==='profit'?'Profit':'Loss')+'</td><td>'+fmt(x.amount)+' HDC</td></tr>';
+ }).join('')+'</tbody></table></div>':'<p class="hwc-empty">No daily staking results yet.</p>';
+ var readonlyPositionsHtml=positions.length?'<div class="hwc-stake-table-wrap"><table class="hwc-stake-table"><thead><tr><th>POSITION ID</th><th>STAKED AMOUNT</th><th>PROFIT</th><th>LOSS</th><th>START DATE</th><th>END DATE</th><th>REMAINING</th><th>STATUS</th></tr></thead><tbody>'+positions.map(function(p){
+  var z=sums[p.id]||{profit:0,loss:0},remaining=Math.max(0,Math.ceil((new Date(p.matures_at).getTime()-Date.now())/86400000));
+  var status=p.status==='active'?(remaining===0?'Matured':'Active'):p.status==='unlock_pending'?'Pending':p.status==='blocked'?'Blocked':p.status==='completed'?'Unlocked':p.status;
+  var id='HDC-'+String(p.id).replace(/-/g,'').slice(0,8).toUpperCase();
+  return '<tr><td>'+esc(id)+'</td><td>'+money(p.original_principal||p.principal)+'</td><td class="hwc-stake-profit">+'+fmt(z.profit)+' HDC</td><td class="hwc-stake-loss">−'+fmt(z.loss)+' HDC</td><td>'+esc(p.started_at?new Date(p.started_at).toLocaleDateString():'—')+'</td><td>'+esc(p.matures_at?new Date(p.matures_at).toLocaleDateString():'—')+'</td><td>'+remaining+' days</td><td>'+esc(status)+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'<p class="hwc-empty">No staking positions yet.</p>';
  var poolContent='<section class="dash-subpage-card"><div class="hwc-stake-section-head"><h3>Start a 360-Day Position</h3><span class="hwc-stake-tag">360 DAY PLAN</span></div>'+(plans.length?'<form id="hwcStakeProductionForm" class="hwc-form">'+planHtml+'<div class="hwc-stake-balance-row"><span>AVAILABLE BALANCE</span><strong>'+money(available)+'</strong></div><div class="hwc-stake-amount-row"><label>Stake Amount (HDC)<input id="hwcStakeAmountInput" name="amount" type="number" min="'+esc(plan.min_amount)+'" max="'+Math.min(available,Number(plan.max_amount))+'" step="0.00000001" placeholder="Minimum '+fmt(plan.min_amount)+' HDC" required></label><button class="hwc-stake-max" id="hwcStakeMax" type="button" '+(available<Number(plan.min_amount)?'disabled':'')+'>MAX</button></div><p class="hwc-muted">Your HDC will be locked for exactly 360 days. At maturity, the original principal becomes eligible to return to your available HDC balance after administrator approval.</p><button class="hwc-primary hwc-stake-submit" type="submit" '+(available<Number(plan.min_amount)?'disabled':'')+'>🔒 Stake HDC</button></form>':'<p class="hwc-empty">No staking pool is currently available.</p>')+'</section>';
- var html='<div class="hwc-stake-app">'+
-  '<header class="hwc-stake-hero"><div><h3>Digital Staking</h3><p>Stake HDC and follow your daily results</p></div><span class="hwc-stake-tag">360 DAY PLAN</span></header>'+
-  '<section class="hwc-stake-notice"><strong>⚠ Variable Profit &amp; Loss</strong><p>Daily results may be positive or negative. No fixed percentage or guaranteed return is promised. Results depend on system performance.</p></section>'+
-  '<section class="dash-subpage-card"><h3>My Staking Overview</h3><div class="hwc-stake-stats">'+
-  '<div><small>MY STAKED HDC</small><b>'+fmt(staked)+' HDC</b></div>'+
-  '<div><small>AVAILABLE HDC</small><b>'+fmt(available)+' HDC</b></div>'+
-  '<div><small>TOTAL PROFIT</small><b class="hwc-stake-profit">+'+fmt(profit)+' HDC</b></div>'+
-  '<div><small>TOTAL LOSS</small><b class="hwc-stake-loss">−'+fmt(loss)+' HDC</b></div></div></section>'+
-  '<section class="dash-subpage-card"><h3>Global Staking Statistics</h3><div class="hwc-stake-stats hwc-stake-global-stats">'+
-  '<div><small>ACTIVE POSITIONS</small><b>'+fmt(overview.active_positions||0)+'</b></div></div></section>'+
-  '<section class="dash-subpage-card hwc-yearly-plan"><div class="hwc-yearly-head"><h3>Yearly Plan</h3><div><span>🔒 360 days lock</span><span>☪ Halal</span></div></div><div class="hwc-yearly-stats">'+
-  '<div><small>💰 POOL TOTAL</small><b>'+fmt(overview.pool_total||0)+' HDC</b><small class="hwc-yearly-caption">All HDC currently held in staking positions</small></div>'+
-  '<div><small>👥 PARTICIPANTS</small><b>'+fmt(overview.participants||0)+'</b><small class="hwc-yearly-caption">Members with at least one active position</small></div></div></section>'+
-  poolContent+
-  '<section class="dash-subpage-card"><h3>My Positions ('+positions.length+')</h3>'+positionHtml+'</section>'+
-  '<section class="dash-subpage-card"><h3>Daily Profit &amp; Loss History</h3>'+historyHtml+'</section>'+
-  '</div>';
- showUserPage('Digital Staking',html);
+ var projectOverviewHtml='<section class="hwc-project-overview"><h3>PROJECT STAKING OVERVIEW</h3><div class="hwc-project-overview-grid"><div><small>ACTIVE STAKERS</small><b>'+fmt(overview.participants||0)+'</b><span>Members with active positions</span></div><div><small>TOTAL PROJECT STAKED</small><b>'+fmt(overview.pool_total||0)+'</b><span>HDC</span></div></div></section>';
+ var homePersonalHtml='<section class="dash-subpage-card hwc-personal-staking-card"><h3>YOUR STAKING STATUS</h3><div class="hwc-stake-stats"><div><small>ACTIVE POSITIONS</small><b>'+fmt(activeCount)+'</b></div><div><small>TOTAL STAKED</small><b>'+fmt(staked)+' HDC</b></div><div><small>UNLOCKED POSITIONS</small><b>'+fmt(unlockedCount)+'</b></div><div><small>UNLOCKED COINS</small><b>'+fmt(unlockedCoins)+' HDC</b></div></div></section>';
+ var readonlyStatsHtml='<section class="dash-subpage-card hwc-personal-staking-card"><h3>MY STAKING SUMMARY</h3><div class="hwc-stake-stats"><div><small>ACTIVE POSITIONS</small><b>'+fmt(activeCount)+'</b></div><div><small>TOTAL STAKED</small><b>'+fmt(staked)+' HDC</b></div><div><small>ALL PROFIT</small><b class="hwc-stake-profit">+'+fmt(profit)+' HDC</b></div><div><small>ALL LOSS</small><b class="hwc-stake-loss">−'+fmt(loss)+' HDC</b></div></div></section>';
+ var availableBalanceHtml='<section class="hwc-available-balance"><small>AVAILABLE HDC BALANCE</small><b>'+fmt(available)+' HDC</b></section>';
+ var html;
+ if(mode==='readonly'){
+  html='<div class="hwc-stake-app hwc-stake-readonly">'+
+   availableBalanceHtml+readonlyStatsHtml+
+   '<div class="hwc-stake-tabs" role="tablist"><button type="button" class="active" data-stake-tab="positions">MY POSITIONS</button><button type="button" data-stake-tab="history">PROFIT HISTORY</button></div>'+
+   '<section class="dash-subpage-card hwc-stake-tab-panel" data-stake-panel="positions"><h3>My Positions ('+positions.length+')</h3>'+readonlyPositionsHtml+'</section>'+
+   '<section class="dash-subpage-card hwc-stake-tab-panel" data-stake-panel="history" hidden><h3>Profit History</h3>'+historyHtml+'</section>'+
+   '</div>';
+ }else{
+  html='<div class="hwc-stake-app">'+
+   '<header class="hwc-stake-hero"><div><h3>Digital Staking</h3><p>Stake HDC and follow your daily results</p></div><span class="hwc-stake-tag">360 DAY PLAN</span></header>'+
+   '<section class="hwc-stake-notice"><strong>⚠ Variable Profit &amp; Loss</strong><p>Daily results may be positive or negative. No fixed percentage or guaranteed return is promised. Results depend on system performance.</p></section>'+
+   projectOverviewHtml+homePersonalHtml+poolContent+
+   '</div>';
+ }
+ showUserPage(mode==='readonly'?'My Staking': 'Digital Staking',html);
+ if(mode==='readonly'){
+  var stakeTabs=Array.prototype.slice.call(document.querySelectorAll('[data-stake-tab]'));
+  stakeTabs.forEach(function(btn){btn.addEventListener('click',function(){var key=btn.dataset.stakeTab;stakeTabs.forEach(function(x){x.classList.toggle('active',x===btn);});document.querySelectorAll('[data-stake-panel]').forEach(function(panel){panel.hidden=panel.dataset.stakePanel!==key;});});});
+  return;
+ }
  function bindPoolForm(){
   var form=$('hwcStakeProductionForm');if(!form)return;
   var amountInput=$('hwcStakeAmountInput'),maxButton=$('hwcStakeMax');
