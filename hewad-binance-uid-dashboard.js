@@ -62,7 +62,9 @@ function openPage(){
     var result=await db.rpc('hwc_create_binance_uid_withdrawal_request',{p_amount:a,p_account_name:name,p_binance_uid:uid,p_request_key:newKey()});
     if(result.error)throw result.error;
     review.innerHTML='<h3>Request Submitted</h3><div class="line"><span>Request ID</span><b>'+esc(result.data)+'</b></div><div class="line"><span>Binance UID</span><b>'+esc(uid)+'</b></div><div class="line"><span>Requested Amount</span><b>'+fmt(a)+' USDT</b></div><div class="line"><span>Fee</span><b>'+fmt(fee)+' USDT</b></div><div class="line"><span>Net Amount</span><b>'+fmt(net)+' USDT</b></div><div class="hwc-binance-note">Your request is pending administrator review. You may submit another withdrawal request while this one is pending.</div><button class="hwc-binance-primary" id="hwcBinanceNewRequest" type="button">NEW WITHDRAWAL REQUEST</button>';
-    bal=Math.max(0,bal-a);d.getElementById('hwcBinanceBalance').textContent='
+    bal=Math.max(0,bal-a);d.getElementById('hwcBinanceBalance').textContent='$'+fmt(bal);
+    d.getElementById('hwcBinanceNewRequest').onclick=function(){review.remove();form.hidden=false;amount.value='';calc();amount.focus();};
+    note('Binance UID withdrawal request submitted successfully.');
    }catch(err){note(err.message||'Could not submit the withdrawal request.');btn.disabled=false;btn.textContent='CONFIRM WITHDRAWAL';}
   };
   d.getElementById('hwcBinanceEdit').onclick=function(){review.remove();form.hidden=false;};
