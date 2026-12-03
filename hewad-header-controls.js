@@ -140,9 +140,9 @@
   function words() { return strings[language.value] || strings.en; }
   var cachedRows = [];
   var loading = false;
-  var db = window.hwcSupabase;
+  var db = typeof hwcSupabase !== 'undefined' ? hwcSupabase : null;
   function userId() {
-    var current = window.hwcCurrentUser;
+    var current = typeof hwcCurrentUser !== 'undefined' ? hwcCurrentUser : null;
     return current && current.id ? current.id : null;
   }
   function updateCount(rows) {
