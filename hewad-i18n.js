@@ -594,9 +594,9 @@
  function translateElement(el,lang){
   if(!el||el.nodeType!==1||shouldSkip(el))return;
   var elements=[el];if(el.querySelectorAll)elements=elements.concat(Array.prototype.slice.call(el.querySelectorAll('*')));
-  elements.forEach(function(item){if(shouldSkip(item))return;['placeholder','title','aria-label'].forEach(function(attr){if(item.hasAttribute(attr)){var before=item.getAttribute(attr),after=translateValue(before,lang);if(after!==before)item.setAttribute(attr,after);}});if(item.tagName==='OPTION'){var t=item.textContent,nt=translateValue(t,lang);if(nt!==t)item.textContent=nt;}});
+  elements.forEach(function(item){if(shouldSkip(item))return;['placeholder','title','aria-label'].forEach(function(attr){if(item.hasAttribute(attr)){var saved='data-hwc-i18n-original-'+attr;if(!item.hasAttribute(saved))item.setAttribute(saved,item.getAttribute(attr));var before=item.getAttribute(saved),after=translateValue(before,lang);if(after!==item.getAttribute(attr))item.setAttribute(attr,after);}});if(item.tagName==='OPTION'){var optionText=item.textContent;if(!Object.prototype.hasOwnProperty.call(item,'__hewadI18nOriginalText'))item.__hewadI18nOriginalText=optionText;var translatedOption=translateValue(item.__hewadI18nOriginalText,lang);if(translatedOption!==optionText)item.textContent=translatedOption;}});
   var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
-  nodes.forEach(function(node){var parent=node.parentElement;if(!parent||shouldSkip(parent)||/^(INPUT|TEXTAREA)$/.test(parent.tagName))return;var before=node.nodeValue,after=translateValue(before,lang);if(after!==before)node.nodeValue=after;});
+  nodes.forEach(function(node){var parent=node.parentElement;if(!parent||shouldSkip(parent)||/^(INPUT|TEXTAREA)$/.test(parent.tagName))return;if(!Object.prototype.hasOwnProperty.call(node,'__hewadI18nOriginal'))node.__hewadI18nOriginal=node.nodeValue;var after=translateValue(node.__hewadI18nOriginal,lang);if(after!==node.nodeValue)node.nodeValue=after;});
  }
  function apply(lang){
   lang=LANGS.indexOf(lang)>=0?lang:getLang();
