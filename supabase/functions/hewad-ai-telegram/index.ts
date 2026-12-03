@@ -6,6 +6,7 @@ const GEMINI_KEYS=[Deno.env.get("GEMINI_API_KEY"),Deno.env.get("GEMINI_API_KEY_2
 const MODEL="gemini-3.5-flash-lite";
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+const OWNER="2d92f1b7-5134-4026-837f-fb3056923a04";
 const TG=TOKEN?"https://api.telegram.org/bot"+TOKEN:"";
 async function geminiRequest(payload:any){
  let lastStatus=502,lastBody:any={};
@@ -34,9 +35,16 @@ async function rpc(name:string,args:Record<string,unknown>) {
  const t=await r.text(); if(!r.ok) throw new Error("Secure database request failed"); return t?JSON.parse(t):null;
 }
 async function rest(path:string) {
- if(!path.startsWith("afn_deposit_proof_fingerprints?"))throw new Error("Table is not on the read-only allowlist");
+ const allowedFingerprintRead=path.startsWith("afn_deposit_proof_fingerprints?");
+ const allowedOwnerLinkRead=path==="hewad_bot_telegram_links?bot_key=eq.ai&user_id=eq."+OWNER+"&status=eq.active&select=telegram_user_id&limit=1";
+ if(!allowedFingerprintRead&&!allowedOwnerLinkRead)throw new Error("Table is not on the read-only allowlist");
  const r=await fetch(SB_URL+"/rest/v1/"+path,{method:"GET",headers:{"content-type":"application/json","apikey":SERVICE,"authorization":"Bearer "+SERVICE}});
  if(!r.ok) throw new Error("Read-only database request failed"); return await r.json();
+}
+// One-time admin enrollment only. This endpoint is never exposed as a Gemini tool.
+async function submitAdminConnection(code:string,from:any) {
+ const r=await fetch(SB_URL+"/rest/v1/rpc/hewad_bot_submit_connection",{method:"POST",headers:{"content-type":"application/json","apikey":SERVICE,"authorization":"Bearer "+SERVICE},body:JSON.stringify({p_bot_key:"ai",p_code:code,p_telegram_user_id:from.id,p_telegram_username:from.username??null,p_telegram_first_name:from.first_name??null,p_telegram_last_name:from.last_name??null})});
+ const t=await r.text();if(!r.ok)throw new Error("Admin connection request was rejected");return t?JSON.parse(t):null;
 }
 async function send(chat:number,text:string) {
  for(let i=0;i<text.length;i+=3900) await tg("sendMessage",{chat_id:chat,text:text.slice(i,i+3900),disable_web_page_preview:true});
@@ -132,6 +140,18 @@ Deno.serve(async(req:Request)=>{
   if(!from?.id||chat?.type!=="private"||(!text&&!photos.length))return out({ok:true});
 
   if(/^(?:\/start\s+)?[0-9]{10}$/i.test(text)){await send(chat.id,"🔒 د اډمین اتصال کوډونه د دې AI بوټ له لارې نه ثبتېږي. د اتصال مدیریت یوازې د وېب‌سایټ په خوندي Control Center کې ترسره کېږي.");return out({ok:true});}
+
+  const codeMatch=text.match(/^(?:\/start\\s+)?([0-9]{10})$/i);
+  if(codeMatch) {
+   const result=await submitAdminConnection(codeMatch[1],from);
+   if(result?.status==="active"&&result?.owner) await send(chat.id,"✅ د HEWAD COIN AI Bot د مالک اتصال فعال شو.");
+   else {
+    await send(chat.id,"🕓 د AI Bot د اډمین اتصال غوښتنه ثبت شوه. تر هغه چې مالک یې تایید نه کړي، شخصي راپورونو ته لاسرسی نه لرئ.");
+    const ownerRows=await rest("hewad_bot_telegram_links?bot_key=eq.ai&user_id=eq."+OWNER+"&status=eq.active&select=telegram_user_id&limit=1");
+    if(Array.isArray(ownerRows)&&ownerRows[0]?.telegram_user_id) await send(Number(ownerRows[0].telegram_user_id),"🔔 د AI Bot نوې اډمین غوښتنه ثبت شوه. د وېب‌سایټ Control Center → Bot Management → Approve Bot کې یې وګورئ.");
+   }
+   return out({ok:true});
+  }
 
   const access=await rpc("hewad_bot_check_access",{p_bot_key:"ai",p_telegram_user_id:from.id});
   const isAdmin=!!access?.active&&Array.isArray(access?.permissions)&&access.permissions.length>0;
