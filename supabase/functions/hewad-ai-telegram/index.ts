@@ -55,20 +55,21 @@ function telegramHtml(input:string) {
 }
 async function send(chat:number,text:string) {
  // Telegram rejects lone UTF-16 surrogates as invalid UTF-8. Normalize every outbound message first.
- const safeText=new TextDecoder().decode(new TextEncoder().encode(String(text??"").replace(/\\u0000/g,"")));
+ const safeText=new TextDecoder().decode(new TextEncoder().encode(String(text??"").replace(/\u0000/g,"")));
  const chunks:string[]=[]; let current="";
- for(const paragraph of safeText.split(/\\r?\\n/)) {
-  if((current+"\\n"+paragraph).length>3500&&current){chunks.push(current);current=paragraph;}
-  else current=current?current+"\\n"+paragraph:paragraph;
+ for(const paragraph of safeText.split(/\r?\n/)) {
+  if((current+"\n"+paragraph).length>3500&&current){chunks.push(current);current=paragraph;}
+  else current=current?current+"\n"+paragraph:paragraph;
  }
  if(current)chunks.push(current);
  for(const chunk of chunks) {
-  const html=new TextDecoder().decode(new TextEncoder().encode(telegramHtml(chunk)));
+  const safeChunk=new TextDecoder().decode(new TextEncoder().encode(chunk));
+  const html=new TextDecoder().decode(new TextEncoder().encode(telegramHtml(safeChunk)));
   try {
    await tg("sendMessage",{chat_id:chat,text:html,parse_mode:"HTML",disable_web_page_preview:true});
   } catch(error) {
    console.warn("Telegram HTML send failed; retrying plain UTF-8 text",String(error));
-   await tg("sendMessage",{chat_id:chat,text:safeText.slice(0,3900),disable_web_page_preview:true});
+   await tg("sendMessage",{chat_id:chat,text:safeChunk.slice(0,3900),disable_web_page_preview:true});
   }
  }
 }
