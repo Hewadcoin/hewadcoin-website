@@ -301,6 +301,8 @@
   function close() { root.classList.remove('amd-open'); }
   function clearReceipt() {
     state.receipt = null;
+    state.proofHash = null;
+    var analysisPanel=$('amdAiAnalysis');if(analysisPanel){analysisPanel.hidden=true;analysisPanel.textContent='';}
     $('amdReceipt').value = '';
     $('amdPreview').hidden = true;
     $('amdUploadTitle').textContent = 'د رسید انځور انتخاب کړئ';
