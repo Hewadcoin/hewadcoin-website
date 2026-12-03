@@ -61,8 +61,18 @@
   ].join('');
   document.head.appendChild(css);
 
-  /* Keep the original select as the source of truth, but never show any native language selector in the dashboard header. */
+  /* Hide the duplicate home-page selector while the dashboard is visible.
+     The dashboard's single flag button remains the only visible language control. */
   function hideNativeLanguageControls() {
+    var dashboard = document.getElementById('dashboard');
+    var homeLanguageWrap = document.querySelector('#home .language-wrap');
+    var dashboardVisible = !!(dashboard && dashboard.getClientRects().length &&
+      getComputedStyle(dashboard).display !== 'none' &&
+      getComputedStyle(dashboard).visibility !== 'hidden');
+    if (homeLanguageWrap) {
+      homeLanguageWrap.style.setProperty('display', dashboardVisible ? 'none' : '', 'important');
+      homeLanguageWrap.setAttribute('aria-hidden', dashboardVisible ? 'true' : 'false');
+    }
     var headerActions = document.querySelector('#dashboard .dash-top-actions');
     if (!headerActions) return;
     headerActions.querySelectorAll('select, .hwc-language-switch, [data-language-selector]').forEach(function (node) {
@@ -82,7 +92,7 @@
   }
   hideNativeLanguageControls();
   var languageControlsObserver = new MutationObserver(hideNativeLanguageControls);
-  languageControlsObserver.observe(document.querySelector('#dashboard .dash-top-actions') || actions, { childList: true, subtree: true });
+  languageControlsObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
   /* Keep the original select and its existing change handler as the source of truth. */
   language.style.setProperty('position', 'absolute', 'important');
   language.style.setProperty('width', '1px', 'important');
