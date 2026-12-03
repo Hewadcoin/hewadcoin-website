@@ -808,7 +808,7 @@ css.textContent=`
 .hewad-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hewad-hub-stat{border:1px solid #4d4126;border-radius:12px;background:#25231e;padding:13px}.hewad-hub-stat small{display:block;color:#b9ad91;font-size:10px;font-weight:800}.hewad-hub-stat strong{display:block;margin-top:6px;color:#f1ca61;font-size:17px;overflow-wrap:anywhere}
 .hewad-hub-code{font-size:34px;letter-spacing:9px;text-align:center;font-weight:950;color:#ffe18a;padding:12px;border:1px dashed #9b782d;border-radius:12px;background:#11100d;margin:12px 0}
 .hewad-hub-muted{color:#999!important;font-size:10px!important}.hewad-hub-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #303139;font-size:12px}.hewad-hub-row:last-child{border:0}.hewad-hub-row span{color:#a9a9ad}.hewad-hub-row strong{text-align:right;overflow-wrap:anywhere}
-.profile-page .hewad-profile-row#kycProfileRow.kyc-approved b{color:#5bd68a!important}.profile-page .hewad-profile-row#kycProfileRow.kyc-approved .hewad-profile-icon{background:#e6f9ec!important;color:#139447!important}.dash-tile.kyc-unlocked{border-color:#328d58!important;box-shadow:0 0 0 1px #328d5840,0 8px 20px #1b804025!important}.dash-tile.kyc-unlocked:after{content:"✓";position:absolute;top:8px;right:9px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#dff8e8;color:#168b45;font-size:13px;font-weight:950}
+.profile-page .hewad-profile-row#kycProfileRow.kyc-approved b{color:#5bd68a!important}.profile-page .hewad-profile-row#kycProfileRow.kyc-approved .hewad-profile-icon{background:#e6f9ec!important;color:#139447!important}.dash-tile.kyc-unlocked{position:relative;border-color:#328d58!important;box-shadow:0 0 0 1px #328d5840,0 8px 20px #1b804025!important}.dash-tile.kyc-unlocked:after{content:"✓";position:absolute;top:8px;right:9px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#dff8e8;color:#168b45;font-size:13px;font-weight:950}
 @media(max-width:380px){.hewad-profile-hub{padding-left:11px;padding-right:11px}.hewad-hub-card{padding:14px}.hewad-hub-stat strong{font-size:15px}}
 `;
 document.head.appendChild(css);
@@ -852,7 +852,7 @@ async function telegramStatus(){
  if(!hwcCurrentUser)return;const {data,error}=await hwcSupabase.rpc("hwc_get_telegram_link_status");
  txt("telegramStatus",error?"Unavailable":data?.linked?"✓ Linked":"Not Linked");
  const box=$("telegramState");if(box){box.className="hewad-hub-status"+(data?.linked?"":" pending");box.textContent=error?"Connection status unavailable":data?.linked?"✓ Connected"+(data.telegram_username?" · @"+data.telegram_username:""):"Not connected yet"}
- const dis=$("tgDisconnect");if(dis)dis.hidden=!data?.linked;
+ const dis=$("tgDisconnect");if(dis)dis.hidden=!data?.linked;const gen=$("tgGenerate");if(gen)gen.hidden=!!data?.linked;const copy=$("tgCopy");if(copy&&data?.linked)copy.hidden=true;
 }
 function openKyc(){
  hub.hidden=true;returnToProfile=true;$("kycScreen").hidden=false;renderKyc();renderTelegram();
@@ -908,7 +908,7 @@ document.addEventListener("click",function(e){
  if(t.id==="kycProfileRow"||t.id==="addCardBtn"){e.preventDefault();e.stopImmediatePropagation();openKyc();return}
  if(t.id==="telegramLink"){e.preventDefault();e.stopImmediatePropagation();openKyc();setTimeout(()=>$("hewadTelegramPanel")?.scrollIntoView({behavior:"smooth",block:"center"}),80);return}
  if(t.id==="invitedByRow"){e.preventDefault();e.stopImmediatePropagation();openPage("invited");return}
- if(t.id==="themeToggle"){e.preventDefault();e.stopImmediatePropagation();const light=!document.body.classList.contains("theme-light");document.body.classList.toggle("theme-light",light);document.body.classList.toggle("theme-dark",!light);localStorage.setItem("hwc_theme",light?"light":"dark");txt("themeLabel",light?"Light Mode":"Dark Mode");return}
+ if(t.id==="themeToggle"){e.preventDefault();e.stopImmediatePropagation();const light=!document.body.classList.contains("theme-light");document.body.classList.toggle("theme-light",light);document.body.classList.toggle("theme-dark",!light);localStorage.setItem("hwc_theme",light?"light":"dark");txt("themeLabel",light?"Light Mode":"Dark Mode");const tb=$("hwcThemeButton");if(tb){tb.textContent=light?"☾":"☀";tb.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode")}return}
  if(t.dataset.profileAction){e.preventDefault();e.stopImmediatePropagation();switch(t.dataset.profileAction){
   case "Change Email":openPage("email");break;case "Change Password":openPage("password");break;case "Change Phone Number":openPage("support");break;case "About Us":openPage("about");break;case "Privacy Policy":openPage("privacy");break;
   case "Logout":if(confirm("Log out of your HEWAD COIN account?"))hwcSupabase.auth.signOut().then(({error})=>{if(error)note(error.message);else{hub.hidden=true;hwcCurrentUser=null;showScreen("login");note("You have been logged out.")}});break;
