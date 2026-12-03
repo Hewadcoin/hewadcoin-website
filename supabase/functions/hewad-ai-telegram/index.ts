@@ -80,6 +80,7 @@ const memberTools=[{
 }];
 const adminTools=[
  {type:"function",name:"get_hewad_admin_report",description:"Read permission-checked HEWAD COIN reports. No changes are made.",strict:true,parameters:{type:"object",properties:{action:{type:"string",enum:["deposits","withdrawals","registrations","staking","mining","referrals","gifts","kyc","dashboard"]}},required:["action"],additionalProperties:false}},
+ {type:"function",name:"get_afn_deposit_ai_analyses",description:"Read recent AFN deposit receipt AI analyses after checking the admin's deposit-report permission. Read-only.",strict:true,parameters:{type:"object",properties:{limit:{type:"integer",minimum:1,maximum:20}},required:["limit"],additionalProperties:false}},
  {type:"function",name:"query_hewad_admin_data",description:"Search permission-checked users, pending KYC applications, or pending withdrawals. Sensitive identity documents and payout destinations are never returned.",strict:true,parameters:{type:"object",properties:{action:{type:"string",enum:["users","kyc","withdrawals"]},search:{type:["string","null"]}},required:["action","search"],additionalProperties:false}},
  {type:"function",name:"prepare_hewad_admin_action",description:"Prepare a permitted non-financial admin action. The tool returns a one-time confirmation code; nothing is changed until the admin sends /confirm CODE.",strict:true,parameters:{type:"object",properties:{action:{type:"string",enum:["kyc_review","account_status"]},request_id:{type:["string","null"]},user_id:{type:["string","null"]},decision:{type:["string","null"],enum:["approved","rejected",null]},status:{type:["string","null"],enum:["active","suspended",null]},note:{type:["string","null"]}},required:["action","request_id","user_id","decision","status","note"],additionalProperties:false}}
 ];
@@ -89,6 +90,11 @@ async function runTool(name:string,args:any,telegramId:number,isAdmin:boolean) {
   return await rpc("hewad_ai_member_query",{p_telegram_user_id:telegramId,p_action:args.action});
  if(isAdmin&&name==="get_hewad_admin_report"&&["deposits","withdrawals","registrations","staking","mining","referrals","gifts","kyc","dashboard"].includes(args?.action))
   return await rpc("hewad_bot_admin_report",{p_telegram_user_id:telegramId,p_bot_key:"ai",p_action:args.action});
+ if(isAdmin&&name==="get_afn_deposit_ai_analyses") {
+  await rpc("hewad_bot_admin_report",{p_telegram_user_id:telegramId,p_bot_key:"ai",p_action:"deposits"});
+  const limit=Math.max(1,Math.min(20,Number(args?.limit)||10));
+  return await rest("afn_deposit_proof_fingerprints?select=request_id,amount_afn,analysis_summary,created_at&order=created_at.desc&limit="+limit);
+ }
  if(isAdmin&&name==="query_hewad_admin_data"&&["users","kyc","withdrawals"].includes(args?.action))
   return await rpc("hewad_bot_admin_query",{p_telegram_user_id:telegramId,p_bot_key:"ai",p_action:args.action,p_search:typeof args.search==="string"?args.search:null});
  if(isAdmin&&name==="prepare_hewad_admin_action"&&["kyc_review","account_status"].includes(args?.action)) {
