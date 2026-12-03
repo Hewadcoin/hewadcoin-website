@@ -936,7 +936,7 @@ $("closeKyc")?.addEventListener("click",()=>{if(returnToProfile){returnToProfile
 const bal=document.querySelector(".hewad-profile-balances");if(bal){bal.style.cursor="pointer";bal.setAttribute("role","button");bal.addEventListener("click",()=>openPage("wallet"))}
 const input=$("profilePhotoInput");if(input)input.addEventListener("change",e=>{e.stopImmediatePropagation();const file=e.target.files?.[0];if(file){openPage("photo");const f=$("hubPhotoFile");if(f){const dt=new DataTransfer();dt.items.add(file);f.files=dt.files}}},true);
 const kycNote=$("kycForm")?.querySelector(".kyc-muted");if(kycNote)kycNote.textContent="Your private documents are uploaded securely and remain Pending until admin review.";
-if(profile.id)sync(profile,wallet,referrer);
+if(profile.id)sync(profile,wallet,referrer);else syncGates();
 })();
 </script>
 
