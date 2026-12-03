@@ -336,8 +336,10 @@
               if(!batch.length)return;
               var remaining=batch.length;
               function nextBatch(){
-                var schedule=window.requestIdleCallback||function(fn){return window.setTimeout(fn,600);};
-                schedule(function(){loadFeatureBatch(startIndex+1);},{timeout:2500});
+                window.setTimeout(function(){
+                  if(window.requestIdleCallback)window.requestIdleCallback(function(){loadFeatureBatch(startIndex+1);},{timeout:5000});
+                  else loadFeatureBatch(startIndex+1);
+                },1800);
               }
               function settled(){
                 remaining--;
@@ -362,7 +364,8 @@
             var beginFeatures=function(){
               if(featureLoadingStarted)return;
               featureLoadingStarted=true;
-              loadFeatureBatch(0);
+              /* Give the authenticated dashboard time to become interactive before optional modules begin parsing. */
+              window.setTimeout(function(){loadFeatureBatch(0);},3500);
             };
             var dashboardRoot=doc.getElementById('dashboard');
             if(dashboardRoot){
