@@ -290,6 +290,8 @@
     recalc();
   }
   async function open() {
+    var backLabel=$('amdBack').querySelector('span');
+    if(backLabel)backLabel.textContent=window.__HWC_WALLET_RETURN_TO==='wallet'?'Wallet':'Dashboard';
     root.classList.add('amd-open');
     state.step = 1; state.receipt = null; state.request = null; state.transactionId = '';
     $('amdAmount').value = '';
@@ -298,7 +300,10 @@
     try { await loadRate(); }
     catch (error) { notice(error && error.message ? error.message : 'د AFN سیستم پرانیستل نه شول.', true); }
   }
-  function close() { root.classList.remove('amd-open'); }
+  function close() {
+    root.classList.remove('amd-open');
+    window.__HWC_WALLET_RETURN_TO = '';
+  }
   function clearReceipt() {
     state.receipt = null;
     state.proofHash = null;
