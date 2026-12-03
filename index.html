@@ -306,79 +306,76 @@
 
             /* Keep dependency order, but reveal the app as soon as its translator is ready.
                Optional financial/admin modules must not delay the first usable screen. */
-            var featureScripts=[
-              ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
-              ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
-              ['hewad-admin-gift-control-3','hewad-admin-control-panel.js'],
-              ['hewad-admin-management','hewad-admin-management.js'],
-              ['hewad-site-control-center','hewad-site-control.js'],
-              ['hewad-admin-bot-management-security-20261129-1','hewad-admin-bot-management.js?v=20261129-security-1'],
-              ['hewad-staking-production','hewad-staking-production.js'],
-              ['hewad-position-management','hewad-position-management.js'],
-              ['hewad-mining-production','hewad-mining-production.js'],
-              ['hewad-send-hewad','hewad-send-hewad.js'],
-              ['hewad-gift-telegram-24h-claims-2','hewad-gift-telegram.js'],
-              ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
-              ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
-              ['hewad-bsc-deposit','hewad-bsc-deposit.js'],
-              ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
-              ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
-              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261202-afn-rate-load-fix-2'],
-              ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261202-afn-wallet-withdrawal-1'],
-              ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
-              ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
-              ['hewad-kyc-action-router','hewad-kyc-action-router.js'],
-              ['hewad-leaderboard','hewad-leaderboard.js'],
-              ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1']
-            ];
+            /* Only the two KYC foundations are needed for initial dashboard use.
+               Financial/admin feature code is loaded on first use, not all at login. */
             loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});
-            function loadFeatureBatch(startIndex){
-              var batch=featureScripts.slice(startIndex,startIndex+1);
-              if(!batch.length)return;
-              var remaining=batch.length;
-              function nextBatch(){
-                window.setTimeout(function(){
-                  if(window.requestIdleCallback)window.requestIdleCallback(function(){loadFeatureBatch(startIndex+1);},{timeout:5000});
-                  else loadFeatureBatch(startIndex+1);
-                },1800);
-              }
-              function settled(){
-                remaining--;
-                if(remaining===0)nextBatch();
-              }
-              batch.forEach(function(entry){
-                if(doc.getElementById(entry[0])){settled();return;}
-                var script=doc.createElement('script'),done=false;
-                script.id=entry[0];script.async=false;
-                script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
-                function finish(){if(done)return;done=true;settled();}
-                script.onload=finish;
-                script.onerror=function(){console.error('Could not load '+entry[1]);finish();};
-                window.setTimeout(finish,12000);
-                doc.body.appendChild(script);
-              });
-            }
-            /* Critical login path: do not parse or execute the 23 dashboard
-               feature modules while the member is entering email/password.
-               Start them only after the authenticated dashboard becomes active. */
-            var featureLoadingStarted=false;
-            var beginFeatures=function(){
-              if(featureLoadingStarted)return;
-              featureLoadingStarted=true;
-              /* Give the authenticated dashboard time to become interactive before optional modules begin parsing. */
-              window.setTimeout(function(){loadFeatureBatch(0);},3500);
+            var lazyGroups={
+              'staking':['hewad-staking-production.js','hewad-position-management.js'],
+              'mining':['hewad-mining-production.js'],
+              'send hewad':['hewad-send-hewad.js'],
+              'gift':['hewad-gift-telegram.js','hewad-gift-admin.js'],
+              'withdraw':['hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
+              'leaderboard':['hewad-leaderboard.js'],
+              'binance uid':['hewad-binance-uid-dashboard.js'],
+              'afn deposit':['hewad-afn-manual-deposit.js?v=20261202-afn-rate-load-fix-2'],
+              'afn wallet':['hewad-afn-wallet.js?v=20261202-afn-wallet-withdrawal-1'],
+              'social media':['hewad-runtime-reliability.js'],
+              'ambassador':['hewad-runtime-reliability.js'],
+              'transactions':['hewad-runtime-reliability.js'],
+              'withdrawal stats':['hewad-runtime-reliability.js']
             };
-            var dashboardRoot=doc.getElementById('dashboard');
-            if(dashboardRoot){
-              var featureGate=new MutationObserver(function(){
-                if(dashboardRoot.classList.contains('active')){
-                  featureGate.disconnect();
-                  beginFeatures();
-                }
-              });
-              featureGate.observe(dashboardRoot,{attributes:true,attributeFilter:['class']});
-              if(dashboardRoot.classList.contains('active'))beginFeatures();
+            var lazyLoaded=Object.create(null),lazyBusy=Object.create(null);
+            function loadLazyGroup(name,done){
+              var files=lazyGroups[name]||[];
+              if(!files.length){if(done)done();return;}
+              if(lazyLoaded[name]){if(done)done();return;}
+              if(lazyBusy[name]){window.setTimeout(function(){loadLazyGroup(name,done);},100);return;}
+              lazyBusy[name]=true;
+              var index=0;
+              function step(){
+                if(index>=files.length){lazyBusy[name]=false;lazyLoaded[name]=true;if(done)done();return;}
+                var src=files[index++],id='hwc-lazy-'+src.split('?')[0].replace(/[^a-z0-9]+/gi,'-');
+                if(doc.getElementById(id)){step();return;}
+                var script=doc.createElement('script');script.id=id;script.async=false;
+                script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+                script.onload=step;
+                script.onerror=function(){lazyBusy[name]=false;console.error('Could not load optional module:',src);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('This section could not load. Please check your connection and try again.');};
+                doc.body.appendChild(script);
+              }
+              step();
             }
+            /* Do not parse all 23 feature modules at login. Load a feature only
+               when the member taps its tile, then replay that tap once. */
+            doc.addEventListener('click',function(e){
+              var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+              if(!node)return;
+              if(node.__hwcLazyReplay){node.__hwcLazyReplay=false;return;}
+              var tab=node.closest&&node.closest('[data-tab="control"]');
+              if(tab){
+                e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+                var adminFiles=['hewad-admin-control-panel.js','hewad-admin-management.js','hewad-site-control.js','hewad-admin-bot-management.js?v=20261129-security-1','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'];
+                var old=0;
+                function adminStep(){
+                  if(old>=adminFiles.length){tab.__hwcLazyReplay=true;tab.click();return;}
+                  var src=adminFiles[old++],id='hwc-lazy-admin-'+old;
+                  if(doc.getElementById(id)){adminStep();return;}
+                  var s=doc.createElement('script');s.id=id;s.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+                  s.onload=adminStep;s.onerror=function(){if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Control Panel could not fully load. Please try again.');};
+                  doc.body.appendChild(s);
+                }
+                adminStep();return;
+              }
+              var tile=node.closest&&node.closest('[data-action]');
+              if(!tile)return;
+              var name=String(tile.getAttribute('data-action')||'').trim().toLowerCase();
+              if(!lazyGroups[name])return;
+              e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+              loadLazyGroup(name,function(){tile.__hwcLazyReplay=true;tile.click();});
+            },true);
+            /* Keep lightweight KYC routing available without loading every feature. */
+            loadScript('hewad-kyc-four-step','hewad-kyc-four-step.js');
+            loadScript('hewad-kyc-integration','hewad-kyc-integration.js');
+            loadScript('hewad-kyc-action-router','hewad-kyc-action-router.js');
           });
         });
       });
