@@ -63,12 +63,50 @@ function kycAllowed(){
  }
  return true;
 }
+function runStakeOverview(){
+ var open=window.openHwcStakingPage;
+ if(typeof open==='function'){
+  Promise.resolve().then(function(){return open('readonly');}).catch(function(e){console.error('Stake overview failed to open:',e);if(typeof window.showNotice==='function')window.showNotice('Stake could not open: '+(e&&e.message?e.message:'Please try again.'));});
+  return;
+ }
+ var old=document.getElementById('hewad-staking-navigation-recovery');
+ if(old&&old.parentNode)old.parentNode.removeChild(old);
+ var script=document.createElement('script');
+ script.id='hewad-staking-navigation-recovery';
+ script.src='hewad-staking-production.js?navigation-recovery=20261203-1';
+ script.onload=function(){
+  var retry=window.openHwcStakingPage;
+  if(typeof retry==='function')Promise.resolve().then(function(){return retry('readonly');}).catch(function(e){console.error('Stake overview failed after reload:',e);if(typeof window.showNotice==='function')window.showNotice('Stake could not open: '+(e&&e.message?e.message:'Please try again.'));});
+  else if(typeof window.showNotice==='function')window.showNotice('Staking module loaded but did not initialize. Please contact support.');
+ };
+ script.onerror=function(){if(typeof window.showNotice==='function')window.showNotice('Staking module could not download. Check your connection and try again.');};
+ document.body.appendChild(script);
+}
+function runWalletHome(){
+ var open=window.openHwcMainWallet;
+ if(typeof open==='function'){open();return;}
+ var old=document.getElementById('hewad-wallet-navigation-recovery');
+ if(old&&old.parentNode)old.parentNode.removeChild(old);
+ var script=document.createElement('script');
+ script.id='hewad-wallet-navigation-recovery';
+ script.src='hewad-main-wallet.js?navigation-recovery=20261203-1';
+ script.onload=function(){
+  var retry=window.openHwcMainWallet;
+  if(typeof retry==='function')retry();
+  else if(typeof window.showNotice==='function')window.showNotice('Wallet module loaded but did not initialize. Please refresh and try again.');
+ };
+ script.onerror=function(){if(typeof window.showNotice==='function')window.showNotice('Wallet module could not download. Check your connection and try again.');};
+ document.body.appendChild(script);
+}
 function route(key){
- if(key==='home'||key==='wallet'||key==='profile'||key==='control'){
+ if(key==='home'||key==='profile'||key==='control'){
   closeModule();
   var target=original[key==='home'?'dashboard':key];
   if(target)target.click();
   setActive(key);return;
+ }
+ if(key==='wallet'){
+  closeModule();setActive('wallet');runWalletHome();return;
  }
  if(key==='swap'){
   closeModule();
@@ -79,11 +117,7 @@ function route(key){
  }
  if(key==='stake'){
   if(!kycAllowed())return;
-  setActive('stake');
-  var open=window.openHwcStakingPage;
-  if(typeof open==='function'){
-   Promise.resolve(open('readonly')).catch(function(e){console.error('Stake overview failed to open:',e);if(typeof window.showNotice==='function')window.showNotice('Stake could not open. Please refresh and try again.');});
-  }else if(typeof window.showNotice==='function')window.showNotice('Stake is loading. Please try again.');
+  setActive('stake');runStakeOverview();
  }
 }
 document.addEventListener('click',function(e){
