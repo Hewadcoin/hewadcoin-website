@@ -129,7 +129,7 @@ async function ask(input:any[],telegramId:number) {
 
 async function setup() {
  const me=await tg("getMe"); if((me.result?.username??"").toLowerCase()!==BOT.toLowerCase())throw new Error("Wrong Telegram bot token");
- await tg("setMyCommands",{commands:[{command:"start",description:"Start HEWAD AI"},{command:"help",description:"Help"},{command:"status",description:"Connection status"},{command:"reset",description:"Clear conversation"},{command:"confirm",description:"Confirm a prepared safe action"}]});
+ await tg("setMyCommands",{commands:[{command:"start",description:"Start HEWAD AI"},{command:"help",description:"Help"},{command:"status",description:"Connection status"},{command:"reset",description:"Clear conversation"}]});
  await tg("setWebhook",{url:SB_URL+"/functions/v1/hewad-ai-telegram",secret_token:SECRET,allowed_updates:["message"],drop_pending_updates:false});
  const info=await tg("getWebhookInfo");return{bot:me.result.username,webhook:info.result.url,pending_updates:info.result.pending_update_count??0};
 }
