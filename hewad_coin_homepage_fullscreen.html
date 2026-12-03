@@ -428,7 +428,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
     <section class="profile-panel hewad-profile-list">
      <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Password"><span class="hewad-profile-icon hewad-icon-amber">🔒</span><span class="hewad-profile-copy"><strong>Change Password</strong><small>Update your account security</small></span><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Email"><span class="hewad-profile-icon hewad-icon-blue">✉️</span><span class="hewad-profile-copy"><strong>Change Email</strong><small>Update your email address</small></span><span class="hewad-profile-arrow">›</span></button>
-     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Phone Number"><span class="hewad-profile-icon hewad-icon-green">☎️</span><span class="hewad-profile-copy"><strong>Change Phone Number</strong><small>Update your contact number</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" data-profile-action="Change Phone Number"><span class="hewad-profile-icon hewad-icon-green">☎️</span><span class="hewad-profile-copy"><strong>Change Phone Number</strong><small>Contact Support to update your number</small></span><span class="hewad-profile-arrow">›</span></button>
     </section>
     <div class="hewad-profile-section-label">ABOUT &amp; ACCOUNT</div>
     <section class="profile-panel hewad-profile-list">
@@ -771,15 +771,15 @@ restoreHwcSession();
  const openKyc=()=>{$("kycScreen").hidden=false;window.scrollTo(0,0)};
  $("addCardBtn")?.addEventListener("click",openKyc);$("kycProfileRow")?.addEventListener("click",openKyc);$("closeKyc")?.addEventListener("click",()=>{$("kycScreen").hidden=true});
  $("kycCountry")?.addEventListener("change",e=>{ps.innerHTML='<option value="">Select Province</option>';if(e.target.value==="Afghanistan")provinces.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;ps.appendChild(o)});else{let o=document.createElement("option");o.value="Other";o.textContent="Other";ps.appendChild(o)}});
- $("kycForm")?.addEventListener("submit",e=>{e.preventDefault();if(!e.target.reportValidity())return;localStorage.setItem("hwc_kyc_status","pending");$("kycScreen").hidden=true;$("profileKycStatus").textContent="Pending";$("cardKycStatus").textContent="KYC PENDING";showNotice("KYC request submitted for admin review. Demo only: documents are not uploaded to a server.")});
+
  // KYC restrictions are now synchronized from the authenticated Supabase profile status.
- $("profilePhotoInput")?.addEventListener("change",e=>{let f=e.target.files?.[0];if(!f)return;$("profileAvatar").src=URL.createObjectURL(f);$("profileAvatar").hidden=false;$("profileAvatarFallback").hidden=true});
- $("removeProfilePhoto")?.addEventListener("click",()=>{$("profileAvatar").removeAttribute("src");$("profileAvatar").hidden=true;$("profileAvatarFallback").hidden=false;$("profilePhotoInput").value=""});
- $("telegramLink")?.addEventListener("click",()=>showNotice("Telegram linking will be connected after the Hewad Coin Telegram bot is configured."));
- document.querySelectorAll("[data-profile-action]").forEach(b=>b.addEventListener("click",()=>showNotice(b.dataset.profileAction+" will be implemented in the next step.")));
- $("invitedByRow")?.addEventListener("click",()=>showNotice("Inviter account details will appear here when referral registration is connected."));
- document.querySelectorAll(".dash-tile[data-action='Referral']").forEach(b=>b.addEventListener("click",()=>showNotice("Referral link and invited members will appear here after backend setup.")));
- document.querySelectorAll(".dash-tile[data-action='Social Media']").forEach(b=>b.addEventListener("click",()=>showNotice("Social Media links will be configured here later.")));
+
+
+
+
+
+
+
 })();
 
 applyLanguage("en");
