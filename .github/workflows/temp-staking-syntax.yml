@@ -1,0 +1,16 @@
+name: Temporary JavaScript syntax diagnostic
+on:
+  push:
+    branches: [diagnostic/staking-js-syntax]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check staking module
+        run: node --check hewad-staking-production.js
+      - name: Check wallet module
+        run: node --check hewad-main-wallet.js
