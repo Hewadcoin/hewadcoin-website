@@ -21,6 +21,7 @@
   var css = document.createElement('style');
   css.id = 'hewad-header-controls-v1-style';
   css.textContent = [
+    '#dashboard .dash-top-actions select#dashboardLanguageSelect{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}',
     '.hwc-header-language{position:relative;flex:0 0 38px;width:38px;height:38px}',
     '.hwc-header-language-trigger{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid #70500f;background:#17130b;color:#f5c743;font-size:21px;line-height:1;cursor:pointer}',
     '.hwc-header-language-menu{position:absolute;top:45px;right:0;z-index:10020;min-width:142px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
@@ -69,6 +70,8 @@
   language.setAttribute('aria-hidden', 'true');
   language.hidden = true;
   language.style.setProperty('display', 'none', 'important');
+  language.setAttribute('aria-hidden', 'true');
+  language.classList.add('hwc-native-language-hidden');
   /* The dashboard keeps one language control only: the flag dropdown. */
   actions.querySelectorAll('button[aria-label="Menu"], button#hwcLogout').forEach(function (button) { button.remove(); });
 
