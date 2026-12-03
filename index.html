@@ -329,12 +329,28 @@
               ['hewad-leaderboard','hewad-leaderboard.js'],
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1']
             ];
-            function loadFeatureAt(index){
-              if(index>=featureScripts.length){loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});return;}
-              var entry=featureScripts[index];
-              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);});
+            function loadFeatureScriptsInOrder(entries,done){
+              var remaining=entries.length,completed={},finished=false;
+              function finishOne(index){
+                if(completed[index])return;
+                completed[index]=true;remaining--;
+                if(remaining<=0&&!finished){finished=true;loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});}
+              }
+              entries.forEach(function(entry,index){
+                if(doc.getElementById(entry[0])){finishOne(index);return;}
+                var script=doc.createElement('script'),settled=false;
+                script.id=entry[0];
+                script.async=false;
+                script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
+                function settle(){if(settled)return;settled=true;finishOne(index);}
+                script.onload=settle;
+                script.onerror=function(){console.error('Could not load '+entry[1]);settle();};
+                window.setTimeout(settle,12000);
+                doc.body.appendChild(script);
+              });
+              if(!entries.length)loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});
             }
-            loadFeatureAt(0);
+            loadFeatureScriptsInOrder(featureScripts);
           });
         });
       });
