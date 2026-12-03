@@ -418,9 +418,10 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
     </section>
     <div class="hewad-profile-section-label">PERSONAL INFORMATION</div>
     <section class="profile-panel hewad-profile-list">
+     <button class="profile-row hewad-profile-row" type="button" id="profileDetailsRow"><span class="hewad-profile-icon hewad-icon-gold">♙</span><span class="hewad-profile-copy"><strong>Personal Details</strong><small>View your account information</small></span><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" id="kycProfileRow"><span class="hewad-profile-icon hewad-icon-green">🛡️</span><span class="hewad-profile-copy"><strong>KYC Verification</strong><small>Identity verification status</small></span><b id="profileKycStatus">Not Verified</b><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" id="invitedByRow"><span class="hewad-profile-icon hewad-icon-purple">👥</span><span class="hewad-profile-copy"><strong>Invited By</strong><small>Your referral information</small></span><b id="invitedByName">Not Available</b><span class="hewad-profile-arrow">›</span></button>
-     <button class="profile-row hewad-profile-row" type="button" id="telegramLink"><span class="hewad-profile-icon hewad-icon-blue">➤</span><span class="hewad-profile-copy"><strong>Link Telegram</strong><small>Connect your Telegram account</small></span><b id="telegramStatus">Not Linked</b><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row" type="button" id="telegramLink"><span class="hewad-profile-icon hewad-icon-blue">➤</span><span class="hewad-profile-copy"><strong>Telegram Bot</strong><small>Connect or disconnect your Telegram account</small></span><b id="telegramStatus">Not Linked</b><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" id="themeToggle"><span class="hewad-profile-icon hewad-icon-gold">☀️</span><span class="hewad-profile-copy"><strong>Theme</strong><small>Customize your appearance</small></span><b id="themeLabel">Light Mode</b><span class="hewad-profile-arrow">›</span></button>
     </section>
     <div class="hewad-profile-section-label">ACCOUNT SETTINGS</div>
@@ -434,7 +435,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
      <button class="profile-row hewad-profile-row" type="button" data-profile-action="About Us"><span class="hewad-profile-icon hewad-icon-gold">🏛️</span><span class="hewad-profile-copy"><strong>About Us</strong><small>Learn more about HEWAD COIN</small></span><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" data-profile-action="Privacy Policy"><span class="hewad-profile-icon hewad-icon-blue">🛡️</span><span class="hewad-profile-copy"><strong>Privacy Policy</strong><small>How your information is handled</small></span><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" data-profile-action="Logout"><span class="hewad-profile-icon hewad-icon-orange">↪</span><span class="hewad-profile-copy"><strong>Logout</strong><small>Sign out of your account</small></span><span class="hewad-profile-arrow">›</span></button>
-     <button class="profile-row hewad-profile-row hewad-profile-danger" type="button" data-profile-action="Delete Account"><span class="hewad-profile-icon hewad-icon-red">🗑️</span><span class="hewad-profile-copy"><strong>Delete Account</strong><small>Request permanent account deletion</small></span><span class="hewad-profile-arrow">›</span></button>
+     <button class="profile-row hewad-profile-row hewad-profile-danger" type="button" data-profile-action="Delete Account" disabled aria-disabled="true" title="Temporarily unavailable"><span class="hewad-profile-icon hewad-icon-red">🗑️</span><span class="hewad-profile-copy"><strong>Delete Account</strong><small>Temporarily unavailable</small></span><span class="hewad-profile-arrow">›</span></button>
     </section>
     <p class="hewad-profile-footer">HEWAD COIN · DIGITAL FINANCE</p>
    </div>
@@ -617,17 +618,27 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 });
 async function loadHwcProfile(user){
  if(!user)return;
- const {data,error}=await hwcSupabase.from("profiles").select("first_name,last_name,mobile_number,referral_code").eq("id",user.id).maybeSingle();
- if(error){console.warn("Profile read:",error.message);}
+ const {data,error}=await hwcSupabase.from("profiles").select("id,first_name,last_name,mobile_number,referral_code,username,country,province,avatar_url,kyc_status,referred_by").eq("id",user.id).maybeSingle();
+ if(error)console.warn("Profile read:",error.message);
  const meta=user.user_metadata||{},profile=data||{};
  const fullName=[profile.first_name??meta.first_name,profile.last_name??meta.last_name].filter(Boolean).join(" ").trim();
  const nameEl=document.getElementById("memberName");if(nameEl)nameEl.textContent=fullName||user.email||"MEMBER";
  const profileName=document.getElementById("profileMemberName");if(profileName)profileName.textContent=fullName||user.email||"MEMBER";
- // Admin UI remains disabled until its server-side authorization and admin data policies are implemented.
+ const [{data:wallet,error:walletError},{data:kycRows,error:kycError}]=await Promise.all([
+  hwcSupabase.from("wallets").select("balance_hwc,balance_usd,balance_afn,staked_hwc,reserved_hwc,updated_at").eq("user_id",user.id).maybeSingle(),
+  hwcSupabase.from("kyc_applications").select("status,rejection_reason,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1)
+ ]);
+ if(walletError)console.warn("Wallet read:",walletError.message);
+ if(kycError)console.warn("KYC read:",kycError.message);
+ const kyc=(kycRows||[])[0]||null;if(kyc?.status)profile.kyc_status=kyc.status;
+ let referrer=null;
+ if(profile.referred_by){const {data:rd,error:re}=await hwcSupabase.from("profiles").select("first_name,last_name,username,referral_code").eq("id",profile.referred_by).maybeSingle();if(!re)referrer=rd;}
+ window.HWC_PROFILE_DATA={...profile,full_name:fullName,kyc_rejection_reason:kyc?.rejection_reason||null};
+ window.HWC_WALLET_DATA=wallet||{};window.HWC_REFERRER_DATA=referrer;
+ if(window.HEWAD_PROFILE_SYNC)window.HEWAD_PROFILE_SYNC(window.HWC_PROFILE_DATA,window.HWC_WALLET_DATA,referrer);
  var adminCheck=await Promise.race([hwcSupabase.rpc("is_hewad_admin"),new Promise(resolve=>setTimeout(()=>resolve({data:false,error:{message:"Admin role check timed out"}}),5000))]);
  window.HEWAD_USER_ROLE=(!adminCheck.error&&adminCheck.data===true)?"admin":"member";
- const adminNav=document.querySelector(".admin-nav-btn");
- if(adminNav)adminNav.hidden=window.HEWAD_USER_ROLE!=="admin";
+ const adminNav=document.querySelector(".admin-nav-btn");if(adminNav)adminNav.hidden=window.HEWAD_USER_ROLE!=="admin";
  if(window.HEWAD_USER_ROLE==="admin")window.dispatchEvent(new CustomEvent("hewad-admin-authorized"));
 }
 async function restoreHwcSession(){
@@ -761,8 +772,7 @@ restoreHwcSession();
  $("addCardBtn")?.addEventListener("click",openKyc);$("kycProfileRow")?.addEventListener("click",openKyc);$("closeKyc")?.addEventListener("click",()=>{$("kycScreen").hidden=true});
  $("kycCountry")?.addEventListener("change",e=>{ps.innerHTML='<option value="">Select Province</option>';if(e.target.value==="Afghanistan")provinces.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;ps.appendChild(o)});else{let o=document.createElement("option");o.value="Other";o.textContent="Other";ps.appendChild(o)}});
  $("kycForm")?.addEventListener("submit",e=>{e.preventDefault();if(!e.target.reportValidity())return;localStorage.setItem("hwc_kyc_status","pending");$("kycScreen").hidden=true;$("profileKycStatus").textContent="Pending";$("cardKycStatus").textContent="KYC PENDING";showNotice("KYC request submitted for admin review. Demo only: documents are not uploaded to a server.")});
- const st=localStorage.getItem("hwc_kyc_status")||"not_verified";$("profileKycStatus").textContent=st==="approved"?"Verified":st==="pending"?"Pending":"Not Verified";$("cardKycStatus").textContent=st==="approved"?"ACTIVE":st==="pending"?"KYC PENDING":"KYC NOT VERIFIED";
- if(st!=="approved")["Withdraw","Mining","Gift"].forEach(n=>{let b=[...document.querySelectorAll(".dash-tile")].find(x=>x.dataset.action===n);if(b){b.classList.add("is-locked");b.addEventListener("click",e=>{e.stopImmediatePropagation();showNotice("KYC verification is required to unlock "+n+".");openKyc()},true)}});
+ // KYC restrictions are now synchronized from the authenticated Supabase profile status.
  $("profilePhotoInput")?.addEventListener("change",e=>{let f=e.target.files?.[0];if(!f)return;$("profileAvatar").src=URL.createObjectURL(f);$("profileAvatar").hidden=false;$("profileAvatarFallback").hidden=true});
  $("removeProfilePhoto")?.addEventListener("click",()=>{$("profileAvatar").removeAttribute("src");$("profileAvatar").hidden=true;$("profileAvatarFallback").hidden=false;$("profilePhotoInput").value=""});
  $("telegramLink")?.addEventListener("click",()=>showNotice("Telegram linking will be connected after the Hewad Coin Telegram bot is configured."));
@@ -774,6 +784,162 @@ restoreHwcSession();
 
 applyLanguage("en");
 </script>
+
+<script id="hewad-profile-internal-pages-20261203">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),botUrl="https://t.me/HewadCoin_bot";
+let profile=window.HWC_PROFILE_DATA||{},wallet=window.HWC_WALLET_DATA||{},referrer=window.HWC_REFERRER_DATA||{},timer=null,returnToProfile=false;
+const fmt=(v,d=4)=>Number(v||0).toLocaleString("en-US",{maximumFractionDigits:d});
+const st=()=>String(profile.kyc_status||"not_verified").toLowerCase(),verified=()=>st()==="approved";
+function note(s){showNotice(s)}
+const css=document.createElement("style");
+css.textContent=\`
+.hewad-profile-hub{position:fixed;inset:0;z-index:100000;overflow-y:auto;background:radial-gradient(ellipse at 15% 0%,#3a2b0d 0,transparent 38%),#08090d;color:#f7f4ec;padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+.hewad-profile-hub[hidden]{display:none!important}.hewad-profile-hub-inner{width:min(100%,680px);margin:0 auto}.hewad-hub-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.hewad-hub-back{width:42px;height:42px;border:1px solid #6a5425;border-radius:13px;background:#1b1914;color:#f4cf62;font-size:23px;cursor:pointer}
+.hewad-hub-heading{flex:1}.hewad-hub-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#d8ad3c}.hewad-hub-heading h2{margin:3px 0 0;color:#fff1c2;font-size:19px}
+.hewad-hub-card{border:1px solid #514323;border-radius:17px;background:linear-gradient(145deg,#1c1b18,#11131a);padding:17px;margin:12px 0;box-shadow:0 12px 28px #0003}
+.hewad-hub-card h3{font-size:14px;color:#f0c95b;margin:0 0 8px}.hewad-hub-card p{font-size:12px;line-height:1.65;color:#c9c3b2;margin:6px 0 12px}
+.hewad-hub-field{display:block;margin:12px 0;color:#d8cda9;font-size:11px;font-weight:800}.hewad-hub-field input,.hewad-hub-field textarea{display:block;width:100%;margin-top:7px;border:1px solid #55472a;border-radius:10px;background:#0d0f14;color:#fff;padding:12px;font-size:14px}
+.hewad-hub-btn{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:11px 15px;border:1px solid #c99b2a;border-radius:11px;background:linear-gradient(135deg,#f4d36f,#c28b18);color:#17130a;font-size:12px;font-weight:900;cursor:pointer;text-decoration:none}
+.hewad-hub-btn.secondary{background:#211d13;color:#f2d77e;border-color:#695221}.hewad-hub-btn.danger{background:#351919;color:#ffb5a9;border-color:#7e3931}
+.hewad-hub-status{padding:11px 12px;border-radius:11px;background:#151b18;border:1px solid #315b3c;color:#9ee3b1;font-size:12px;font-weight:800}.hewad-hub-status.pending{background:#211d12;border-color:#65501f;color:#f1d27b}
+.hewad-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hewad-hub-stat{border:1px solid #4d4126;border-radius:12px;background:#25231e;padding:13px}.hewad-hub-stat small{display:block;color:#b9ad91;font-size:10px;font-weight:800}.hewad-hub-stat strong{display:block;margin-top:6px;color:#f1ca61;font-size:17px;overflow-wrap:anywhere}
+.hewad-hub-code{font-size:34px;letter-spacing:9px;text-align:center;font-weight:950;color:#ffe18a;padding:12px;border:1px dashed #9b782d;border-radius:12px;background:#11100d;margin:12px 0}
+.hewad-hub-muted{color:#999!important;font-size:10px!important}.hewad-hub-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #303139;font-size:12px}.hewad-hub-row:last-child{border:0}.hewad-hub-row span{color:#a9a9ad}.hewad-hub-row strong{text-align:right;overflow-wrap:anywhere}
+.profile-page .hewad-profile-row#kycProfileRow.kyc-approved b{color:#5bd68a!important}.profile-page .hewad-profile-row#kycProfileRow.kyc-approved .hewad-profile-icon{background:#e6f9ec!important;color:#139447!important}
+@media(max-width:380px){.hewad-profile-hub{padding-left:11px;padding-right:11px}.hewad-hub-card{padding:14px}.hewad-hub-stat strong{font-size:15px}}
+\`;
+document.head.appendChild(css);
+const hub=document.createElement("section");hub.className="hewad-profile-hub";hub.hidden=true;hub.innerHTML='<div class="hewad-profile-hub-inner"><div class="hewad-hub-top"><button type="button" class="hewad-hub-back" id="hewadHubBack">‹</button><div class="hewad-hub-heading"><div class="hewad-hub-kicker">HEWAD COIN · MEMBER CENTER</div><h2 id="hewadHubTitle">PROFILE</h2></div></div><div id="hewadHubContent"></div></div>';document.body.appendChild(hub);
+const content=$("hewadHubContent");
+function txt(id,v){const e=$(id);if(e)e.textContent=v??"—"}
+function syncGates(){
+ const ok=verified(),s=st(),label=ok?"✓ VERIFIED":s==="pending"?"PENDING":s==="rejected"?"REJECTED":"NOT VERIFIED";
+ const row=$("kycProfileRow");if(row){txt("profileKycStatus",label);row.classList.toggle("kyc-approved",ok)}
+ txt("cardKycStatus",ok?"ACTIVE":s==="pending"?"KYC PENDING":"KYC NOT VERIFIED");
+ ["Withdraw","Mining","Gift"].forEach(n=>{const tile=[...document.querySelectorAll(".dash-tile")].find(x=>x.dataset.action===n);if(tile){tile.classList.toggle("is-locked",!ok);tile.setAttribute("aria-disabled",String(!ok))}});
+}
+function avatar(){
+ const img=$("profileAvatar"),fallback=$("profileAvatarFallback");if(!img||!fallback)return;
+ const path=profile.avatar_url;if(!path){img.hidden=true;img.removeAttribute("src");fallback.hidden=false;return}
+ const apply=u=>{img.src=u;img.hidden=false;fallback.hidden=true};
+ if(/^https?:\/\//i.test(path)){apply(path);return}
+ hwcSupabase.storage.from("profile-photos").createSignedUrl(path,3600).then(({data,error})=>{if(!error&&data?.signedUrl)apply(data.signedUrl)});
+}
+function sync(p,w,r){
+ profile=p||{};wallet=w||{};referrer=r||null;
+ txt("profileDisplayName",profile.full_name||[profile.first_name,profile.last_name].filter(Boolean).join(" ")||hwcCurrentUser?.email||"Member");
+ txt("profileEmail",hwcCurrentUser?.email||"");txt("profileAfn",fmt(wallet.balance_afn,2));txt("profileUsd","$"+fmt(wallet.balance_usd,2));txt("profileHwc",fmt(wallet.balance_hwc,8));
+ txt("invitedByName",referrer?([referrer.first_name,referrer.last_name].filter(Boolean).join(" ")||referrer.username||"Member"):"None");
+ syncGates();avatar();telegramStatus();
+}
+window.HEWAD_PROFILE_SYNC=sync;
+function render(title,desc,body){txt("hewadHubTitle",title);content.innerHTML='<div class="hewad-hub-card"><p>'+desc+'</p>'+body+'</div>';hub.hidden=false;window.scrollTo(0,0)}
+function openPage(k){
+ if(k==="personal"){render("PERSONAL DETAILS","Your saved account information.",'<div class="hewad-hub-row"><span>Full Name</span><strong id="pName"></strong></div><div class="hewad-hub-row"><span>Username</span><strong id="pUser"></strong></div><div class="hewad-hub-row"><span>Email</span><strong id="pEmail"></strong></div><div class="hewad-hub-row"><span>Mobile</span><strong id="pPhone"></strong></div><div class="hewad-hub-row"><span>Country</span><strong id="pCountry"></strong></div><div class="hewad-hub-row"><span>Province</span><strong id="pProvince"></strong></div><div class="hewad-hub-row"><span>Referral Code</span><strong id="pReferral"></strong></div>');txt("pName",profile.full_name);txt("pUser",profile.username);txt("pEmail",hwcCurrentUser?.email);txt("pPhone",profile.mobile_number);txt("pCountry",profile.country);txt("pProvince",profile.province);txt("pReferral",profile.referral_code);return}
+ if(k==="wallet"){render("WALLET INFORMATION","Live balances from your HEWAD COIN wallet. These values are read-only.",'<div class="hewad-hub-grid"><div class="hewad-hub-stat"><small>HDC AVAILABLE</small><strong id="wHdc"></strong></div><div class="hewad-hub-stat"><small>USDT / USD</small><strong id="wUsd"></strong></div><div class="hewad-hub-stat"><small>AFN</small><strong id="wAfn"></strong></div><div class="hewad-hub-stat"><small>HDC STAKED</small><strong id="wStaked"></strong></div></div>');txt("wHdc",fmt(wallet.balance_hwc,8));txt("wUsd","$"+fmt(wallet.balance_usd,2));txt("wAfn",fmt(wallet.balance_afn,2));txt("wStaked",fmt(wallet.staked_hwc,8));return}
+ if(k==="photo"){render("PROFILE PHOTO","Upload a clear picture. Photos are kept in private storage.",'<form id="hubPhotoForm"><label class="hewad-hub-field">Choose image<input id="hubPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><p class="hewad-hub-muted">JPG, PNG or WebP · Maximum 5 MB</p><button class="hewad-hub-btn" type="submit">SAVE PHOTO</button> <button class="hewad-hub-btn secondary" id="hubRemovePhoto" type="button">REMOVE PHOTO</button></form>');return}
+ if(k==="email"){render("CHANGE EMAIL","Enter your new email address. A confirmation link will be sent; the address changes only after confirmation.",'<form id="hubEmailForm"><label class="hewad-hub-field">New email<input id="hubNewEmail" type="email" required placeholder="name@example.com"></label><button class="hewad-hub-btn" type="submit">SEND CONFIRMATION</button></form>');return}
+ if(k==="password"){render("CHANGE PASSWORD","Choose a strong password with at least 8 characters.",'<form id="hubPasswordForm"><label class="hewad-hub-field">New password<input id="hubNewPassword" type="password" minlength="8" required></label><label class="hewad-hub-field">Confirm password<input id="hubConfirmPassword" type="password" minlength="8" required></label><button class="hewad-hub-btn" type="submit">UPDATE PASSWORD</button></form>');return}
+ if(k==="support"){render("CONTACT SUPPORT","For a phone-number change, send the new number and a short explanation. The support team will review your request.",'<form id="hubSupportForm"><label class="hewad-hub-field">Subject<input id="hubSubject" maxlength="120" required value="Phone Number Change Request"></label><label class="hewad-hub-field">Message<textarea id="hubMessage" rows="4" maxlength="4000" required placeholder="My new phone number is…"></textarea></label><button class="hewad-hub-btn" type="submit">SEND TO SUPPORT</button></form>');return}
+ if(k==="invited"){render("INVITED BY","Referral information linked to your account.",'<div class="hewad-hub-row"><span>Inviter</span><strong id="iName"></strong></div><div class="hewad-hub-row"><span>Username</span><strong id="iUser"></strong></div><div class="hewad-hub-row"><span>Referral Code</span><strong id="iCode"></strong></div>');txt("iName",referrer?([referrer.first_name,referrer.last_name].filter(Boolean).join(" ")||"Member"):"No inviter linked");txt("iUser",referrer?.username);txt("iCode",referrer?.referral_code);return}
+ if(k==="about"){render("ABOUT HEWAD COIN","A digital member platform.",'<h3>HEWAD COIN</h3><p>HEWAD COIN provides a member dashboard for wallet services, account tools, referrals and other platform features. All account actions are subject to platform rules and verification requirements.</p><p class="hewad-hub-muted">Digital asset values may fluctuate. No profit is guaranteed.</p>');return}
+ if(k==="privacy"){render("PRIVACY INFORMATION","How account information is handled in this dashboard.",'<h3>Account information</h3><p>Profile details are stored in the HEWAD COIN account database to operate your account and platform services.</p><h3>Verification documents</h3><p>KYC documents are stored in private storage and made available only through authorized account and review access.</p><h3>Security</h3><p>Never share your password, one-time codes or Telegram linking code. Contact Support if you notice activity you do not recognize.</p><p class="hewad-hub-muted">This is general privacy information, not a substitute for a full legal privacy policy.</p>');return}
+}
+async function telegramStatus(){
+ if(!hwcCurrentUser)return;const {data,error}=await hwcSupabase.rpc("hwc_get_telegram_link_status");
+ txt("telegramStatus",error?"Unavailable":data?.linked?"✓ Linked":"Not Linked");
+ const box=$("telegramState");if(box){box.className="hewad-hub-status"+(data?.linked?"":" pending");box.textContent=error?"Connection status unavailable":data?.linked?"✓ Connected"+(data.telegram_username?" · @"+data.telegram_username:""):"Not connected yet"}
+ const dis=$("tgDisconnect");if(dis)dis.hidden=!data?.linked;
+}
+function openKyc(){
+ hub.hidden=true;returnToProfile=true;$("kycScreen").hidden=false;renderKyc();renderTelegram();
+}
+function renderKyc(){
+ const s=st(),ok=verified(),form=$("kycForm");if(form)form.hidden=ok||s==="pending";
+ let panel=$("hewadKycStatusPanel");if(!panel){panel=document.createElement("div");panel.id="hewadKycStatusPanel";panel.className="hewad-hub-status";$("kycForm")?.before(panel)}
+ panel.className="hewad-hub-status"+(ok?"":s==="pending"?" pending":"");
+ panel.textContent=ok?"✓ Identity verified. KYC-restricted features are unlocked.":s==="pending"?"Your KYC application is under review.":s==="rejected"?"KYC was not approved. Please review the reason and submit again.":"Identity verification is required to unlock restricted features.";
+ if(profile.kyc_rejection_reason&&s==="rejected"){let r=$("hewadKycReason");if(!r){r=document.createElement("p");r.id="hewadKycReason";r.className="kyc-muted";panel.after(r)}r.textContent="Review note: "+profile.kyc_rejection_reason}
+}
+function renderTelegram(){
+ let p=$("hewadTelegramPanel");if(!p){p=document.createElement("section");p.id="hewadTelegramPanel";p.className="hewad-hub-card";p.innerHTML='<h3>TELEGRAM BOT LINK</h3><p>Generate a one-time code, open the official bot and send the code. It expires after 60 seconds.</p><div id="telegramState" class="hewad-hub-status pending">Checking connection…</div><div id="tgCode" class="hewad-hub-code" hidden></div><p id="tgTimer" class="hewad-hub-muted" hidden></p><button type="button" class="hewad-hub-btn" id="tgGenerate">GENERATE CODE</button> <button type="button" class="hewad-hub-btn secondary" id="tgCopy" hidden>COPY CODE</button><p><a class="hewad-hub-btn secondary" href="'+botUrl+'" target="_blank" rel="noopener">OPEN @HewadCoin_bot</a></p><button type="button" class="hewad-hub-btn danger" id="tgDisconnect" hidden>DISCONNECT TELEGRAM</button>';$("kycForm")?.after(p)}
+ telegramStatus();
+}
+async function makeCode(){
+ const b=$("tgGenerate");b.disabled=true;
+ try{const {data,error}=await hwcSupabase.rpc("hwc_create_telegram_link_code");if(error)throw error;const x=Array.isArray(data)?data[0]:data;if(!x?.link_code)throw new Error("No code returned.");
+ $("tgCode").textContent=x.link_code;$("tgCode").hidden=false;$("tgCopy").hidden=false;const exp=new Date(x.expires_at).getTime();
+ clearInterval(timer);const tick=()=>{const n=Math.max(0,Math.ceil((exp-Date.now())/1000));txt("tgTimer",n?"Code expires in "+n+" seconds.":"Code expired. Generate a new code.");$("tgTimer").hidden=false;if(!n){clearInterval(timer);txt("tgCode","EXPIRED")}};tick();timer=setInterval(tick,1000);note("Code created. Send it to @HewadCoin_bot within 60 seconds.");
+ }catch(e){note(e.message||"Could not create a Telegram code.")}finally{b.disabled=false}
+}
+async function unlinkTelegram(){
+ if(!confirm("Disconnect your Telegram account from HEWAD COIN?"))return;
+ const {data,error}=await hwcSupabase.rpc("hwc_unlink_telegram_account");if(error){note(error.message);return}
+ await telegramStatus();note(data?.success?"Telegram account disconnected.":"No Telegram account was linked.");
+}
+async function kycSubmit(e){
+ e.preventDefault();e.stopImmediatePropagation();if(!hwcCurrentUser){note("Please sign in again.");return}
+ if(verified()||st()==="pending"){note("Your current KYC status does not allow another submission.");return}
+ const form=e.target;if(!form.reportValidity())return;
+ const payload={first_name:$("kycFirst").value.trim(),last_name:$("kycLast").value.trim(),country:$("kycCountry").value,province:$("kycProvince").value,national_id_number:$("kycIdNumber").value.trim(),date_of_birth:$("kycDob").value||null};
+ const fields=[["front_document_path","kycFront"],["back_document_path","kycBack"],["selfie_document_path","kycSelfie"]],uploaded=[],btn=form.querySelector('[type="submit"]');btn.disabled=true;btn.textContent="UPLOADING…";
+ try{
+  for(const [col,id] of fields){const file=$(id).files?.[0];if(!file)throw new Error("Select all three verification files.");if(file.size>10*1024*1024)throw new Error("Each KYC file must be 10 MB or smaller.");
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg",path=hwcCurrentUser.id+"/kyc/"+Date.now()+"-"+col+"."+ext;
+   const {error}=await hwcSupabase.storage.from("kyc-documents").upload(path,file,{contentType:file.type||"image/jpeg",upsert:false});if(error)throw error;uploaded.push(path);payload[col]=path;
+  }
+  const {error}=await hwcSupabase.from("kyc_applications").insert({...payload,user_id:hwcCurrentUser.id,status:"pending",document_type:"national_id",mobile_number:profile.mobile_number||null});if(error)throw error;
+  profile.kyc_status="pending";profile.kyc_rejection_reason=null;syncGates();renderKyc();form.reset();note("KYC documents uploaded securely. Your application is pending admin review.");
+ }catch(err){if(uploaded.length)await hwcSupabase.storage.from("kyc-documents").remove(uploaded);note(err.message||"KYC submission failed.")}finally{btn.disabled=false;btn.textContent="SUBMIT KYC"}
+}
+async function removePhoto(){
+ const old=profile.avatar_url;if(!old){note("No profile photo to remove.");return}
+ const {error}=await hwcSupabase.from("profiles").update({avatar_url:null}).eq("id",hwcCurrentUser.id);if(error){note(error.message);return}
+ if(!/^https?:\/\//i.test(old))await hwcSupabase.storage.from("profile-photos").remove([old]);profile.avatar_url=null;avatar();hub.hidden=true;note("Profile photo removed.");
+}
+document.addEventListener("click",function(e){
+ const t=e.target.closest("button,label,a");if(!t)return;
+ if(t.id==="hewadHubBack"){hub.hidden=true;return}
+ if(t.id==="profileDetailsRow"){e.preventDefault();e.stopImmediatePropagation();openPage("personal");return}
+ if(t.id==="removeProfilePhoto"||t.htmlFor==="profilePhotoInput"){e.preventDefault();e.stopImmediatePropagation();openPage("photo");return}
+ if(t.id==="kycProfileRow"||t.id==="addCardBtn"){e.preventDefault();e.stopImmediatePropagation();openKyc();return}
+ if(t.id==="telegramLink"){e.preventDefault();e.stopImmediatePropagation();openKyc();setTimeout(()=>$("hewadTelegramPanel")?.scrollIntoView({behavior:"smooth",block:"center"}),80);return}
+ if(t.id==="invitedByRow"){e.preventDefault();e.stopImmediatePropagation();openPage("invited");return}
+ if(t.id==="themeToggle"){e.preventDefault();e.stopImmediatePropagation();const light=!document.body.classList.contains("theme-light");document.body.classList.toggle("theme-light",light);document.body.classList.toggle("theme-dark",!light);localStorage.setItem("hwc_theme",light?"light":"dark");txt("themeLabel",light?"Light Mode":"Dark Mode");return}
+ if(t.dataset.profileAction){e.preventDefault();e.stopImmediatePropagation();switch(t.dataset.profileAction){
+  case "Change Email":openPage("email");break;case "Change Password":openPage("password");break;case "Change Phone Number":openPage("support");break;case "About Us":openPage("about");break;case "Privacy Policy":openPage("privacy");break;
+  case "Logout":if(confirm("Log out of your HEWAD COIN account?"))hwcSupabase.auth.signOut().then(({error})=>{if(error)note(error.message);else{hub.hidden=true;hwcCurrentUser=null;showScreen("login");note("You have been logged out.")}});break;
+  case "Delete Account":note("Account deletion is temporarily disabled.");break;
+ }return}
+ if(t.id==="tgGenerate"){makeCode();return}
+ if(t.id==="tgCopy"){navigator.clipboard?.writeText($("tgCode").textContent).then(()=>note("Code copied."),()=>note("Please copy the code manually."));return}
+ if(t.id==="tgDisconnect"){unlinkTelegram();return}
+ if(t.id==="hubRemovePhoto"){removePhoto();return}
+},true);
+document.addEventListener("submit",async function(e){
+ const f=e.target;
+ if(f.id==="kycForm"){await kycSubmit(e);return}
+ if(f.id==="hubEmailForm"){e.preventDefault();e.stopImmediatePropagation();const {error}=await hwcSupabase.auth.updateUser({email:$("hubNewEmail").value.trim()});note(error?error.message:"Confirmation email sent. Your email changes only after you confirm the link.");return}
+ if(f.id==="hubPasswordForm"){e.preventDefault();e.stopImmediatePropagation();const a=$("hubNewPassword").value,b=$("hubConfirmPassword").value;if(a!==b){note("The passwords do not match.");return}const {error}=await hwcSupabase.auth.updateUser({password:a});if(error)note(error.message);else{f.reset();note("Password updated successfully.")}return}
+ if(f.id==="hubSupportForm"){e.preventDefault();e.stopImmediatePropagation();const {error}=await hwcSupabase.from("support_tickets").insert({user_id:hwcCurrentUser.id,subject:$("hubSubject").value.trim(),message:$("hubMessage").value.trim(),category:"Account",status:"open"});if(error)note(error.message);else{f.reset();hub.hidden=true;note("Your support request has been submitted.")}return}
+ if(f.id==="hubPhotoForm"){e.preventDefault();e.stopImmediatePropagation();const file=$("hubPhotoFile").files?.[0];if(!file)return;if(file.size>5*1024*1024){note("Profile photo must be 5 MB or smaller.");return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){note("Use JPG, PNG or WebP.");return}
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=hwcCurrentUser.id+"/profile-"+Date.now()+"."+ext,btn=f.querySelector('[type="submit"]');btn.disabled=true;
+  const {error:up}=await hwcSupabase.storage.from("profile-photos").upload(path,file,{contentType:file.type,upsert:false});if(up){btn.disabled=false;note(up.message);return}
+  const {error:db}=await hwcSupabase.from("profiles").update({avatar_url:path}).eq("id",hwcCurrentUser.id);if(db){await hwcSupabase.storage.from("profile-photos").remove([path]);btn.disabled=false;note(db.message);return}
+  const old=profile.avatar_url;if(old&&!/^https?:\/\//i.test(old))await hwcSupabase.storage.from("profile-photos").remove([old]);profile.avatar_url=path;avatar();hub.hidden=true;note("Profile photo updated.");return;
+ }
+},true);
+$("closeKyc")?.addEventListener("click",()=>{if(returnToProfile){returnToProfile=false;hub.hidden=true}},true);
+const bal=document.querySelector(".hewad-profile-balances");if(bal){bal.style.cursor="pointer";bal.setAttribute("role","button");bal.addEventListener("click",()=>openPage("wallet"))}
+const input=$("profilePhotoInput");if(input)input.addEventListener("change",e=>{e.stopImmediatePropagation();const file=e.target.files?.[0];if(file){openPage("photo");const f=$("hubPhotoFile");if(f){const dt=new DataTransfer();dt.items.add(file);f.files=dt.files}}},true);
+const kycNote=$("kycForm")?.querySelector(".kyc-muted");if(kycNote)kycNote.textContent="Your private documents are uploaded securely and remain Pending until admin review.";
+if(profile.id)sync(profile,wallet,referrer);
+})();
+</script>
+
 <script src="hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up"></script>
 <script id="hewad-member-card-state-restore-20261202">
 (function(){
