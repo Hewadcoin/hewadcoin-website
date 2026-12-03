@@ -12,11 +12,11 @@
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090c}#hewad-app{display:block;width:100%;height:100%;border:0;background:#08090c}</style>
 </head>
 <body>
-<iframe id="hewad-app" title="HEWAD COIN" src="hewad_coin_homepage_fullscreen.html?hwc_release=20261203-wallet-stake-final-4"></iframe>
+<iframe id="hewad-app" title="HEWAD COIN" src="hewad_coin_homepage_fullscreen.html?hwc_release=20261203-wallet-stake-final-6"></iframe>
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261203-wallet-stake-final-4';
+  var release='20261203-wallet-stake-final-6';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -185,6 +185,9 @@
            In particular, COPY DEPOSIT ADDRESS contains the word "deposit";
            treating it as a dashboard tile swallows the clipboard click. */
         if(node.closest&&node.closest('#modulePage[data-hwc-active-module="deposit"]'))return;
+        /* Wallet's four service buttons have their own distinct routes.
+           Do not let the generic dashboard Deposit catcher redirect them all to USDT. */
+        if(node.closest&&node.closest('#walletPage [data-hwc-wallet-action]'))return;
         var tile=null;
         while(node&&node!==dashboard){
           if(node.closest&&node.closest('#adminPanel,#hwcAdminGift'))return;
@@ -213,7 +216,7 @@
           if(previous&&previous.parentNode)previous.parentNode.removeChild(previous);
           var script=doc.createElement('script');
           script.id='hewad-bsc-deposit-retry';
-          script.src='hewad-bsc-deposit.js?v=20261202-usdt-deposit-fullscreen-3';
+          script.src='hewad-bsc-deposit.js?v=20261203-wallet-return-4';
           script.onload=function(){
             var retry=win.openHwcDepositPage;
             if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
@@ -257,7 +260,7 @@
             if(oldDepositScript&&oldDepositScript.parentNode)oldDepositScript.parentNode.removeChild(oldDepositScript);
             var depositScript=doc.createElement('script');
             depositScript.id='hewad-bsc-deposit-retry';
-            depositScript.src='hewad-bsc-deposit.js?v=20261202-usdt-deposit-fullscreen-3';
+            depositScript.src='hewad-bsc-deposit.js?v=20261203-wallet-return-4';
             depositScript.onload=function(){
               var retryOpen=doc.defaultView.openHwcDepositPage;
               if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
@@ -301,7 +304,7 @@
             if(!retry){
               retry=doc.createElement('script');
               retry.id='hewad-staking-click-recovery';
-              retry.src='hewad-staking-production.js?v=20261203-final-ui-3';
+              retry.src='hewad-staking-production.js?v=20261203-final-ui-4';
               retry.onload=function(){
                 var fn=win.openHwcStakingPage;
                 if(typeof fn==='function')Promise.resolve().then(fn).catch(function(err){
@@ -389,17 +392,17 @@
               ['hewad-admin-management','hewad-admin-management.js'],
               ['hewad-site-control-center','hewad-site-control.js'],
               ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
-              ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261203-final-ui-3'],
+              ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261203-final-ui-4'],
               ['hewad-position-management-20261203-menu-1','hewad-position-management.js?v=20261203-menu-1'],
               ['hewad-mining-production','hewad-mining-production.js'],
               ['hewad-send-hewad','hewad-send-hewad.js'],
               ['hewad-gift-telegram-24h-claims-2','hewad-gift-telegram.js'],
               ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
               ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
-              ['hewad-bsc-deposit','hewad-bsc-deposit.js'],
+              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261203-wallet-return-4'],
               ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
               ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
-              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261202-afn-rate-load-fix-2'],
+              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261203-wallet-return-3'],
               ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261202-afn-wallet-withdrawal-1'],
               ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
               ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
@@ -407,7 +410,7 @@
               ['hewad-leaderboard','hewad-leaderboard.js'],
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
               ['hewad-staking-navigation','hewad-staking-navigation.js?v=20261203-navigation-recovery-1'],
-              ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261203-main-wallet-6']
+              ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261203-main-wallet-7']
             ];
             function loadFeatureAt(index){
               if(index>=featureScripts.length){frame.style.visibility='visible';return;}
