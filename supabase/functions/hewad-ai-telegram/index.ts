@@ -6,7 +6,6 @@ const GEMINI_KEYS=[Deno.env.get("GEMINI_API_KEY"),Deno.env.get("GEMINI_API_KEY_2
 const MODEL="gemini-3.5-flash-lite";
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
-const BOT="HewadcoinAlbot";
 const TG=TOKEN?"https://api.telegram.org/bot"+TOKEN:"";
 async function geminiRequest(payload:any){
  let lastStatus=502,lastBody:any={};
@@ -126,7 +125,6 @@ Deno.serve(async(req:Request)=>{
  try {
   const missing=[["HEWAD_AI_TELEGRAM_BOT_TOKEN",TOKEN],["HEWAD_AI_TELEGRAM_WEBHOOK_SECRET",SECRET],["GEMINI_API_KEY",GEMINI_KEYS.length?"configured":""],["SUPABASE_URL",SB_URL],["SUPABASE_SERVICE_ROLE_KEY",SERVICE]].filter(x=>!x[1]).map(x=>x[0]);
   if(missing.length)return out({ready:false,missing},500);
-  const u=new URL(req.url);
   if(req.method==="GET")return out({ready:true,service:"HEWAD AI Telegram",mode:"read_only_admin_reports"});
   if(req.method!=="POST")return out({ok:true});
   if(req.headers.get("x-telegram-bot-api-secret-token")!==SECRET)return out({error:"Unauthorized"},401);
