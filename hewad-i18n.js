@@ -276,6 +276,49 @@
  ["Pending admin approval","د اډمین تایید ته په تمه","در انتظار تأیید مدیر","بانتظار موافقة المسؤول"],
  ["Blocked by admin","د اډمین له خوا بلاک شوی","توسط مدیر مسدود شده","محظور من المسؤول"],
  ["Your support request has been sent.","ستاسو د ملاتړ غوښتنه ولېږل شوه.","درخواست پشتیبانی شما ارسال شد.","تم إرسال طلب الدعم الخاص بك."]
+ 
+ ["The assistant only explains and guides. You must complete all actions yourself on the website.","مرستیال یوازې تشریح او لارښوونه کوي. ټول کارونه باید پخپله په وېب‌سایټ کې ترسره کړئ.","دستیار فقط توضیح و راهنمایی می‌کند. تمام کارها را باید خودتان در وب‌سایت انجام دهید.","يقدم المساعد الشرح والإرشاد فقط. يجب عليك تنفيذ جميع الإجراءات بنفسك على الموقع."],
+ ["Could not verify your account. Please sign in again.","ستاسو اکونټ تایید نه شو. مهرباني وکړئ بیا ننوزئ.","تأیید حساب شما ممکن نشد. لطفاً دوباره وارد شوید.","تعذر التحقق من حسابك. يرجى تسجيل الدخول مرة أخرى."],
+ ["Loading members…","غړي لوډ کېږي…","در حال بارگذاری اعضا…","جارٍ تحميل الأعضاء…"],
+ ["Loading profile and activity…","پروفایل او فعالیت لوډ کېږي…","در حال بارگذاری نمایه و فعالیت…","جارٍ تحميل الملف الشخصي والنشاط…"],
+ ["No active positions.","فعال پوزیشنونه نشته.","موقعیت فعالی وجود ندارد.","لا توجد مراكز نشطة."],
+ ["No active 360-day HDC plan.","د HDC فعال ۳۶۰ ورځنی پلان نشته.","طرح فعال ۳۶۰ روزه HDC وجود ندارد.","لا توجد خطة HDC نشطة لمدة ٣٦٠ يوماً."],
+ ["Enter a valid amount and a reason / audit note.","سم مقدار او دلیل / د پلټنې یادښت ولیکئ.","مقدار معتبر و دلیل / یادداشت حسابرسی را وارد کنید.","أدخل مبلغاً صحيحاً وسبباً / ملاحظة تدقيق."],
+ ["Enter a valid rate greater than zero.","له صفر څخه لوړ سم نرخ ولیکئ.","نرخ معتبر و بیشتر از صفر وارد کنید.","أدخل سعراً صالحاً أكبر من صفر."],
+ ["No rate saved","هیڅ نرخ نه دی ثبت شوی","هیچ نرخی ذخیره نشده است","لم يتم حفظ أي سعر"],
+ ["Search name or email","د نوم یا ایمیل له مخې لټون","جستجوی نام یا ایمیل","ابحث بالاسم أو البريد الإلكتروني"],
+ ["Find a registered user using one of four search methods.","ثبت شوی کاروونکی د څلورو لارو څخه په یوې پیدا کړئ.","کاربر ثبت‌شده را با یکی از چهار روش جستجو پیدا کنید.","اعثر على مستخدم مسجل باستخدام إحدى طرق البحث الأربع."],
+ ["No exact-file duplicate was found in the fingerprint history. This does not rule out edited/re-encoded copies.","د فایل د نښې په تاریخچه کې ورته فایل ونه موندل شو؛ دا د بدل شوو یا بیا کوډ شوو کاپي‌ګانو نشتوالی نه ثابتوي.","در تاریخچه اثرانگشت فایل، نسخه یکسانی یافت نشد؛ این موضوع وجود نسخه‌های ویرایش‌شده یا رمزگذاری مجدد را رد نمی‌کند.","لم يتم العثور على ملف مطابق في سجل البصمة؛ ولا ينفي ذلك وجود نسخ معدلة أو معاد ترميزها."],
+ ["Please sign in to continue.","د دوام لپاره خپل اکونټ ته ننوزئ.","برای ادامه وارد حساب خود شوید.","يرجى تسجيل الدخول للمتابعة."],
+ ["Please sign in first.","لومړی خپل اکونټ ته ننوزئ.","لطفاً ابتدا وارد شوید.","يرجى تسجيل الدخول أولاً."],
+ ["Administrator access required.","د اډمین لاسرسی اړین دی.","دسترسی مدیر لازم است.","مطلوب صلاحية المسؤول."],
+ ["You do not have permission to access Deposit Management.","د ډیپازېټ مدیریت ته د لاسرسي اجازه نه لرئ.","شما اجازه دسترسی به مدیریت واریزها را ندارید.","ليس لديك صلاحية الوصول إلى إدارة الإيداعات."],
+ ["Deposit page could not load.","د ډیپازېټ پاڼه لوډ نه شوه.","صفحه واریز بارگذاری نشد.","تعذر تحميل صفحة الإيداع."],
+ ["Withdrawal History","د ایستلو تاریخچه","تاریخچه برداشت","سجل السحوبات"],
+ ["Deposit steps","د ډیپازېټ پړاوونه","مراحل واریز","خطوات الإيداع"],
+ ["Change Daily Gift Amount","د ورځنۍ ډالۍ اندازه بدله کړئ","تغییر مقدار هدیه روزانه","تغيير مبلغ الهدية اليومية"],
+ ["Generate Gift Code","د ډالۍ کوډ جوړ کړئ","ایجاد کد هدیه","إنشاء رمز هدية"],
+ ["Valid Gift Code, HDC reward and Allowed Users limit are required.","د ډالۍ سم کوډ، د HDC انعام او د مجازو کاروونکو حد اړین دی.","کد هدیه معتبر، پاداش HDC و محدودیت کاربران مجاز الزامی است.","يلزم إدخال رمز هدية صالح ومكافأة HDC وحد المستخدمين المسموح."],
+ ["Please correct the highlighted registration fields.","مهرباني وکړئ روښانه شوي د ثبت فورمې سمې کړئ.","لطفاً فیلدهای مشخص‌شده ثبت‌نام را اصلاح کنید.","يرجى تصحيح حقول التسجيل المحددة."],
+ ["This email address is already registered.","دا ایمیل پته مخکې ثبت شوې ده.","این آدرس ایمیل قبلاً ثبت شده است.","عنوان البريد الإلكتروني هذا مسجل بالفعل."],
+ ["Email is available. Check your inbox if confirmation is required.","ایمیل د ثبت لپاره شته. که تایید ته اړتیا وي، انباکس وګورئ.","ایمیل برای ثبت در دسترس است. در صورت نیاز به تأیید، صندوق ورودی را بررسی کنید.","البريد الإلكتروني متاح. تحقق من صندوق الوارد إذا كان التأكيد مطلوباً."],
+ ["Please enter a valid email address.","مهرباني وکړئ سمه ایمیل پته ولیکئ.","لطفاً آدرس ایمیل معتبر وارد کنید.","يرجى إدخال عنوان بريد إلكتروني صالح."],
+ ["Use at least 8 characters, including letters and numbers.","لږ تر لږه ۸ توري وکاروئ چې حروف او شمېرې ولري.","حداقل ۸ نویسه شامل حروف و اعداد استفاده کنید.","استخدم ٨ أحرف على الأقل تشمل حروفاً وأرقاماً."],
+ ["Passwords do not match.","پاسورډونه سره برابر نه دي.","رمزهای عبور مطابقت ندارند.","كلمتا المرور غير متطابقتين."],
+ ["Could not load transaction history.","د راکړې ورکړې تاریخچه نه شوه لوډ کېدای.","بارگذاری تاریخچه تراکنش‌ها ممکن نشد.","تعذر تحميل سجل المعاملات."],
+ ["Could not load deposit history.","د ډیپازېټ تاریخچه نه شوه لوډ کېدای.","بارگذاری تاریخچه واریز ممکن نشد.","تعذر تحميل سجل الإيداعات."],
+ ["Please enter a valid amount and a reason.","مهرباني وکړئ سمه اندازه او دلیل ولیکئ.","لطفاً مقدار و دلیل معتبر وارد کنید.","يرجى إدخال مبلغ وسبب صالحين."],
+ ["Enter a valid rate greater than zero.","له صفر څخه لوړ سم نرخ ولیکئ.","نرخ معتبر و بیشتر از صفر وارد کنید.","أدخل سعراً صالحاً أكبر من صفر."],
+ ["This special code is reserved for hewadcoin@gmail.com.","دا ځانګړی کوډ یوازې د hewadcoin@gmail.com لپاره دی.","این کد ویژه فقط برای hewadcoin@gmail.com محفوظ است.","هذا الرمز الخاص مخصص فقط لـ hewadcoin@gmail.com."],
+ ["Could not verify this referral code. Try again.","دا ریفریل کوډ تایید نه شو. بیا هڅه وکړئ.","تأیید این کد معرفی ممکن نشد. دوباره تلاش کنید.","تعذر التحقق من رمز الإحالة هذا. حاول مرة أخرى."],
+ ["Enter first name","خپل نوم ولیکئ","نام خود را وارد کنید","أدخل الاسم الأول"],
+ ["Enter referral code","ریفریل کوډ ولیکئ","کد معرفی را وارد کنید","أدخل رمز الإحالة"],
+ ["Enter mobile number","د موبایل شمېره ولیکئ","شماره موبایل را وارد کنید","أدخل رقم الهاتف المحمول"],
+ ["Enter your email address","خپل ایمیل ولیکئ","آدرس ایمیل خود را وارد کنید","أدخل عنوان بريدك الإلكتروني"],
+ ["Enter password","پاسورډ ولیکئ","رمز عبور را وارد کنید","أدخل كلمة المرور"],
+ ["Confirm your password","خپل پاسورډ تایید کړئ","رمز عبور خود را تأیید کنید","أكد كلمة المرور"],
+ ["Country calling code, for example +93","د هېواد کوډ، لکه +93","پیش‌شماره کشور، مانند +93","رمز الاتصال الدولي، مثل ‎+93"],
+ ["Please log in to continue.","د دوام لپاره ننوزئ.","برای ادامه وارد شوید.","يرجى تسجيل الدخول للمتابعة."]
  ];
  var lookup={};rows.forEach(function(row){for(var i=0;i<4;i++){if(row[i])lookup[String(row[i]).trim().toLowerCase()]={row:row,index:i};}});
  function getLang(){try{var saved=localStorage.getItem(KEY);if(LANGS.indexOf(saved)>=0)return saved;}catch(e){}var html=(document.documentElement.lang||'en').toLowerCase().slice(0,2);return LANGS.indexOf(html)>=0?html:'en';}
@@ -283,8 +326,8 @@
  function translateValue(value,lang){var key=String(value||'').trim();if(!key)return value;var hit=lookup[key.toLowerCase()];if(!hit)return value;var translated=hit.row[lang==='en'?0:lang==='ps'?1:lang==='fa'?2:3]||hit.row[0];return String(value).replace(key,translated);}
  function translateElement(el,lang){
   if(!el||el.nodeType!==1||shouldSkip(el))return;
-  ['placeholder','title','aria-label'].forEach(function(attr){if(el.hasAttribute(attr)){var before=el.getAttribute(attr),after=translateValue(before,lang);if(after!==before)el.setAttribute(attr,after);}});
-  if(el.tagName==='OPTION'){var t=el.textContent,nt=translateValue(t,lang);if(nt!==t)el.textContent=nt;}
+  var elements=[el];if(el.querySelectorAll)elements=elements.concat(Array.prototype.slice.call(el.querySelectorAll('*')));
+  elements.forEach(function(item){if(shouldSkip(item))return;['placeholder','title','aria-label'].forEach(function(attr){if(item.hasAttribute(attr)){var before=item.getAttribute(attr),after=translateValue(before,lang);if(after!==before)item.setAttribute(attr,after);}});if(item.tagName==='OPTION'){var t=item.textContent,nt=translateValue(t,lang);if(nt!==t)item.textContent=nt;}});
   var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
   nodes.forEach(function(node){var parent=node.parentElement;if(!parent||shouldSkip(parent))return;var before=node.nodeValue,after=translateValue(before,lang);if(after!==before)node.nodeValue=after;});
  }
