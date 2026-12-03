@@ -31,6 +31,26 @@ function allowedRate(id:number) {
  const now=Date.now(),a=(limits.get(id)??[]).filter(x=>now-x<60000);
  if(a.length>=8)return false; a.push(now);limits.set(id,a);return true;
 }
+async function analyzeTelegramPhoto(chatId:number,photos:any[],caption:string) {
+ const photo=photos.slice().sort((a:any,b:any)=>(b.file_size??0)-(a.file_size??0))[0];
+ if(!photo?.file_id)throw new Error("Missing Telegram photo");
+ const fileInfo=await tg("getFile",{file_id:photo.file_id});
+ const filePath=fileInfo?.result?.file_path;
+ if(!filePath)throw new Error("Telegram file path unavailable");
+ const download=await fetch("https://api.telegram.org/file/bot"+TOKEN+"/"+filePath);
+ if(!download.ok)throw new Error("Could not download Telegram photo");
+ const bytes=new Uint8Array(await download.arrayBuffer());
+ if(bytes.length>5*1024*1024) { await send(chatId,"انځور تر 5MB لوی دی؛ مهرباني کوچنی عکس راولېږئ."); return; }
+ let binary=""; for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ const base64=btoa(binary);
+ const ext=String(filePath).split(".").pop()?.toLowerCase()??"jpg";
+ const mime=ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
+ const prompt="Analyze this image for HEWAD COIN admin. If it is an AFN deposit receipt, extract visible amount in AFN, transaction date/time, reference/transaction ID, sender/recipient identifiers if visible, and compare the amount to any amount stated in this caption: "+(caption||"No amount stated")+". Note visible inconsistencies and possible editing indicators cautiously. You cannot verify actual payment, cannot determine if the image was previously used without a historical image index, and cannot decide approval/rejection. If it is another kind of screenshot/photo, describe it and ask what the admin wants checked. Findings only; do not execute actions.";
+ const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+AI_KEY},body:JSON.stringify({model:MODEL,instructions:"You are a read-only HEWAD COIN admin image analyst. Reply in Pashto, Dari or English matching the caption. Never execute any operation or make approval decisions. Be concise, structured, distinguish readable facts from uncertainty.",input:[{role:"user",content:[{type:"input_text",text:prompt},{type:"input_image",image_url:"data:"+mime+";base64,"+base64,detail:"high"}]}],store:false,max_output_tokens:1200})});
+ const data=await response.json();if(!response.ok)throw new Error("Image analysis provider failed");
+ const answer=(data.output??[]).filter((x:any)=>x.type==="message").flatMap((m:any)=>m.content??[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n").trim();
+ await send(chatId,"🧾 HEWAD COIN — د عکس تحلیل\n\n"+(answer||"د عکس تحلیل بشپړ نه شو.")+"\n\n⚠️ دا یوازې تحلیلي راپور دی؛ وروستۍ پرېکړه د اډمین ده.");
+}
 async function history(id:number) {
  const rows=await rest("hewad_ai_conversation_messages?telegram_user_id=eq."+id+"&select=role,content&order=created_at.desc&limit=10");
  return(Array.isArray(rows)?rows:[]).reverse().map((x:any)=>({role:x.role,content:x.content}));
@@ -113,8 +133,8 @@ Deno.serve(async(req:Request)=>{
   if(req.method==="GET")return out({ready:true,service:"HEWAD AI Telegram",mode:"permission_scoped_admin_actions"});
   if(req.method!=="POST")return out({ok:true});
   if(req.headers.get("x-telegram-bot-api-secret-token")!==SECRET)return out({error:"Unauthorized"},401);
-  const update=await req.json(),msg=update?.message,chat=msg?.chat,from=msg?.from,text=typeof msg?.text==="string"?msg.text.trim():"";
-  if(!from?.id||chat?.type!=="private"||!text)return out({ok:true});
+  const update=await req.json(),msg=update?.message,chat=msg?.chat,from=msg?.from,text=typeof msg?.text==="string"?msg.text.trim():"",photos=Array.isArray(msg?.photo)?msg.photo:[],caption=typeof msg?.caption==="string"?msg.caption.trim():"";
+  if(!from?.id||chat?.type!=="private"||(!text&&!photos.length))return out({ok:true});
 
   const codeMatch=text.match(/^(?:\/start\s+)?([0-9]{10})$/i);
   if(codeMatch) {
@@ -133,6 +153,7 @@ Deno.serve(async(req:Request)=>{
   let isMember=false;
   if(!isAdmin){try{await rpc("hewad_ai_member_query",{p_telegram_user_id:from.id,p_action:"overview"});isMember=true;}catch{}}
   if(!isAdmin&&!isMember){await send(chat.id,"🔐 د HEWAD حساب د نښلولو لپاره په وېب‌سایټ کې Profile → Telegram Bot ته لاړ شئ او د غړیتوب کوډ راولېږئ. د اډمین لپاره د مالک له خوا جوړ شوی ۱۰ عددي کوډ وکاروئ.");return out({ok:true});}
+  if(photos.length){if(!isAdmin){await send(chat.id,"د عکسونو اداري تحلیل یوازې د مجاز اډمین لپاره فعال دی.");return out({ok:true});}try{await analyzeTelegramPhoto(chat.id,photos,caption);}catch(e){console.error("HEWAD Telegram image analysis failed",String(e));await send(chat.id,"د عکس تحلیل اوس ممکن نه شو. مهرباني وکړئ JPG/PNG عکس تر 5MB پورې بیا راولېږئ.");}return out({ok:true});}
 
   const cmd=text.toLowerCase().split(" ")[0].split("@")[0];
   if(cmd==="/confirm") {
