@@ -5,7 +5,7 @@ const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
 const AI_KEY=Deno.env.get("OPENAI_API_KEY")??"";
 const MODEL="gpt-6-astra";
-const cors={"access-control-allow-origin":"*","access-control-allow-headers":"authorization, apikey, content-type","access-control-allow-methods":"POST, OPTIONS","content-type":"application/json"};
+const cors={"access-control-allow-origin":"*","access-control-allow-headers":"authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version","access-control-allow-methods":"POST, OPTIONS","access-control-max-age":"86400","vary":"Origin","content-type":"application/json"};
 const out=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
 const rate=new Map<string,number[]>();
 const instructions=`You are the official HEWAD COIN website help assistant.
