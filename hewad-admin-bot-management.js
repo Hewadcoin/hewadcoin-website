@@ -64,9 +64,8 @@
   var out=document.getElementById('hbPublicStats');if(!out)return;out.innerHTML='<div class="hb-card">احصایې لوډ کېږي…</div>';
   callRpc('hewad_public_bot_admin_stats',{}).then(function(d){
    d=d||{};
-   var first=d.first_linked_at?new Date(d.first_linked_at).toLocaleDateString('en-GB',{year:'numeric',month:'short',day:'2-digit',timeZone:'Asia/Kabul'}):'—';
-   var cards=[['ټول وصل شوي کاروونکي',d.total_linked_users],['د روانې میاشتې کاروونکي',d.new_users_this_month],['د نن ورځې کاروونکي',d.new_users_today],['د لومړي اتصال نېټه',first]];
-   out.innerHTML=cards.map(function(x){return '<div class="hb-card"><div class="hb-muted">'+esc(x[0])+'</div><div style="font-size:22px;font-weight:800;color:#f1d17a;margin-top:8px">'+esc(typeof x[1]==='number'?x[1].toLocaleString():x[1])+'</div></div>';}).join('')+'<p class="hb-muted">Telegram د Bot API له لارې د اصلي جوړېدو نېټه نه ښيي؛ پورته نېټه د لومړي ثبت شوي کارن د اتصال نېټه ده.</p>';
+   var cards=[['ټول وصل شوي کاروونکي',d.total_linked_users],['د روانې میاشتې کاروونکي',d.new_users_this_month],['د نن ورځې کاروونکي',d.new_users_today]];
+   out.innerHTML=cards.map(function(x){return '<div class="hb-card"><div class="hb-muted">'+esc(x[0])+'</div><div style="font-size:22px;font-weight:800;color:#f1d17a;margin-top:8px">'+esc(typeof x[1]==='number'?x[1].toLocaleString():x[1])+'</div></div>';}).join('');
   }).catch(function(e){out.innerHTML='<div class="hb-card hb-muted">احصایې ترلاسه نه شوې: '+esc(e.message||'Unknown error')+'</div>';});
  }
  function botControl(bot){
