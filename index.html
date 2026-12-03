@@ -68,7 +68,7 @@
           /* The profile loader can finish after a dashboard tile is tapped.
              Re-check the authoritative profile row before blocking an already
              active member; never infer activation from KYC approval alone. */
-          var client=win.hwcSupabase;
+          var client=(typeof hwcSupabase!=='undefined'&&hwcSupabase)||win.hwcSupabase||null;
           var member=win.__HWC_USER;
           if(client&&member&&member.id&&!win.__HWC_ACCOUNT_GATE_CHECKING){
             win.__HWC_ACCOUNT_GATE_CHECKING=true;
