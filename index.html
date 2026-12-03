@@ -65,7 +65,42 @@
           return true;
         }
         if(accountStatus!=='active'){
-          if(typeof win.showNotice==='function')win.showNotice('Your KYC is approved, but your account is not active yet. Please contact support.');
+          /* The profile loader can finish after a dashboard tile is tapped.
+             Re-check the authoritative profile row before blocking an already
+             active member; never infer activation from KYC approval alone. */
+          var client=(typeof hwcSupabase!=='undefined'&&hwcSupabase)||win.hwcSupabase||null;
+          var member=win.__HWC_USER;
+          if(client&&member&&member.id&&!win.__HWC_ACCOUNT_GATE_CHECKING){
+            win.__HWC_ACCOUNT_GATE_CHECKING=true;
+            Promise.resolve(client.from('profiles').select('kyc_status,account_status').eq('id',member.id).maybeSingle()).then(function(result){
+              if(result.error)throw result.error;
+              var liveKyc=String(result.data&&result.data.kyc_status||'').trim().toLowerCase().replace(/[ -]+/g,'_');
+              var liveAccount=String(result.data&&result.data.account_status||'').trim().toLowerCase();
+              win.HEWAD_KYC_STATUS=liveKyc;
+              win.HEWAD_ACCOUNT_STATUS=liveAccount;
+              if(['approved','verified','active','kyc_verified'].includes(liveKyc)&&liveAccount==='active'){
+                var retry=function(){
+                  if(action==='Withdraw'&&typeof win.openHwcWithdrawPage==='function')return win.openHwcWithdrawPage();
+                  if(action==='Staking'&&typeof win.openHwcStakingPage==='function')return win.openHwcStakingPage();
+                  if(action==='Mining'&&typeof win.openHwcMiningPage==='function')return win.openHwcMiningPage();
+                  if(action==='AFN Wallet'&&typeof win.openHwcAfnWallet==='function')return win.openHwcAfnWallet();
+                  if(action==='Deposit'&&typeof win.openHwcDepositPage==='function')return win.openHwcDepositPage();
+                  if(action==='Gift'&&typeof win.openHwcGiftPage==='function')return win.openHwcGiftPage();
+                  if(typeof win.openHwcModule==='function')return win.openHwcModule(action);
+                  var tile=Array.from(doc.querySelectorAll('[data-action]')).find(function(el){return String(el.getAttribute('data-action')||'').trim().toLowerCase()===String(action).trim().toLowerCase();});
+                  if(tile)tile.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:win}));
+                };
+                Promise.resolve().then(retry).catch(function(err){console.error('Could not reopen the requested feature:',err);if(typeof win.showNotice==='function')win.showNotice('Account is active, but the feature could not open. Please try again.');});
+              }else if(typeof win.showNotice==='function'){
+                win.showNotice('Your KYC is approved, but your account is not active yet. Please contact support.');
+              }
+            }).catch(function(err){
+              console.warn('Could not verify account activation:',err);
+              if(typeof win.showNotice==='function')win.showNotice('Account status could not be verified. Please refresh and try again.');
+            }).finally(function(){win.__HWC_ACCOUNT_GATE_CHECKING=false;});
+          }else if(typeof win.showNotice==='function'&&!win.__HWC_ACCOUNT_GATE_CHECKING){
+            win.showNotice('Account status is still loading. Please try again in a moment.');
+          }
           return true;
         }
         return false;
