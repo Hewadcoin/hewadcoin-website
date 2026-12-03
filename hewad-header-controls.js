@@ -66,9 +66,9 @@
   function hideNativeLanguageControls() {
     var dashboard = document.getElementById('dashboard');
     var homeLanguageWrap = document.querySelector('#home .language-wrap');
-    var dashboardVisible = !!(dashboard && dashboard.getClientRects().length &&
-      getComputedStyle(dashboard).display !== 'none' &&
-      getComputedStyle(dashboard).visibility !== 'hidden');
+    var dashboardVisible = !!(dashboard && dashboard.classList.contains('active'));
+    /* The login/home selector must stay available on the welcome screen, but
+       it must never appear alongside the dashboard's flag-only language button. */
     if (homeLanguageWrap) {
       var wantedDisplay = dashboardVisible ? 'none' : '';
       if (homeLanguageWrap.style.getPropertyValue('display') !== wantedDisplay) {
@@ -78,10 +78,11 @@
       var wantedHidden = dashboardVisible ? 'true' : 'false';
       if (homeLanguageWrap.getAttribute('aria-hidden') !== wantedHidden) homeLanguageWrap.setAttribute('aria-hidden', wantedHidden);
     }
-    var headerActions = document.querySelector('#dashboard .dash-top-actions');
-    if (!headerActions) return;
-    headerActions.querySelectorAll('select, .hwc-language-switch, [data-language-selector]').forEach(function (node) {
-      if (node.id === 'hwcHeaderLanguageTrigger' || node.closest('.hwc-header-language-menu')) return;
+    if (!dashboard) return;
+    /* Hide every legacy/native language control anywhere in the dashboard,
+       not just controls placed in the top action row. Keep our custom flag menu. */
+    dashboard.querySelectorAll('select, .hwc-language-switch, .language-select, .language-wrap, [data-language-selector], [id*="languageSelect" i]').forEach(function (node) {
+      if (node.closest('.hwc-header-language')) return;
       node.hidden = true;
       node.setAttribute('aria-hidden', 'true');
       node.setAttribute('tabindex', '-1');
@@ -92,7 +93,7 @@
       node.style.setProperty('opacity', '0', 'important');
       node.style.setProperty('pointer-events', 'none', 'important');
     });
-    var triggers = headerActions.querySelectorAll('.hwc-header-language');
+    var triggers = dashboard.querySelectorAll('.hwc-header-language');
     triggers.forEach(function (node, index) { if (index > 0) node.remove(); });
   }
   hideNativeLanguageControls();
