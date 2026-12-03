@@ -27,9 +27,17 @@ function activatePage(){
  hiddenCards.forEach(function(el){if(!el.hidden){el.setAttribute('data-hwc-deposit-card-hidden','1');el.hidden=true;}});
  var home=$('dashboardMain');if(home)home.classList.remove('active');
  page.hidden=false;page.classList.add('active');
+ var backButton=$('hd-back');
+ if(backButton)backButton.textContent=window.__HWC_WALLET_RETURN_TO==='wallet'?'← WALLET':'← Dashboard';
 }
 function closePage(){
  var page=$(rootId);if(page){page.classList.remove('active');page.hidden=true;if(page.getAttribute('data-hwc-active-module')==='deposit')page.removeAttribute('data-hwc-active-module');}
+ if(window.__HWC_WALLET_RETURN_TO==='wallet'&&typeof window.openHwcMainWallet==='function'){
+  window.__HWC_WALLET_RETURN_TO='';
+  window.openHwcMainWallet();
+  return;
+ }
+ window.__HWC_WALLET_RETURN_TO='';
  var home=$('dashboardMain');if(home)home.classList.add('active');
  hiddenCards.forEach(function(el){if(el.getAttribute('data-hwc-deposit-card-hidden')==='1'){el.hidden=false;el.removeAttribute('data-hwc-deposit-card-hidden');}});
  window.scrollTo(0,0);
@@ -145,7 +153,11 @@ function base(){
  }
  activatePage();
  root.innerHTML='<button class="dash-back-home" id="hd-back" type="button">← Dashboard</button><div class="hwc-deposit"><div class="hd-hero"><div class="hd-brand"><div class="hd-logo" aria-label="Tether USD"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><path d="M12 13h40v9H36.5v5.2c10 .5 17 2.3 17 4.8 0 2.8-9.6 5-21.5 5s-21.5-2.2-21.5-5c0-2.5 7-4.3 17-4.8V22H12v-9zm20 21.5c-7.2 0-13.2-.8-15.7-1.8 2.1-.8 7.4-1.5 13.7-1.7v5h4v-5c6.3.2 11.6.9 13.7 1.7-2.5 1-8.5 1.8-15.7 1.8zm-4 5.3h8V53h-8z" fill="#fff"/></svg></div><div><h2>USD</h2><p>Tether USD</p></div></div><span class="hd-network">BEP20 · BSC</span></div><div id="hd-content"><div class="hd-empty">Loading your secure deposit address…</div></div></div>';
- var back=$('hd-back');if(back)back.addEventListener('click',closePage);
+ var back=$('hd-back');
+ if(back){
+  back.textContent=window.__HWC_WALLET_RETURN_TO==='wallet'?'← WALLET':'← Dashboard';
+  back.addEventListener('click',closePage);
+ }
  return $('hd-content');
 }
 async function openPage(){
