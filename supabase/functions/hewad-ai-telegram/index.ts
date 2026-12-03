@@ -158,7 +158,7 @@ Deno.serve(async(req:Request)=>{
   let isMember=false;
   if(!isAdmin){try{await rpc("hewad_ai_member_query",{p_telegram_user_id:from.id,p_action:"overview"});isMember=true;}catch{}}
   if(!isAdmin&&!isMember){await send(chat.id,"🔐 د HEWAD حساب د نښلولو لپاره په وېب‌سایټ کې Profile → Telegram Bot ته لاړ شئ او د غړیتوب کوډ راولېږئ. د اډمین لپاره د مالک له خوا جوړ شوی ۱۰ عددي کوډ وکاروئ.");return out({ok:true});}
-  if(photos.length){if(!isAdmin){await send(chat.id,"د عکسونو اداري تحلیل یوازې د مجاز اډمین لپاره فعال دی.");return out({ok:true});}try{await analyzeTelegramPhoto(chat.id,photos,caption);}catch(e){console.error("HEWAD Telegram image analysis failed",String(e));await send(chat.id,"د عکس تحلیل اوس ممکن نه شو. مهرباني وکړئ JPG/PNG عکس تر 5MB پورې بیا راولېږئ.");}return out({ok:true});}
+  if(photos.length){if(!allowedRate(from.id)){await send(chat.id,'مهرباني لږ تم شئ؛ د پیغامونو لنډمهالی حد پوره شوی.');return out({ok:true});}if(!isAdmin){await send(chat.id,"د عکسونو اداري تحلیل یوازې د مجاز اډمین لپاره فعال دی.");return out({ok:true});}try{await analyzeTelegramPhoto(chat.id,photos,caption);}catch(e){console.error("HEWAD Telegram image analysis failed",String(e));await send(chat.id,"د عکس تحلیل اوس ممکن نه شو. مهرباني وکړئ JPG/PNG عکس تر 5MB پورې بیا راولېږئ.");}return out({ok:true});}
 
   const cmd=text.toLowerCase().split(" ")[0].split("@")[0];
   if(cmd==="/confirm") {
