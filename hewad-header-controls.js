@@ -70,8 +70,13 @@
       getComputedStyle(dashboard).display !== 'none' &&
       getComputedStyle(dashboard).visibility !== 'hidden');
     if (homeLanguageWrap) {
-      homeLanguageWrap.style.setProperty('display', dashboardVisible ? 'none' : '', 'important');
-      homeLanguageWrap.setAttribute('aria-hidden', dashboardVisible ? 'true' : 'false');
+      var wantedDisplay = dashboardVisible ? 'none' : '';
+      if (homeLanguageWrap.style.getPropertyValue('display') !== wantedDisplay) {
+        if (wantedDisplay) homeLanguageWrap.style.setProperty('display', wantedDisplay, 'important');
+        else homeLanguageWrap.style.removeProperty('display');
+      }
+      var wantedHidden = dashboardVisible ? 'true' : 'false';
+      if (homeLanguageWrap.getAttribute('aria-hidden') !== wantedHidden) homeLanguageWrap.setAttribute('aria-hidden', wantedHidden);
     }
     var headerActions = document.querySelector('#dashboard .dash-top-actions');
     if (!headerActions) return;
@@ -92,7 +97,12 @@
   }
   hideNativeLanguageControls();
   var languageControlsObserver = new MutationObserver(hideNativeLanguageControls);
-  languageControlsObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  languageControlsObserver.observe(document.body, { childList: true, subtree: true });
+  var dashboardStateObserver = new MutationObserver(hideNativeLanguageControls);
+  var dashboardNode = document.getElementById('dashboard');
+  var homeNode = document.getElementById('home');
+  if (dashboardNode) dashboardStateObserver.observe(dashboardNode, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  if (homeNode) dashboardStateObserver.observe(homeNode, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
   /* Keep the original select and its existing change handler as the source of truth. */
   language.style.setProperty('position', 'absolute', 'important');
   language.style.setProperty('width', '1px', 'important');
