@@ -2,7 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
-const PUBLIC_KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
+const PUBLISHABLE_KEYS=(()=>{try{return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")??"{}");}catch{return {};}})();
+const PUBLIC_KEY=PUBLISHABLE_KEYS["default"]??Deno.env.get("SUPABASE_ANON_KEY")??"";
 const GEMINI_KEYS=[Deno.env.get("GEMINI_API_KEY"),Deno.env.get("GEMINI_API_KEY_2"),Deno.env.get("GEMINI_API_KEY2"),Deno.env.get("GEMINI_API_KEY_BACKUP"),Deno.env.get("GEMINI_BACKUP_API_KEY")].filter((x):x is string=>typeof x==="string"&&x.length>0);
 const MODEL="gemini-3.5-flash-lite";
 async function geminiRequest(payload:any){
