@@ -277,7 +277,7 @@
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
         loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
-            /* Optional phone metadata loads independently and cannot block dashboard features. */
+            /* Optional phone metadata is deliberately detached from app startup. */
             loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
               try{
                 var lib=doc.defaultView.libphonenumber;
@@ -292,7 +292,7 @@
               }catch(e){console.warn('Phone country metadata setup:',e);}
             });
 
-            /* Signup-only enhancements are independent of dashboard initialization. */
+            /* Signup-only enhancements load independently and never gate dashboard startup. */
             loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
               loadScript('hewad-signup-final','hewad-signup-final.js',function(){
                 loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
@@ -303,7 +303,8 @@
               });
             });
 
-            /* Preserve dependency order for KYC, admin and financial modules. */
+            /* Keep dependency order, but reveal the app as soon as its translator is ready.
+               Optional financial/admin modules must not delay the first usable screen. */
             var featureScripts=[
               ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
               ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
@@ -329,28 +330,18 @@
               ['hewad-leaderboard','hewad-leaderboard.js'],
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1']
             ];
-            function loadFeatureScriptsInOrder(entries,done){
-              var remaining=entries.length,completed={},finished=false;
-              function finishOne(index){
-                if(completed[index])return;
-                completed[index]=true;remaining--;
-                if(remaining<=0&&!finished){finished=true;loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});}
-              }
-              entries.forEach(function(entry,index){
-                if(doc.getElementById(entry[0])){finishOne(index);return;}
-                var script=doc.createElement('script'),settled=false;
-                script.id=entry[0];
-                script.async=false;
-                script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
-                function settle(){if(settled)return;settled=true;finishOne(index);}
-                script.onload=settle;
-                script.onerror=function(){console.error('Could not load '+entry[1]);settle();};
-                window.setTimeout(settle,12000);
-                doc.body.appendChild(script);
-              });
-              if(!entries.length)loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});
-            }
-            loadFeatureScriptsInOrder(featureScripts);
+            loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});
+            featureScripts.forEach(function(entry){
+              if(doc.getElementById(entry[0]))return;
+              var script=doc.createElement('script'),settled=false;
+              script.id=entry[0];script.async=false;
+              script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
+              function settle(){if(settled)return;settled=true;}
+              script.onload=settle;
+              script.onerror=function(){console.error('Could not load '+entry[1]);settle();};
+              window.setTimeout(settle,12000);
+              doc.body.appendChild(script);
+            });
           });
         });
       });
