@@ -47,6 +47,7 @@
   #walletPage .hwc-wallet-service strong{font-size:12px;font-weight:900;letter-spacing:.3px}
   #walletPage .hwc-wallet-service small{color:#aaa18c;font-size:9px;line-height:1.4}
   #walletPage .hwc-wallet-subview{width:100%}
+  #walletPage .hwc-wallet-dashboard-back{display:inline-flex;align-items:center;min-height:34px;margin:0 0 12px;padding:6px 11px;border:1px solid #54472c;border-radius:9px;background:#171612;color:#e9c66b;font-size:11px;font-weight:850}
   #walletPage .hwc-wallet-back{min-height:34px;margin:0 0 13px;padding:6px 11px;border:1px solid #54472c;border-radius:9px;background:#171612;color:#e9c66b;font-size:11px;font-weight:800}
   #walletPage .hwc-wallet-subtitle{margin:0 0 5px;color:#e8bd4a;font-size:18px;font-weight:900;letter-spacing:.7px}
   #walletPage .hwc-wallet-description{margin:0 0 15px;color:#aaa69b;font-size:11px;line-height:1.65}
@@ -85,6 +86,7 @@
 
   page.innerHTML = `
     <div class="hwc-wallet-wrap" id="hwcWalletHome">
+      <button class="hwc-wallet-back hwc-wallet-dashboard-back" type="button" data-hwc-wallet-action="dashboard">← DASHBOARD</button>
       <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>MY WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
       <div class="hwc-wallet-section-title">HEWAD COIN BALANCES</div>
       <div class="hwc-wallet-balances" aria-label="Wallet balances">
@@ -299,17 +301,19 @@
 
   async function openAfnDeposit() {
     try {
+      window.__HWC_WALLET_RETURN_TO = 'wallet';
       var open = typeof window.openHwcAfnManualDeposit === 'function' ? window.openHwcAfnManualDeposit :
         await ensureScript('hewad-afn-manual-deposit-wallet-retry', 'hewad-afn-manual-deposit.js?v=20261203-wallet-link-1', 'openHwcAfnManualDeposit');
       open();
-    } catch (error) { say(error.message || 'AFN deposit page could not open.'); }
+    } catch (error) { window.__HWC_WALLET_RETURN_TO = ''; say(error.message || 'AFN deposit page could not open.'); }
   }
   async function openUsdtDeposit() {
     try {
+      window.__HWC_WALLET_RETURN_TO = 'wallet';
       var open = typeof window.openHwcDepositPage === 'function' ? window.openHwcDepositPage :
         await ensureScript('hewad-bsc-deposit-wallet-retry', 'hewad-bsc-deposit.js?v=20261203-wallet-link-1', 'openHwcDepositPage');
       open();
-    } catch (error) { say(error.message || 'USDT deposit page could not open.'); }
+    } catch (error) { window.__HWC_WALLET_RETURN_TO = ''; say(error.message || 'USDT deposit page could not open.'); }
   }
 
   function openWalletTab() {
@@ -322,6 +326,7 @@
 
   /* Explicit entry point used by the redesigned bottom navigation. */
   window.openHwcMainWallet = function () {
+    window.__HWC_WALLET_RETURN_TO = '';
     openWalletTab();
     showView('home');
   };
@@ -329,7 +334,17 @@
   page.addEventListener('click', function (event) {
     var action = event.target && event.target.closest ? event.target.closest('[data-hwc-wallet-action]') : null;
     if (action) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
       var name = action.getAttribute('data-hwc-wallet-action');
+      if (name === 'dashboard') {
+        var dash = document.getElementById('dashboard');
+        if (dash) dash.querySelectorAll('.dash-subpage').forEach(function (el) { el.classList.toggle('active', el.id === 'dashboardMain'); });
+        document.querySelectorAll('.dash-bottom-nav [data-hwc-nav-action]').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-hwc-nav-action') === 'home'); });
+        window.scrollTo(0, 0);
+        return;
+      }
       if (name === 'home') return showView('home');
       if (name === 'afn') return openAfnDeposit();
       if (name === 'usdt') return openUsdtDeposit();
