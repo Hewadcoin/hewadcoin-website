@@ -2,13 +2,25 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const TOKEN=Deno.env.get("HEWAD_AI_TELEGRAM_BOT_TOKEN")??"";
 const SECRET=Deno.env.get("HEWAD_AI_TELEGRAM_WEBHOOK_SECRET")??"";
-const AI_KEY=Deno.env.get("OPENAI_API_KEY")??"";
-const MODEL="gpt-6-astra";
+const GEMINI_KEYS=[Deno.env.get("GEMINI_API_KEY"),Deno.env.get("GEMINI_API_KEY_2"),Deno.env.get("GEMINI_API_KEY2"),Deno.env.get("GEMINI_API_KEY_BACKUP"),Deno.env.get("GEMINI_BACKUP_API_KEY")].filter((x):x is string=>typeof x==="string"&&x.length>0);
+const MODEL="gemini-3.5-flash-lite";
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
 const BOT="HewadcoinAlbot";
 const OWNER="2d92f1b7-5134-4026-837f-fb3056923a04";
 const TG=TOKEN?"https://api.telegram.org/bot"+TOKEN:"";
+async function geminiRequest(payload:any){
+ let lastStatus=502,lastBody:any={};
+ for(const key of [...new Set(GEMINI_KEYS)]){
+  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify(payload)});
+  const body=await response.json().catch(()=>({}));
+  if(response.ok)return body;
+  lastStatus=response.status;lastBody=body;
+  if(![401,403,429,500,502,503,504].includes(response.status))break;
+ }
+ console.error("HEWAD Gemini provider error",lastStatus,JSON.stringify(lastBody).slice(0,600));
+ throw new Error("Gemini provider error "+lastStatus);
+}
 const out=(x:unknown,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{"content-type":"application/json"}});
 const limits=new Map<number,number[]>();
 
@@ -51,9 +63,8 @@ async function analyzeTelegramPhoto(chatId:number,photos:any[],caption:string) {
  const ext=String(filePath).split(".").pop()?.toLowerCase()??"jpg";
  const mime=ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
  const prompt="Analyze this image for HEWAD COIN admin. If it is an AFN deposit receipt, extract visible amount in AFN, transaction date/time, reference/transaction ID, sender/recipient identifiers if visible, and compare the amount to any amount stated in this caption: "+(caption||"No amount stated")+". Note visible inconsistencies and possible editing indicators cautiously. Historical exact-file duplicate check: "+duplicateNote+". You cannot verify actual payment or detect visually similar re-encoded copies with certainty, and cannot decide approval/rejection. If it is another kind of screenshot/photo, describe it and ask what the admin wants checked. Findings only; do not execute actions.";
- const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+AI_KEY},body:JSON.stringify({model:MODEL,instructions:"You are a read-only HEWAD COIN admin image analyst. Reply in Pashto, Dari or English matching the caption. Never execute any operation or make approval decisions. Be concise, structured, distinguish readable facts from uncertainty.",input:[{role:"user",content:[{type:"input_text",text:prompt},{type:"input_image",image_url:"data:"+mime+";base64,"+base64,detail:"high"}]}],store:false,max_output_tokens:1200})});
- const data=await response.json();if(!response.ok)throw new Error("Image analysis provider failed");
- const answer=(data.output??[]).filter((x:any)=>x.type==="message").flatMap((m:any)=>m.content??[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n").trim();
+ const data=await geminiRequest({model:MODEL,system_instruction:"You are a read-only HEWAD COIN admin image analyst. Reply in Pashto, Dari or English matching the caption. Never execute any operation or make approval decisions. Be concise, structured, distinguish readable facts from uncertainty.",input:[{type:"text",text:prompt},{type:"image",data:base64,mime_type:mime,resolution:"high"}],store:false,generation_config:{max_output_tokens:1200}});
+ const answer=(data.steps??[]).filter((x:any)=>x.type==="model_output").flatMap((m:any)=>m.content??[]).filter((x:any)=>x.type==="text").map((x:any)=>x.text).join("\n").trim();
  await send(chatId,"🧾 HEWAD COIN — د عکس تحلیل\n\n"+(answer||"د عکس تحلیل بشپړ نه شو.")+"\n\n⚠️ دا یوازې تحلیلي راپور دی؛ وروستۍ پرېکړه د اډمین ده.");
 }
 async function history(id:number) {
@@ -107,21 +118,23 @@ async function runTool(name:string,args:any,telegramId:number,isAdmin:boolean) {
 }
 
 async function ask(input:any[],telegramId:number,isAdmin:boolean) {
- let current=input; const activeTools=isAdmin?adminTools:memberTools;
+ let current=input.map((m:any)=>({type:m.role==="assistant"?"model_output":"user_input",content:[{type:"text",text:m.content}]}));
+ const activeTools=(isAdmin?adminTools:memberTools).map((x:any)=>({type:"function",name:x.name,description:x.description,parameters:x.parameters}));
  for(let i=0;i<5;i++) {
-  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+AI_KEY},
-   body:JSON.stringify({model:MODEL,instructions,input:current,tools:activeTools,tool_choice:"auto",parallel_tool_calls:false,store:false,max_output_tokens:1400})});
-  const d=await r.json(); if(!r.ok){console.error("OpenAI error",r.status,JSON.stringify(d).slice(0,600));throw new Error("AI request failed");}
-  const calls=(d.output??[]).filter((x:any)=>x.type==="function_call");
+  let d:any;
+  try{d=await geminiRequest({model:MODEL,system_instruction:instructions,input:current,tools:activeTools,tool_choice:"auto",store:false,generation_config:{max_output_tokens:1400}});}
+  catch(e){console.error("Gemini Telegram request failed",String(e));throw new Error("AI request failed");}
+  const steps=Array.isArray(d.steps)?d.steps:[];
+  const calls=steps.filter((x:any)=>x.type==="function_call");
   if(!calls.length) {
-   const t=(d.output??[]).filter((x:any)=>x.type==="message").flatMap((m:any)=>m.content??[]).filter((c:any)=>c.type==="output_text").map((c:any)=>c.text).join("\n").trim();
-   return t||"ځواب جوړ نه شو؛ پوښتنه بیا ولیکه.";
+   const answer=steps.filter((x:any)=>x.type==="model_output").flatMap((m:any)=>m.content??[]).filter((c:any)=>c.type==="text").map((c:any)=>c.text).join("\n").trim();
+   return answer||"ځواب جوړ نه شو؛ پوښتنه بیا ولیکه.";
   }
-  current=[...current,...d.output];
+  current=[...current,...steps];
   for(const c of calls) {
-   let a:any={};try{a=JSON.parse(c.arguments??"{}");}catch{}
+   const a=c.arguments&&typeof c.arguments==="object"?c.arguments:{};
    let v:any;try{v=await runTool(c.name,a,telegramId,isAdmin);}catch(e){console.error("AI tool failed",c.name,String(e));v={error:"د دې راپور یا عمل لپاره معلومات یا اجازه ونه موندل شوه."};}
-   current.push({type:"function_call_output",call_id:c.call_id,output:JSON.stringify(v)});
+   current.push({type:"function_result",call_id:c.id,name:c.name,result:JSON.stringify(v)});
   }
  }
  return "ځواب بشپړ نه شو؛ لږ وروسته بیا هڅه وکړه.";
@@ -136,7 +149,7 @@ async function setup() {
 
 Deno.serve(async(req:Request)=>{
  try {
-  const missing=[["HEWAD_AI_TELEGRAM_BOT_TOKEN",TOKEN],["HEWAD_AI_TELEGRAM_WEBHOOK_SECRET",SECRET],["OPENAI_API_KEY",AI_KEY],["SUPABASE_URL",SB_URL],["SUPABASE_SERVICE_ROLE_KEY",SERVICE]].filter(x=>!x[1]).map(x=>x[0]);
+  const missing=[["HEWAD_AI_TELEGRAM_BOT_TOKEN",TOKEN],["HEWAD_AI_TELEGRAM_WEBHOOK_SECRET",SECRET],["GEMINI_API_KEY",GEMINI_KEYS.length?"configured":""],["SUPABASE_URL",SB_URL],["SUPABASE_SERVICE_ROLE_KEY",SERVICE]].filter(x=>!x[1]).map(x=>x[0]);
   if(missing.length)return out({ready:false,missing},500);
   const u=new URL(req.url);
   if(req.method==="GET"&&u.searchParams.get("setup")==="1")return out({error:"Setup endpoint disabled"},403);
