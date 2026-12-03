@@ -3,7 +3,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const TOKEN=Deno.env.get("HEWAD_AI_TELEGRAM_BOT_TOKEN")??"";
 const SECRET=Deno.env.get("HEWAD_AI_TELEGRAM_WEBHOOK_SECRET")??"";
 const AI_KEY=Deno.env.get("OPENAI_API_KEY")??"";
-const MODEL=Deno.env.get("HEWAD_AI_MODEL")??"gpt-6";
+const MODEL="gpt-6-astra";
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
 const BOT="HewadcoinAlbot";
