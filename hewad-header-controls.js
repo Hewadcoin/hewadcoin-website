@@ -61,6 +61,28 @@
   ].join('');
   document.head.appendChild(css);
 
+  /* Keep the original select as the source of truth, but never show any native language selector in the dashboard header. */
+  function hideNativeLanguageControls() {
+    var headerActions = document.querySelector('#dashboard .dash-top-actions');
+    if (!headerActions) return;
+    headerActions.querySelectorAll('select, .hwc-language-switch, [data-language-selector]').forEach(function (node) {
+      if (node.id === 'hwcHeaderLanguageTrigger' || node.closest('.hwc-header-language-menu')) return;
+      node.hidden = true;
+      node.setAttribute('aria-hidden', 'true');
+      node.setAttribute('tabindex', '-1');
+      node.style.setProperty('display', 'none', 'important');
+      node.style.setProperty('visibility', 'hidden', 'important');
+      node.style.setProperty('width', '0', 'important');
+      node.style.setProperty('height', '0', 'important');
+      node.style.setProperty('opacity', '0', 'important');
+      node.style.setProperty('pointer-events', 'none', 'important');
+    });
+    var triggers = headerActions.querySelectorAll('.hwc-header-language');
+    triggers.forEach(function (node, index) { if (index > 0) node.remove(); });
+  }
+  hideNativeLanguageControls();
+  var languageControlsObserver = new MutationObserver(hideNativeLanguageControls);
+  languageControlsObserver.observe(document.querySelector('#dashboard .dash-top-actions') || actions, { childList: true, subtree: true });
   /* Keep the original select and its existing change handler as the source of truth. */
   language.style.setProperty('position', 'absolute', 'important');
   language.style.setProperty('width', '1px', 'important');
