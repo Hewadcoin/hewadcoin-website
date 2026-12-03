@@ -227,6 +227,18 @@
     return s.toUpperCase();
   }
 
+  async function loadAllWalletRows(makeQuery) {
+    var all = [], offset = 0, pageSize = 1000, rows = [];
+    do {
+      var result = await makeQuery().range(offset, offset + pageSize - 1);
+      if (result.error) throw result.error;
+      rows = result.data || [];
+      all = all.concat(rows);
+      offset += rows.length;
+    } while (rows.length === pageSize);
+    return all;
+  }
+
   async function loadHistory() {
     if (state.busy) return;
     state.busy = true;
@@ -234,9 +246,9 @@
     try {
       var user = await getUser();
       var results = await Promise.all([
-        db.from('afn_hdc_deposit_requests').select('id,amount_afn,hdc_amount,status,transaction_id,created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
-        db.from('deposit_requests').select('id,asset,amount,status,payment_method,reference,created_at,confirmations').eq('user_id', user.id).eq('payment_method', 'USDT_BEP20').order('created_at', { ascending: false }).limit(100),
-        db.from('wallet_transactions').select('id,asset,amount,transaction_type,status,description,reference,created_at').eq('user_id', user.id).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', { ascending: false }).limit(100)
+        loadAllWalletRows(function () { return db.from('afn_hdc_deposit_requests').select('id,amount_afn,hdc_amount,status,transaction_id,created_at').eq('user_id', user.id).order('created_at', { ascending: false }); }),
+        loadAllWalletRows(function () { return db.from('deposit_requests').select('id,asset,amount,status,payment_method,reference,created_at,confirmations').eq('user_id', user.id).eq('payment_method', 'USDT_BEP20').order('created_at', { ascending: false }); }),
+        loadAllWalletRows(function () { return db.from('wallet_transactions').select('id,asset,amount,transaction_type,status,description,reference,created_at').eq('user_id', user.id).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', { ascending: false }); })
       ]);
       var failed = results.find(function (r) { return r && r.error; });
       if (failed) throw failed.error;
