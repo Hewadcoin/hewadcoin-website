@@ -920,13 +920,15 @@
   var homeSelect=document.getElementById('languageSelect'),dashSelect=document.getElementById('dashboardLanguageSelect');
   if(homeSelect&&homeSelect.value!==lang)homeSelect.value=lang;
   if(dashSelect&&dashSelect.value!==lang)dashSelect.value=lang;
+  if(observer)observer.disconnect();
   if(document.body)translateElement(document.body,lang);
+  if(observer&&document.body)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   window.dispatchEvent(new CustomEvent('hewad-i18n-applied',{detail:{language:lang}}));
  }
  function choose(lang){if(LANGS.indexOf(lang)<0)return;try{localStorage.setItem(KEY,lang);}catch(e){}apply(lang);document.dispatchEvent(new CustomEvent('hewad-language-changed',{detail:{language:lang}}));}
  document.addEventListener('change',function(e){if(e.target&&['languageSelect','dashboardLanguageSelect'].indexOf(e.target.id)>=0)choose(e.target.value);},true);
  document.addEventListener('hewad-language-changed',function(e){apply(e.detail&&e.detail.language||getLang());});
- var pendingRoots=[],observerScheduled=false;
+ var observer=null,pendingRoots=[],observerScheduled=false;
  function queueTranslation(node){
   if(!node)return;
   if(node.nodeType===3){
@@ -959,7 +961,7 @@
   var lang=getLang();
   unique.forEach(function(node){translateElement(node,lang);});
  }
- var observer=new MutationObserver(function(records){
+ observer=new MutationObserver(function(records){
   records.forEach(function(record){
    if(record.type==='characterData')queueTranslation(record.target);
    else if(record.addedNodes)record.addedNodes.forEach(queueTranslation);
