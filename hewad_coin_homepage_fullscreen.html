@@ -794,7 +794,7 @@ const fmt=(v,d=4)=>Number(v||0).toLocaleString("en-US",{maximumFractionDigits:d}
 const st=()=>String(profile.kyc_status||"not_verified").toLowerCase(),verified=()=>st()==="approved";
 function note(s){showNotice(s)}
 const css=document.createElement("style");
-css.textContent=\`
+css.textContent=`
 .hewad-profile-hub{position:fixed;inset:0;z-index:100000;overflow-y:auto;background:radial-gradient(ellipse at 15% 0%,#3a2b0d 0,transparent 38%),#08090d;color:#f7f4ec;padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
 .hewad-profile-hub[hidden]{display:none!important}.hewad-profile-hub-inner{width:min(100%,680px);margin:0 auto}.hewad-hub-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .hewad-hub-back{width:42px;height:42px;border:1px solid #6a5425;border-radius:13px;background:#1b1914;color:#f4cf62;font-size:23px;cursor:pointer}
@@ -808,9 +808,9 @@ css.textContent=\`
 .hewad-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hewad-hub-stat{border:1px solid #4d4126;border-radius:12px;background:#25231e;padding:13px}.hewad-hub-stat small{display:block;color:#b9ad91;font-size:10px;font-weight:800}.hewad-hub-stat strong{display:block;margin-top:6px;color:#f1ca61;font-size:17px;overflow-wrap:anywhere}
 .hewad-hub-code{font-size:34px;letter-spacing:9px;text-align:center;font-weight:950;color:#ffe18a;padding:12px;border:1px dashed #9b782d;border-radius:12px;background:#11100d;margin:12px 0}
 .hewad-hub-muted{color:#999!important;font-size:10px!important}.hewad-hub-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #303139;font-size:12px}.hewad-hub-row:last-child{border:0}.hewad-hub-row span{color:#a9a9ad}.hewad-hub-row strong{text-align:right;overflow-wrap:anywhere}
-.profile-page .hewad-profile-row#kycProfileRow.kyc-approved b{color:#5bd68a!important}.profile-page .hewad-profile-row#kycProfileRow.kyc-approved .hewad-profile-icon{background:#e6f9ec!important;color:#139447!important}
+.profile-page .hewad-profile-row#kycProfileRow.kyc-approved b{color:#5bd68a!important}.profile-page .hewad-profile-row#kycProfileRow.kyc-approved .hewad-profile-icon{background:#e6f9ec!important;color:#139447!important}.dash-tile.kyc-unlocked{border-color:#328d58!important;box-shadow:0 0 0 1px #328d5840,0 8px 20px #1b804025!important}.dash-tile.kyc-unlocked:after{content:"✓";position:absolute;top:8px;right:9px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#dff8e8;color:#168b45;font-size:13px;font-weight:950}
 @media(max-width:380px){.hewad-profile-hub{padding-left:11px;padding-right:11px}.hewad-hub-card{padding:14px}.hewad-hub-stat strong{font-size:15px}}
-\`;
+`;
 document.head.appendChild(css);
 const hub=document.createElement("section");hub.className="hewad-profile-hub";hub.hidden=true;hub.innerHTML='<div class="hewad-profile-hub-inner"><div class="hewad-hub-top"><button type="button" class="hewad-hub-back" id="hewadHubBack">‹</button><div class="hewad-hub-heading"><div class="hewad-hub-kicker">HEWAD COIN · MEMBER CENTER</div><h2 id="hewadHubTitle">PROFILE</h2></div></div><div id="hewadHubContent"></div></div>';document.body.appendChild(hub);
 const content=$("hewadHubContent");
@@ -819,7 +819,7 @@ function syncGates(){
  const ok=verified(),s=st(),label=ok?"✓ VERIFIED":s==="pending"?"PENDING":s==="rejected"?"REJECTED":"NOT VERIFIED";
  const row=$("kycProfileRow");if(row){txt("profileKycStatus",label);row.classList.toggle("kyc-approved",ok)}
  txt("cardKycStatus",ok?"ACTIVE":s==="pending"?"KYC PENDING":"KYC NOT VERIFIED");
- ["Withdraw","Mining","Gift"].forEach(n=>{const tile=[...document.querySelectorAll(".dash-tile")].find(x=>x.dataset.action===n);if(tile){tile.classList.toggle("is-locked",!ok);tile.setAttribute("aria-disabled",String(!ok))}});
+ ["Withdraw","Mining","Gift"].forEach(n=>{const tile=[...document.querySelectorAll(".dash-tile")].find(x=>x.dataset.action===n);if(tile){tile.classList.toggle("is-locked",!ok);tile.classList.toggle("kyc-unlocked",ok);tile.setAttribute("aria-disabled",String(!ok))}});
 }
 function avatar(){
  const img=$("profileAvatar"),fallback=$("profileAvatarFallback");if(!img||!fallback)return;
