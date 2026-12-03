@@ -543,7 +543,7 @@ function applyLanguage(lang,silent){
  try{localStorage.setItem("hewad-coin-language",currentLang);}catch(_){}
  if(!silent)document.dispatchEvent(new CustomEvent("hewad-language-changed",{detail:{language:currentLang}}));
 }
-document.getElementById("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
+document.getElementById("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));const dashboardLanguageSelect=document.getElementById("dashboardLanguageSelect");if(dashboardLanguageSelect)dashboardLanguageSelect.addEventListener("change",e=>applyLanguage(e.target.value));
 document.getElementById("openSignup").addEventListener("click",e=>{e.preventDefault();showScreen("signup")});
 document.getElementById("openLogin").addEventListener("click",e=>{e.preventDefault();showScreen("login")});
 document.getElementById("signupBack").addEventListener("click",()=>showScreen("home"));
