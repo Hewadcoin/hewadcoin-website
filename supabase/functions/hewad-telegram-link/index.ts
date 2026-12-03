@@ -115,6 +115,18 @@ Deno.serve(async (req:Request) => {
     const lang=link.language||"ps";
     const isEn=lang==="en";
     const t=text.toLowerCase();
+    const usageKey = text.startsWith("/") ? text.toLowerCase().split(/[ @]/)[0] : (
+      text==="💰 Balance" || t==="balance" ? "balance" :
+      text==="👤 Profile" || t==="profile" ? "profile" :
+      text==="👥 Referral" || t==="referral" ? "referral" :
+      text==="📊 Transactions" || t==="transactions" ? "transactions" :
+      text==="🔒 Staking" || t==="staking" ? "staking" :
+      text==="🎁 Daily Gift" || t==="daily gift" ? "daily_gift" :
+      text==="🆘 Support" || t==="support" || t.startsWith("#support") ? "support" :
+      text==="🌐 Change Language" || t==="language" ? "language" : "other"
+    );
+    const {error:usageError}=await db.from("hewad_public_bot_usage").insert({user_id:uid,action_key:usageKey});
+    if(usageError) console.warn("Public bot usage analytics insert failed:",usageError.message);
 
     if(text==="💰 Balance" || t==="balance") {
       const {data,error}=await db.from("wallets").select("balance_hwc,balance_usd,balance_afn,reserved_hwc,staked_hwc").eq("user_id",uid).maybeSingle();
