@@ -330,7 +330,7 @@
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1']
             ];
             function loadFeatureAt(index){
-              if(index>=featureScripts.length){frame.style.visibility='visible';return;}
+              if(index>=featureScripts.length){loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});return;}
               var entry=featureScripts[index];
               loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);});
             }
