@@ -1,0 +1,85 @@
+/* HEWAD COIN — dashboard language button only.
+   Reuses the existing homepage language select and its change handler.
+   Does not modify notifications, theme, navigation, wallet, or other modules. */
+(function () {
+  'use strict';
+  if (window.__HEWAD_DASHBOARD_LANGUAGE_BUTTON__) return;
+  var select = document.getElementById('languageSelect');
+  var actions = document.querySelector('#dashboard .dash-top-actions');
+  if (!select || !actions) return;
+  window.__HEWAD_DASHBOARD_LANGUAGE_BUTTON__ = true;
+
+  var languages = [
+    { value: 'ps', flag: '🇦🇫', name: 'پښتو' },
+    { value: 'fa', flag: '🇮🇷', name: 'دری' },
+    { value: 'en', flag: '🇬🇧', name: 'English' },
+    { value: 'ar', flag: '🇸🇦', name: 'العربية' }
+  ];
+  var style = document.createElement('style');
+  style.id = 'hewad-dashboard-language-button-style';
+  style.textContent = [
+    'body:has(#dashboard.active) #home .language-wrap{display:none!important}',
+    '.hwc-dashboard-language{position:relative;flex:0 0 38px;width:38px;height:38px}',
+    '.hwc-dashboard-language-trigger{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid #70500f;background:#17130b;color:#f5c743;font-size:21px;line-height:1;cursor:pointer}',
+    '.hwc-dashboard-language-menu{position:absolute;top:45px;right:0;z-index:10020;min-width:160px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
+    '.hwc-dashboard-language.open .hwc-dashboard-language-menu{display:grid;gap:3px}',
+    '.hwc-dashboard-language-option{display:flex;align-items:center;white-space:nowrap;width:100%;min-height:38px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer}',
+    '.hwc-dashboard-language-option:hover,.hwc-dashboard-language-option[aria-selected="true"]{background:#493716;color:#ffe08a}',
+    'body.theme-light .hwc-dashboard-language-trigger{background:#fff;color:#8b6819;border-color:#d8c28b}',
+    'body.theme-light .hwc-dashboard-language-menu{background:#fff;border-color:#d8c28b}',
+    'body.theme-light .hwc-dashboard-language-option{color:#322817}',
+    'body.theme-light .hwc-dashboard-language-option:hover,body.theme-light .hwc-dashboard-language-option[aria-selected="true"]{background:#f5e9c8;color:#76530b}',
+    '@media(max-width:420px){.dash-top-actions{gap:6px!important}.hwc-dashboard-language-menu{right:-2px}}'
+  ].join('');
+  document.head.appendChild(style);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'hwc-dashboard-language';
+  wrap.innerHTML = '<button type="button" class="hwc-dashboard-language-trigger" aria-label="Change language" aria-haspopup="true" aria-expanded="false"></button><div class="hwc-dashboard-language-menu" role="menu"></div>';
+  var bell = actions.querySelector('button[aria-label="Notifications"]');
+  actions.insertBefore(wrap, bell || actions.firstChild);
+  var trigger = wrap.querySelector('button');
+  var menu = wrap.querySelector('.hwc-dashboard-language-menu');
+
+  function closeMenu() {
+    wrap.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+  function render() {
+    var current = languages.find(function (item) { return item.value === select.value; }) || languages[2];
+    trigger.textContent = current.flag;
+    trigger.title = current.name;
+    trigger.setAttribute('aria-label', 'Language: ' + current.name);
+    menu.innerHTML = '';
+    languages.forEach(function (item) {
+      var option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'hwc-dashboard-language-option';
+      option.setAttribute('role', 'menuitemradio');
+      option.setAttribute('aria-selected', item.value === current.value ? 'true' : 'false');
+      option.textContent = item.flag + '  ' + item.name;
+      option.addEventListener('click', function () {
+        var exists = Array.prototype.some.call(select.options, function (entry) { return entry.value === item.value; });
+        if (exists) {
+          select.value = item.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        render();
+        closeMenu();
+      });
+      menu.appendChild(option);
+    });
+  }
+  trigger.addEventListener('click', function (event) {
+    event.stopPropagation();
+    var open = !wrap.classList.contains('open');
+    wrap.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (event) {
+    if (!wrap.contains(event.target)) closeMenu();
+  });
+  select.addEventListener('change', render);
+  document.addEventListener('hewad-language-changed', render);
+  render();
+})();
