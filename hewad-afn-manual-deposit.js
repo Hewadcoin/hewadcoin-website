@@ -302,6 +302,7 @@
   function clearReceipt() {
     state.receipt = null;
     state.proofHash = null;
+    state.analysisText = null;
     var analysisPanel=$('amdAiAnalysis');if(analysisPanel){analysisPanel.hidden=true;analysisPanel.textContent='';}
     $('amdReceipt').value = '';
     $('amdPreview').hidden = true;
@@ -342,7 +343,8 @@
         image:{mime_type:file.type,data:parts[1]}
       }});
       if(result.error)throw result.error;
-      panel.textContent='🤖 د رسید د عکس تحلیل (یوازې د مرستې لپاره):\n'+(duplicateRows.length?'⚠️ عین فایل مخکې ثبت شوی؛ اډمین ته یې وښایئ.\n':'د عین فایل تکرار ونه موندل شو.\n')+String(result.data&&result.data.answer||'تحلیل ترلاسه نه شو.');
+      state.analysisText=String(result.data&&result.data.answer||'');
+      panel.textContent='🤖 د رسید د عکس تحلیل (یوازې د مرستې لپاره):\n'+(duplicateRows.length?'⚠️ عین فایل مخکې ثبت شوی؛ اډمین ته یې وښایئ.\n':'د عین فایل تکرار ونه موندل شو.\n')+(state.analysisText||'تحلیل ترلاسه نه شو.');
     } catch(error) {
       panel.textContent='🤖 د عکس تحلیل اوس ممکن نه شو. رسید ثبتولای شئ؛ وروستۍ کتنه د اډمین په لاس کې ده.';
       console.warn('HEWAD AFN receipt AI analysis failed',error);
@@ -376,7 +378,7 @@
       if (result.error) throw result.error;
       if (!result.data || result.data.success !== true) throw new Error('ستاسو غوښتنه ثبت نه شوه.');
       state.request = result.data;
-      try{var finalHash=state.proofHash;if(!finalHash){var finalDigest=await crypto.subtle.digest('SHA-256',await state.receipt.arrayBuffer());finalHash=Array.from(new Uint8Array(finalDigest)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}var fingerprint=await db.from('afn_deposit_proof_fingerprints').insert({user_id:state.user.id,request_id:requestId,amount_afn:state.amount,proof_sha256:finalHash,file_size:state.receipt.size});if(fingerprint.error)console.warn('AFN proof fingerprint could not be saved',fingerprint.error);}catch(hashError){console.warn('AFN proof fingerprint could not be computed',hashError);}
+      try{var finalHash=state.proofHash;if(!finalHash){var finalDigest=await crypto.subtle.digest('SHA-256',await state.receipt.arrayBuffer());finalHash=Array.from(new Uint8Array(finalDigest)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}var fingerprint=await db.from('afn_deposit_proof_fingerprints').insert({user_id:state.user.id,request_id:requestId,amount_afn:state.amount,proof_sha256:finalHash,file_size:state.receipt.size,analysis_summary:state.analysisText||null});if(fingerprint.error)console.warn('AFN proof fingerprint could not be saved',fingerprint.error);}catch(hashError){console.warn('AFN proof fingerprint could not be computed',hashError);}
       renderSuccess(result.data);
     } catch (error) {
       notice(error && error.message ? error.message : 'غوښتنه ونه لېږل شوه. بیا هڅه وکړئ.', true);
