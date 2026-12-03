@@ -230,19 +230,52 @@
           else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Mining is still loading. Please try again in a moment.');
         }
       },true);
-      /* Register before the other enhancement scripts: some of them install
-         document-level capture handlers and otherwise swallow the Staking click. */
+      /* Register before enhancement scripts. Route the visible Staking tile by
+         action attribute OR its visible label, and recover if its module loaded late. */
       doc.addEventListener('click',function(e){
-        var tile=e.target.closest('[data-action="Staking" i]');
+        var target=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+        if(!target)return;
+        var tile=target.closest('[data-action="Staking" i]');
+        if(!tile){
+          var candidate=target.closest('.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card,button,a,[role="button"],[onclick]');
+          var label=candidate&&candidate.querySelector?candidate.querySelector('.dash-tile-name,.dash-label'):null;
+          var visibleText=String(label?(label.textContent||''):(candidate?(candidate.innerText||candidate.textContent||''):'' )).replace(/\s+/g,' ').trim();
+          if(candidate&&!candidate.closest('#adminPanel,#hwcAdminGift')&&/^(?:staking|digital staking)$/i.test(visibleText))tile=candidate;
+        }
         if(tile){
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           if(requireApprovedKyc('Staking'))return;
-          var open=doc.defaultView.openHwcStakingPage;
-          if(typeof open==='function')Promise.resolve(open()).catch(function(err){console.error('Staking failed to open:',err);});
-          else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Staking is still loading. Please try again.');
+          var win=doc.defaultView,open=win.openHwcStakingPage;
+          if(typeof open==='function'){
+            Promise.resolve().then(open).catch(function(err){
+              console.error('Staking failed to open:',err);
+              if(typeof win.showNotice==='function')win.showNotice('Staking could not open. Please refresh and try again.');
+            });
+          }else{
+            var retry=doc.getElementById('hewad-staking-click-recovery');
+            if(!retry){
+              retry=doc.createElement('script');
+              retry.id='hewad-staking-click-recovery';
+              retry.src='hewad-staking-production.js?v=20261203-click-route-recovery-1';
+              retry.onload=function(){
+                var fn=win.openHwcStakingPage;
+                if(typeof fn==='function')Promise.resolve().then(fn).catch(function(err){
+                  console.error('Staking failed to open:',err);
+                  if(typeof win.showNotice==='function')win.showNotice('Staking could not open. Please refresh and try again.');
+                });
+                else if(typeof win.showNotice==='function')win.showNotice('Staking module could not initialize. Please refresh and try again.');
+              };
+              retry.onerror=function(){
+                if(typeof win.showNotice==='function')win.showNotice('Staking module failed to load. Check your connection and try again.');
+              };
+              doc.body.appendChild(retry);
+            }else if(typeof win.showNotice==='function'){
+              win.showNotice('Staking is still loading. Please try again in a moment.');
+            }
+          }
           return;
         }
-        var gift=e.target.closest('[data-action*="gift" i]');
+        var gift=target.closest('[data-action*="gift" i]');
         if(!gift){
           var candidate=e.target.closest('.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card,button,a,[role="button"],[onclick]');
           var insideAdmin=candidate&&candidate.closest('#adminPanel,#hwcAdminGift');
