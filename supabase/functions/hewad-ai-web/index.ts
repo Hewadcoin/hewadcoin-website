@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
 const AI_KEY=Deno.env.get("OPENAI_API_KEY")??"";
-const MODEL=Deno.env.get("HEWAD_AI_MODEL")??"gpt-6";
+const MODEL="gpt-6-astra";
 const cors={"access-control-allow-origin":"*","access-control-allow-headers":"authorization, apikey, content-type","access-control-allow-methods":"POST, OPTIONS","content-type":"application/json"};
 const out=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
 const rate=new Map<string,number[]>();
