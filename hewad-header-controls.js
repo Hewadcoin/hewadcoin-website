@@ -120,7 +120,7 @@
   var theme = $('hwcThemeButton');
   if (bell) {
     bell.id = 'hwcHeaderNotifications';
-    bell.innerHTML = '<span aria-hidden="true">♧</span><span class="hwc-notification-count" id="hwcNotificationCount" hidden></span>';
+    bell.innerHTML = '<span aria-hidden="true">🔔</span><span class="hwc-notification-count" id="hwcNotificationCount" hidden></span>';
     bell.setAttribute('aria-label', 'Notifications');
     bell.title = 'Notifications';
     if (theme && bell.nextElementSibling !== theme) actions.insertBefore(theme, bell.nextSibling);
@@ -243,6 +243,9 @@
     } catch (error) { console.warn('HEWAD notification count unavailable:', error); }
   }
   refreshBadge();
+  if (db && db.auth && typeof db.auth.onAuthStateChange === 'function') {
+    db.auth.onAuthStateChange(function () { window.setTimeout(refreshBadge, 0); });
+  }
   window.addEventListener('hewad-profile-loaded', refreshBadge);
   window.setInterval(refreshBadge, 60000);
 })();
