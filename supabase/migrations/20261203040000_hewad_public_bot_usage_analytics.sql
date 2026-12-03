@@ -95,8 +95,10 @@ $$;
 create or replace function public.hewad_bot_update_permissions(p_user_id uuid,p_bot_key text,p_permissions text[])
 returns void language plpgsql security definer set search_path=''
 as $$
-declare v_key text; v_owner_id constant uuid:='2d92f1b7-5134-4026-837f-fb3056923a04';
-declare v_permissions text[]:=coalesce(p_permissions,array[]::text[]);
+declare
+  v_key text;
+  v_owner_id constant uuid:='2d92f1b7-5134-4026-837f-fb3056923a04';
+  v_permissions text[]:=coalesce(p_permissions,array[]::text[]);
 begin
   if not public.is_hewad_owner() then
     raise exception 'Only the Super Admin can change Bot permissions.' using errcode='42501';
