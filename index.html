@@ -30,7 +30,7 @@
       var languageSelect=doc.getElementById('languageSelect');
       if(languageSelect&&!languageSelect.dataset.hwcDirectionFix){
         var syncLanguageDirection=function(){
-          doc.documentElement.dir=(languageSelect.value==='ps'||languageSelect.value==='fa')?'rtl':'ltr';
+          doc.documentElement.dir=(languageSelect.value==='ps'||languageSelect.value==='fa'||languageSelect.value==='ar')?'rtl':'ltr';
         };
         languageSelect.addEventListener('change',syncLanguageDirection);
         syncLanguageDirection();
