@@ -85,7 +85,8 @@
 
   page.innerHTML = `
     <div class="hwc-wallet-wrap" id="hwcWalletHome">
-      <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
+      <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>MY WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
+      <div class="hwc-wallet-section-title">HEWAD COIN BALANCES</div>
       <div class="hwc-wallet-balances" aria-label="Wallet balances">
         <div class="hwc-wallet-balance usd"><div class="hwc-wallet-asset"><span class="hwc-wallet-asset-icon">$</span><span class="hwc-wallet-asset-copy"><small>USD</small><b>US Dollar</b></span></div><strong class="hwc-wallet-amount" id="walletUsdBalance">$0.00</strong></div>
         <div class="hwc-wallet-balance afn"><div class="hwc-wallet-asset"><span class="hwc-wallet-asset-icon">؋</span><span class="hwc-wallet-asset-copy"><small>AFN</small><b>Afghan Afghani</b></span></div><strong class="hwc-wallet-amount" id="walletAfnBalance">0.00 AFN</strong></div>
@@ -93,8 +94,8 @@
       </div>
       <div class="hwc-wallet-section-title">WALLET SERVICES</div>
       <div class="hwc-wallet-services">
-        <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="afn"><span class="hwc-wallet-service-icon">؋</span><strong>DEPOSIT AFN</strong><small>HesabPay · Afghan Afghani</small></button>
         <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="hdc"><span class="hwc-wallet-service-icon">H</span><strong>DEPOSIT HDC</strong><small>Card Number or Email Address</small></button>
+        <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="afn"><span class="hwc-wallet-service-icon">؋</span><strong>DEPOSIT AFN</strong><small>HesabPay · Afghan Afghani</small></button>
         <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="usdt"><span class="hwc-wallet-service-icon">₮</span><strong>DEPOSIT USDT</strong><small>BEP20 · BSC Network</small></button>
         <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="history"><span class="hwc-wallet-service-icon">↔</span><strong>TRANSACTIONS</strong><small>AFN · HDC · USDT deposit history</small></button>
       </div>
