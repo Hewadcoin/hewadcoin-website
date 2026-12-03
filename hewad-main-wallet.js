@@ -16,7 +16,7 @@
 
   var style = document.createElement('style');
   style.id = 'hwc-main-wallet-style';
-  style.textContent = \`
+  style.textContent = `
   #walletPage{padding-bottom:92px!important}
   #walletPage .hwc-wallet-wrap{width:100%;max-width:760px;margin:0 auto;padding:4px 10px 24px;color:#f5f1e7}
   #walletPage .hwc-wallet-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
@@ -76,10 +76,10 @@
   #walletPage .hwc-wallet-empty{padding:22px 12px;border:1px dashed #494234;border-radius:11px;color:#aaa69b;text-align:center;font-size:11px}
   #walletPage .hwc-wallet-loading{padding:18px 10px;color:#aaa69b;text-align:center;font-size:11px}
   @media(max-width:360px){#walletPage .hwc-wallet-wrap{padding-left:8px;padding-right:8px}#walletPage .hwc-wallet-balance{padding:10px 11px}#walletPage .hwc-wallet-service{min-height:80px;padding:10px}}
-  \`;
+  `;
   document.head.appendChild(style);
 
-  page.innerHTML = \`
+  page.innerHTML = `
     <div class="hwc-wallet-wrap" id="hwcWalletHome">
       <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
       <div class="hwc-wallet-balances" aria-label="Wallet balances">
@@ -116,7 +116,16 @@
       </div>
       <div class="hwc-wallet-history-list" id="hwcWalletHistoryList"><div class="hwc-wallet-loading">Loading transactions…</div></div>
     </div>
-  \`;
+  `;
+
+  function showView(view) {
+    $('hwcWalletHome').hidden = view !== 'home';
+    $('hwcWalletHdcPage').hidden = view !== 'hdc';
+    $('hwcWalletHistoryPage').hidden = view !== 'history';
+    if (view === 'home') refreshBalances();
+    if (view === 'hdc') loadReceiveDetails();
+    if (view === 'history') loadHistory();
+  }
 
   async function getUser() {
     if (!db) { try { db = typeof hwcSupabase !== 'undefined' ? hwcSupabase : (window.hwcSupabase || null); } catch (_) {} }
