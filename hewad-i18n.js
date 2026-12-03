@@ -322,14 +322,14 @@
  ];
  var lookup={};rows.forEach(function(row){for(var i=0;i<4;i++){if(row[i])lookup[String(row[i]).trim().toLowerCase()]={row:row,index:i};}});
  function getLang(){try{var saved=localStorage.getItem(KEY);if(LANGS.indexOf(saved)>=0)return saved;}catch(e){}var html=(document.documentElement.lang||'en').toLowerCase().slice(0,2);return LANGS.indexOf(html)>=0?html:'en';}
- function shouldSkip(el){if(!el)return true;if(el.closest('script,style,code,pre,textarea,input,[contenteditable="true"],[data-no-translate],#hewad-ai-help,#memberName,#profileMemberName,#memberCardNumber,#hwcBalance,#usdBalance,#afnBalance,.user-message,.bot-message,.ai-message,[data-user-content]'))return true;return false;}
+ function shouldSkip(el){if(!el)return true;if(el.closest('script,style,code,pre,[contenteditable="true"],[data-no-translate],#hewad-ai-help,#memberName,#profileMemberName,#memberCardNumber,#hwcBalance,#usdBalance,#afnBalance,.user-message,.bot-message,.ai-message,[data-user-content]'))return true;return false;}
  function translateValue(value,lang){var key=String(value||'').trim();if(!key)return value;var hit=lookup[key.toLowerCase()];if(!hit)return value;var translated=hit.row[lang==='en'?0:lang==='ps'?1:lang==='fa'?2:3]||hit.row[0];return String(value).replace(key,translated);}
  function translateElement(el,lang){
   if(!el||el.nodeType!==1||shouldSkip(el))return;
   var elements=[el];if(el.querySelectorAll)elements=elements.concat(Array.prototype.slice.call(el.querySelectorAll('*')));
   elements.forEach(function(item){if(shouldSkip(item))return;['placeholder','title','aria-label'].forEach(function(attr){if(item.hasAttribute(attr)){var before=item.getAttribute(attr),after=translateValue(before,lang);if(after!==before)item.setAttribute(attr,after);}});if(item.tagName==='OPTION'){var t=item.textContent,nt=translateValue(t,lang);if(nt!==t)item.textContent=nt;}});
   var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
-  nodes.forEach(function(node){var parent=node.parentElement;if(!parent||shouldSkip(parent))return;var before=node.nodeValue,after=translateValue(before,lang);if(after!==before)node.nodeValue=after;});
+  nodes.forEach(function(node){var parent=node.parentElement;if(!parent||shouldSkip(parent)||/^(INPUT|TEXTAREA)$/.test(parent.tagName))return;var before=node.nodeValue,after=translateValue(before,lang);if(after!==before)node.nodeValue=after;});
  }
  function apply(lang){
   lang=LANGS.indexOf(lang)>=0?lang:getLang();
