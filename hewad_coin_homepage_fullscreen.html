@@ -524,7 +524,7 @@ const notice = document.getElementById("notice");
 function msg(key){return translations[currentLang][key] || translations.en[key]}
 function showNotice(message){notice.textContent=message;notice.classList.add("show");clearTimeout(showNotice.timer);showNotice.timer=setTimeout(()=>notice.classList.remove("show"),5000)}
 function showScreen(which){if(which==="dashboard"&&!hwcCurrentUser){which="login";showNotice("Please create an account or log in to continue.");} [home,signup,login,reset,document.getElementById("dashboard")].filter(Boolean).forEach(s=>s.classList.remove("active"));({home,signup,login,reset,dashboard:document.getElementById("dashboard")}[which]).classList.add("active");window.scrollTo(0,0)}
-function applyLanguage(lang){
+function applyLanguage(lang,silent){
  currentLang=translations[lang]?lang:"en";
  document.documentElement.lang=currentLang;
  document.documentElement.dir=(currentLang==="ps"||currentLang==="fa"||currentLang==="ar")?"rtl":"ltr";
@@ -541,7 +541,7 @@ function applyLanguage(lang){
  ["resetEmail","resetCode","newResetPassword","confirmResetPassword"].forEach((id,i)=>{const field=document.getElementById(id);if(field)field.placeholder=(resetPlaceholders[currentLang]||resetPlaceholders.en)[i];});
  const homeSelect=document.getElementById("languageSelect"),dashSelect=document.getElementById("dashboardLanguageSelect");if(homeSelect)homeSelect.value=currentLang;if(dashSelect)dashSelect.value=currentLang;
  try{localStorage.setItem("hewad-coin-language",currentLang);}catch(_){}
- document.dispatchEvent(new CustomEvent("hewad-language-changed",{detail:{language:currentLang}}));
+ if(!silent)document.dispatchEvent(new CustomEvent("hewad-language-changed",{detail:{language:currentLang}}));
 }
 document.getElementById("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
 document.getElementById("openSignup").addEventListener("click",e=>{e.preventDefault();showScreen("signup")});
@@ -637,7 +637,7 @@ async function loadHwcProfile(user){
  if(window.HEWAD_USER_ROLE==="admin")window.dispatchEvent(new CustomEvent("hewad-admin-authorized"));
 }
 async function persistPreferredLanguage(user){if(!user||!user.id)return;const existing=user.user_metadata&&user.user_metadata.preferred_language;if(existing===currentLang)return;try{const {data,error}=await hwcSupabase.auth.updateUser({data:{preferred_language:currentLang}});if(error)console.warn("Language preference could not be saved to account metadata:",error.message);else if(data&&data.user)hwcCurrentUser=data.user;}catch(error){console.warn("Language preference save:",error);}}
-document.addEventListener("hewad-language-changed",()=>{if(hwcCurrentUser)persistPreferredLanguage(hwcCurrentUser);});
+document.addEventListener("hewad-language-changed",event=>{const selected=event&&event.detail&&event.detail.language;if(selected&&translations[selected]&&selected!==currentLang)applyLanguage(selected,true);if(hwcCurrentUser)persistPreferredLanguage(hwcCurrentUser);});
 async function restoreHwcSession(){
  const {data,error}=await hwcSupabase.auth.getSession();
  if(error){console.warn("Session restore:",error.message);return;}
