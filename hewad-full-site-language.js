@@ -12,7 +12,7 @@
 
   /* English source phrase -> [Pashto, Dari, Arabic, Urdu]. */
   var ps = {
-    'HEWAD COIN':'HEWAD COIN','GOLD MEMBER CARD':'د سرو زرو غړیتوب کارت','KYC NOT VERIFIED':'KYC نه دی تایید شوی',
+    'HEWAD COIN':'HEWAD COIN','HEWAD COIN IS YOUR FUTURE':'HEWAD COIN ستاسو راتلونکی دی','CREATE ACCOUNT':'اکونټ جوړ کړئ','LOGIN':'ننوتل','Continue with Google':'له ګوګل سره دوام','GOLD MEMBER CARD':'د سرو زرو غړیتوب کارت','KYC NOT VERIFIED':'KYC نه دی تایید شوی',
     'IDENTIFICATION':'د پېژندنې معلومات','NAME':'نوم','MEMBER NAME':'د غړي نوم','COUNTRY':'هېواد','Afghanistan':'افغانستان','CARD NUMBER':'د کارت شمېره',
     'COPY':'کاپي','BALANCE':'بیلانس','CARD CREATED:':'کارت جوړ شوی:','ADD CARD':'کارت زیاتول','DASHBOARD MENU':'د ډشبورډ مېنو',
     'Convert':'تبادله','Send Hewad':'هېواد ولېږئ','Deposit':'زېرمه','Staking':'سټېکینګ','Withdraw':'ایستل','Gift':'ډالۍ','Mining':'استخراج',
@@ -52,7 +52,7 @@
     'Read':'لوستل شوی','New':'نوی','No notifications yet.':'تر اوسه خبرتیا نشته.'
   };
   var fa = {
-    'GOLD MEMBER CARD':'کارت عضویت طلایی','KYC NOT VERIFIED':'KYC تأیید نشده','IDENTIFICATION':'مشخصات هویتی','NAME':'نام','MEMBER NAME':'نام عضو','COUNTRY':'کشور','Afghanistan':'افغانستان','CARD NUMBER':'شماره کارت',
+    'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN آینده شماست','CREATE ACCOUNT':'ایجاد حساب','LOGIN':'ورود','Continue with Google':'ادامه با گوگل','GOLD MEMBER CARD':'کارت عضویت طلایی','KYC NOT VERIFIED':'KYC تأیید نشده','IDENTIFICATION':'مشخصات هویتی','NAME':'نام','MEMBER NAME':'نام عضو','COUNTRY':'کشور','Afghanistan':'افغانستان','CARD NUMBER':'شماره کارت',
     'COPY':'کاپی','BALANCE':'موجودی','CARD CREATED:':'تاریخ ایجاد کارت:','ADD CARD':'افزودن کارت','DASHBOARD MENU':'منوی داشبورد',
     'Convert':'تبدیل','Send Hewad':'ارسال هیواد','Deposit':'سپرده','Staking':'استیکینگ','Withdraw':'برداشت','Gift':'هدیه','Mining':'استخراج',
     'Ambassador':'سفیر','Leaderboard':'جدول برترین‌ها','AFN Wallet':'کیف پول افغانی','Withdrawal Stats':'آمار برداشت',
@@ -91,7 +91,7 @@
     'Read':'خوانده‌شده','New':'جدید'
   };
   var ar = {
-    'GOLD MEMBER CARD':'بطاقة العضوية الذهبية','KYC NOT VERIFIED':'لم يتم التحقق من KYC','IDENTIFICATION':'بيانات التعريف','NAME':'الاسم','MEMBER NAME':'اسم العضو','COUNTRY':'الدولة','Afghanistan':'أفغانستان','CARD NUMBER':'رقم البطاقة',
+    'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN هو مستقبلك','CREATE ACCOUNT':'إنشاء حساب','LOGIN':'تسجيل الدخول','Continue with Google':'المتابعة باستخدام Google','GOLD MEMBER CARD':'بطاقة العضوية الذهبية','KYC NOT VERIFIED':'لم يتم التحقق من KYC','IDENTIFICATION':'بيانات التعريف','NAME':'الاسم','MEMBER NAME':'اسم العضو','COUNTRY':'الدولة','Afghanistan':'أفغانستان','CARD NUMBER':'رقم البطاقة',
     'COPY':'نسخ','BALANCE':'الرصيد','CARD CREATED:':'تاريخ إنشاء البطاقة:','ADD CARD':'إضافة بطاقة','DASHBOARD MENU':'قائمة لوحة التحكم',
     'Convert':'تحويل','Send Hewad':'إرسال هيواد','Deposit':'إيداع','Staking':'التخزين','Withdraw':'سحب','Gift':'هدية','Mining':'التعدين',
     'Ambassador':'سفير','Leaderboard':'قائمة المتصدرين','AFN Wallet':'محفظة الأفغاني','Withdrawal Stats':'إحصائيات السحب',
@@ -130,7 +130,7 @@
     'Read':'مقروء','New':'جديد'
   };
   var ur = {
-    'GOLD MEMBER CARD':'گولڈ ممبر کارڈ','KYC NOT VERIFIED':'KYC کی تصدیق نہیں ہوئی','IDENTIFICATION':'شناختی معلومات','NAME':'نام','MEMBER NAME':'ممبر کا نام','COUNTRY':'ملک','Afghanistan':'افغانستان','CARD NUMBER':'کارڈ نمبر',
+    'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN آپ کا مستقبل ہے','CREATE ACCOUNT':'اکاؤنٹ بنائیں','LOGIN':'لاگ اِن','Continue with Google':'گوگل کے ساتھ جاری رکھیں','GOLD MEMBER CARD':'گولڈ ممبر کارڈ','KYC NOT VERIFIED':'KYC کی تصدیق نہیں ہوئی','IDENTIFICATION':'شناختی معلومات','NAME':'نام','MEMBER NAME':'ممبر کا نام','COUNTRY':'ملک','Afghanistan':'افغانستان','CARD NUMBER':'کارڈ نمبر',
     'COPY':'کاپی','BALANCE':'بیلنس','CARD CREATED:':'کارڈ بننے کی تاریخ:','ADD CARD':'کارڈ شامل کریں','DASHBOARD MENU':'ڈیش بورڈ مینو',
     'Convert':'تبدیل کریں','Send Hewad':'ہیواڈ بھیجیں','Deposit':'جمع کریں','Staking':'اسٹیکنگ','Withdraw':'نکالیں','Gift':'تحفہ','Mining':'مائننگ',
     'Ambassador':'سفیر','Leaderboard':'نمایاں صارفین','AFN Wallet':'افغانی والیٹ','Withdrawal Stats':'رقم نکالنے کے اعدادوشمار',
@@ -222,6 +222,7 @@
   }
   function translateRoot(root, language) {
     if (!root) return;
+    if (root.nodeType === 3) { translateTextNode(root, language); return; }
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
