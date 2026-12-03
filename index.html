@@ -78,7 +78,7 @@
           if(requireApprovedKyc('Withdraw'))return;
           var openWithdraw=doc.defaultView.openHwcWithdrawPage;
           if(typeof openWithdraw==='function')Promise.resolve(openWithdraw()).catch(function(err){console.error('Withdraw failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Withdraw could not open. Please refresh and try again.');});
-          else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Withdraw is still loading. Please try again in a moment.');
+          else loadScript('hewad-withdraw-production','hewad-withdraw-production.js',function(){var retry=doc.defaultView.openHwcWithdrawPage;if(typeof retry==='function')Promise.resolve(retry()).catch(function(err){console.error('Withdraw failed:',err);});else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Withdraw module could not initialize.');});
           return;
         }
       },true);
@@ -227,7 +227,7 @@
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           var openMining=doc.defaultView.openHwcMiningPage;
           if(typeof openMining==='function')Promise.resolve(openMining()).catch(function(err){console.error('Mining failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Mining could not open. Please refresh and try again.');});
-          else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Mining is still loading. Please try again in a moment.');
+          else loadScript('hewad-mining-production','hewad-mining-production.js',function(){var retry=doc.defaultView.openHwcMiningPage;if(typeof retry==='function')Promise.resolve(retry()).catch(function(err){console.error('Mining failed:',err);});else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Mining module could not initialize.');});
         }
       },true);
       /* Register before the other enhancement scripts: some of them install
@@ -239,7 +239,7 @@
           if(requireApprovedKyc('Staking'))return;
           var open=doc.defaultView.openHwcStakingPage;
           if(typeof open==='function')Promise.resolve(open()).catch(function(err){console.error('Staking failed to open:',err);});
-          else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Staking is still loading. Please try again.');
+          else loadScript('hewad-staking-production','hewad-staking-production.js',function(){loadScript('hewad-position-management','hewad-position-management.js',function(){var retry=doc.defaultView.openHwcStakingPage;if(typeof retry==='function')Promise.resolve(retry()).catch(function(err){console.error('Staking failed:',err);});else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Staking module could not initialize.');});});
           return;
         }
         var gift=e.target.closest('[data-action*="gift" i]');
