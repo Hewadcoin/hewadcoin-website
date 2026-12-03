@@ -70,7 +70,7 @@
     if(a==='dashboard')return closeToDashboard();
     if(a==='wallet')return openWallet();
     if(a==='withdraw')return openWithdraw();
-    if(a==='deposit'){root.classList.remove('afnw-open');if(typeof window.openHwcAfnManualDeposit==='function')window.openHwcAfnManualDeposit();else{var sc=document.createElement('script');sc.src='hewad-afn-manual-deposit.js?v=20261202-afn-rate-load-fix-2';sc.onload=function(){if(typeof window.openHwcAfnManualDeposit==='function')window.openHwcAfnManualDeposit();else window.showNotice&&window.showNotice('Deposit module could not load.');};sc.onerror=function(){window.showNotice&&window.showNotice('Deposit module failed to load.');};document.body.appendChild(sc);}return;}
+    if(a==='deposit'){root.classList.remove('afnw-open');if(typeof window.openHwcAfnManualDeposit==='function')window.openHwcAfnManualDeposit();else{var sc=document.createElement('script');sc.src='hewad-afn-manual-deposit.js?v=20261203-afn-image-ai-1';sc.onload=function(){if(typeof window.openHwcAfnManualDeposit==='function')window.openHwcAfnManualDeposit();else window.showNotice&&window.showNotice('Deposit module could not load.');};sc.onerror=function(){window.showNotice&&window.showNotice('Deposit module failed to load.');};document.body.appendChild(sc);}return;}
     if(a==='deposit-history'||a==='withdraw-history'||a==='all-history')return openHistory(a);
   });
   window.openHwcAfnWallet=openWallet;
