@@ -65,20 +65,30 @@
           return true;
         }
         if(accountStatus!=='active'){
-          /* The profile loader can finish after a dashboard tile is tapped.
-             Re-check the authoritative profile row before blocking an already
-             active member; never infer activation from KYC approval alone. */
+          /* Cached profile state may be absent while the auth session is already
+             restored. Resolve the authenticated user from Supabase directly. */
           var client=(typeof hwcSupabase!=='undefined'&&hwcSupabase)||win.hwcSupabase||null;
-          var member=win.__HWC_USER;
-          if(client&&member&&member.id&&!win.__HWC_ACCOUNT_GATE_CHECKING){
+          if(client&&client.auth&&!win.__HWC_ACCOUNT_GATE_CHECKING){
             win.__HWC_ACCOUNT_GATE_CHECKING=true;
-            Promise.resolve(client.from('profiles').select('kyc_status,account_status').eq('id',member.id).maybeSingle()).then(function(result){
+            var knownUser=win.__HWC_USER||(typeof hwcCurrentUser!=='undefined'?hwcCurrentUser:win.hwcCurrentUser);
+            var userPromise=knownUser&&knownUser.id?Promise.resolve(knownUser):
+              client.auth.getSession().then(function(sessionResult){
+                if(sessionResult.error)throw sessionResult.error;
+                var session=sessionResult.data&&sessionResult.data.session;
+                if(!session||!session.user)throw new Error('No authenticated session');
+                return session.user;
+              });
+            userPromise.then(function(user){
+              if(!user||!user.id)throw new Error('Authenticated user is unavailable');
+              win.__HWC_USER=user;
+              return client.from('profiles').select('kyc_status,account_status').eq('id',user.id).maybeSingle();
+            }).then(function(result){
               if(result.error)throw result.error;
               var liveKyc=String(result.data&&result.data.kyc_status||'').trim().toLowerCase().replace(/[ -]+/g,'_');
               var liveAccount=String(result.data&&result.data.account_status||'').trim().toLowerCase();
               win.HEWAD_KYC_STATUS=liveKyc;
               win.HEWAD_ACCOUNT_STATUS=liveAccount;
-              if(['approved','verified','active','kyc_verified'].includes(liveKyc)&&liveAccount==='active'){
+              if(['approved','verified','active','kyc_verified','accepted','completed','complete'].includes(liveKyc)&&liveAccount==='active'){
                 var retry=function(){
                   if(action==='Withdraw'&&typeof win.openHwcWithdrawPage==='function')return win.openHwcWithdrawPage();
                   if(action==='Staking'&&typeof win.openHwcStakingPage==='function')return win.openHwcStakingPage();
@@ -98,8 +108,8 @@
               console.warn('Could not verify account activation:',err);
               if(typeof win.showNotice==='function')win.showNotice('Account status could not be verified. Please refresh and try again.');
             }).finally(function(){win.__HWC_ACCOUNT_GATE_CHECKING=false;});
-          }else if(typeof win.showNotice==='function'&&!win.__HWC_ACCOUNT_GATE_CHECKING){
-            win.showNotice('Account status is still loading. Please try again in a moment.');
+          }else if(!client&&typeof win.showNotice==='function'){
+            win.showNotice('Secure account connection is still loading. Please refresh and try again.');
           }
           return true;
         }
