@@ -8,7 +8,7 @@
   window.__HWC_MAIN_WALLET__ = true;
   var db = null;
   try { db = typeof hwcSupabase !== 'undefined' ? hwcSupabase : (window.hwcSupabase || null); } catch (_) {}
-  var state = { history: [], filter: 'ALL', busy: false };
+  var state = { history: [], filter: 'ALL', busy: false, receive: null };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }); };
   var fmt = function (v, d) { return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d }); };
@@ -50,6 +50,10 @@
   #walletPage .hwc-wallet-back{min-height:34px;margin:0 0 13px;padding:6px 11px;border:1px solid #54472c;border-radius:9px;background:#171612;color:#e9c66b;font-size:11px;font-weight:800}
   #walletPage .hwc-wallet-subtitle{margin:0 0 5px;color:#e8bd4a;font-size:18px;font-weight:900;letter-spacing:.7px}
   #walletPage .hwc-wallet-description{margin:0 0 15px;color:#aaa69b;font-size:11px;line-height:1.65}
+  #walletPage .hwc-wallet-receive-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+  #walletPage .hwc-wallet-receive-option{min-height:70px;padding:12px;border:1px solid #55472d;border-radius:12px;background:linear-gradient(145deg,#252116,#131519);color:#f2d27b;text-align:center;font-size:11px;font-weight:900}
+  #walletPage .hwc-wallet-receive-option.active{border-color:#d3a83d;background:linear-gradient(145deg,#3b301a,#211c13);box-shadow:inset 0 0 0 1px #d3a83d55}
+  #walletPage .hwc-wallet-receive-result{margin-top:10px}
   #walletPage .hwc-wallet-receive-card{margin:10px 0;padding:14px;border:1px solid #4b4029;border-radius:14px;background:linear-gradient(145deg,#211e17,#111419);box-shadow:0 7px 18px #0005}
   #walletPage .hwc-wallet-receive-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
   #walletPage .hwc-wallet-receive-head b{color:#e9c66b;font-size:12px}
@@ -99,8 +103,15 @@
       <button class="hwc-wallet-back" type="button" data-hwc-wallet-action="home">← WALLET</button>
       <h2 class="hwc-wallet-subtitle">RECEIVE HDC</h2>
       <p class="hwc-wallet-description">Share either your HEWAD COIN Card Number or verified Email Address with the sender. They can send HDC to you using the existing Send Hewad service.</p>
-      <div class="hwc-wallet-receive-card"><div class="hwc-wallet-receive-head"><b>YOUR CARD NUMBER</b><span>HEWAD MEMBER ID</span></div><div class="hwc-wallet-copy-row"><div class="hwc-wallet-copy-value" id="hwcWalletOwnCard">Loading…</div><button class="hwc-wallet-copy" type="button" data-hwc-copy="card">COPY</button></div><div id="hwcWalletCardStatus" class="hwc-wallet-description">Loading member details…</div></div>
-      <div class="hwc-wallet-receive-card"><div class="hwc-wallet-receive-head"><b>YOUR EMAIL ADDRESS</b><span>ACCOUNT EMAIL</span></div><div class="hwc-wallet-copy-row"><div class="hwc-wallet-copy-value" id="hwcWalletOwnEmail">Loading…</div><button class="hwc-wallet-copy" type="button" data-hwc-copy="email">COPY</button></div><div id="hwcWalletEmailStatus" class="hwc-wallet-description"></div></div>
+      <div class="hwc-wallet-receive-options">
+        <button class="hwc-wallet-receive-option" type="button" data-hwc-receive-choice="card">▤<br>CARD NUMBER</button>
+        <button class="hwc-wallet-receive-option" type="button" data-hwc-receive-choice="email">✉<br>EMAIL ADDRESS</button>
+      </div>
+      <div class="hwc-wallet-receive-card hwc-wallet-receive-result" id="hwcWalletReceiveResult" hidden>
+        <div class="hwc-wallet-receive-head"><b id="hwcWalletReceiveTitle">RECEIVE DETAILS</b><span>HEWAD COIN</span></div>
+        <div class="hwc-wallet-copy-row"><div class="hwc-wallet-copy-value" id="hwcWalletReceiveValue"></div><button class="hwc-wallet-copy" type="button" id="hwcWalletCopySelected" data-hwc-copy-selected>COPY</button></div>
+        <div id="hwcWalletReceiveStatus" class="hwc-wallet-description"></div>
+      </div>
       <div class="hwc-wallet-note">When another eligible member completes an HDC transfer to your Card Number or Email Address, the received HDC is credited to your wallet automatically. The existing 1% transfer fee and account-verification rules remain unchanged.</div>
     </div>
     <div class="hwc-wallet-wrap hwc-wallet-subview" id="hwcWalletHistoryPage" hidden>
@@ -163,33 +174,48 @@
   }
 
   async function loadReceiveDetails() {
-    $('hwcWalletOwnCard').textContent = 'Loading…';
-    $('hwcWalletOwnEmail').textContent = 'Loading…';
-    $('hwcWalletCardStatus').textContent = '';
-    $('hwcWalletEmailStatus').textContent = '';
+    state.receive = null;
+    $('hwcWalletReceiveResult').hidden = true;
+    document.querySelectorAll('#hwcWalletHdcPage [data-hwc-receive-choice]').forEach(function (b) { b.classList.remove('active'); });
     try {
       var user = await getUser();
       var result = await db.from('profiles').select('card_number,kyc_status,account_status,email_verified').eq('id', user.id).maybeSingle();
       if (result.error) throw result.error;
       var profile = result.data || {};
-      var approved = String(profile.kyc_status || '').toLowerCase() === 'approved';
-      var card = approved ? String(profile.card_number || '') : '';
-      var email = String(user.email || '');
-      var emailVerified = profile.email_verified === true && !!user.email_confirmed_at;
-      $('hwcWalletOwnCard').textContent = card || (approved ? 'CARD NUMBER PENDING' : 'KYC REQUIRED');
-      $('hwcWalletOwnEmail').textContent = email || 'EMAIL NOT AVAILABLE';
-      $('hwcWalletCardStatus').textContent = card ? 'Your approved member card number.' : 'A verified member card number is not available.';
-      $('hwcWalletEmailStatus').innerHTML = emailVerified
-        ? '<span class="hwc-wallet-verified">✓ EMAIL VERIFIED</span>'
-        : '<span class="hwc-wallet-unverified">EMAIL NOT VERIFIED — HDC receiving may be blocked until verification.</span>';
-      $('hwcWalletCardStatus').className = card ? 'hwc-wallet-description hwc-wallet-verified' : 'hwc-wallet-description hwc-wallet-unverified';
-      $('hwcWalletOwnCard').dataset.value = card;
-      $('hwcWalletOwnEmail').dataset.value = email;
+      state.receive = {
+        card: String(profile.kyc_status || '').toLowerCase() === 'approved' ? String(profile.card_number || '') : '',
+        email: String(user.email || ''),
+        emailVerified: profile.email_verified === true && !!user.email_confirmed_at,
+        approved: String(profile.kyc_status || '').toLowerCase() === 'approved',
+        active: String(profile.account_status || '').toLowerCase() === 'active'
+      };
     } catch (error) {
-      $('hwcWalletOwnCard').textContent = 'Unavailable';
-      $('hwcWalletOwnEmail').textContent = 'Unavailable';
-      $('hwcWalletCardStatus').textContent = error.message || 'Could not load member details.';
+      state.receive = { error: error.message || 'Could not load member details.', card: '', email: '', emailVerified: false, approved: false, active: false };
+      say(error.message || 'Could not load member details.');
     }
+  }
+
+  function selectReceiveChoice(kind) {
+    var r = state.receive || {};
+    var cardChoice = kind === 'card';
+    var value = cardChoice ? r.card : r.email;
+    var title = cardChoice ? 'YOUR CARD NUMBER' : 'YOUR EMAIL ADDRESS';
+    $('hwcWalletReceiveTitle').textContent = title;
+    $('hwcWalletReceiveValue').textContent = value || (cardChoice ? (r.approved ? 'CARD NUMBER PENDING' : 'KYC REQUIRED') : 'EMAIL NOT AVAILABLE');
+    var status = '';
+    if (r.error) status = r.error;
+    else if (cardChoice && !r.card) status = r.approved ? 'Your member card number is not available yet.' : 'Approved KYC is required for a member card number.';
+    else if (!r.emailVerified) status = 'Email is not verified. HDC receiving is unavailable until email verification is complete.';
+    else if (!r.active) status = 'Your account is not active. HDC receiving is currently unavailable.';
+    else status = cardChoice ? 'Share this card number with the sender.' : 'Share this verified email address with the sender.';
+    $('hwcWalletReceiveStatus').textContent = status;
+    $('hwcWalletReceiveStatus').className = 'hwc-wallet-description ' + ((value && r.emailVerified && r.active) ? 'hwc-wallet-verified' : 'hwc-wallet-unverified');
+    $('hwcWalletCopySelected').disabled = !(value && r.emailVerified && r.active);
+    $('hwcWalletCopySelected').dataset.value = value || '';
+    $('hwcWalletReceiveResult').hidden = false;
+    document.querySelectorAll('#hwcWalletHdcPage [data-hwc-receive-choice]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-hwc-receive-choice') === kind);
+    });
   }
 
   function statusText(status) {
@@ -291,11 +317,11 @@
       if (name === 'hdc') return showView('hdc');
       if (name === 'history') return showView('history');
     }
-    var copy = event.target && event.target.closest ? event.target.closest('[data-hwc-copy]') : null;
+    var receiveChoice = event.target && event.target.closest ? event.target.closest('[data-hwc-receive-choice]') : null;
+    if (receiveChoice) { selectReceiveChoice(receiveChoice.getAttribute('data-hwc-receive-choice')); return; }
+    var copy = event.target && event.target.closest ? event.target.closest('[data-hwc-copy-selected]') : null;
     if (copy) {
-      var kind = copy.getAttribute('data-hwc-copy');
-      var el = kind === 'card' ? $('hwcWalletOwnCard') : $('hwcWalletOwnEmail');
-      copyText(el && el.dataset.value).then(function () { say(kind === 'card' ? 'Card Number copied.' : 'Email Address copied.'); })
+      copyText(copy.dataset.value).then(function () { say('HDC receiving detail copied.'); })
         .catch(function (error) { say(error.message || 'Copy failed.'); });
     }
     if (event.target && event.target.id === 'hwcWalletHistoryRefresh') loadHistory();
