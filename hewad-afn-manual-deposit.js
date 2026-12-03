@@ -73,6 +73,7 @@
             <input id="amdReceipt" type="file" accept="image/jpeg,image/png,image/webp">
           </label>
           <div class="amd-preview" id="amdPreview" hidden><img id="amdPreviewImage" alt="Payment receipt preview"><div><b id="amdFileName"></b><small>رسید انتخاب شو</small></div><button type="button" id="amdRemoveReceipt" aria-label="Remove receipt">×</button></div>
+          <div class="amd-hint" id="amdAiAnalysis" hidden aria-live="polite">د رسید AI تحلیل پیل کېږي…</div>
           <div class="amd-hint">د پیسو له لېږلو وروسته د تادیې رسید حتمي پورته کړئ. ستاسو HDC به د اډمین له تایید مخکې نه اضافه کېږي.</div>
           <div class="amd-actions"><button type="button" class="amd-secondary" id="amdBackOne">بېرته</button><button type="button" class="amd-primary" id="amdToConfirm" disabled>بل پړاو <span>→</span></button></div>
         </section>
@@ -300,6 +301,8 @@
   function close() { root.classList.remove('amd-open'); }
   function clearReceipt() {
     state.receipt = null;
+    state.proofHash = null;
+    var analysisPanel=$('amdAiAnalysis');if(analysisPanel){analysisPanel.hidden=true;analysisPanel.textContent='';}
     $('amdReceipt').value = '';
     $('amdPreview').hidden = true;
     $('amdUploadTitle').textContent = 'د رسید انځور انتخاب کړئ';
@@ -319,6 +322,31 @@
     reader.onload = function () { $('amdPreviewImage').src = String(reader.result || ''); };
     reader.readAsDataURL(file);
     notice('');
+  }
+  async function analyzeAfnReceipt(file) {
+    var panel=$('amdAiAnalysis'); if(!panel)return;
+    panel.hidden=false; panel.textContent='🤖 د افغانیو د رسید AI تحلیل روان دی…';
+    try {
+      var digestBytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+      var proofHash=Array.from(new Uint8Array(digestBytes)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+      var priorProofs=await db.from('afn_deposit_proof_fingerprints').select('request_id,amount_afn,created_at').eq('proof_sha256',proofHash).limit(5);
+      if(priorProofs.error)console.warn('Could not check prior AFN proof fingerprints',priorProofs.error);
+      var duplicateRows=priorProofs.data||[];
+      var duplicateNote=duplicateRows.length?'This exact file SHA-256 fingerprint matches '+duplicateRows.length+' previously submitted AFN deposit proof record(s): '+JSON.stringify(duplicateRows)+'. Flag as exact duplicate for admin review; do not reject.':'No exact-file duplicate was found in the fingerprint history. This does not rule out edited/re-encoded copies.';
+      state.proofHash=proofHash;
+      var dataUrl=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result||''));};reader.onerror=reject;reader.readAsDataURL(file);});
+      var parts=String(dataUrl).split(',');
+      if(parts.length!==2)throw new Error('د عکس لوستل ممکن نه شول.');
+      var result=await db.functions.invoke('hewad-ai-web',{body:{
+        message:'Analyze this AFN (Afghan Afghani) deposit receipt image only. Claimed deposit amount: '+String(state.amount||$('amdAmount').value||'not yet selected')+' AFN. Duplicate-file check: '+duplicateNote+'. Extract visible amount, currency, transaction date/time/reference and recipient if readable. Compare visible amount with the claimed amount. Describe possible editing/manipulation indicators cautiously. You cannot verify actual payment or image history from this image. Do not approve or reject anything; provide findings only.',
+        image:{mime_type:file.type,data:parts[1]}
+      }});
+      if(result.error)throw result.error;
+      panel.textContent='🤖 د رسید د عکس تحلیل (یوازې د مرستې لپاره):\n'+(duplicateRows.length?'⚠️ عین فایل مخکې ثبت شوی؛ اډمین ته یې وښایئ.\n':'د عین فایل تکرار ونه موندل شو.\n')+String(result.data&&result.data.answer||'تحلیل ترلاسه نه شو.');
+    } catch(error) {
+      panel.textContent='🤖 د عکس تحلیل اوس ممکن نه شو. رسید ثبتولای شئ؛ وروستۍ کتنه د اډمین په لاس کې ده.';
+      console.warn('HEWAD AFN receipt AI analysis failed',error);
+    }
   }
   function renderSuccess(result) {
     $('amdStepOne').hidden = true; $('amdStepTwo').hidden = true; $('amdStepThree').hidden = true;
@@ -348,6 +376,7 @@
       if (result.error) throw result.error;
       if (!result.data || result.data.success !== true) throw new Error('ستاسو غوښتنه ثبت نه شوه.');
       state.request = result.data;
+      if(state.proofHash){var fingerprint=await db.from('afn_deposit_proof_fingerprints').insert({user_id:state.user.id,request_id:requestId,amount_afn:state.amount,proof_sha256:state.proofHash,file_size:state.receipt.size});if(fingerprint.error)console.warn('AFN proof fingerprint could not be saved',fingerprint.error);}
       renderSuccess(result.data);
     } catch (error) {
       notice(error && error.message ? error.message : 'غوښتنه ونه لېږل شوه. بیا هڅه وکړئ.', true);
@@ -413,7 +442,7 @@
   root.querySelectorAll('[data-amd-preset]').forEach(function(button){
     button.addEventListener('click',function(){$('amdAmount').value=button.getAttribute('data-amd-preset');recalc();});
   });
-  $('amdReceipt').addEventListener('change',function(){readReceipt(this.files && this.files[0]);});
+  $('amdReceipt').addEventListener('change',function(){var file=this.files&&this.files[0];readReceipt(file);if(file)analyzeAfnReceipt(file);});
   $('amdRemoveReceipt').addEventListener('click',clearReceipt);
   $('amdCopyNumber').addEventListener('click',async function(){
     try { await navigator.clipboard.writeText(RECIPIENT); notice('د HesabPay شمېره کاپي شوه.'); }
