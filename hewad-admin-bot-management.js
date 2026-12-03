@@ -84,7 +84,7 @@
   c.innerHTML=botSelect(bot)+'<div><label class="hb-muted" for="hbSearch">Target admin email</label><br><input id="hbSearch" class="hb-field" type="email" placeholder="admin@example.com" autocomplete="off"></div><div class="hb-actions"><button class="hb-btn" data-hmbot="search-user">Find Admin</button></div><div id="hbUserResult"></div><div id="hbCodeResult"></div>';
  }
  function searchUser(){
-  var email=document.getElementById('hbSearch').value.trim();if(!email){say('Enter the user's email.');return;}
+  var email=document.getElementById('hbSearch').value.trim();if(!email){say('Enter the user email.');return;}
   var out=document.getElementById('hbUserResult');out.textContent='Searching…';
   callRpc('admin_mgmt_search_users',{p_search_type:'email',p_search_value:email}).then(function(rows){
    rows=Array.isArray(rows)?rows:[];
