@@ -67,6 +67,10 @@
   language.style.setProperty('pointer-events', 'none', 'important');
   language.setAttribute('tabindex', '-1');
   language.setAttribute('aria-hidden', 'true');
+  language.hidden = true;
+  language.style.setProperty('display', 'none', 'important');
+  /* The dashboard keeps one language control only: the flag dropdown. */
+  actions.querySelectorAll('button[aria-label="Menu"], button#hwcLogout').forEach(function (button) { button.remove(); });
 
   var langWrap = document.createElement('div');
   langWrap.className = 'hwc-header-language';
