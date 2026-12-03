@@ -320,6 +320,12 @@
     window.scrollTo(0, 0);
   }
 
+  /* Explicit entry point used by the redesigned bottom navigation. */
+  window.openHwcMainWallet = function () {
+    openWalletTab();
+    showView('home');
+  };
+
   page.addEventListener('click', function (event) {
     var action = event.target && event.target.closest ? event.target.closest('[data-hwc-wallet-action]') : null;
     if (action) {
