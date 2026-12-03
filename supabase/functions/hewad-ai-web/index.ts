@@ -48,7 +48,7 @@ Deno.serve(async(req:Request)=>{
   const input=[...prior,{role:"user",content:userContent}];
   const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+AI_KEY},body:JSON.stringify({model:MODEL,instructions,input,store:false,max_output_tokens:1200})});
   const result=await response.json();
-  if(!response.ok){console.error("HEWAD web AI provider error",response.status,JSON.stringify(result).slice(0,500));return out({error:"The assistant is temporarily unavailable. Please try again."},502);}
+  if(!response.ok){console.error("HEWAD web AI provider error",response.status,JSON.stringify(result).slice(0,500));const quotaExhausted=response.status===429&&result?.error?.code==="credit_balance_exhausted";if(quotaExhausted)return out({answer:"د HEWAD COIN د AI مرستیال خدمت اوس ځواب نه شي ورکولای، ځکه د AI API کریډیټونه ختم شوي دي. د سیستم اداره باید API ته کریډیټ زیات کړي. ستاسو حساب او پیسې نه بدلېږي."});return out({error:"The assistant is temporarily unavailable. Please try again."},502);}
   const answer=(result.output??[]).filter((x:any)=>x.type==="message").flatMap((m:any)=>m.content??[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n").trim();
   return out({answer:answer||"ځواب جوړ نه شو؛ پوښتنه بیا ولیکئ."});
  }catch(e){console.error("HEWAD web assistant error",String(e));return out({error:"Could not process your request. Please try again."},500);}
