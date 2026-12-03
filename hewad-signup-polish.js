@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const supportedLanguages = ['en', 'ps', 'fa'];
+  const supportedLanguages = ['ps', 'fa', 'en', 'ar'];
   const languageNodes = document.querySelectorAll('#languageSelect');
   languageNodes.forEach((node, index) => { if (index > 0) node.remove(); });
   const languageSelect = $('languageSelect');
@@ -54,9 +54,10 @@
 
   if (languageSelect) {
     languageSelect.innerHTML =
-      '<option value="en">🌐 English</option>' +
-      '<option value="ps">پښتو</option>' +
-      '<option value="fa">دری</option>';
+      '<option value="ps">🇦🇫 پښتو</option>' +
+      '<option value="fa">🇮🇷 دری</option>' +
+      '<option value="en">🇬🇧 English</option>' +
+      '<option value="ar">🇸🇦 العربية</option>'; 
     languageSelect.setAttribute('aria-label', 'Choose language');
   }
 
@@ -90,6 +91,16 @@
       passwordInvalid: '✕ حداقل ۸ نویسه شامل حروف و اعداد وارد کنید.',
       confirmValid: '✓ رمزهای عبور مطابقت دارند.',
       confirmInvalid: '✕ رمزهای عبور یکسان نیستند.'
+    },
+    ar: {
+      emailValid: '✓ تنسيق البريد الإلكتروني صحيح.',
+      emailInvalid: '✕ أدخل عنوان بريد إلكتروني صحيحاً.',
+      emailDuplicate: '✕ هذا البريد الإلكتروني مسجل بالفعل.',
+      emailAvailable: '✓ البريد الإلكتروني جاهز للتسجيل.',
+      passwordValid: '✓ كلمة المرور تستوفي المتطلبات.',
+      passwordInvalid: '✕ استخدم ٨ أحرف على الأقل، تشمل حروفاً وأرقاماً.',
+      confirmValid: '✓ كلمتا المرور متطابقتان.',
+      confirmInvalid: '✕ كلمتا المرور غير متطابقتين.'
     }
   };
   const hintKeyByEnglish = {
@@ -127,13 +138,14 @@
       const selected = supportedLanguages.includes(language) ? language : 'en';
       try { originalApplyLanguage(selected); } catch (error) { console.warn('Language switch fallback:', error); }
       document.documentElement.lang = selected;
-      document.documentElement.dir = selected === 'en' ? 'ltr' : 'rtl';
+      document.documentElement.dir = (selected === 'en') ? 'ltr' : 'rtl';
       if (home) { home.style.position = 'fixed'; home.style.inset = '0'; home.style.width = '100vw'; home.style.height = '100dvh'; home.style.overflow = 'hidden'; }
       window.scrollTo(0, 0);
       const resetPlaceholders = {
         en: ['Email address', '000000', 'Enter new password', 'Confirm new password'],
         ps: ['ایمیل ادرس', '۰۰۰۰۰۰', 'نوی پاسورډ ولیکئ', 'نوی پاسورډ بیا ولیکئ'],
-        fa: ['آدرس ایمیل', '۰۰۰۰۰۰', 'رمز عبور جدید را وارد کنید', 'رمز عبور جدید را تأیید کنید']
+        fa: ['آدرس ایمیل', '۰۰۰۰۰۰', 'رمز عبور جدید را وارد کنید', 'رمز عبور جدید را تأیید کنید'],
+        ar: ['البريد الإلكتروني', '٠٠٠٠٠٠', 'أدخل كلمة المرور الجديدة', 'أكد كلمة المرور الجديدة']
       };
       ['resetEmail', 'resetCode', 'newResetPassword', 'confirmResetPassword'].forEach((id, index) => {
         const field = $(id);

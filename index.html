@@ -30,7 +30,7 @@
       var languageSelect=doc.getElementById('languageSelect');
       if(languageSelect&&!languageSelect.dataset.hwcDirectionFix){
         var syncLanguageDirection=function(){
-          doc.documentElement.dir=(languageSelect.value==='ps'||languageSelect.value==='fa')?'rtl':'ltr';
+          doc.documentElement.dir=(languageSelect.value==='ps'||languageSelect.value==='fa'||languageSelect.value==='ar')?'rtl':'ltr';
         };
         languageSelect.addEventListener('change',syncLanguageDirection);
         syncLanguageDirection();
@@ -277,7 +277,7 @@
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
         loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
-            /* Optional phone metadata loads independently and cannot block dashboard features. */
+            /* Optional phone metadata is deliberately detached from app startup. */
             loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
               try{
                 var lib=doc.defaultView.libphonenumber;
@@ -292,7 +292,7 @@
               }catch(e){console.warn('Phone country metadata setup:',e);}
             });
 
-            /* Signup-only enhancements are independent of dashboard initialization. */
+            /* Signup-only enhancements load independently and never gate dashboard startup. */
             loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
               loadScript('hewad-signup-final','hewad-signup-final.js',function(){
                 loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
@@ -303,7 +303,8 @@
               });
             });
 
-            /* Preserve dependency order for KYC, admin and financial modules. */
+            /* Keep dependency order, but reveal the app as soon as its translator is ready.
+               Optional financial/admin modules must not delay the first usable screen. */
             var featureScripts=[
               ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
               ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
@@ -329,12 +330,51 @@
               ['hewad-leaderboard','hewad-leaderboard.js'],
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1']
             ];
-            function loadFeatureAt(index){
-              if(index>=featureScripts.length){frame.style.visibility='visible';return;}
-              var entry=featureScripts[index];
-              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);});
+            loadScript('hewad-i18n','hewad-i18n.js',function(){frame.style.visibility='visible';});
+            function loadFeatureBatch(startIndex){
+              var batch=featureScripts.slice(startIndex,startIndex+1);
+              if(!batch.length)return;
+              var remaining=batch.length;
+              function nextBatch(){
+                var schedule=window.requestIdleCallback||function(fn){return window.setTimeout(fn,600);};
+                schedule(function(){loadFeatureBatch(startIndex+1);},{timeout:2500});
+              }
+              function settled(){
+                remaining--;
+                if(remaining===0)nextBatch();
+              }
+              batch.forEach(function(entry){
+                if(doc.getElementById(entry[0])){settled();return;}
+                var script=doc.createElement('script'),done=false;
+                script.id=entry[0];script.async=false;
+                script.src=entry[1]+(entry[1].indexOf('?')>=0?'&':'?')+'v='+release;
+                function finish(){if(done)return;done=true;settled();}
+                script.onload=finish;
+                script.onerror=function(){console.error('Could not load '+entry[1]);finish();};
+                window.setTimeout(finish,12000);
+                doc.body.appendChild(script);
+              });
             }
-            loadFeatureAt(0);
+            /* Critical login path: do not parse or execute the 23 dashboard
+               feature modules while the member is entering email/password.
+               Start them only after the authenticated dashboard becomes active. */
+            var featureLoadingStarted=false;
+            var beginFeatures=function(){
+              if(featureLoadingStarted)return;
+              featureLoadingStarted=true;
+              loadFeatureBatch(0);
+            };
+            var dashboardRoot=doc.getElementById('dashboard');
+            if(dashboardRoot){
+              var featureGate=new MutationObserver(function(){
+                if(dashboardRoot.classList.contains('active')){
+                  featureGate.disconnect();
+                  beginFeatures();
+                }
+              });
+              featureGate.observe(dashboardRoot,{attributes:true,attributeFilter:['class']});
+              if(dashboardRoot.classList.contains('active'))beginFeatures();
+            }
           });
         });
       });

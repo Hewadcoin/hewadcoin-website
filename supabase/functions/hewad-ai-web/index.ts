@@ -23,7 +23,7 @@ const out=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,h
 const rate=new Map<string,number[]>();
 const instructions=`You are the official HEWAD COIN website help assistant.
 LANGUAGE AND SCOPE
-- Reply in the user's language (Pashto, Dari, English, or Arabic).
+- Detect the language of the user's latest message and reply in that same language, including languages outside the four website interface languages. Switch immediately whenever the user switches languages. Use the selected website language only as fallback when the latest message has no clear language signal (for example, an image-only request or a very short ambiguous message).
 - Help users understand and troubleshoot HEWAD COIN website features. You may also briefly explain a general topic or describe an uploaded image when asked, but do not invent facts.
 - Give concise, organized, friendly answers. Usually use: a short heading, 1-4 short bullets, and relevant simple emojis. Avoid long paragraphs, excessive detail, repeated points, and decorative emoji overload. Answer only what was asked.
 - For website navigation, give clear page/button steps (for example: Dashboard → Wallet → Deposit). If uncertain about an exact current button label, say so instead of guessing.
@@ -55,7 +55,7 @@ function limited(uid:string){const now=Date.now(),a=(rate.get(uid)??[]).filter(x
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({error:"Method not allowed"},405);
- if(!SB_URL||!SERVICE||GEMINI_KEYS.length===0)return out({error:"Assistant is not configured."},503);
+ if(!SB_URL||!PUBLIC_KEY||GEMINI_KEYS.length===0)return out({error:"Assistant is not configured."},503);
  const auth=req.headers.get("authorization")??"";
  const token=auth.startsWith("Bearer ")?auth.slice(7):"";
  if(!token)return out({error:"Please sign in to use the HEWAD COIN assistant."},401);
@@ -65,12 +65,14 @@ Deno.serve(async(req:Request)=>{
   if(authError||!user)return out({error:"Your session is invalid. Please sign in again."},401);
   if(!limited(user.id))return out({error:"Please wait a moment before sending another message."},429);
   const body=await req.json();
+  const preferredLanguage=["ps","fa","en","ar"].includes(body?.preferred_language)?body.preferred_language:"en";
+  const languageNames={ps:"Pashto",fa:"Dari",en:"English",ar:"Arabic"};
   const message=typeof body?.message==="string"?body.message.trim():"";
   const image=body?.image&&typeof body.image==="object"?body.image:null;
   if((!message&&!image)||message.length>4000)return out({error:"Message must be between 1 and 4000 characters."},400);
   if(image&&(!["image/jpeg","image/png","image/webp"].includes(image.mime_type)||typeof image.data!=="string"||image.data.length>7_000_000||!/^[A-Za-z0-9+/=]+$/.test(image.data)))return out({error:"Only JPG, PNG, or WEBP images up to 5MB are supported."},400);
   // No member data, client-supplied history, or account records are sent to the model.
-  const prompt="User question: "+message+"\n\nIf an image is attached, describe only generic, non-sensitive interface elements. Do not read, repeat, or extract personal/account data. Never claim a payment is verified or perform any account operation.";
+  const prompt="Selected website language (fallback only): "+languageNames[preferredLanguage]+". Follow the language of the latest user message whenever it is clear. User question: "+message+"\n\nIf an image is attached, describe only generic, non-sensitive interface elements. Do not read, repeat, or extract personal/account data. Never claim a payment is verified or perform any account operation.";
   const userContent:any=[{type:"text",text:prompt}];
   if(image)userContent.push({type:"image",data:image.data,mime_type:image.mime_type,resolution:"high"});
   const input=[{type:"user_input",content:userContent}];
