@@ -38,6 +38,7 @@
   input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
   compose.append(attach,imageInput,input,send);var note=el('div','ha-note','The assistant only explains and guides. You must complete all actions yourself on the website.');
   panel.append(head,log,compose,note);host.append(launch,panel);document.body.appendChild(host);
+  document.addEventListener('hewad-language-changed',function(){var nextLang=getUiLanguage(),nextCopy=chatCopy[nextLang]||chatCopy.en;host.dir=nextLang==='en'?'ltr':'rtl';input.placeholder=nextCopy.placeholder;input.dir=nextLang==='en'?'ltr':'rtl';if(!busy)send.textContent=nextCopy.send;});
   addMessage('bot',copy.greeting);
  }
  async function sendMessage(){
