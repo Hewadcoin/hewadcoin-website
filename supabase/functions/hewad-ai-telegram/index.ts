@@ -54,11 +54,11 @@ function escapeTelegramHtml(value:string) {
 }
 function telegramHtml(input:string) {
  // Accept only **bold**; strip stray/single asterisks so malformed model Markdown never leaks to Telegram.
- const parts=input.split(/(\\*\\*[\\s\\S]*?\\*\\*)/g);
+ const parts=input.split(/(\*\*[\s\S]*?\*\*)/g);
  return parts.map((part:string)=>{
   if(part.startsWith("**")&&part.endsWith("**")&&part.length>=4)
-   return "<b>"+escapeTelegramHtml(part.slice(2,-2).replace(/\\*/g,""))+"</b>";
-  return escapeTelegramHtml(part.replace(/\\*/g,"").replace(/\\uFFFD/g,""));
+   return "<b>"+escapeTelegramHtml(part.slice(2,-2).replace(/\*/g,""))+"</b>";
+  return escapeTelegramHtml(part.replace(/\*/g,"").replace(/\uFFFD/g,""));
  }).join("");
 }
 async function send(chat:number,text:string) {
