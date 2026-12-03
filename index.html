@@ -355,9 +355,26 @@
                 doc.body.appendChild(script);
               });
             }
-            var beginFeatures=function(){loadFeatureBatch(0);};
-            if(window.requestIdleCallback)window.requestIdleCallback(beginFeatures,{timeout:1600});
-            else window.setTimeout(beginFeatures,900);
+            /* Critical login path: do not parse or execute the 23 dashboard
+               feature modules while the member is entering email/password.
+               Start them only after the authenticated dashboard becomes active. */
+            var featureLoadingStarted=false;
+            var beginFeatures=function(){
+              if(featureLoadingStarted)return;
+              featureLoadingStarted=true;
+              loadFeatureBatch(0);
+            };
+            var dashboardRoot=doc.getElementById('dashboard');
+            if(dashboardRoot){
+              var featureGate=new MutationObserver(function(){
+                if(dashboardRoot.classList.contains('active')){
+                  featureGate.disconnect();
+                  beginFeatures();
+                }
+              });
+              featureGate.observe(dashboardRoot,{attributes:true,attributeFilter:['class']});
+              if(dashboardRoot.classList.contains('active'))beginFeatures();
+            }
           });
         });
       });
