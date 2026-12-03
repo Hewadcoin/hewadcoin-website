@@ -239,7 +239,7 @@
         if(!tile){
           var candidate=target.closest('.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card,button,a,[role="button"],[onclick]');
           var label=candidate&&candidate.querySelector?candidate.querySelector('.dash-tile-name,.dash-label'):null;
-          var visibleText=String(label?(label.textContent||''):(candidate?(candidate.innerText||candidate.textContent||''):'' )).replace(/\\s+/g,' ').trim();
+          var visibleText=String(label?(label.textContent||''):(candidate?(candidate.innerText||candidate.textContent||''):'' )).replace(/\s+/g,' ').trim();
           if(candidate&&!candidate.closest('#adminPanel,#hwcAdminGift')&&/^(?:staking|digital staking)$/i.test(visibleText))tile=candidate;
         }
         if(tile){
