@@ -85,7 +85,8 @@
 
   page.innerHTML = `
     <div class="hwc-wallet-wrap" id="hwcWalletHome">
-      <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
+      <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>MY WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
+      <div class="hwc-wallet-section-title">HEWAD COIN BALANCES</div>
       <div class="hwc-wallet-balances" aria-label="Wallet balances">
         <div class="hwc-wallet-balance usd"><div class="hwc-wallet-asset"><span class="hwc-wallet-asset-icon">$</span><span class="hwc-wallet-asset-copy"><small>USD</small><b>US Dollar</b></span></div><strong class="hwc-wallet-amount" id="walletUsdBalance">$0.00</strong></div>
         <div class="hwc-wallet-balance afn"><div class="hwc-wallet-asset"><span class="hwc-wallet-asset-icon">؋</span><span class="hwc-wallet-asset-copy"><small>AFN</small><b>Afghan Afghani</b></span></div><strong class="hwc-wallet-amount" id="walletAfnBalance">0.00 AFN</strong></div>
@@ -93,8 +94,8 @@
       </div>
       <div class="hwc-wallet-section-title">WALLET SERVICES</div>
       <div class="hwc-wallet-services">
-        <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="afn"><span class="hwc-wallet-service-icon">؋</span><strong>DEPOSIT AFN</strong><small>HesabPay · Afghan Afghani</small></button>
         <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="hdc"><span class="hwc-wallet-service-icon">H</span><strong>DEPOSIT HDC</strong><small>Card Number or Email Address</small></button>
+        <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="afn"><span class="hwc-wallet-service-icon">؋</span><strong>DEPOSIT AFN</strong><small>HesabPay · Afghan Afghani</small></button>
         <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="usdt"><span class="hwc-wallet-service-icon">₮</span><strong>DEPOSIT USDT</strong><small>BEP20 · BSC Network</small></button>
         <button class="hwc-wallet-service" type="button" data-hwc-wallet-action="history"><span class="hwc-wallet-service-icon">↔</span><strong>TRANSACTIONS</strong><small>AFN · HDC · USDT deposit history</small></button>
       </div>
@@ -226,6 +227,18 @@
     return s.toUpperCase();
   }
 
+  async function loadAllWalletRows(makeQuery) {
+    var all = [], offset = 0, pageSize = 1000, rows = [];
+    do {
+      var result = await makeQuery().range(offset, offset + pageSize - 1);
+      if (result.error) throw result.error;
+      rows = result.data || [];
+      all = all.concat(rows);
+      offset += rows.length;
+    } while (rows.length === pageSize);
+    return all;
+  }
+
   async function loadHistory() {
     if (state.busy) return;
     state.busy = true;
@@ -233,9 +246,9 @@
     try {
       var user = await getUser();
       var results = await Promise.all([
-        db.from('afn_hdc_deposit_requests').select('id,amount_afn,hdc_amount,status,transaction_id,created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
-        db.from('deposit_requests').select('id,asset,amount,status,payment_method,reference,created_at,confirmations').eq('user_id', user.id).eq('payment_method', 'USDT_BEP20').order('created_at', { ascending: false }).limit(100),
-        db.from('wallet_transactions').select('id,asset,amount,transaction_type,status,description,reference,created_at').eq('user_id', user.id).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', { ascending: false }).limit(100)
+        loadAllWalletRows(function () { return db.from('afn_hdc_deposit_requests').select('id,amount_afn,hdc_amount,status,transaction_id,created_at').eq('user_id', user.id).order('created_at', { ascending: false }); }),
+        loadAllWalletRows(function () { return db.from('deposit_requests').select('id,asset,amount,status,payment_method,reference,created_at,confirmations').eq('user_id', user.id).eq('payment_method', 'USDT_BEP20').order('created_at', { ascending: false }); }),
+        loadAllWalletRows(function () { return db.from('wallet_transactions').select('id,asset,amount,transaction_type,status,description,reference,created_at').eq('user_id', user.id).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', { ascending: false }); })
       ]);
       var failed = results.find(function (r) { return r && r.error; });
       if (failed) throw failed.error;
