@@ -268,7 +268,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
  <div class="home-stage">
   <div class="language-wrap">
    <select class="language-select" id="languageSelect" aria-label="Choose language">
-    <option value="en">🌐 English</option><option value="ps">پښتو</option><option value="fa">دری</option><option value="ar">العربية</option><option value="ur">اردو</option>
+    <option value="ps">🇦🇫 پښتو</option><option value="fa">🇮🇷 دری</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option>
    </select>
   </div>
   <a class="home-hit create-hit" href="#create-account" aria-label="Create account" id="openSignup"></a>
@@ -523,19 +523,19 @@ function showScreen(which){if(which==="dashboard"&&!hwcCurrentUser){which="login
 function applyLanguage(lang){
  currentLang=translations[lang]?lang:"en";
  document.documentElement.lang=currentLang;
- document.documentElement.dir=(currentLang==="ar"||currentLang==="ur")?"rtl":"ltr";
+ document.documentElement.dir=(currentLang==="ps"||currentLang==="fa"||currentLang==="ar")?"rtl":"ltr";
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;el.textContent=msg(key)});
  const placeholders={
   en:["First name","Last name","Mobile number","Referral code (optional)","Email address","Create password","Confirm password","Enter your email address","Enter your password"],
   ps:["نوم","تخلص","موبایل شمېره","ریفریل کوډ (اختیاري)","ایمیل ادرس","پاسورډ جوړ کړئ","پاسورډ بیا ولیکئ","خپل ایمیل ولیکئ","خپل پاسورډ ولیکئ"],
   fa:["نام","تخلص","شماره موبایل","کد معرفی (اختیاری)","آدرس ایمیل","ایجاد رمز عبور","تکرار رمز عبور","ایمیل خود را وارد کنید","رمز عبور را وارد کنید"],
   ar:["الاسم الأول","اسم العائلة","رقم الهاتف","رمز الإحالة (اختياري)","البريد الإلكتروني","أنشئ كلمة مرور","أكد كلمة المرور","أدخل بريدك الإلكتروني","أدخل كلمة المرور"],
-  ur:["پہلا نام","خاندانی نام","موبائل نمبر","ریفرل کوڈ (اختیاری)","ای میل ایڈریس","پاس ورڈ بنائیں","پاس ورڈ دوبارہ درج کریں","اپنا ای میل درج کریں","اپنا پاس ورڈ درج کریں"]
  };
  const ids=["firstName","lastName","phone","referral","email","password","confirmPassword","loginEmail","loginPassword"];
- ids.forEach((id,i)=>document.getElementById(id).placeholder=placeholders[currentLang][i]);
- const resetPlaceholders={en:["Email address","000000","Enter new password","Confirm new password"],ps:["ایمیل ادرس","000000","نوی پاسورډ ولیکئ","نوی پاسورډ بیا ولیکئ"]};
- ["resetEmail","resetCode","newResetPassword","confirmResetPassword"].forEach((id,i)=>document.getElementById(id).placeholder=(resetPlaceholders[currentLang]||resetPlaceholders.en)[i]);
+ ids.forEach((id,i)=>{const field=document.getElementById(id);if(field)field.placeholder=(placeholders[currentLang]||placeholders.en)[i];});
+ const resetPlaceholders={en:["Email address","000000","Enter new password","Confirm new password"],ps:["ایمیل ادرس","۰۰۰۰۰۰","نوی پاسورډ ولیکئ","نوی پاسورډ بیا ولیکئ"],fa:["آدرس ایمیل","۰۰۰۰۰۰","رمز عبور جدید را وارد کنید","رمز عبور جدید را تأیید کنید"],ar:["البريد الإلكتروني","٠٠٠٠٠٠","أدخل كلمة المرور الجديدة","أكد كلمة المرور الجديدة"]};
+ ["resetEmail","resetCode","newResetPassword","confirmResetPassword"].forEach((id,i)=>{const field=document.getElementById(id);if(field)field.placeholder=(resetPlaceholders[currentLang]||resetPlaceholders.en)[i];});
+ try{localStorage.setItem("hewad-coin-language",currentLang);}catch(_){}
 }
 document.getElementById("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
 document.getElementById("openSignup").addEventListener("click",e=>{e.preventDefault();showScreen("signup")});
@@ -772,7 +772,8 @@ restoreHwcSession();
  document.querySelectorAll(".dash-tile[data-action='Social Media']").forEach(b=>b.addEventListener("click",()=>showNotice("Social Media links will be configured here later.")));
 })();
 
-applyLanguage("en");
+let initialLanguage="en";try{const savedLanguage=localStorage.getItem("hewad-coin-language");if(["ps","fa","en","ar"].includes(savedLanguage))initialLanguage=savedLanguage;}catch(_){}
+applyLanguage(initialLanguage);
 </script>
 <script src="hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up"></script>
 <script id="hewad-member-card-state-restore-20261202">
