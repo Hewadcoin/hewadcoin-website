@@ -1,185 +1,37 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
-const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const BOT_USERNAME = "HewadCoin_bot";
-const OWNER_USER_ID = "2d92f1b7-5134-4026-837f-fb3056923a04";
-const API = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN}` : "";
-const WEBHOOK_URL = `${SUPABASE_URL}/functions/v1/hewad-telegram-link`;
-
-function json(data: unknown, status=200) {
-  return new Response(JSON.stringify(data), {status, headers: {"content-type":"application/json"}});
-}
-async function telegram(method: string, body: unknown) {
-  const r = await fetch(`${API}/${method}`, {
-    method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)
-  });
-  const data = await r.json();
-  if (!r.ok || !data.ok) throw new Error(data.description || "Telegram API error");
-  return data;
-}
-async function send(chatId:number, text:string, keyboard=true) {
-  return telegram("sendMessage", {
-    chat_id:chatId, text, disable_web_page_preview:true,
-    ...(keyboard ? {reply_markup:{keyboard:[
-      [{text:"💰 Balance"},{text:"👤 Profile"}],
-      [{text:"👥 Referral"},{text:"📊 Transactions"}],
-      [{text:"🔒 Staking"},{text:"🎁 Daily Gift"}],
-      [{text:"🆘 Support"},{text:"🌐 Change Language"}]
-    ],resize_keyboard:true,is_persistent:true}} : {})
-  });
-}
-function fmt(value:unknown, digits=4) {
-  const n=Number(value ?? 0);
-  return Number.isFinite(n) ? n.toLocaleString("en-US",{maximumFractionDigits:digits}) : "0";
-}
-const website = "https://hewadcoin.github.io/hewadcoin-website/";
-const menuText = "🏦 HEWAD COIN\nستاسو حساب په بریالیتوب سره ونښلول شو.\n\nله لاندې مینو څخه خپل خدمت وټاکئ.";
-const supabase = () => createClient(SUPABASE_URL,SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-
-async function ensureWebhook() {
-  const identity=await telegram("getMe",{});
-  if ((identity.result?.username || "").toLowerCase() !== BOT_USERNAME.toLowerCase()) {
-    throw new Error("TELEGRAM_BOT_TOKEN does not belong to @"+BOT_USERNAME);
-  }
-  await telegram("setMyCommands",{commands:[
-    {command:"start",description:"Start HEWAD COIN Bot"},
-    {command:"menu",description:"Open account menu"},
-    {command:"help",description:"Get help"}
-  ]});
-  const info=await telegram("getWebhookInfo",{});
-  if (info.result?.url !== WEBHOOK_URL) {
-    await telegram("setWebhook",{url:WEBHOOK_URL,secret_token:WEBHOOK_SECRET,allowed_updates:["message"],drop_pending_updates:false});
-  }
-  return true;
-}
-async function linkedUser(db:any, telegramId:number) {
-  const {data,error}=await db.from("telegram_account_links").select("user_id,language").eq("telegram_user_id",telegramId).maybeSingle();
-  if(error) throw error;
-  return data;
-}
-
-Deno.serve(async (req:Request) => {
-  if (!BOT_TOKEN || !WEBHOOK_SECRET || !SUPABASE_URL || !SERVICE_ROLE_KEY)
-    return json({error:"Bot secrets or Supabase environment are not configured"},503);
-
-  if (req.method==="GET") {
-    try { await ensureWebhook(); return json({service:"HEWAD COIN Telegram Bot",bot:"@"+BOT_USERNAME,webhook:"configured",ready:true}); }
-    catch(e) { return json({service:"HEWAD COIN Telegram Bot",bot:"@"+BOT_USERNAME,ready:false,error:String(e)},502); }
-  }
-  if(req.method!=="POST") return json({error:"Method not allowed"},405);
-  if(req.headers.get("x-telegram-bot-api-secret-token")!==WEBHOOK_SECRET) return json({error:"Unauthorized"},401);
-
-  try {
-    const update=await req.json();
-    const message=update?.message, from=message?.from, chat=message?.chat;
-    const text=typeof message?.text==="string"?message.text.trim():"";
-    if(!from?.id || chat?.type!=="private" || !text) return json({ok:true});
-    const db=supabase();
-
-    const linkMatch=text.match(/^(?:\/(?:start|link)(?:@Hewadcoinbot)?\s+)?([0-9]{4})$/i);
-    if(linkMatch) {
-      const {error}=await db.rpc("hwc_telegram_link_account",{
-        p_code:linkMatch[1],p_telegram_user_id:from.id,p_telegram_username:from.username??null
-      });
-      if(error) {
-        const msg=/already linked/i.test(error.message)
-          ?"دا Telegram حساب یا HEWAD COIN حساب له مخکې تړل شوی دی."
-          :"کوډ ناسم، ختم شوی، یا له ۶۰ ثانیو وروسته پای ته رسېدلی. په وېب‌سایټ کې نوی کوډ جوړ کړئ.";
-        await send(chat.id,msg,false);
-      } else {
-        await send(chat.id,"✅ ستاسو Telegram حساب په بریالیتوب سره ونښلول شو.\n\n"+menuText,true);
-      }
-      return json({ok:true});
-    }
-
-    const link=await linkedUser(db,from.id);
-    if(/^\/help(?:@Hewadcoinbot)?$/i.test(text)) {
-      await send(chat.id,"HEWAD COIN Bot\n/start — Open the account menu\n/menu — Show the services\nChoose Support to contact the team.",true);
-      return json({ok:true});
-    }
-    if(/^\/(start|menu)(?:@Hewadcoinbot)?$/i.test(text)) {
-      if(!link) await send(chat.id,"السلام علیکم! د HEWAD COIN حساب د نښلولو لپاره وېب‌سایټ ته لاړ شئ:\nProfile → Telegram Bot → Copy Code\n\n۴ رقمي کوډ دلته راولېږئ. کوډ ۶۰ ثانیې اعتبار لري.",false);
-      else await send(chat.id,menuText,true);
-      return json({ok:true});
-    }
-    if(!link) {
-      await send(chat.id,"ستاسو Telegram لا له وېب‌سایټ حساب سره نه دی تړل شوی.\nProfile → Telegram Bot → Copy Code\nبیا ۴ رقمي کوډ دلته راولېږئ.",false);
-      return json({ok:true});
-    }
-
-    const uid=link.user_id;
-    const lang=link.language||"ps";
-    const isEn=lang==="en";
-    const t=text.toLowerCase();
-    const usageKey = text.startsWith("/") ? text.toLowerCase().split(/[ @]/)[0] : (
-      text==="💰 Balance" || t==="balance" ? "balance" :
-      text==="👤 Profile" || t==="profile" ? "profile" :
-      text==="👥 Referral" || t==="referral" ? "referral" :
-      text==="📊 Transactions" || t==="transactions" ? "transactions" :
-      text==="🔒 Staking" || t==="staking" ? "staking" :
-      text==="🎁 Daily Gift" || t==="daily gift" ? "daily_gift" :
-      text==="🆘 Support" || t==="support" || t.startsWith("#support") ? "support" :
-      text==="🌐 Change Language" || t==="language" ? "language" : "other"
-    );
-    const {error:usageError}=await db.from("hewad_public_bot_usage").insert({user_id:uid,action_key:usageKey});
-    if(usageError) console.warn("Public bot usage analytics insert failed:",usageError.message);
-
-    if(text==="💰 Balance" || t==="balance") {
-      const {data,error}=await db.from("wallets").select("balance_hwc,balance_usd,balance_afn,reserved_hwc,staked_hwc").eq("user_id",uid).maybeSingle();
-      if(error) throw error;
-      const w=data||{};
-      await send(chat.id,`💰 HEWAD COIN BALANCE\nHDC: ${fmt(w.balance_hwc,8)}\nUSDT: ${fmt(w.balance_usd,4)}\nAFN: ${fmt(w.balance_afn,2)}\nReserved HDC: ${fmt(w.reserved_hwc,8)}\nStaked HDC: ${fmt(w.staked_hwc,8)}`);
-    } else if(text==="👤 Profile" || t==="profile") {
-      const {data,error}=await db.from("profiles").select("first_name,last_name,username,referral_code,account_status,kyc_status,created_at").eq("id",uid).maybeSingle();
-      if(error) throw error;
-      const p=data||{};
-      await send(chat.id,`👤 PROFILE\nName: ${[p.first_name,p.last_name].filter(Boolean).join(" ")||"—"}\nUsername: ${p.username||"—"}\nReferral Code: ${p.referral_code||"—"}\nAccount: ${p.account_status||"—"}\nKYC: ${p.kyc_status||"—"}`);
-    } else if(text==="👥 Referral" || t==="referral") {
-      const [{data:p,error:pe},{count,error:ce}]=await Promise.all([
-        db.from("profiles").select("referral_code").eq("id",uid).maybeSingle(),
-        db.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",uid)
-      ]);
-      if(pe||ce) throw pe||ce;
-      await send(chat.id,`👥 REFERRAL\nYour code: ${p?.referral_code||"—"}\nInvited members: ${count??0}\n\nWebsite: ${website}`);
-    } else if(text==="📊 Transactions" || t==="transactions") {
-      const {data,error}=await db.from("wallet_transactions").select("asset,amount,transaction_type,status,description,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(7);
-      if(error) throw error;
-      const rows=data||[];
-      await send(chat.id,rows.length?"📊 LAST TRANSACTIONS\n\n"+rows.map((x:any)=>`• ${x.transaction_type} ${fmt(x.amount,8)} ${x.asset} — ${x.status}\n  ${x.description||""}\n  ${new Date(x.created_at).toLocaleString("en-GB",{timeZone:"Asia/Kabul"})}`).join("\n\n"):"تراوسه کومه معامله نه لرئ.");
-    } else if(text==="🔒 Staking" || t==="staking") {
-      const {data,error}=await db.from("staking_positions").select("plan_name,asset,principal,status,apr_percent,started_at,matures_at").eq("user_id",uid).order("started_at",{ascending:false}).limit(10);
-      if(error) throw error;
-      const rows=data||[];
-      await send(chat.id,rows.length?"🔒 STAKING\n\n"+rows.map((x:any)=>`• ${x.plan_name||"Staking"}: ${fmt(x.principal,8)} ${x.asset}\n  Status: ${x.status} · APR: ${fmt(x.apr_percent,2)}%\n  Started: ${new Date(x.started_at).toLocaleDateString("en-GB",{timeZone:"Asia/Kabul"})}`).join("\n\n"):"تاسو اوس مهال فعال سټيکینګ نه لرئ.");
-    } else if(text==="🎁 Daily Gift" || t==="daily gift") {
-      const {data,error}=await db.rpc("hwc_bot_get_daily_gift");
-      if(error) throw error;
-      await send(chat.id,`🎁 HEWAD DAILY GIFT\n\nستاسو د ۲۴ ساعتونو Gift Code:\n\n${data.code}\n\nدا کوډ کاپي او د وېب‌سایټ Gift برخه کې یې داخل کړئ. دا کوډ د ټولو کاروونکو لپاره یو شان دی؛ هر کاروونکی یې یوازې یو ځل کارولی شي.\n\n${website}`);
-    } else if(text==="🆘 Support" || t==="support") {
-      await send(chat.id,"🆘 Support\n\nد ملاتړ ټیم ته د پیغام لېږلو لپاره خپل پیغام داسې راولېږئ:\n#support ستاسو پیغام\n\nموږ به یې د ملاتړ په سیستم کې ثبت کړو.",false);
-    } else if(text.startsWith("#support") || text.toLowerCase().startsWith("support:")) {
-      const body=text.replace(/^#support\s*/i,"").replace(/^support:\s*/i,"").trim();
-      if(body.length<4 || body.length>4000) await send(chat.id,"مهرباني وکړئ د ملاتړ پیغام لږ تر لږه ۴ او تر ۴۰۰۰ تورو پورې ولیکئ.",false);
-      else {
-        const {data:ticket,error}=await db.from("support_tickets").insert({user_id:uid,subject:"Telegram Support",message:body,category:"Technical",status:"open"}).select("id").single();
-        if(error) throw error;
-        await send(chat.id,"✅ ستاسو د ملاتړ غوښتنه ثبت شوه.\nTicket: "+ticket.id,false);
-      }
-    } else if(text==="🌐 Change Language" || t==="language") {
-      const next=lang==="ps"?"en":"ps";
-      const {error}=await db.from("telegram_account_links").update({language:next}).eq("user_id",uid);
-      if(error) throw error;
-      await send(chat.id,next==="en"?"Language changed to English.":"ژبه پښتو ته بدله شوه.");
-    } else {
-      await send(chat.id,isEn?"Please choose an option from the menu.":"مهرباني وکړئ له مینو څخه یو انتخاب وکړئ.");
-    }
-    return json({ok:true});
-  } catch(error) {
-    console.error("HEWAD Telegram bot error:",error);
-    return json({ok:true});
-  }
-});
+const TOKEN=Deno.env.get("TELEGRAM_BOT_TOKEN")||"";
+const SECRET=Deno.env.get("TELEGRAM_WEBHOOK_SECRET")||"";
+const URL=Deno.env.get("SUPABASE_URL")||"";
+const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+const BOT="HewadCoin_bot";
+const API=TOKEN?"https://api.telegram.org/bot"+TOKEN:"";
+const SITE="https://hewadcoin.github.io/hewadcoin-website/";
+type Lang="ps"|"fa"|"en"|"ar";
+const T:Record<Lang,Record<string,string>>={
+ps:{menu:"🏦 HEWAD COIN\nحساب مو په بریالیتوب وصل شو.\nله لاندې مېنو څخه خدمت وټاکئ.",balance:"💰 بیلانس",profile:"👤 پروفایل",ref:"👥 رېفرل",tx:"📜 ټرانزکشنونه",stake:"🔒 اسلامي سټیکینګ",gift:"🎁 ډالۍ",support:"🆘 ملاتړ",language:"🌐 د ژبې بدلول",prev:"⬅️ مخکینی",next:"راتلونکی ➡️",page:"پاڼه",noTx:"په تېرو ۳۰ ورځو کې معامله نه لرئ.",noStake:"تر اوسه مو سټیکینګ نه دی کړی.",period:"د وروستیو ۳۰ ورځو تاریخچه",total:"ټولې معاملې",type:"ډول",amount:"مقدار",status:"حالت",date:"نېټه او وخت",id:"د معاملې ID",principal:"اصلي سرمایه",profit:"ترلاسه شوې ګټه",loss:"زیان",maturity:"د پای نېټه",pTitle:"👤 HEWAD COIN — پروفایل",name:"نوم",email:"ایمیل",user:"ټیلیګرام نوم",account:"د حساب ID",level:"د غړیتوب کچه",kyc:"د هویت تایید",code:"د بلنې کوډ",invited:"بلل شوي کسان",joined:"د حساب جوړېدو نېټه",linked:"ټیلیګرام اتصال",yes:"وصل دی",no:"نه دی وصل",na:"نه دی ټاکل شوی",verified:"بشپړ",notVerified:"بشپړ نه دی",rTitle:"👥 HEWAD COIN — د بلنې مرکز",summary:"📊 د بلنې عمومي راپور",all:"ټول بلل شوي کسان",active:"ټول فعال (سټیک یې کړی)",allKyc:"ټول KYC بشپړ",inactive:"غیرفعال (KYC یې نه دی کړی)",l1:"🥇 لومړۍ کچه (L1)",l2:"🥈 دویمه کچه (L2)",l3:"🥉 درېیمه کچه (L3)",people:"ټول کسان",staked:"سټیک کړي",noKyc:"KYC نه دی بشپړ",commission:"کمېشن",coins:"ترلاسه شوي کوینونه",totalCom:"ټوله ترلاسه شوې Referral ګټه",giftTitle:"🎁 مبارک دې شه!",giftHello:"ستاسو د HEWAD COIN ډالۍ کوډ چمتو دی.",giftCode:"🎫 د ډالۍ کوډ",guide:"📌 د فعالولو لارښود",g1:"وېب‌سایټ خلاص کړئ",g2:"خپل حساب ته ننوځئ",g3:"د Gift برخې ته لاړ شئ",g4:"کوډ دننه کړئ",g5:"Redeem کېکاږئ",expires:"د اعتبار پای",once:"هر کارونکی یې یوازې یو ځل کارولی شي",chooseLang:"🌐 خپله ژبه وټاکئ:",changed:"✅ ژبه بدله شوه.",notLinked:"ستاسو Telegram حساب لا نه دی تړل شوی.\nوېب‌سایټ کې Profile → Telegram Bot ته لاړ شئ، کوډ کاپي کړئ او دلته یې راولېږئ. کوډ ۶۰ ثانیې اعتبار لري.",linkOk:"✅ ستاسو Telegram حساب ونښلول شو.",linkBad:"کوډ ناسم یا ختم شوی دی. په وېب‌سایټ کې نوی کوډ جوړ کړئ.",linkUsed:"دا Telegram یا HEWAD COIN حساب له مخکې تړل شوی دی.",supportGuide:"د ملاتړ لپاره داسې ولیکئ:\n#support ستاسو پیغام",supportShort:"پیغام باید له ۴ تر ۴۰۰۰ تورو وي.",supportSent:"✅ د ملاتړ غوښتنه ثبت شوه.\nټکټ: ",choose:"له مېنو څخه یو انتخاب وکړئ.",error:"دا معلومات اوس نه شي ښکاره کېدای. لږ وروسته بیا هڅه وکړئ.",help:"HEWAD COIN Bot\n/start — مېنو\n/menu — اصلي مېنو\n/help — مرسته"},
+fa:{menu:"🏦 HEWAD COIN\nحساب شما با موفقیت وصل شد.\nیکی از گزینه‌ها را انتخاب کنید.",balance:"💰 موجودی",profile:"👤 پروفایل",ref:"👥 دعوت دوستان",tx:"📜 تراکنش‌ها",stake:"🔒 استیکینگ اسلامی",gift:"🎁 هدیه",support:"🆘 پشتیبانی",language:"🌐 تغییر زبان",prev:"⬅️ قبلی",next:"بعدی ➡️",page:"صفحه",noTx:"در ۳۰ روز گذشته تراکنشی ندارید.",noStake:"هنوز استیکینگی ندارید.",period:"تاریخچه ۳۰ روز اخیر",total:"مجموع تراکنش‌ها",type:"نوع",amount:"مقدار",status:"وضعیت",date:"تاریخ و ساعت",id:"شناسه تراکنش",principal:"سرمایه اصلی",profit:"سود دریافت‌شده",loss:"زیان",maturity:"تاریخ پایان",pTitle:"👤 HEWAD COIN — پروفایل",name:"نام",email:"ایمیل",user:"نام تلگرام",account:"شناسه حساب",level:"سطح عضویت",kyc:"تأیید هویت",code:"کد دعوت",invited:"افراد دعوت‌شده",joined:"تاریخ ایجاد حساب",linked:"اتصال تلگرام",yes:"متصل است",no:"متصل نیست",na:"تعیین نشده",verified:"تکمیل‌شده",notVerified:"تکمیل نشده",rTitle:"👥 HEWAD COIN — مرکز دعوت",summary:"📊 گزارش کلی دعوت",all:"مجموع دعوت‌شده‌ها",active:"فعال (استیک کرده‌اند)",allKyc:"KYC تکمیل",inactive:"غیرفعال (KYC تکمیل نشده)",l1:"🥇 سطح اول (L1)",l2:"🥈 سطح دوم (L2)",l3:"🥉 سطح سوم (L3)",people:"تعداد افراد",staked:"استیک کرده‌اند",noKyc:"KYC تکمیل نشده",commission:"کمیسیون",coins:"کوین دریافت‌شده",totalCom:"مجموع کمیسیون دریافتی",giftTitle:"🎁 تبریک!",giftHello:"کد هدیه HEWAD COIN شما آماده است.",giftCode:"🎫 کد هدیه",guide:"📌 راهنمای فعال‌سازی",g1:"وب‌سایت را باز کنید",g2:"وارد حساب خود شوید",g3:"به بخش Gift بروید",g4:"کد را وارد کنید",g5:"روی Redeem بزنید",expires:"زمان انقضا",once:"هر کاربر فقط یک بار می‌تواند استفاده کند",chooseLang:"🌐 زبان خود را انتخاب کنید:",changed:"✅ زبان تغییر کرد.",notLinked:"حساب تلگرام شما هنوز وصل نشده است.\nدر وب‌سایت به Profile → Telegram Bot بروید و کد ۶۰ ثانیه‌ای را اینجا بفرستید.",linkOk:"✅ حساب تلگرام شما وصل شد.",linkBad:"کد نادرست یا منقضی شده است. کد جدید بسازید.",linkUsed:"این حساب قبلاً وصل شده است.",supportGuide:"برای پشتیبانی بنویسید:\n#support متن پیام",supportShort:"پیام باید بین ۴ تا ۴۰۰۰ نویسه باشد.",supportSent:"✅ درخواست ثبت شد.\nتیکت: ",choose:"لطفاً از منو انتخاب کنید.",error:"این اطلاعات موقتاً در دسترس نیست.",help:"HEWAD COIN Bot\n/start — منو\n/menu — منوی اصلی\n/help — راهنما"},
+en:{menu:"🏦 HEWAD COIN\nYour account is linked successfully.\nChoose a service below.",balance:"💰 Balance",profile:"👤 Profile",ref:"👥 Referral",tx:"📜 Transactions",stake:"🔒 Islamic Staking",gift:"🎁 Gift",support:"🆘 Support",language:"🌐 Change Language",prev:"⬅️ Previous",next:"Next ➡️",page:"Page",noTx:"No transactions in the last 30 days.",noStake:"You have no staking positions yet.",period:"Last 30 days",total:"Total transactions",type:"Type",amount:"Amount",status:"Status",date:"Date and time",id:"Transaction ID",principal:"Principal",profit:"Profit received",loss:"Loss",maturity:"Maturity date",pTitle:"👤 HEWAD COIN — Profile",name:"Name",email:"Email",user:"Telegram username",account:"Account ID",level:"Membership level",kyc:"Identity verification",code:"Referral code",invited:"Invited members",joined:"Account created",linked:"Telegram connection",yes:"Connected",no:"Not connected",na:"Not assigned",verified:"Completed",notVerified:"Not completed",rTitle:"👥 HEWAD COIN — Referral Center",summary:"📊 Referral overview",all:"Total invited",active:"Active (has staked)",allKyc:"KYC completed",inactive:"Inactive (KYC not completed)",l1:"🥇 Level 1 (L1)",l2:"🥈 Level 2 (L2)",l3:"🥉 Level 3 (L3)",people:"Total members",staked:"Have staked",noKyc:"KYC not completed",commission:"Commission",coins:"Coins received",totalCom:"Total referral commission earned",giftTitle:"🎁 Congratulations!",giftHello:"Your HEWAD COIN gift code is ready.",giftCode:"🎫 Gift code",guide:"📌 How to redeem",g1:"Open the website",g2:"Sign in to your account",g3:"Open the Gift section",g4:"Enter the code",g5:"Tap Redeem",expires:"Expires",once:"Each user can redeem it once only",chooseLang:"🌐 Choose your language:",changed:"✅ Language updated.",notLinked:"Your Telegram is not linked yet.\nOpen Profile → Telegram Bot on the website, copy the code and send it here. It expires in 60 seconds.",linkOk:"✅ Telegram account linked successfully.",linkBad:"Invalid or expired code. Generate a new code on the website.",linkUsed:"This Telegram or HEWAD COIN account is already linked.",supportGuide:"To contact support, send:\n#support your message",supportShort:"Message must be 4–4000 characters.",supportSent:"✅ Support request created.\nTicket: ",choose:"Please choose an option from the menu.",error:"This information is temporarily unavailable. Try again shortly.",help:"HEWAD COIN Bot\n/start — Menu\n/menu — Main menu\n/help — Help"},
+ar:{menu:"🏦 HEWAD COIN\nتم ربط حسابك بنجاح.\nاختر خدمة من القائمة.",balance:"💰 الرصيد",profile:"👤 الملف الشخصي",ref:"👥 الإحالات",tx:"📜 المعاملات",stake:"🔒 التخزين الإسلامي",gift:"🎁 الهدية",support:"🆘 الدعم",language:"🌐 تغيير اللغة",prev:"⬅️ السابق",next:"التالي ➡️",page:"الصفحة",noTx:"لا توجد معاملات خلال آخر 30 يوماً.",noStake:"ليس لديك أي مركز تخزين حتى الآن.",period:"سجل آخر 30 يوماً",total:"إجمالي المعاملات",type:"النوع",amount:"المبلغ",status:"الحالة",date:"التاريخ والوقت",id:"معرّف المعاملة",principal:"رأس المال",profit:"الربح المستلم",loss:"الخسارة",maturity:"تاريخ الاستحقاق",pTitle:"👤 HEWAD COIN — الملف الشخصي",name:"الاسم",email:"البريد الإلكتروني",user:"اسم تيليجرام",account:"معرّف الحساب",level:"مستوى العضوية",kyc:"التحقق من الهوية",code:"رمز الإحالة",invited:"الأعضاء المدعوون",joined:"تاريخ إنشاء الحساب",linked:"اتصال تيليجرام",yes:"متصل",no:"غير متصل",na:"غير محدد",verified:"مكتمل",notVerified:"غير مكتمل",rTitle:"👥 HEWAD COIN — مركز الإحالات",summary:"📊 ملخص الإحالات",all:"إجمالي المدعوين",active:"النشطون (قاموا بالتخزين)",allKyc:"اكتمل KYC",inactive:"غير نشط (لم يكتمل KYC)",l1:"🥇 المستوى الأول (L1)",l2:"🥈 المستوى الثاني (L2)",l3:"🥉 المستوى الثالث (L3)",people:"إجمالي الأعضاء",staked:"قاموا بالتخزين",noKyc:"لم يكتمل KYC",commission:"العمولة",coins:"العملات المستلمة",totalCom:"إجمالي عمولات الإحالة",giftTitle:"🎁 تهانينا!",giftHello:"رمز هدية HEWAD COIN جاهز.",giftCode:"🎫 رمز الهدية",guide:"📌 طريقة الاسترداد",g1:"افتح الموقع",g2:"سجّل الدخول",g3:"افتح قسم Gift",g4:"أدخل الرمز",g5:"اضغط Redeem",expires:"تاريخ الانتهاء",once:"يمكن لكل مستخدم الاسترداد مرة واحدة فقط",chooseLang:"🌐 اختر لغتك:",changed:"✅ تم تحديث اللغة.",notLinked:"حساب تيليجرام غير مرتبط بعد.\nافتح Profile → Telegram Bot في الموقع وأرسل الرمز الصالح 60 ثانية.",linkOk:"✅ تم ربط حساب تيليجرام.",linkBad:"الرمز غير صالح أو منتهي. أنشئ رمزاً جديداً.",linkUsed:"هذا الحساب مرتبط مسبقاً.",supportGuide:"للدعم أرسل:\n#support رسالتك",supportShort:"يجب أن تكون الرسالة بين 4 و4000 حرف.",supportSent:"✅ تم تسجيل طلب الدعم.\nرقم التذكرة: ",choose:"يرجى الاختيار من القائمة.",error:"المعلومات غير متاحة مؤقتاً. حاول لاحقاً.",help:"HEWAD COIN Bot\n/start — القائمة\n/menu — القائمة الرئيسية\n/help — المساعدة"}
+};
+const labels:Record<Lang,string[]>={ps:[T.ps.balance,T.ps.profile,T.ps.ref,T.ps.tx,T.ps.stake,T.ps.gift,T.ps.support,T.ps.language],fa:[T.fa.balance,T.fa.profile,T.fa.ref,T.fa.tx,T.fa.stake,T.fa.gift,T.fa.support,T.fa.language],en:[T.en.balance,T.en.profile,T.en.ref,T.en.tx,T.en.stake,T.en.gift,T.en.support,T.en.language],ar:[T.ar.balance,T.ar.profile,T.ar.ref,T.ar.tx,T.ar.stake,T.ar.gift,T.ar.support,T.ar.language]};
+const lang=(v:string):Lang=>(["ps","fa","en","ar"].includes(v)?v:"ps") as Lang;
+const dbClient=()=>createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}});
+const fmt=(v:any,d=8)=>{const n=Number(v||0);return Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:d}):"0";};
+const date=(v:any,time=true)=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Asia/Kabul",year:"numeric",month:"2-digit",day:"2-digit",...(time?{hour:"2-digit",minute:"2-digit"}:{})}):"—";
+const status=(s:string,l:Lang)=>{const x=String(s||"").toLowerCase();if(["active","approved","verified","paid","completed","complete","success"].includes(x))return T[l].completed;if(["pending","processing","under_review"].includes(x))return T[l].pending;if(["rejected","failed","declined"].includes(x))return T[l].rejected;if(["cancelled","canceled"].includes(x))return T[l].cancelled;return s||"—";};
+async function tg(method:string,body:any){const r=await fetch(API+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.description||"Telegram API error");return j;}
+function keyboard(l:Lang){const a=labels[l];return {keyboard:[[ {text:a[0]},{text:a[1]} ],[ {text:a[2]},{text:a[3]} ],[ {text:a[4]},{text:a[5]} ],[ {text:a[6]},{text:a[7]} ]],resize_keyboard:true,is_persistent:true};}
+async function send(chat:number,text:string,l:Lang="ps",markup:any=keyboard(l)){return tg("sendMessage",{chat_id:chat,text,disable_web_page_preview:true,...(markup?{reply_markup:markup}:{})});}
+async function edit(chat:number,msg:number,text:string,markup:any){return tg("editMessageText",{chat_id:chat,message_id:msg,text,disable_web_page_preview:true,...(markup?{reply_markup:markup}:{})});}
+async function ack(id:string,text=""){try{await tg("answerCallbackQuery",{callback_query_id:id,text});}catch{}}
+async function getLink(db:any,id:number){const r=await db.from("telegram_account_links").select("user_id,language").eq("telegram_user_id",id).maybeSingle();if(r.error)throw r.error;return r.data;}
+async function webhook(){const me=await tg("getMe",{});if(String(me.result?.username||"").toLowerCase()!==BOT.toLowerCase())throw new Error("Wrong Telegram bot token");await tg("setMyCommands",{commands:[{command:"start",description:"Start HEWAD COIN Bot"},{command:"menu",description:"Open menu"},{command:"help",description:"Help"}]});const info=await tg("getWebhookInfo",{});if(info.result?.url!==URL+"/functions/v1/hewad-telegram-link"||!(info.result?.allowed_updates||[]).includes("callback_query"))await tg("setWebhook",{url:URL+"/functions/v1/hewad-telegram-link",secret_token:SECRET,allowed_updates:["message","callback_query"],drop_pending_updates:false});}
+async function txPage(db:any,uid:string,l:Lang,page:number,chat:number,msg?:number){const t=T[l],since=new Date(Date.now()-30*86400000).toISOString(),start=page*3;const r=await db.from("wallet_transactions").select("id,asset,amount,transaction_type,status,description,created_at",{count:"exact"}).eq("user_id",uid).gte("created_at",since).order("created_at",{ascending:false}).range(start,start+2);if(r.error)throw r.error;const rows=r.data||[],pages=Math.max(1,Math.ceil((r.count||0)/3));let out="📜 HEWAD COIN — "+t.tx+"\n"+t.period+"\n"+t.total+": "+(r.count||0)+"\n━━━━━━━━━━━━━━━━━━\n";if(!rows.length)out+=t.noTx;for(let i=0;i<rows.length;i++){const x=rows[i];out+="\n🔹 "+t.type+": "+(x.transaction_type||"—")+"\n💰 "+t.amount+": "+fmt(x.amount)+" "+(x.asset||"")+"\n📌 "+t.status+": "+status(x.status,l)+"\n🆔 "+t.id+": "+x.id+"\n📅 "+t.date+": "+date(x.created_at)+"\n";if(x.description)out+="📝 "+String(x.description).slice(0,130)+"\n";out+="━━━━━━━━━━━━━━━━━━\n";}out+="\n"+t.page+" "+(page+1)+" / "+pages;const row:any[]=[];if(page>0)row.push({text:t.prev,callback_data:"tx:"+(page-1)});if(page+1<pages)row.push({text:t.next,callback_data:"tx:"+(page+1)});const markup=row.length?{inline_keyboard:[row]}:undefined;if(msg)await edit(chat,msg,out,markup);else await send(chat,out,l,markup||keyboard(l));}
+async function stakePage(db:any,uid:string,l:Lang,page:number,chat:number,msg?:number){const t=T[l],start=page*3;const r=await db.from("staking_positions").select("id,plan_name,asset,principal,status,started_at,matures_at,deleted_at",{count:"exact"}).eq("user_id",uid).is("deleted_at",null).order("started_at",{ascending:false}).range(start,start+2);if(r.error)throw r.error;const rows=r.data||[],pages=Math.max(1,Math.ceil((r.count||0)/3)),ids=rows.map((x:any)=>x.id);let daily:any[]=[];if(ids.length){const d=await db.from("staking_daily_results").select("position_id,result_type,amount").in("position_id",ids);if(d.error)throw d.error;daily=d.data||[];}let out="🌱 HEWAD COIN\n"+t.stake+"\n"+t.total+": "+(r.count||0)+"\n━━━━━━━━━━━━━━━━━━\n";if(!rows.length)out+=t.noStake;for(let i=0;i<rows.length;i++){const x=rows[i],items=daily.filter((v:any)=>v.position_id===x.id),profit=items.filter((v:any)=>String(v.result_type).toLowerCase().includes("profit")).reduce((s:number,v:any)=>s+Number(v.amount||0),0),loss=items.filter((v:any)=>String(v.result_type).toLowerCase().includes("loss")).reduce((s:number,v:any)=>s+Number(v.amount||0),0);out+="\n🔒 "+t.stake+" "+(start+i+1)+" · "+status(x.status,l)+"\n💰 "+t.principal+": "+fmt(x.principal)+" "+(x.asset||"HDC")+"\n📈 "+t.profit+": "+fmt(profit)+" "+(x.asset||"HDC")+"\n📉 "+t.loss+": "+fmt(loss)+" "+(x.asset||"HDC")+"\n📅 "+t.maturity+": "+date(x.matures_at,false)+"\n━━━━━━━━━━━━━━━━━━\n";}out+="\n"+t.page+" "+(page+1)+" / "+pages;const row:any[]=[];if(page>0)row.push({text:t.prev,callback_data:"stake:"+(page-1)});if(page+1<pages)row.push({text:t.next,callback_data:"stake:"+(page+1)});const markup=row.length?{inline_keyboard:[row]}:undefined;if(msg)await edit(chat,msg,out,markup);else await send(chat,out,l,markup||keyboard(l));}
+async function level(db:any,parents:string[]){if(!parents.length)return {ids:[],total:0,active:0,kyc:0,inactive:0};const r=await db.from("profiles").select("id,kyc_status").in("referred_by",parents).limit(5000);if(r.error)throw r.error;const p=r.data||[],ids=p.map((x:any)=>x.id);let staked=new Set<string>();if(ids.length){const s=await db.from("staking_positions").select("user_id").in("user_id",ids).is("deleted_at",null);if(s.error)throw s.error;(s.data||[]).forEach((x:any)=>staked.add(x.user_id));}const ok=["approved","verified","active","kyc_verified","accepted","completed","complete"];const kyc=p.filter((x:any)=>ok.includes(String(x.kyc_status||"").toLowerCase().replace(/[ -]+/g,"_"))).length;return {ids,total:p.length,active:p.filter((x:any)=>staked.has(x.id)).length,kyc,inactive:p.length-kyc};}
+async function referral(db:any,uid:string,l:Lang,chat:number){const t=T[l],p=await db.from("profiles").select("referral_code").eq("id",uid).maybeSingle();if(p.error)throw p.error;const a=await level(db,[uid]),b=await level(db,a.ids),c=await level(db,b.ids),ids=[...new Set([...a.ids,...b.ids,...c.ids])],com=await db.from("simple_referral_commissions").select("level,commission_amount").eq("referrer_id",uid);if(com.error)throw com.error;const sums=[1,2,3].map(n=>(com.data||[]).filter((x:any)=>Number(x.level)===n).reduce((s:number,x:any)=>s+Number(x.commission_amount||0),0)),total=sums.reduce((s:number,n:number)=>s+n,0),code=p.data?.referral_code||"—",url="https://hewadcoin.com/register?ref="+encodeURIComponent(code);const block=(title:string,x:any,rate:number,earned:number)=>title+"\n👥 "+t.people+": "+x.total+"\n✅ "+t.staked+": "+x.active+"\n🛡️ "+t.verified+": "+x.kyc+"\n❌ "+t.noKyc+": "+x.inactive+"\n💰 "+t.commission+": "+rate+"%\n🪙 "+t.coins+": "+fmt(earned)+" HDC";const out=t.rTitle+"\n\n🎟️ "+t.code+": "+code+"\n🔗 "+url+"\n━━━━━━━━━━━━━━━━━━\n"+t.summary+"\n👥 "+t.all+": "+ids.length+"\n✅ "+t.active+": "+(a.active+b.active+c.active)+"\n🛡️ "+t.allKyc+": "+(a.kyc+b.kyc+c.kyc)+"\n❌ "+t.inactive+": "+(a.inactive+b.inactive+c.inactive)+"\n━━━━━━━━━━━━━━━━━━\n"+block(t.l1,a,7,sums[0])+"\n━━━━━━━━━━━━━━━━━━\n"+block(t.l2,b,4,sums[1])+"\n━━━━━━━━━━━━━━━━━━\n"+block(t.l3,c,3,sums[2])+"\n━━━━━━━━━━━━━━━━━━\n💵 "+t.totalCom+": "+fmt(total)+" HDC\n\n💛 HEWAD COIN — Invite & Grow";await send(chat,out,l,{inline_keyboard:[[{text:"🔗 Share Referral",url:"https://t.me/share/url?url="+encodeURIComponent(url)}],[{text:"🌐 HEWAD COIN",url:SITE}]]});}
+async function messageHandler(db:any,m:any){const from=m.from,chat=m.chat,text=String(m.text||"").trim();if(!from?.id||chat?.type!=="private"||!text)return;const link=await getLink(db,from.id),match=text.match(/^(?:\/(?:start|link)(?:@Hewadcoinbot)?\s+)?([0-9]{4})$/i);if(match){const r=await db.rpc("hwc_telegram_link_account",{p_code:match[1],p_telegram_user_id:from.id,p_telegram_username:from.username||null});if(r.error){await send(chat.id,/already linked/i.test(r.error.message)?T.ps.linkUsed:T.ps.linkBad,"ps",null);}else await send(chat.id,T.ps.linkOk+"\n\n"+T.ps.menu,"ps");return;}if(/^\/help(?:@Hewadcoinbot)?$/i.test(text)){const l=lang(link?.language||"ps");await send(chat.id,T[l].help,l);return;}if(/^\/(start|menu)(?:@Hewadcoinbot)?$/i.test(text)){if(!link)await send(chat.id,T.ps.notLinked,"ps",null);else{const l=lang(link.language||"ps");await send(chat.id,T[l].menu,l);}return;}if(!link){await send(chat.id,T.ps.notLinked,"ps",null);return;}const uid=link.user_id,l=lang(link.language||"ps"),t=T[l],ix=labels[l].indexOf(text),action=ix>=0?["balance","profile","ref","tx","stake","gift","support","language"][ix]:text.toLowerCase().replace(/^\//,"");await db.from("hewad_public_bot_usage").insert({user_id:uid,action_key:action||"other"});if(action==="balance"){const r=await db.from("wallets").select("balance_hwc,balance_usd,balance_afn,staked_hwc,updated_at").eq("user_id",uid).maybeSingle();if(r.error)throw r.error;const w=r.data||{};await send(chat.id,"💰 HEWAD COIN — "+t.balance+"\n━━━━━━━━━━━━━━━━━━\n🪙 HDC: "+fmt(w.balance_hwc)+"\n💵 USD: "+fmt(w.balance_usd,4)+"\n🇦🇫 AFN: "+fmt(w.balance_afn,2)+"\n🔒 "+t.principal+": "+fmt(w.staked_hwc)+" HDC\n📅 "+t.date+": "+date(w.updated_at),l);}else if(action==="profile"){const r=await db.from("profiles").select("id,first_name,last_name,username,referral_code,kyc_status,created_at").eq("id",uid).maybeSingle();if(r.error)throw r.error;const u=await db.auth.admin.getUserById(uid);if(u.error)throw u.error;const p=r.data||{},count=await db.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",uid);if(count.error)throw count.error;const ok=["approved","verified","active","kyc_verified","accepted","completed","complete"].includes(String(p.kyc_status||"").toLowerCase().replace(/[ -]+/g,"_"));const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||p.username||"—";const out=t.pTitle+"\n━━━━━━━━━━━━━━━━━━\n👤 "+t.name+": "+name+"\n📧 "+t.email+": "+(u.data.user?.email||"—")+"\n🆔 "+t.account+": "+uid+"\n🏅 "+t.level+": "+t.na+"\n🛡️ "+t.kyc+": "+(ok?t.verified:t.notVerified)+"\n🎟️ "+t.code+": "+(p.referral_code||"—")+"\n👥 "+t.invited+": "+(count.count||0)+"\n📅 "+t.joined+": "+date(p.created_at,false)+"\n🔗 "+t.linked+": "+t.yes+"\n\n💛 HEWAD COIN";await send(chat.id,out,l);}else if(action==="ref"){await referral(db,uid,l,chat.id);}else if(action==="tx"){await txPage(db,uid,l,0,chat.id);}else if(action==="stake"){await stakePage(db,uid,l,0,chat.id);}else if(action==="gift"){const r=await db.rpc("hwc_bot_get_daily_gift");if(r.error)throw r.error;const d=r.data||{},out="🎁 "+t.giftTitle+"\n\n👋 "+t.giftHello+"\n\n🎫 "+t.giftCode+":\n\n"+d.code+"\n\n"+t.guide+":\n\n✅ "+t.g1+"\n✅ "+t.g2+"\n✅ "+t.g3+"\n✅ "+t.g4+"\n✅ "+t.g5+"\n\n⏳ "+t.expires+": "+date(d.expires_at)+"\n🔒 "+t.once+"\n\n🌐 "+SITE;await send(chat.id,out,l,{inline_keyboard:[[{text:"🌐 HEWAD COIN",url:SITE}]]});}else if(action==="support"){await send(chat.id,t.supportGuide,l,null);}else if(text.startsWith("#support")||text.toLowerCase().startsWith("support:")){const body=text.replace(/^#support\s*/i,"").replace(/^support:\s*/i,"").trim();if(body.length<4||body.length>4000)await send(chat.id,t.supportShort,l,null);else{const r=await db.from("support_tickets").insert({user_id:uid,subject:"Telegram Support",message:body,category:"Technical",status:"open"}).select("id").single();if(r.error)throw r.error;await send(chat.id,t.supportSent+r.data.id,l,null);}}else if(action==="language"){await send(chat.id,t.chooseLang,l,{inline_keyboard:[[{text:"🇦🇫 پښتو",callback_data:"lang:ps"},{text:"🇮🇷 دری",callback_data:"lang:fa"}],[{text:"🇬🇧 English",callback_data:"lang:en"},{text:"🇸🇦 العربية",callback_data:"lang:ar"}]]});}else await send(chat.id,t.choose,l);}
+async function callbackHandler(db:any,q:any){const chat=q.message?.chat?.id,msg=q.message?.message_id,from=q.from;if(!chat||!msg||!from?.id){await ack(q.id);return;}const link=await getLink(db,from.id);if(!link){await ack(q.id,T.ps.notLinked);return;}const uid=link.user_id,data=String(q.data||"");if(data.startsWith("lang:")){const l=lang(data.slice(5)),r=await db.from("telegram_account_links").update({language:l}).eq("user_id",uid);if(r.error)throw r.error;await ack(q.id,T[l].changed);await edit(chat,msg,T[l].changed,null);await send(chat,T[l].menu,l);return;}const l=lang(link.language||"ps"),parts=data.split(":"),page=Math.max(0,Math.min(500,Number(parts[1])||0));await ack(q.id);if(parts[0]==="tx")await txPage(db,uid,l,page,chat,msg);if(parts[0]==="stake")await stakePage(db,uid,l,page,chat,msg);}
+Deno.serve(async(req:Request)=>{if(!TOKEN||!SECRET||!URL||!SERVICE)return new Response("Bot secrets not configured",{status:503});if(req.method==="GET"){try{await webhook();return new Response(JSON.stringify({service:"HEWAD COIN Telegram Bot",bot:"@"+BOT,ready:true,webhook:"configured"}),{headers:{"content-type":"application/json"}});}catch(e){return new Response(JSON.stringify({ready:false,error:String(e)}),{status:502,headers:{"content-type":"application/json"}});}}if(req.method!=="POST")return new Response("Method not allowed",{status:405});if(req.headers.get("x-telegram-bot-api-secret-token")!==SECRET)return new Response("Unauthorized",{status:401});try{const u=await req.json(),db=dbClient();if(u.callback_query)await callbackHandler(db,u.callback_query);else await messageHandler(db,u.message);return new Response(JSON.stringify({ok:true}),{headers:{"content-type":"application/json"}});}catch(e){console.error("HEWAD Telegram bot error",e);return new Response(JSON.stringify({ok:true}),{headers:{"content-type":"application/json"}});}});
