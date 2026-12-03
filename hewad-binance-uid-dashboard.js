@@ -55,19 +55,50 @@ function openPage(){
   var old=d.getElementById('hwcBinanceReview');if(old)old.remove();
   var review=d.createElement('div');review.className='hwc-binance-review';review.id='hwcBinanceReview';
   review.innerHTML='<h3>Review Binance UID Withdrawal</h3><div class="line"><span>Binance Account Name</span><b>'+esc(name)+'</b></div><div class="line"><span>Binance UID</span><b>'+esc(uid)+'</b></div><div class="line"><span>Withdrawal Amount</span><b>'+fmt(a)+' USDT</b></div><div class="line"><span>Withdrawal Fee</span><b>'+fmt(fee)+' USDT</b></div><div class="line"><span>Net Amount to Receive</span><b>'+fmt(net)+' USDT</b></div><div class="hwc-binance-note">Confirm only if the Binance account name and UID are correct. The requested amount will be reserved while your request is reviewed.</div><button class="hwc-binance-primary" id="hwcBinanceConfirm" type="button">CONFIRM WITHDRAWAL</button><button class="hwc-binance-secondary" id="hwcBinanceEdit" type="button">EDIT DETAILS</button>';
-  form.after(review);
+  form.parentNode.insertBefore(review,form);form.hidden=true;
   d.getElementById('hwcBinanceConfirm').onclick=async function(){
    var btn=this;btn.disabled=true;btn.textContent='SUBMITTING…';
    try{
     var result=await db.rpc('hwc_create_binance_uid_withdrawal_request',{p_amount:a,p_account_name:name,p_binance_uid:uid,p_request_key:newKey()});
     if(result.error)throw result.error;
-    review.innerHTML='<h3>Request Submitted</h3><div class="line"><span>Request ID</span><b>'+esc(result.data)+'</b></div><div class="line"><span>Binance UID</span><b>'+esc(uid)+'</b></div><div class="line"><span>Requested Amount</span><b>'+fmt(a)+' USDT</b></div><div class="line"><span>Fee</span><b>'+fmt(fee)+' USDT</b></div><div class="line"><span>Net Amount</span><b>'+fmt(net)+' USDT</b></div><div class="hwc-binance-note">Your request is pending administrator review. No payout has been sent yet.</div>';
-    bal=Math.max(0,bal-a);d.getElementById('hwcBinanceBalance').textContent='$'+fmt(bal);form.querySelector('button[type=submit]').disabled=true;
+    review.innerHTML='<h3>Request Submitted</h3><div class="line"><span>Request ID</span><b>'+esc(result.data)+'</b></div><div class="line"><span>Binance UID</span><b>'+esc(uid)+'</b></div><div class="line"><span>Requested Amount</span><b>'+fmt(a)+' USDT</b></div><div class="line"><span>Fee</span><b>'+fmt(fee)+' USDT</b></div><div class="line"><span>Net Amount</span><b>'+fmt(net)+' USDT</b></div><div class="hwc-binance-note">Your request is pending administrator review. You may submit another withdrawal request while this one is pending.</div><button class="hwc-binance-primary" id="hwcBinanceNewRequest" type="button">NEW WITHDRAWAL REQUEST</button>';
+    bal=Math.max(0,bal-a);d.getElementById('hwcBinanceBalance').textContent='
+   }catch(err){note(err.message||'Could not submit the withdrawal request.');btn.disabled=false;btn.textContent='CONFIRM WITHDRAWAL';}
+  };
+  d.getElementById('hwcBinanceEdit').onclick=function(){review.remove();form.hidden=false;};
+ };
+}
+function addDashboardTile(){
+ var grid=d.querySelector('#dashboard .dash-grid')||d.querySelector('#dashboard .dash-grid-container');
+ if(!grid)return false;
+ if(grid.querySelector('[data-hwc-binance-uid-tile]'))return true;
+ var t=d.createElement('button');t.type='button';t.className='dash-tile hwc-binance-tile';t.setAttribute('data-hwc-binance-uid-tile','1');
+ t.innerHTML='<span class="dash-tile-icon"><span class="hwc-binance-mark">'+logo+'</span></span><span class="dash-tile-name">Binance UID</span>';
+ var wd=Array.prototype.slice.call(grid.querySelectorAll('.dash-tile')).find(function(tile){
+  var label=tile.querySelector('.dash-tile-name,.dash-label');return String(label?(label.textContent||''):(tile.textContent||'')).replace(/\\s+/g,' ').trim().toLowerCase()==='withdraw';
+ });
+ if(wd&&wd.parentNode)wd.parentNode.insertBefore(t,wd.nextSibling);else grid.appendChild(t);
+ return true;
+}
+var tileObserver=null;
+function tryDashboardTile(){if(addDashboardTile()&&tileObserver){tileObserver.disconnect();tileObserver=null;}}
+tryDashboardTile();
+if(!d.querySelector('#dashboard [data-hwc-binance-uid-tile]')&&w.MutationObserver){
+ tileObserver=new MutationObserver(tryDashboardTile);
+ tileObserver.observe(d.body,{childList:true,subtree:true});
+}
+d.addEventListener('click',function(e){
+ var t=e.target&&e.target.closest?e.target.closest('[data-hwc-binance-uid-tile]'):null;if(!t)return;
+ e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+ openPage();
+},true);
+})();
++fmt(bal);
+    d.getElementById('hwcBinanceNewRequest').onclick=function(){review.remove();form.hidden=false;amount.value='';calc();amount.focus();};
     note('Binance UID withdrawal request submitted successfully.');
    }catch(err){note(err.message||'Could not submit the withdrawal request.');btn.disabled=false;btn.textContent='CONFIRM WITHDRAWAL';}
   };
-  d.getElementById('hwcBinanceEdit').onclick=function(){review.remove();};
-  review.scrollIntoView({behavior:'smooth',block:'start'});
+  d.getElementById('hwcBinanceEdit').onclick=function(){review.remove();form.hidden=false;};
  };
 }
 function addDashboardTile(){
