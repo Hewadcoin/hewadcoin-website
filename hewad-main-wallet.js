@@ -287,6 +287,49 @@
       $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-empty">⚠️ '+esc(error.message || 'Transaction history could not be loaded.')+'<br><br><button type="button" class="hwc-wallet-copy" id="hwcWalletHistoryRetry">↻ TRY AGAIN</button></div>';
     } finally { state.busy = false; }
   }
+  function detailRow(label, value) {
+    return '<tr><th>'+esc(label)+'</th><td>'+esc(value == null || value === '' ? '—' : value)+'</td></tr>';
+  }
+  function transactionDetails(r) {
+    var rows = [], date = r.created_at ? new Date(r.created_at).toLocaleString('en-GB',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : 'Date unavailable';
+    var desc = String(r.description || '').toLowerCase(), amount = Number(r.amount || 0), refRows = r.reference ? state.history.filter(function(x){return x.reference===r.reference;}) : [r];
+    rows.push(['🧾 Transaction type', r.label]);
+    rows.push(['🔁 Direction', r.direction === 'INCOME' ? 'Received / Incoming' : 'Sent / Outgoing']);
+    rows.push(['💰 Amount', (amount < 0 ? '−' : amount > 0 ? '+' : '') + fmt(Math.abs(amount),8) + ' ' + r.asset]);
+    rows.push(['📦 Asset', r.asset]);
+    rows.push(['📅 Date & time', date]);
+    rows.push(['📌 Status', statusText(r.status)]);
+    if (/convert|conversion/.test(desc) || refRows.some(function(x){return /asset conversion/i.test(x.description);})) {
+      var netRow = refRows.find(function(x){return /amount \(after fee\)/i.test(x.description);});
+      var feeRow = refRows.find(function(x){return /conversion fee/i.test(x.description);});
+      var receivedRow = refRows.find(function(x){return /conversion received/i.test(x.description);});
+      var net = netRow ? Math.abs(Number(netRow.amount||0)) : null;
+      var fee = feeRow ? Math.abs(Number(feeRow.amount||0)) : null;
+      var received = receivedRow ? Math.abs(Number(receivedRow.amount||0)) : null;
+      rows.push(['🔄 Conversion', (netRow ? netRow.asset : r.asset) + (receivedRow ? ' → '+receivedRow.asset : '')]);
+      if (net != null && fee != null) rows.push(['🧮 Original amount', fmt(net+fee,8)+' '+(netRow?netRow.asset:r.asset)]);
+      if (fee != null) rows.push(['💸 Conversion fee', fmt(fee,8)+' '+(feeRow?feeRow.asset:r.asset)]);
+      if (net != null) rows.push(['✅ Amount after fee', fmt(net,8)+' '+(netRow?netRow.asset:r.asset)]);
+      if (received != null) rows.push(['📥 Amount received', fmt(received,8)+' '+receivedRow.asset]);
+      if (net > 0 && received > 0) rows.push(['📊 Effective rate', '1 '+netRow.asset+' = '+fmt(received/net,10)+' '+receivedRow.asset]);
+      rows.push(['👤 Account email', state.currentEmail || 'Not available']);
+      rows.push(['👥 Counterparty', 'Not applicable — this is your own currency conversion']);
+    } else if (/transfer/.test(desc) || /transfer/.test(String(r.label||'').toLowerCase())) {
+      var feeMatch = String(r.description||'').match(/fee of\s*([0-9,.]+)\s*HDC/i);
+      var transferFee = feeMatch ? Number(feeMatch[1].replace(/,/g,'')) : null;
+      rows.push(['👤 Your role', r.direction === 'OUTGOING' ? 'Sender' : 'Receiver']);
+      rows.push([r.direction === 'OUTGOING' ? '📧 Sender email' : '📧 Recipient email', state.currentEmail || 'Not available']);
+      if (transferFee != null) rows.push(['💸 Transfer fee', fmt(transferFee,8)+' HDC']);
+      if (r.direction === 'OUTGOING' && transferFee != null) rows.push(['📥 Recipient receives', fmt(Math.max(0,Math.abs(amount)-transferFee),8)+' HDC']);
+      rows.push([r.direction === 'OUTGOING' ? '📧 Recipient email' : '📧 Sender email', 'Not included in this transaction record']);
+    } else {
+      rows.push(['👤 Account email', state.currentEmail || 'Not available']);
+      if (/deposit|withdraw/.test(desc)) rows.push(['🏦 Payment reference', r.reference || 'No external payment reference recorded']);
+    }
+    if (r.reference) rows.push(['🔎 Reference ID', r.reference]);
+    var note = /transfer/.test(desc) ? 'ℹ️ The other member’s email is not stored in the current transaction record, so it is not displayed.' : 'ℹ️ Details are read from the existing transaction record. Missing information is never guessed.';
+    return '<section class="hwc-wallet-detail-panel" id="hwcTxDetails-'+esc(r.id)+'"><h4 class="hwc-wallet-detail-title">📋 TRANSACTION DETAILS</h4><table class="hwc-wallet-detail-table"><tbody>'+rows.map(function(x){return detailRow(x[0],x[1]);}).join('')+'</tbody></table><p class="hwc-wallet-detail-note">'+esc(note)+'</p></section>';
+  }
   function renderHistory() {
     var rows = state.history.filter(function (r) {
       if (state.filter === 'INCOME' || state.filter === 'OUTGOING') return r.direction === state.filter;
@@ -304,7 +347,7 @@
       var amount = Number(r.amount || 0), sign = amount > 0 ? '+' : amount < 0 ? '−' : '', amountText = sign + fmt(Math.abs(amount), 8) + ' ' + r.asset;
       var status = String(r.status || 'unknown').toLowerCase();
       var date = r.created_at ? new Date(r.created_at).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : 'Date unavailable';
-      return '<article class="hwc-wallet-history-row '+(r.direction==='INCOME'?'incoming':'outgoing')+'"><div class="hwc-wallet-history-top"><span class="hwc-wallet-history-icon">'+esc(r.icon)+'</span><div class="hwc-wallet-history-heading"><strong class="hwc-wallet-history-type">'+esc(r.label)+'</strong><span class="hwc-wallet-history-subtype">'+esc(r.description)+' · '+esc(r.asset)+'</span></div><strong class="hwc-wallet-history-amount">'+esc(amountText)+'</strong></div><div class="hwc-wallet-history-meta"><span class="hwc-wallet-history-date">🕒 '+esc(date)+'</span><span class="hwc-wallet-status '+esc(status)+'">'+esc(statusText(status))+'</span></div>'+(r.reference?'<div class="hwc-wallet-history-detail">🔎 Reference: '+esc(r.reference)+'</div>':'')+'</article>';
+      return '<article class="hwc-wallet-history-row '+(r.direction==='INCOME'?'incoming':'outgoing')+'"><button type="button" class="hwc-wallet-history-toggle" data-hwc-tx-toggle="'+esc(r.id)+'" aria-expanded="false" aria-controls="hwcTxDetails-'+esc(r.id)+'"><div class="hwc-wallet-history-top"><span class="hwc-wallet-history-icon">'+esc(r.icon)+'</span><div class="hwc-wallet-history-heading"><strong class="hwc-wallet-history-type">'+esc(r.label)+'</strong><span class="hwc-wallet-history-subtype">'+esc(r.description)+' · '+esc(r.asset)+'</span></div><strong class="hwc-wallet-history-amount">'+esc(amountText)+'</strong></div><div class="hwc-wallet-history-meta"><span class="hwc-wallet-history-date">🕒 '+esc(date)+'</span><span class="hwc-wallet-status '+esc(status)+'">'+esc(statusText(status))+'</span></div>'+(r.reference?'<div class="hwc-wallet-history-detail">🔎 Reference: '+esc(r.reference)+'</div>':'')+'<span class="hwc-wallet-expand-hint">📂 VIEW DETAILS　⌄</span></button><div data-hwc-tx-panel="'+esc(r.id)+'" hidden>'+transactionDetails(r)+'</div></article>';
     }).join('');
   }
 
@@ -377,6 +420,12 @@
     if (copy) {
       copyText(copy.dataset.value).then(function () { say('HDC receiving detail copied.'); })
         .catch(function (error) { say(error.message || 'Copy failed.'); });
+    }
+    var txToggle = event.target && event.target.closest ? event.target.closest('[data-hwc-tx-toggle]') : null;
+    if (txToggle) {
+      var txId = txToggle.getAttribute('data-hwc-tx-toggle'), panel = page.querySelector('[data-hwc-tx-panel="'+txId+'"]'), opening = txToggle.getAttribute('aria-expanded') !== 'true';
+      if (panel) { panel.hidden = !opening; txToggle.setAttribute('aria-expanded', opening ? 'true' : 'false'); var hint=txToggle.querySelector('.hwc-wallet-expand-hint'); if(hint)hint.textContent=opening?'📂 HIDE DETAILS　⌃':'📂 VIEW DETAILS　⌄'; }
+      return;
     }
     if (event.target && event.target.id === 'hwcWalletHistoryRefresh') loadHistory();
     if (event.target && event.target.id === 'hwcWalletHistoryRetry') loadHistory();
