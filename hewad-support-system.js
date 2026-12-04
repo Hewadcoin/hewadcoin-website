@@ -26,7 +26,7 @@
   };
   const words = {
     en: {
-      support:'SUPPORT', telegram:'Telegram Support', email:'Email Support', ai:'AI Support', website:'Website Support',
+      support:'SUPPORT', supportDesc:'Choose one of the four official ways to contact HEWAD COIN support.', telegram:'Telegram Support', email:'Email Support', ai:'AI Support', website:'Website Support',
       telegramDesc:'Contact the official HEWAD COIN Telegram support.', emailDesc:'Send a message to our official support email.',
       aiDesc:'Get quick answers from the HEWAD COIN AI assistant.', websiteDesc:'Chat directly with the HEWAD COIN support team.',
       back:'Back to Support', history:'Chat History', newChat:'＋ New Conversation', send:'Send', message:'Write your message…',
@@ -52,7 +52,7 @@
       telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', unread:'unread'
     },
     ps: {
-      support:'ملاتړ', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
+      support:'د ملاتړ مرکز', supportDesc:'د HEWAD COIN له ملاتړ سره د اړیکې لپاره له څلورو لارو یوه وټاکئ.', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
       telegramDesc:'د HEWAD COIN له رسمي ټیلیګرام ملاتړ سره اړیکه ونیسئ.', emailDesc:'زموږ رسمي ملاتړ ایمیل ته پیغام واستوئ.',
       aiDesc:'د HEWAD COIN له AI مرستیال څخه چټک ځوابونه ترلاسه کړئ.', websiteDesc:'د HEWAD COIN له ملاتړ ډلې سره مستقیم چټ وکړئ.',
       back:'ملاتړ ته بېرته', history:'د خبرو تاریخچه', newChat:'＋ نوې مکالمه', send:'لېږل', message:'خپل پیغام ولیکئ…',
@@ -78,7 +78,7 @@
       telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', unread:'نه لوستل شوي'
     },
     fa: {
-      support:'پشتیبانی', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
+      support:'مرکز پشتیبانی', supportDesc:'برای ارتباط با پشتیبانی HEWAD COIN یکی از چهار راه رسمی را انتخاب کنید.', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
       telegramDesc:'با پشتیبانی رسمی تلگرام HEWAD COIN تماس بگیرید.', emailDesc:'به ایمیل رسمی پشتیبانی ما پیام بفرستید.',
       aiDesc:'از دستیار هوشمند HEWAD COIN پاسخ سریع بگیرید.', websiteDesc:'مستقیماً با تیم پشتیبانی HEWAD COIN گفتگو کنید.',
       back:'بازگشت به پشتیبانی', history:'تاریخچه گفتگو', newChat:'＋ گفتگوی جدید', send:'ارسال', message:'پیام خود را بنویسید…',
@@ -104,7 +104,7 @@
       telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', unread:'خوانده‌نشده'
     },
     ar: {
-      support:'الدعم', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
+      support:'مركز الدعم', supportDesc:'اختر إحدى الطرق الرسمية الأربع للتواصل مع دعم HEWAD COIN.', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
       telegramDesc:'تواصل مع دعم HEWAD COIN الرسمي عبر تيليجرام.', emailDesc:'أرسل رسالة إلى بريد الدعم الرسمي.',
       aiDesc:'احصل على إجابات سريعة من مساعد HEWAD COIN الذكي.', websiteDesc:'تحدث مباشرة مع فريق دعم HEWAD COIN.',
       back:'العودة إلى الدعم', history:'سجل المحادثات', newChat:'＋ محادثة جديدة', send:'إرسال', message:'اكتب رسالتك…',
