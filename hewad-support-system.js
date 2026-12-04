@@ -49,7 +49,7 @@
       userEmail:'Email', accountId:'Account ID', status:'Status', date:'Last activity',
       deleteConversation:'Delete conversation', markClosed:'Close conversation', reopen:'Reopen conversation',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', unread:'unread'
+      telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', voiceRecord:"Record voice", stopRecording:"Stop recording", recording:"Recording", attachMedia:"Attach photo / audio", voiceMessage:"Voice message", mediaError:"Use JPG, PNG or WEBP up to 5 MB, or audio up to 15 MB.", micError:"Microphone access is unavailable. Allow microphone access and use the secure website.", audioUnsupported:"Voice recording is not supported by this browser.", unread:'unread'
     },
     ps: {
       support:'د ملاتړ مرکز', supportDesc:'د HEWAD COIN له ملاتړ سره د اړیکې لپاره له څلورو لارو یوه وټاکئ.', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
@@ -75,7 +75,7 @@
       userEmail:'ایمیل', accountId:'د حساب ID', status:'حالت', date:'وروستی فعالیت',
       deleteConversation:'مکالمه حذف کړئ', markClosed:'مکالمه بنده کړئ', reopen:'بیا پرانیستل',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', unread:'نه لوستل شوي'
+      telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', voiceRecord:"غږ ثبتول", stopRecording:"ثبت بندول", recording:"غږ ثبتېږي", attachMedia:"عکس / غږ نښلول", voiceMessage:"غږیز پیغام", mediaError:"JPG، PNG یا WEBP عکس تر ۵ MB، او غږ تر ۱۵ MB پورې وکاروئ.", micError:"مایکروفون ته لاسرسی نشته. د مایکروفون اجازه ورکړئ او خوندي وېب‌سایټ وکاروئ.", audioUnsupported:"دا براوزر د غږ ثبتولو ملاتړ نه کوي.", unread:'نه لوستل شوي'
     },
     fa: {
       support:'مرکز پشتیبانی', supportDesc:'برای ارتباط با پشتیبانی HEWAD COIN یکی از چهار راه رسمی را انتخاب کنید.', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
@@ -101,7 +101,7 @@
       userEmail:'ایمیل', accountId:'شناسه حساب', status:'وضعیت', date:'آخرین فعالیت',
       deleteConversation:'حذف گفتگو', markClosed:'بستن گفتگو', reopen:'بازگشایی',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', unread:'خوانده‌نشده'
+      telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', voiceRecord:"ضبط صدا", stopRecording:"توقف ضبط", recording:"در حال ضبط", attachMedia:"پیوست عکس / صدا", voiceMessage:"پیام صوتی", mediaError:"تصویر JPG، PNG یا WEBP تا ۵ مگابایت و صدای تا ۱۵ مگابایت مجاز است.", micError:"دسترسی به میکروفون ممکن نیست. اجازه میکروفون را فعال کرده و از وب‌سایت امن استفاده کنید.", audioUnsupported:"این مرورگر از ضبط صدا پشتیبانی نمی‌کند.", unread:'خوانده‌نشده'
     },
     ar: {
       support:'مركز الدعم', supportDesc:'اختر إحدى الطرق الرسمية الأربع للتواصل مع دعم HEWAD COIN.', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
@@ -127,7 +127,7 @@
       userEmail:'البريد الإلكتروني', accountId:'معرّف الحساب', status:'الحالة', date:'آخر نشاط',
       deleteConversation:'حذف المحادثة', markClosed:'إغلاق المحادثة', reopen:'إعادة فتح',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'اسم المستخدم', telegramPhone:'رقم الهاتف', noAccess:'ليس لديك إذن لإدارة الدعم.', unread:'غير مقروء'
+      telegramUser:'اسم المستخدم', telegramPhone:'رقم الهاتف', noAccess:'ليس لديك إذن لإدارة الدعم.', voiceRecord:"تسجيل صوت", stopRecording:"إيقاف التسجيل", recording:"جارٍ التسجيل", attachMedia:"إرفاق صورة / صوت", voiceMessage:"رسالة صوتية", mediaError:"صور JPG أو PNG أو WEBP حتى 5 ميغابايت أو صوت حتى 15 ميغابايت.", micError:"الميكروفون غير متاح. اسمح بالوصول إلى الميكروفون واستخدم الموقع الآمن.", audioUnsupported:"هذا المتصفح لا يدعم تسجيل الصوت.", unread:'غير مقروء'
     }
   };
   const t = (key) => (words[lang()] && words[lang()][key]) || words.en[key] || key;
@@ -138,6 +138,15 @@
   let realtimeChannel = null;
   let sendingWebsite = false;
   let sendingAdmin = false;
+  let pendingWebsiteFile = null;
+  let pendingAdminFile = null;
+  let activeVoiceRecorder = null;
+  let activeVoiceTarget = null;
+  let activeVoiceStream = null;
+  let activeVoiceChunks = [];
+  let voiceTimer = null;
+  let voiceStartedAt = 0;
+
 
   function translateSupport(root) {
     (root || document).querySelectorAll('[data-support-i18n]').forEach((node) => {
@@ -275,14 +284,26 @@
       const bubble = make('div','support-bubble');
       if (content) bubble.appendChild(make('p','support-message-text',content));
       if (row.attachment_path) {
-        const imageResult = await db.storage.from('profile-photos').createSignedUrl(row.attachment_path,3600);
-        if (!imageResult.error && imageResult.data && imageResult.data.signedUrl) {
-          const image = document.createElement('img');
-          image.src = imageResult.data.signedUrl;
-          image.alt = row.attachment_name || 'Support attachment';
-          image.loading = 'lazy';
-          image.className = 'support-attachment-image';
-          bubble.appendChild(image);
+        const bucket = row.attachment_path.startsWith('support/') ? 'profile-photos' : 'support-attachments';
+        const mediaResult = await db.storage.from(bucket).createSignedUrl(row.attachment_path,3600);
+        if (!mediaResult.error && mediaResult.data && mediaResult.data.signedUrl) {
+          const mime = String(row.attachment_mime_type || '').toLowerCase();
+          if (mime.startsWith('audio/')) {
+            const audio = document.createElement('audio');
+            audio.src = mediaResult.data.signedUrl;
+            audio.controls = true;
+            audio.preload = 'metadata';
+            audio.className = 'support-attachment-audio';
+            audio.setAttribute('aria-label',t('voiceMessage'));
+            bubble.appendChild(audio);
+          } else {
+            const image = document.createElement('img');
+            image.src = mediaResult.data.signedUrl;
+            image.alt = row.attachment_name || 'Support attachment';
+            image.loading = 'lazy';
+            image.className = 'support-attachment-image';
+            bubble.appendChild(image);
+          }
         }
       }
       const footer = make('div','support-message-footer');
@@ -343,28 +364,128 @@
     const closed = ticket && ticket.status === 'closed';
     if ($('websiteSupportInput')) $('websiteSupportInput').disabled = !!closed;
     if ($('websiteSupportImage')) $('websiteSupportImage').disabled = !!closed;
+    if ($('websiteSupportRecord')) $('websiteSupportRecord').disabled = !!closed;
     if (composer) composer.disabled = !!closed;
     if ($('websiteSupportClosedNotice')) $('websiteSupportClosedNotice').hidden = !closed;
   }
-  async function uploadSupportImage(ticketId,file,userId) {
-    if (!file) return null;
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5242880) {
-      throw new Error(t('uploadError'));
+  const IMAGE_TYPES = ['image/jpeg','image/png','image/webp'];
+  const AUDIO_TYPES = ['audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/wav','audio/x-wav','audio/aac'];
+  function validateSupportFile(file) {
+    if (!file) return;
+    const isImage = IMAGE_TYPES.includes(file.type);
+    const isAudio = AUDIO_TYPES.includes(file.type);
+    if ((!isImage && !isAudio) || (isImage && file.size > 5242880) || (isAudio && file.size > 15728640)) {
+      throw new Error(t('mediaError'));
     }
-    const ext = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
-    const path = 'support/' + ticketId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
-    const { error } = await db.storage.from('profile-photos').upload(path,file,{
+  }
+  function setPendingSupportFile(target,file) {
+    if (target === 'user') pendingWebsiteFile = file;
+    else pendingAdminFile = file;
+    const label = $(target === 'user' ? 'websiteSupportFileName' : 'adminSupportReplyFileName');
+    if (label) label.textContent = file ? ((file.type || '').startsWith('audio/') ? '🎙 ' : '📎 ') + file.name : '';
+  }
+  function supportFileFor(target) {
+    const input = $(target === 'user' ? 'websiteSupportImage' : 'adminSupportReplyImage');
+    return (target === 'user' ? pendingWebsiteFile : pendingAdminFile) || (input && input.files && input.files[0]) || null;
+  }
+  function handleSupportFileChange(target,event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) { setPendingSupportFile(target,null); return; }
+    try { validateSupportFile(file); setPendingSupportFile(target,file); }
+    catch (error) { event.target.value=''; setPendingSupportFile(target,null); notice(error.message || t('mediaError')); }
+  }
+  function recordingButton(target) {
+    return $(target === 'user' ? 'websiteSupportRecord' : 'adminSupportRecord');
+  }
+  function stopVoiceRecording() {
+    if (activeVoiceRecorder && activeVoiceRecorder.state !== 'inactive') activeVoiceRecorder.stop();
+  }
+  async function toggleVoiceRecording(target) {
+    if (activeVoiceRecorder) {
+      if (activeVoiceTarget === target) stopVoiceRecording();
+      else notice(t('recording') + '…');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      notice(t('audioUnsupported'));
+      return;
+    }
+    if (target === 'admin' && (!isAdmin() || !adminTicketId)) return notice(t('noAccess'));
+    const user = await requireSignedIn();
+    if (!user) return;
+    try {
+      activeVoiceStream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const preferred = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+      const mimeType = preferred.find((type) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type));
+      activeVoiceRecorder = mimeType ? new MediaRecorder(activeVoiceStream,{mimeType}) : new MediaRecorder(activeVoiceStream);
+      activeVoiceTarget = target;
+      activeVoiceChunks = [];
+      voiceStartedAt = Date.now();
+      const button = recordingButton(target);
+      if (button) { button.classList.add('is-recording'); button.textContent = '■ ' + t('stopRecording') + ' · 00:00'; }
+      activeVoiceRecorder.addEventListener('dataavailable',(event) => {
+        if (event.data && event.data.size) activeVoiceChunks.push(event.data);
+      });
+      activeVoiceRecorder.addEventListener('stop',() => {
+        const blob = new Blob(activeVoiceChunks,{type:activeVoiceRecorder.mimeType || 'audio/webm'});
+        const mime = blob.type || 'audio/webm';
+        const ext = mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : mime.includes('mpeg') ? 'mp3' : 'webm';
+        const file = new File([blob],'hewad-voice-'+Date.now()+'.'+ext,{type:mime});
+        setPendingSupportFile(target,file);
+        if (activeVoiceStream) activeVoiceStream.getTracks().forEach((track) => track.stop());
+        activeVoiceStream = null;
+        activeVoiceRecorder = null;
+        activeVoiceTarget = null;
+        activeVoiceChunks = [];
+        if (voiceTimer) clearInterval(voiceTimer);
+        voiceTimer = null;
+        const recordButton = recordingButton(target);
+        if (recordButton) { recordButton.classList.remove('is-recording'); recordButton.textContent = '🎙 ' + t('voiceRecord'); }
+      });
+      activeVoiceRecorder.start(300);
+      voiceTimer = setInterval(() => {
+        const elapsed = Math.floor((Date.now()-voiceStartedAt)/1000);
+        const mm = String(Math.floor(elapsed/60)).padStart(2,'0');
+        const ss = String(elapsed%60).padStart(2,'0');
+        const recordButton = recordingButton(target);
+        if (recordButton) recordButton.textContent = '■ ' + t('recording') + ' · ' + mm + ':' + ss;
+        if (elapsed >= 120) stopVoiceRecording();
+      },1000);
+    } catch (error) {
+      if (activeVoiceStream) activeVoiceStream.getTracks().forEach((track) => track.stop());
+      activeVoiceStream = null;
+      activeVoiceRecorder = null;
+      activeVoiceTarget = null;
+      notice(t('micError'));
+      console.warn('Support voice recording:',error);
+    }
+  }
+  async function uploadSupportAttachment(ticketId,file) {
+    if (!file) return null;
+    validateSupportFile(file);
+    const isAudio = String(file.type || '').startsWith('audio/');
+    const ext = isAudio
+      ? (file.type.includes('ogg') ? 'ogg' : file.type.includes('mp4') ? 'm4a' : file.type.includes('mpeg') ? 'mp3' : file.type.includes('wav') ? 'wav' : 'webm')
+      : (file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp');
+    const path = ticketId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+    const { error } = await db.storage.from('support-attachments').upload(path,file,{
       cacheControl:'3600',upsert:false,contentType:file.type
     });
     if (error) throw error;
     return {path,mime:file.type,name:file.name,size:file.size};
+  }
+  async function removeSupportAttachment(path) {
+    if (!path) return;
+    const bucket = path.startsWith('support/') ? 'profile-photos' : 'support-attachments';
+    const { error } = await db.storage.from(bucket).remove([path]);
+    if (error) throw error;
   }
   async function sendWebsiteMessage() {
     if (sendingWebsite) return;
     const input = $('websiteSupportInput');
     const message = (input && input.value || '').trim();
     const fileInput = $('websiteSupportImage');
-    const file = fileInput && fileInput.files && fileInput.files[0];
+    const file = pendingWebsiteFile || (fileInput && fileInput.files && fileInput.files[0]);
     if (!message && !file) return;
     const user = await requireSignedIn();
     if (!user) return;
@@ -380,14 +501,14 @@
       }
       if (!ticketId) {
         const { data: ticket, error } = await db.from('support_tickets').insert({
-          user_id:user.id,subject:'Website Support',message:message || t('imageOnly'),category:'General'
+          user_id:user.id,subject:'Website Support',message:message || (file && String(file.type).startsWith('audio/') ? t('voiceMessage') : t('imageOnly')),category:'General'
         }).select('id').single();
         if (error) throw error;
         ticketId = ticket.id;
         activeTicketId = ticketId;
       }
       let attachment = null;
-      if (file) attachment = await uploadSupportImage(ticketId,file,user.id);
+      if (file) attachment = await uploadSupportAttachment(ticketId,file);
       const { error: messageError } = await db.from('support_messages').insert({
         ticket_id:ticketId,sender_id:user.id,sender_role:'member',
         message:message || t('imageOnly'),
@@ -401,7 +522,7 @@
         .eq('id',ticketId).eq('user_id',user.id);
       if (input) input.value = '';
       if (fileInput) fileInput.value = '';
-      if ($('websiteSupportFileName')) $('websiteSupportFileName').textContent = '';
+      setPendingSupportFile('user',null);
       notice(t('sent'));
       await loadUserTickets();
     } catch (error) {
@@ -506,7 +627,7 @@
     if (sendingAdmin) return;
     const textValue = ($('adminSupportReply') && $('adminSupportReply').value || '').trim();
     const fileInput = $('adminSupportReplyImage');
-    const file = fileInput && fileInput.files && fileInput.files[0];
+    const file = pendingAdminFile || (fileInput && fileInput.files && fileInput.files[0]);
     if ((!textValue && !file) || !adminTicketId) return;
     const user = await requireSignedIn();
     if (!user || !isAdmin()) return notice(t('noAccess'));
@@ -515,10 +636,10 @@
     if (send) { send.disabled = true; send.textContent = t('sending'); }
     try {
       let attachment = null;
-      if (file) attachment = await uploadSupportImage(adminTicketId,file,user.id);
+      if (file) attachment = await uploadSupportAttachment(adminTicketId,file);
       const { error } = await db.from('support_messages').insert({
         ticket_id:adminTicketId,sender_id:user.id,sender_role:'admin',
-        message:textValue || t('imageOnly'),
+        message:textValue || (file && String(file.type).startsWith('audio/') ? t('voiceMessage') : t('imageOnly')),
         attachment_path:attachment && attachment.path,
         attachment_mime_type:attachment && attachment.mime,
         attachment_name:attachment && attachment.name,
@@ -532,7 +653,7 @@
       if (updateError) throw updateError;
       $('adminSupportReply').value = '';
       if (fileInput) fileInput.value = '';
-      if ($('adminSupportReplyFileName')) $('adminSupportReplyFileName').textContent = '';
+      setPendingSupportFile('admin',null);
       notice(t('sent'));
       await loadAdminTickets();
       await openAdminTicket(adminTicketId);
@@ -547,8 +668,8 @@
   async function deleteAdminMessage(messageId,path) {
     if (!window.confirm(t('confirmMessage'))) return;
     if (path) {
-      const { error: fileError } = await db.storage.from('profile-photos').remove([path]);
-      if (fileError) return notice(fileError.message || t('failed'));
+      try { await removeSupportAttachment(path); }
+      catch (fileError) { return notice(fileError.message || t('failed')); }
     }
     const { error } = await db.from('support_messages').delete().eq('id',messageId);
     if (error) return notice(error.message || t('failed'));
@@ -559,8 +680,18 @@
     const { data: messages } = await db.from('support_messages').select('attachment_path').eq('ticket_id',id);
     const paths = (messages || []).map((row) => row.attachment_path).filter(Boolean);
     if (paths.length) {
-      const { error: fileError } = await db.storage.from('profile-photos').remove(paths);
-      if (fileError) return notice(fileError.message || t('failed'));
+      try {
+        const legacy = paths.filter((path) => path.startsWith('support/'));
+        const modern = paths.filter((path) => !path.startsWith('support/'));
+        if (legacy.length) {
+          const { error } = await db.storage.from('profile-photos').remove(legacy);
+          if (error) throw error;
+        }
+        if (modern.length) {
+          const { error } = await db.storage.from('support-attachments').remove(modern);
+          if (error) throw error;
+        }
+      } catch (fileError) { return notice(fileError.message || t('failed')); }
     }
     const { error } = await db.from('support_tickets').delete().eq('id',id);
     if (error) return notice(error.message || t('failed'));
@@ -658,29 +789,13 @@
     $('websiteSupportInput')?.addEventListener('keydown',(event) => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendWebsiteMessage(); }
     });
-    $('websiteSupportImage')?.addEventListener('change',(event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) { if ($('websiteSupportFileName')) $('websiteSupportFileName').textContent = ''; return; }
-      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5242880) {
-        event.target.value = '';
-        notice(t('uploadError'));
-        return;
-      }
-      if ($('websiteSupportFileName')) $('websiteSupportFileName').textContent = file.name;
-    });
+    $('websiteSupportImage')?.addEventListener('change',(event) => handleSupportFileChange('user',event));
+    $('websiteSupportRecord')?.addEventListener('click',() => toggleVoiceRecording('user'));
     $('adminSupportSearch')?.addEventListener('input',renderAdminTicketList);
     $('adminSupportStatus')?.addEventListener('change',renderAdminTicketList);
     $('adminSupportReplySend')?.addEventListener('click',sendAdminReply);
-    $('adminSupportReplyImage')?.addEventListener('change',(event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) { if ($('adminSupportReplyFileName')) $('adminSupportReplyFileName').textContent = ''; return; }
-      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5242880) {
-        event.target.value = '';
-        notice(t('uploadError'));
-        return;
-      }
-      if ($('adminSupportReplyFileName')) $('adminSupportReplyFileName').textContent = file.name;
-    });
+    $('adminSupportReplyImage')?.addEventListener('change',(event) => handleSupportFileChange('admin',event));
+    $('adminSupportRecord')?.addEventListener('click',() => toggleVoiceRecording('admin'));
     $('adminSupportReply')?.addEventListener('keydown',(event) => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAdminReply(); }
     });
