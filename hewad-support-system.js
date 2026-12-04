@@ -216,7 +216,7 @@
     } else if (action === 'email') {
       const email = (config.support_email || '').trim();
       if (!email) return notice(t('noEmail'));
-      window.location.href = 'mailto:' + encodeURIComponent(email);
+      window.location.href = 'mailto:' + email;
     } else if (action === 'ai') {
       showUserSupportView('supportAIView');
       await loadAiConversations();
@@ -243,15 +243,19 @@
       const meta = make('small','',formatDate(row.updated_at || row.created_at));
       open.append(title,meta);
       open.addEventListener('click',() => onOpen(row.id));
-      const del = make('button','support-history-delete','🗑️');
-      del.type = 'button';
-      del.title = t('delete');
-      del.setAttribute('aria-label',t('delete'));
-      del.addEventListener('click',(event) => {
-        event.stopPropagation();
-        onDelete(row.id);
-      });
-      item.append(open,del);
+      if (typeof onDelete === 'function') {
+        const del = make('button','support-history-delete','🗑️');
+        del.type = 'button';
+        del.title = t('delete');
+        del.setAttribute('aria-label',t('delete'));
+        del.addEventListener('click',(event) => {
+          event.stopPropagation();
+          onDelete(row.id);
+        });
+        item.append(open,del);
+      } else {
+        item.append(open);
+      }
       container.appendChild(item);
     });
   }
@@ -266,7 +270,7 @@
     for (const row of rows) {
       const role = mode === 'ai' ? row.role : row.sender_role;
       const content = mode === 'ai' ? row.content : row.message;
-      const mine = mode === 'ai' ? role === 'user' : role === 'member';
+      const mine = mode === 'ai' ? role === 'user' : mode === 'admin' ? role === 'admin' : role === 'member';
       const wrap = make('div','support-message ' + (mine ? 'is-mine' : 'is-theirs'));
       const bubble = make('div','support-bubble');
       if (content) bubble.appendChild(make('p','support-message-text',content));
@@ -291,6 +295,13 @@
         catch (_) { notice(t('failed')); }
       });
       footer.appendChild(copy);
+      if (mode === 'admin') {
+        const del = make('button','support-copy-button','🗑️');
+        del.type = 'button';
+        del.title = t('delete');
+        del.addEventListener('click',() => deleteAdminMessage(row.id,row.attachment_path));
+        footer.appendChild(del);
+      }
       bubble.appendChild(footer);
       wrap.appendChild(bubble);
       container.appendChild(wrap);
@@ -395,7 +406,7 @@
       .select('id,subject,status,created_at,updated_at,user_email')
       .eq('user_id',user.id).order('updated_at',{ascending:false});
     if (error) return notice(error.message || t('failed'));
-    renderConversationList($('websiteSupportHistoryList'),data,activeTicketId,openUserTicket,deleteUserTicket);
+    renderConversationList($('websiteSupportHistoryList'),data,activeTicketId,openUserTicket,null);
     if (activeTicketId) await openUserTicket(activeTicketId);
     else if ($('websiteSupportMessages')) $('websiteSupportMessages').replaceChildren(make('div','support-empty',t('noMessages')));
   }
@@ -413,7 +424,7 @@
     const { data: tickets } = await db.from('support_tickets')
       .select('id,subject,status,created_at,updated_at,user_email')
       .eq('user_id',user.id).order('updated_at',{ascending:false});
-    renderConversationList($('websiteSupportHistoryList'),tickets,id,openUserTicket,deleteUserTicket);
+    renderConversationList($('websiteSupportHistoryList'),tickets,id,openUserTicket,null);
     const ticket = (tickets || []).find((item) => item.id === id);
     const composer = $('websiteSupportSend');
     const closed = ticket && ticket.status === 'closed';
@@ -550,7 +561,7 @@
       .select('id,sender_id,sender_role,message,created_at,read_at,attachment_path,attachment_mime_type,attachment_name')
       .eq('ticket_id',id).order('created_at',{ascending:true});
     if (error) return notice(error.message || t('failed'));
-    await renderMessages($('adminSupportMessages'),data,'website');
+    await renderMessages($('adminSupportMessages'),data,'admin');
     const updatedTicket = (window.__HEWAD_SUPPORT_ADMIN_TICKETS__ || []).find((row) => row.id === id);
     if ($('adminSupportUserName')) $('adminSupportUserName').textContent = (updatedTicket && updatedTicket.user_name) || t('conversation');
     if ($('adminSupportUserEmail')) $('adminSupportUserEmail').textContent = (updatedTicket && updatedTicket.user_email) || '';
