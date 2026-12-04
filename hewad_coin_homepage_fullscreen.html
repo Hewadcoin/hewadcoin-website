@@ -280,7 +280,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
 #memberCard .add-card-btn{width:100%!important;margin-top:6px!important;padding:7px 8px!important;font-size:12px!important;border-radius:9px!important}
 @media(max-width:380px){#memberCard .hwc-card-title{font-size:12px!important}#memberCard .hwc-field-value{font-size:11px!important}#memberCard .hwc-balance-main{font-size:16px!important}}
 </style>
-</head>
+ <link rel="stylesheet" href="hewad-support-system.css?v=20261204-1">\n</head>
 <body>
 <main id="home" class="screen active" aria-label="Hewad Coin home page">
  <div class="home-stage">
@@ -408,7 +408,33 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
    <h2>WALLET</h2><div class="dash-subpage-card"><p>Wallet details and balances will be added in the next development step.</p><p><strong>Hewad Coin:</strong> <span id="walletHwcBalance">0 HWC</span><br><strong>USD:</strong> <span id="walletUsdBalance">$0.00</span><br><strong>AFN:</strong> <span id="walletAfnBalance">0 AFN</span></p></div>
   </section>
   <section id="supportPage" class="dash-subpage">
-   <h2>SUPPORT</h2><div class="dash-subpage-card"><p>Support options will be added here in the next development step.</p></div>
+   <h2>SUPPORT</h2>
+   <div class="support-shell">
+    <div id="supportHome" class="support-view">
+     <div class="support-hub">
+      <button class="support-option" type="button" data-support-action="telegram"><span class="support-option-icon">✈️</span><span class="support-option-copy"><strong data-support-i18n="telegram">Telegram Support</strong><small data-support-i18n="telegramDesc">Contact the official HEWAD COIN Telegram support.</small></span><span class="support-option-arrow">›</span></button>
+      <button class="support-option" type="button" data-support-action="email"><span class="support-option-icon">📧</span><span class="support-option-copy"><strong data-support-i18n="email">Email Support</strong><small data-support-i18n="emailDesc">Send a message to our official support email.</small></span><span class="support-option-arrow">›</span></button>
+      <button class="support-option" type="button" data-support-action="ai"><span class="support-option-icon">🤖</span><span class="support-option-copy"><strong data-support-i18n="ai">AI Support</strong><small data-support-i18n="aiDesc">Get quick answers from the HEWAD COIN AI assistant.</small></span><span class="support-option-arrow">›</span></button>
+      <button class="support-option" type="button" data-support-action="website"><span class="support-option-icon">🌐</span><span class="support-option-copy"><strong data-support-i18n="website">Website Support</strong><small data-support-i18n="websiteDesc">Chat directly with the HEWAD COIN support team.</small></span><span class="support-option-arrow">›</span></button>
+     </div>
+    </div>
+    <div id="supportAIView" class="support-workspace support-view" hidden>
+     <div class="support-workspace-head"><button class="support-back" id="aiSupportBack" type="button" data-support-i18n="back">Back to Support</button><h3 data-support-i18n="ai">AI Support</h3><button class="support-action-btn" id="aiSupportNew" type="button" data-support-i18n="newChat">＋ New Conversation</button></div>
+     <strong data-support-i18n="history">Chat History</strong>
+     <div class="support-history-list" id="aiSupportHistoryList"></div>
+     <div class="support-chat-window" id="aiSupportMessages" aria-live="polite"></div>
+     <div class="support-composer"><textarea id="aiSupportInput" data-support-placeholder="message" placeholder="Write your message…" rows="2"></textarea><button class="support-send" id="aiSupportSend" type="button" data-support-i18n="send">Send</button></div>
+    </div>
+    <div id="supportWebsiteView" class="support-workspace support-view" hidden>
+     <div class="support-workspace-head"><button class="support-back" id="websiteSupportBack" type="button" data-support-i18n="back">Back to Support</button><h3 data-support-i18n="websiteTitle">Website Support</h3><button class="support-action-btn" id="websiteSupportNew" type="button" data-support-i18n="newChat">＋ New Conversation</button></div>
+     <strong data-support-i18n="history">Chat History</strong>
+     <div class="support-history-list" id="websiteSupportHistoryList"></div>
+     <div class="support-closed-notice" id="websiteSupportClosedNotice" hidden data-support-i18n="closed">This conversation is closed. Start a new conversation to contact support.</div>
+     <div class="support-chat-window" id="websiteSupportMessages" aria-live="polite"></div>
+     <div class="support-file-name" id="websiteSupportFileName"></div>
+     <div class="support-composer"><textarea id="websiteSupportInput" data-support-placeholder="message" placeholder="Write your message…" rows="2"></textarea><label class="support-file-button" for="websiteSupportImage" title="Attach image">📎</label><input id="websiteSupportImage" type="file" accept="image/jpeg,image/png,image/webp" hidden><button class="support-send" id="websiteSupportSend" type="button" data-support-i18n="send">Send</button></div>
+    </div>
+   </div>
   </section>
   <section id="profilePage" class="dash-subpage profile-page">
    <div class="hewad-profile-wrap">
@@ -461,6 +487,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
      <button class="admin-menu-card" type="button" data-admin-open="users"><span class="admin-menu-icon">♙</span><span class="admin-menu-copy"><strong>User Management</strong><small>کاروونکي اداره کول</small></span><span class="admin-chevron">›</span></button>
      <button class="admin-menu-card" type="button" data-admin-open="kyc"><span class="admin-menu-icon">▣</span><span class="admin-menu-copy"><strong>KYC Status</strong><small>د KYC غوښتنې او حالتونه</small></span><span class="admin-chevron">›</span></button>
      <button class="admin-menu-card" type="button" data-admin-open="notifications"><span class="admin-menu-icon">♧</span><span class="admin-menu-copy"><strong>Notifications</strong><small>ټولې خبرتیاوې</small></span><span class="admin-chevron">›</span><span class="admin-notification-dot" id="adminNotificationDot" hidden></span></button>
+      <button class="admin-menu-card" type="button" data-admin-open="support"><span class="admin-menu-icon">🎧</span><span class="admin-menu-copy"><strong data-support-i18n="support">Support</strong><small>Website and Telegram support</small></span><span class="admin-chevron">›</span></button>
     </div>
     <div class="admin-future-space">More management tools can be added here.</div>
    </div>
@@ -498,6 +525,50 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
     <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
     <h2>Notifications</h2><p class="admin-description">All platform notifications in one place.</p>
     <div class="admin-empty"><span>♧</span><strong>No notifications yet</strong><p>New KYC requests, KYC status updates, withdrawal requests and other system alerts will appear here after notifications are connected.</p></div>
+   </div>
+
+   <div id="adminSupportHome" class="admin-view" hidden>
+    <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
+    <h2 data-support-i18n="support">Support</h2>
+    <p class="admin-description">Manage Website Support messages and Telegram contact details.</p>
+    <div class="support-admin-home">
+     <button class="support-admin-choice" type="button" data-support-admin-open="website"><span class="support-option-icon">🌐</span><span><strong data-support-i18n="websiteTitle">Website Support</strong><small>View conversations, reply to members and configure support email.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="telegram"><span class="support-option-icon">✈️</span><span><strong data-support-i18n="telegramTitle">Telegram Support</strong><small>Update the official Telegram username or mobile number.</small></span></button>
+    </div>
+   </div>
+
+   <div id="adminWebsiteSupport" class="admin-view" hidden>
+    <button class="admin-back" type="button" data-support-admin-home>‹ Support</button>
+    <h2 data-support-i18n="websiteTitle">Website Support</h2>
+    <section class="support-admin-settings">
+     <h3 data-support-i18n="supportEmail">Official Support Email</h3>
+     <form><label class="support-form-full"><span data-support-i18n="supportEmail">Official Support Email</span><input id="adminSupportEmailInput" type="email" data-support-placeholder="emailPlaceholder" placeholder="support@example.com"></label><button id="adminSupportEmailSave" type="button" data-support-i18n="saveEmail">Save Support Email</button></form>
+    </section>
+    <div class="support-admin-layout">
+     <aside class="support-admin-list-panel"><h3 data-support-i18n="adminInbox">Support Inbox</h3>
+      <div class="support-admin-controls"><input id="adminSupportSearch" type="search" data-support-placeholder="search" placeholder="Search conversations…"><select id="adminSupportStatus"><option value="all" data-support-i18n="all">All statuses</option><option value="open" data-support-i18n="open">New</option><option value="in_progress" data-support-i18n="in_progress">Read</option><option value="resolved" data-support-i18n="resolved">Replied</option><option value="closed" data-support-i18n="closed">Closed</option></select></div>
+      <div class="support-admin-ticket-list" id="adminSupportTicketList"></div>
+     </aside>
+     <section class="support-admin-chat-panel"><h3 id="adminSupportUserName" data-support-i18n="selectTicket">Select a conversation to read and reply.</h3>
+      <div class="support-admin-user-meta"><span id="adminSupportUserEmail"></span><span id="adminSupportUserId"></span><span id="adminSupportStatusLabel"></span></div>
+      <div class="support-admin-toolbar"><button type="button" id="adminSupportCopyAll">📋 Copy all</button><button type="button" id="adminSupportCloseTicket" class="danger">🔒 Close</button><button type="button" id="adminSupportReopenTicket">↻ Reopen</button><button type="button" id="adminSupportDeleteTicket" class="danger">🗑️ Delete conversation</button></div>
+      <div class="support-chat-window" id="adminSupportMessages" aria-live="polite"></div>
+      <div class="support-composer"><textarea id="adminSupportReply" data-support-placeholder="reply" placeholder="Write your reply…" rows="2"></textarea><button class="support-send" id="adminSupportReplySend" type="button" data-support-i18n="send">Send</button></div>
+     </section>
+    </div>
+   </div>
+
+   <div id="adminTelegramSupport" class="admin-view" hidden>
+    <button class="admin-back" type="button" data-support-admin-home>‹ Support</button>
+    <h2 data-support-i18n="telegramTitle">Telegram Support</h2>
+    <section class="support-admin-settings">
+     <h3 data-support-i18n="contactType">Telegram contact type</h3>
+     <form><label><span data-support-i18n="contactType">Telegram contact type</span><select id="adminTelegramType"><option value="username" data-support-i18n="telegramUser">Telegram Username</option><option value="phone" data-support-i18n="telegramPhone">Telegram Mobile Number</option></select></label>
+      <label><span id="adminTelegramValueLabel" data-support-i18n="username">Telegram Username</span><input id="adminTelegramValue" type="text" data-support-placeholder="usernamePlaceholder" placeholder="@hewadcoin_support"></label>
+      <button id="adminTelegramSave" type="button" data-support-i18n="saveTelegram">Save Telegram Contact</button>
+     </form>
+     <p>Only the Telegram username or mobile number is stored here. Telegram conversations are not displayed in the admin panel.</p>
+    </section>
    </div>
   </section>
  </div>
@@ -699,7 +770,7 @@ restoreHwcSession();
  }));
 
  // Admin Control navigation. Access visibility is supplied by the authenticated server session.
- const adminViews=["adminHome","adminUsers","adminKyc","adminKycList","adminNotifications"];
+ const adminViews=["adminHome","adminUsers","adminKyc","adminKycList","adminNotifications","adminSupportHome","adminWebsiteSupport","adminTelegramSupport"];
  function showAdminView(viewId){
   if(!isAdmin())return;
   adminViews.forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=id!==viewId;});
@@ -707,7 +778,7 @@ restoreHwcSession();
  }
  dash.querySelectorAll("[data-admin-open]").forEach(btn=>btn.addEventListener("click",()=>{
   const page=btn.dataset.adminOpen;
-  showAdminView(page==="users"?"adminUsers":page==="kyc"?"adminKyc":"adminNotifications");
+  showAdminView(page==="users"?"adminUsers":page==="kyc"?"adminKyc":page==="support"?"adminSupportHome":"adminNotifications");
  }));
  dash.querySelectorAll("[data-admin-home]").forEach(btn=>btn.addEventListener("click",()=>showAdminView("adminHome")));
  document.querySelector("[data-admin-kyc-back]")?.addEventListener("click",()=>showAdminView("adminKyc"));
@@ -826,5 +897,5 @@ applyLanguage("en");
 <script src="hewad-main-wallet.js?v=20261204-transaction-details-2"></script>
 <script src="hewad-dashboard-language-button.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-full-site-language.js?v=20261204-arabic-click-fix-7"></script>
-</body>
+ <script src="hewad-support-system.js?v=20261204-1"></script>\n</body>
 </html>
