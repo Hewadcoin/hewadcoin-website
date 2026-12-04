@@ -73,7 +73,7 @@ function runStakeOverview(){
  if(old&&old.parentNode)old.parentNode.removeChild(old);
  var script=document.createElement('script');
  script.id='hewad-staking-navigation-recovery';
- script.src='hewad-staking-production.js?navigation-recovery=20261203-1';
+ script.src='hewad-staking-production.js?navigation-recovery=20261204-syntax-fix-6';
  script.onload=function(){
   var retry=window.openHwcStakingPage;
   if(typeof retry==='function')Promise.resolve().then(function(){return retry('readonly');}).catch(function(e){console.error('Stake overview failed after reload:',e);if(typeof window.showNotice==='function')window.showNotice('Stake could not open: '+(e&&e.message?e.message:'Please try again.'));});
