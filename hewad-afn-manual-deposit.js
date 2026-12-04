@@ -492,8 +492,8 @@
     if(!grid)return false;
     var button=document.createElement('button');
     button.type='button';button.className='dash-tile';button.setAttribute('data-hwc-afn-manual-deposit-open','1');
-    button.innerHTML='<span class="dash-tile-icon" aria-hidden="true">؋</span><span class="dash-tile-name">AFN Wallet</span>';
-    button.style.cssText='border:1px solid #1684e8;background:linear-gradient(145deg,#123d60,#102b42);color:#d8efff;';
+    button.innerHTML='<span class="dash-tile-icon" aria-hidden="true">🇦🇫</span><span class="dash-tile-name">AFN Wallet</span>';
+    
     grid.appendChild(button);return true;
   }
   var observer=null;
