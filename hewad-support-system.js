@@ -248,7 +248,7 @@
       var path = m.attachment_path ? await signedImage(m.attachment_path) : '';
       html += '<div class="hsc-bubble ' + (role === 'admin' ? 'admin' : 'member') + '">' + esc(m.message || '') +
         (path ? '<img class="hsc-image" src="' + esc(path) + '" alt="Support image attachment">' : '') +
-        '<span class="hsc-time">' + esc(fmtDate(m.created_at)) + (adminMode && role === 'member' && m.read_at ? ' • Read' : '') + '</span>' +
+        '<span class="hsc-time">' + esc(fmtDate(m.created_at)) + ((adminMode && role === 'member' || !adminMode && role === 'member') && m.read_at ? ' • Read' : '') + '</span>' +
         (adminMode ? '<div class="hsc-row"><button class="hsc-btn secondary" data-hsc-copy-message="' + esc(m.id) + '">Copy</button><button class="hsc-btn danger" data-hsc-delete-message="' + esc(m.id) + '">Delete</button></div>' : '') +
         '</div>';
     }
@@ -310,7 +310,6 @@
       if (attachment) Object.assign(row,{attachment_path:attachment.path,attachment_mime_type:attachment.mime,attachment_name:attachment.name,attachment_size_bytes:attachment.size});
       var q = await db.from('support_messages').insert(row);
       if (q.error) throw q.error;
-      await db.from('support_tickets').update({status:'open',updated_at:new Date().toISOString()}).eq('id',currentTicket).eq('user_id',uid());
       if (textBox) textBox.value = '';
       if (fileBox) fileBox.value = '';
       var name = document.getElementById('hscFileName'); if (name) name.textContent = 'No image selected';
@@ -394,6 +393,9 @@
       var p = await db.from('profiles').select('id,first_name,last_name,email').in('id',ids);
       if (!p.error) (p.data || []).forEach(function(x){names[x.id]=[x.first_name,x.last_name].filter(Boolean).join(' ') || x.email || '';});
     }
+    var unreadByTicket = {};
+    var unreadQuery = await db.from('support_messages').select('ticket_id').eq('sender_role','member').is('read_at',null);
+    if (!unreadQuery.error) (unreadQuery.data || []).forEach(function(m){unreadByTicket[m.ticket_id]=(unreadByTicket[m.ticket_id]||0)+1;});
     var search = (document.getElementById('hscAdminSearch') || {}).value || '';
     var status = (document.getElementById('hscAdminStatus') || {}).value || '';
     search = search.trim().toLowerCase();
@@ -405,7 +407,7 @@
     ticketsCache = rows;
     host.innerHTML = rows.length ? rows.map(function(t){
       var label = statusLabel(t.status);
-      var unread = '';
+      var unread = unreadByTicket[t.id] || 0;
       return '<button class="hsc-list-item" type="button" data-hsc-admin-ticket="' + esc(t.id) + '"><div class="hsc-row between"><strong>' + esc(names[t.user_id] || 'Member') + '</strong><span class="hsc-pill">' + esc(label) + '</span></div><small class="hsc-muted">' + esc(t.user_email || 'No email') + '<br>Account: ' + esc(t.user_id) + '<br>' + esc(fmtDate(t.created_at)) + '</small><div class="hsc-muted">' + esc(t.subject || 'Support request') + '</div></button>';
     }).join('') : '<div class="hsc-empty">No conversations match this search.</div>';
   }
