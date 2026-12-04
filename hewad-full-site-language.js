@@ -259,6 +259,7 @@
     translateRoot(document.body, current);
     document.dispatchEvent(new CustomEvent('hewad-language-changed', { detail: { language: current } }));
   }
+  window.setHewadLanguage = applySiteLanguage;
   window.applyLanguage = applySiteLanguage;
   if (select) {
     /* Capture the selection before legacy handlers so every selector uses the same full-site language layer. */
