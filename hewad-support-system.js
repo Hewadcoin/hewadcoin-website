@@ -202,7 +202,7 @@
   async function handleSupportAction(action) {
     const user = await requireSignedIn();
     if (!user) return;
-    const config = settings || await loadSettings() || {};
+    const config = await loadSettings() || {}; // Refresh admin-managed destinations on every click.
     if (action === 'telegram') {
       const value = (config.telegram_contact_value || '').trim();
       if (!value || !config.telegram_contact_type) return notice(t('noTelegram'));
