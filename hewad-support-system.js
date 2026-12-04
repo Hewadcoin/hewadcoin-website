@@ -32,7 +32,7 @@
       back:'Back to Support', history:'Chat History', newChat:'＋ New Conversation', send:'Send', message:'Write your message…',
       noChats:'No conversations yet.', noMessages:'Start the conversation by sending a message.',
       noEmail:'Support email has not been configured yet.', noTelegram:'Telegram support has not been configured yet.',
-      new:'New', read:'Read', replied:'Replied', closed:'Closed', closedNotice:'This conversation is closed. Start a new conversation to contact support.', copy:'Copy', delete:'Delete', close:'Close',
+      new:'New', read:'Read', sentStatus:'Sent', humanSupport:'Contact Human Support', replied:'Replied', closed:'Closed', closedNotice:'This conversation is closed. Start a new conversation to contact support.', copy:'Copy', delete:'Delete', close:'Close',
       websiteTitle:'Website Support', telegramTitle:'Telegram Support', supportEmail:'Official Support Email',
       saveEmail:'Save Support Email', contactType:'Telegram contact type', username:'Telegram Username',
       phone:'Telegram Mobile Number', saveTelegram:'Save Telegram Contact', search:'Search conversations…',
@@ -58,7 +58,7 @@
       back:'ملاتړ ته بېرته', history:'د خبرو تاریخچه', newChat:'＋ نوې مکالمه', send:'لېږل', message:'خپل پیغام ولیکئ…',
       noChats:'تر اوسه مکالمې نشته.', noMessages:'د پیغام په لېږلو خبرې پیل کړئ.',
       noEmail:'د ملاتړ ایمیل لا نه دی ثبت شوی.', noTelegram:'د ټیلیګرام ملاتړ معلومات لا نه دي ثبت شوي.',
-      new:'نوی', read:'لوستل شوی', replied:'ځواب ورکړل شوی', closed:'بند', closedNotice:'دا مکالمه بنده ده. د ملاتړ لپاره نوې مکالمه پیل کړئ.', copy:'کاپي', delete:'حذف', close:'بندول',
+      new:'نوی', read:'لوستل شوی', sentStatus:'لېږل شوی', humanSupport:'له انساني ملاتړ سره اړیکه', replied:'ځواب ورکړل شوی', closed:'بند', closedNotice:'دا مکالمه بنده ده. د ملاتړ لپاره نوې مکالمه پیل کړئ.', copy:'کاپي', delete:'حذف', close:'بندول',
       websiteTitle:'د وېب‌سایټ ملاتړ', telegramTitle:'د ټیلیګرام ملاتړ', supportEmail:'رسمي ملاتړ ایمیل',
       saveEmail:'د ملاتړ ایمیل خوندي کول', contactType:'د ټیلیګرام اړیکې ډول', username:'ټیلیګرام یوزرنیم',
       phone:'د ټیلیګرام موبایل شمېره', saveTelegram:'د ټیلیګرام اړیکه خوندي کول', search:'مکالمې ولټوئ…',
@@ -84,7 +84,7 @@
       back:'بازگشت به پشتیبانی', history:'تاریخچه گفتگو', newChat:'＋ گفتگوی جدید', send:'ارسال', message:'پیام خود را بنویسید…',
       noChats:'هنوز گفتگویی وجود ندارد.', noMessages:'با ارسال پیام گفتگو را آغاز کنید.',
       noEmail:'ایمیل پشتیبانی هنوز تنظیم نشده است.', noTelegram:'اطلاعات تلگرام هنوز تنظیم نشده است.',
-      new:'جدید', read:'خوانده‌شده', replied:'پاسخ داده‌شده', closed:'بسته', closedNotice:'این گفتگو بسته است. برای تماس با پشتیبانی گفتگوی جدید آغاز کنید.', copy:'کاپی', delete:'حذف', close:'بستن',
+      new:'جدید', read:'خوانده‌شده', sentStatus:'ارسال‌شده', humanSupport:'تماس با پشتیبانی انسانی', replied:'پاسخ داده‌شده', closed:'بسته', closedNotice:'این گفتگو بسته است. برای تماس با پشتیبانی گفتگوی جدید آغاز کنید.', copy:'کاپی', delete:'حذف', close:'بستن',
       websiteTitle:'پشتیبانی وب‌سایت', telegramTitle:'پشتیبانی تلگرام', supportEmail:'ایمیل رسمی پشتیبانی',
       saveEmail:'ذخیره ایمیل پشتیبانی', contactType:'نوع تماس تلگرام', username:'نام کاربری تلگرام',
       phone:'شماره موبایل تلگرام', saveTelegram:'ذخیره اطلاعات تلگرام', search:'جستجوی گفتگوها…',
@@ -110,7 +110,7 @@
       back:'العودة إلى الدعم', history:'سجل المحادثات', newChat:'＋ محادثة جديدة', send:'إرسال', message:'اكتب رسالتك…',
       noChats:'لا توجد محادثات بعد.', noMessages:'ابدأ المحادثة بإرسال رسالة.',
       noEmail:'لم يتم إعداد بريد الدعم بعد.', noTelegram:'لم يتم إعداد تيليجرام الدعم بعد.',
-      new:'جديد', read:'مقروء', replied:'تم الرد', closed:'مغلق', closedNotice:'هذه المحادثة مغلقة. ابدأ محادثة جديدة للتواصل مع الدعم.', copy:'نسخ', delete:'حذف', close:'إغلاق',
+      new:'جديد', read:'مقروء', sentStatus:'تم الإرسال', humanSupport:'التواصل مع الدعم البشري', replied:'تم الرد', closed:'مغلق', closedNotice:'هذه المحادثة مغلقة. ابدأ محادثة جديدة للتواصل مع الدعم.', copy:'نسخ', delete:'حذف', close:'إغلاق',
       websiteTitle:'دعم الموقع', telegramTitle:'دعم تيليجرام', supportEmail:'بريد الدعم الرسمي',
       saveEmail:'حفظ بريد الدعم', contactType:'نوع اتصال تيليجرام', username:'اسم مستخدم تيليجرام',
       phone:'رقم هاتف تيليجرام', saveTelegram:'حفظ جهة اتصال تيليجرام', search:'ابحث في المحادثات…',
@@ -287,6 +287,9 @@
       }
       const footer = make('div','support-message-footer');
       footer.appendChild(make('time','',formatDate(row.created_at)));
+      if (mode === 'user' && role === 'member') {
+        footer.appendChild(make('span','support-read-status',row.read_at ? '✓✓ ' + t('read') : '✓ ' + t('sentStatus')));
+      }
       const copy = make('button','support-copy-button','📋');
       copy.type = 'button';
       copy.title = t('copy');
@@ -737,6 +740,12 @@
     $('aiSupportBack')?.addEventListener('click',() => showUserSupportView('supportHome'));
     $('websiteSupportBack')?.addEventListener('click',() => showUserSupportView('supportHome'));
     $('aiSupportNew')?.addEventListener('click',createAiConversation);
+    $('aiSupportHuman')?.addEventListener('click',async() => {
+      activeTicketId = null;
+      showUserSupportView('supportWebsiteView');
+      await loadUserTickets();
+      $('websiteSupportInput')?.focus();
+    });
     $('aiSupportSend')?.addEventListener('click',sendAiMessage);
     $('aiSupportInput')?.addEventListener('keydown',(event) => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAiMessage(); }
