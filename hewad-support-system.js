@@ -217,7 +217,8 @@
       window.location.href = 'mailto:' + email;
     } else if (action === 'ai') {
       // Reuse the existing HEWAD homepage AI assistant; do not create a second AI chat.
-      const aiLauncher = document.querySelector('#hewad-ai-help .ha-launch');
+      const appWindow = (window.parent && window.parent !== window) ? window.parent : window;
+      const aiLauncher = appWindow.document.querySelector('#hewad-ai-help .ha-launch');
       if (aiLauncher) aiLauncher.click();
       else notice(t('aiUnavailable'));
     } else if (action === 'website') {
