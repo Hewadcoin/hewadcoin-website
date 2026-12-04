@@ -32,7 +32,7 @@
       back:'Back to Support', history:'Chat History', newChat:'＋ New Conversation', send:'Send', message:'Write your message…',
       noChats:'No conversations yet.', noMessages:'Start the conversation by sending a message.',
       noEmail:'Support email has not been configured yet.', noTelegram:'Telegram support has not been configured yet.',
-      new:'New', read:'Read', replied:'Replied', closed:'Closed', copy:'Copy', delete:'Delete', close:'Close',
+      new:'New', read:'Read', replied:'Replied', closed:'Closed', closedNotice:'This conversation is closed. Start a new conversation to contact support.', copy:'Copy', delete:'Delete', close:'Close',
       websiteTitle:'Website Support', telegramTitle:'Telegram Support', supportEmail:'Official Support Email',
       saveEmail:'Save Support Email', contactType:'Telegram contact type', username:'Telegram Username',
       phone:'Telegram Mobile Number', saveTelegram:'Save Telegram Contact', search:'Search conversations…',
@@ -58,7 +58,7 @@
       back:'ملاتړ ته بېرته', history:'د خبرو تاریخچه', newChat:'＋ نوې مکالمه', send:'لېږل', message:'خپل پیغام ولیکئ…',
       noChats:'تر اوسه مکالمې نشته.', noMessages:'د پیغام په لېږلو خبرې پیل کړئ.',
       noEmail:'د ملاتړ ایمیل لا نه دی ثبت شوی.', noTelegram:'د ټیلیګرام ملاتړ معلومات لا نه دي ثبت شوي.',
-      new:'نوی', read:'لوستل شوی', replied:'ځواب ورکړل شوی', closed:'بند', copy:'کاپي', delete:'حذف', close:'بندول',
+      new:'نوی', read:'لوستل شوی', replied:'ځواب ورکړل شوی', closed:'بند', closedNotice:'دا مکالمه بنده ده. د ملاتړ لپاره نوې مکالمه پیل کړئ.', copy:'کاپي', delete:'حذف', close:'بندول',
       websiteTitle:'د وېب‌سایټ ملاتړ', telegramTitle:'د ټیلیګرام ملاتړ', supportEmail:'رسمي ملاتړ ایمیل',
       saveEmail:'د ملاتړ ایمیل خوندي کول', contactType:'د ټیلیګرام اړیکې ډول', username:'ټیلیګرام یوزرنیم',
       phone:'د ټیلیګرام موبایل شمېره', saveTelegram:'د ټیلیګرام اړیکه خوندي کول', search:'مکالمې ولټوئ…',
@@ -84,7 +84,7 @@
       back:'بازگشت به پشتیبانی', history:'تاریخچه گفتگو', newChat:'＋ گفتگوی جدید', send:'ارسال', message:'پیام خود را بنویسید…',
       noChats:'هنوز گفتگویی وجود ندارد.', noMessages:'با ارسال پیام گفتگو را آغاز کنید.',
       noEmail:'ایمیل پشتیبانی هنوز تنظیم نشده است.', noTelegram:'اطلاعات تلگرام هنوز تنظیم نشده است.',
-      new:'جدید', read:'خوانده‌شده', replied:'پاسخ داده‌شده', closed:'بسته', copy:'کاپی', delete:'حذف', close:'بستن',
+      new:'جدید', read:'خوانده‌شده', replied:'پاسخ داده‌شده', closed:'بسته', closedNotice:'این گفتگو بسته است. برای تماس با پشتیبانی گفتگوی جدید آغاز کنید.', copy:'کاپی', delete:'حذف', close:'بستن',
       websiteTitle:'پشتیبانی وب‌سایت', telegramTitle:'پشتیبانی تلگرام', supportEmail:'ایمیل رسمی پشتیبانی',
       saveEmail:'ذخیره ایمیل پشتیبانی', contactType:'نوع تماس تلگرام', username:'نام کاربری تلگرام',
       phone:'شماره موبایل تلگرام', saveTelegram:'ذخیره اطلاعات تلگرام', search:'جستجوی گفتگوها…',
@@ -110,7 +110,7 @@
       back:'العودة إلى الدعم', history:'سجل المحادثات', newChat:'＋ محادثة جديدة', send:'إرسال', message:'اكتب رسالتك…',
       noChats:'لا توجد محادثات بعد.', noMessages:'ابدأ المحادثة بإرسال رسالة.',
       noEmail:'لم يتم إعداد بريد الدعم بعد.', noTelegram:'لم يتم إعداد تيليجرام الدعم بعد.',
-      new:'جديد', read:'مقروء', replied:'تم الرد', closed:'مغلق', copy:'نسخ', delete:'حذف', close:'إغلاق',
+      new:'جديد', read:'مقروء', replied:'تم الرد', closed:'مغلق', closedNotice:'هذه المحادثة مغلقة. ابدأ محادثة جديدة للتواصل مع الدعم.', copy:'نسخ', delete:'حذف', close:'إغلاق',
       websiteTitle:'دعم الموقع', telegramTitle:'دعم تيليجرام', supportEmail:'بريد الدعم الرسمي',
       saveEmail:'حفظ بريد الدعم', contactType:'نوع اتصال تيليجرام', username:'اسم مستخدم تيليجرام',
       phone:'رقم هاتف تيليجرام', saveTelegram:'حفظ جهة اتصال تيليجرام', search:'ابحث في المحادثات…',
@@ -573,15 +573,24 @@
   async function sendAdminReply() {
     if (sendingAdmin) return;
     const textValue = ($('adminSupportReply') && $('adminSupportReply').value || '').trim();
-    if (!textValue || !adminTicketId) return;
+    const fileInput = $('adminSupportReplyImage');
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if ((!textValue && !file) || !adminTicketId) return;
     const user = await requireSignedIn();
     if (!user || !isAdmin()) return notice(t('noAccess'));
     sendingAdmin = true;
     const send = $('adminSupportReplySend');
     if (send) { send.disabled = true; send.textContent = t('sending'); }
     try {
+      let attachment = null;
+      if (file) attachment = await uploadSupportImage(adminTicketId,file,user.id);
       const { error } = await db.from('support_messages').insert({
-        ticket_id:adminTicketId,sender_id:user.id,sender_role:'admin',message:textValue
+        ticket_id:adminTicketId,sender_id:user.id,sender_role:'admin',
+        message:textValue || t('imageOnly'),
+        attachment_path:attachment && attachment.path,
+        attachment_mime_type:attachment && attachment.mime,
+        attachment_name:attachment && attachment.name,
+        attachment_size_bytes:attachment && attachment.size
       });
       if (error) throw error;
       const { error: updateError } = await db.from('support_tickets').update({
@@ -590,6 +599,8 @@
       }).eq('id',adminTicketId);
       if (updateError) throw updateError;
       $('adminSupportReply').value = '';
+      if (fileInput) fileInput.value = '';
+      if ($('adminSupportReplyFileName')) $('adminSupportReplyFileName').textContent = '';
       notice(t('sent'));
       await loadAdminTickets();
       await openAdminTicket(adminTicketId);
@@ -737,6 +748,16 @@
     $('adminSupportSearch')?.addEventListener('input',renderAdminTicketList);
     $('adminSupportStatus')?.addEventListener('change',renderAdminTicketList);
     $('adminSupportReplySend')?.addEventListener('click',sendAdminReply);
+    $('adminSupportReplyImage')?.addEventListener('change',(event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) { if ($('adminSupportReplyFileName')) $('adminSupportReplyFileName').textContent = ''; return; }
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5242880) {
+        event.target.value = '';
+        notice(t('uploadError'));
+        return;
+      }
+      if ($('adminSupportReplyFileName')) $('adminSupportReplyFileName').textContent = file.name;
+    });
     $('adminSupportReply')?.addEventListener('keydown',(event) => {
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAdminReply(); }
     });
