@@ -38,7 +38,7 @@ create table if not exists public.support_settings (
   telegram_contact_value text,
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now(),
-  constraint support_settings_email_format check (support_email is null or support_email = '' or support_email ~* '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'),
+  constraint support_settings_email_format check (support_email is null or support_email = '' or support_email ~* '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'),
   constraint support_settings_telegram_pair check (
     (telegram_contact_type is null and (telegram_contact_value is null or telegram_contact_value = ''))
     or (telegram_contact_type is not null and telegram_contact_value is not null and length(trim(telegram_contact_value)) > 0)
