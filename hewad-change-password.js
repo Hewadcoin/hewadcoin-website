@@ -184,6 +184,7 @@
       message(error && error.message ? error.message : 'The verification code could not be sent. Please try again.', true);
     } finally {
       busy = false;
+      if (stage === 'otp') updateTimers();
       const currentButton = content.querySelector('button[type="submit"]');
       if (currentButton && stage === 'email') currentButton.disabled = false;
     }
