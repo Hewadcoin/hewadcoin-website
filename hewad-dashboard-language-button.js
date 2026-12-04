@@ -13,8 +13,7 @@
     { value: 'ps', flag: '🇦🇫', name: 'پښتو' },
     { value: 'fa', flag: '🇮🇷', name: 'دری' },
     { value: 'en', flag: '🇬🇧', name: 'English' },
-    { value: 'ar', flag: '🇸🇦', name: 'العربية' },
-    { value: 'ur', flag: '🇵🇰', name: 'اردو' }
+    { value: 'ar', flag: '🇸🇦', name: 'العربية' }
   ];
   var style = document.createElement('style');
   style.id = 'hewad-dashboard-language-button-style';
