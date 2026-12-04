@@ -116,22 +116,23 @@
     return settingsCache;
   }
   async function openTelegram() {
+    var popup = window.open('about:blank', '_blank');
     try {
       var s = await getSettings(true);
       var value = String(s.telegram_contact_value || '').trim();
-      if (!value) { notice('Telegram Support has not been configured by the administrator yet.'); return; }
+      if (!value) { if (popup) popup.close(); notice('Telegram Support has not been configured by the administrator yet.'); return; }
       var url;
       if (s.telegram_contact_type === 'username') {
         var username = value.replace(/^@/, '');
-        if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) { notice('The configured Telegram username is invalid.'); return; }
+        if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) { if (popup) popup.close(); notice('The configured Telegram username is invalid.'); return; }
         url = 'https://t.me/' + encodeURIComponent(username);
       } else if (s.telegram_contact_type === 'phone') {
         var phone = value.replace(/[^\d+]/g, '');
         if (!/^\+[1-9]\d{7,14}$/.test(phone)) { notice('The configured Telegram mobile number is invalid.'); return; }
         url = 'https://t.me/' + encodeURIComponent(phone);
-      } else { notice('Telegram Support has not been configured by the administrator yet.'); return; }
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (e) { notice('Could not load Telegram Support settings. Please try again.'); }
+      } else { if (popup) popup.close(); notice('Telegram Support has not been configured by the administrator yet.'); return; }
+      if (popup) popup.location.href = url; else window.location.href = url;
+    } catch (e) { if (popup) popup.close(); notice('Could not load Telegram Support settings. Please try again.'); }
   }
   async function openEmail() {
     try {
