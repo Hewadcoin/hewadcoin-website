@@ -13,9 +13,9 @@ var heading=dash.querySelector('#dashboardMain .dash-section-title');
 if(heading)heading.textContent='HOME MENU';
 var actions=[
  {key:'home',label:'Home',icon:'⌂',tab:'dashboard'},
- {key:'wallet',label:'Wallet',icon:'▣',tab:'wallet'},
- {key:'swap',label:'Swap',icon:'⇄'},
  {key:'stake',label:'Stake',icon:'◇'},
+ {key:'swap',label:'Swap',icon:'⇄'},
+ {key:'support',label:'Support',icon:'♧',tab:'support'},
  {key:'profile',label:'Profile',icon:'♙',tab:'profile'}
 ];
 if(original.control&&!original.control.hidden)actions.push({key:'control',label:'Control',icon:'⚙',tab:'control'});
@@ -99,7 +99,7 @@ function runWalletHome(){
  document.body.appendChild(script);
 }
 function route(key){
- if(key==='home'||key==='profile'||key==='control'){
+ if(key==='home'||key==='profile'||key==='support'||key==='control'){
   closeModule();
   var target=original[key==='home'?'dashboard':key];
   if(target)target.click();
@@ -111,8 +111,8 @@ function route(key){
  if(key==='swap'){
   closeModule();
   setActive('swap');
-  if(convertTile){convertTile.click();}
-  else if(typeof window.showNotice==='function')window.showNotice('Swap is loading. Please refresh and try again.');
+  if(typeof window.openHwcConvertPage==='function'){window.openHwcConvertPage();}
+  else if(typeof window.showNotice==='function')window.showNotice('Convert is still loading. Please try again in a moment.');
   return;
  }
  if(key==='stake'){
@@ -127,7 +127,7 @@ document.addEventListener('click',function(e){
 var style=document.createElement('style');
 style.id='hwc-mobile-navigation-style';
 style.textContent=`
-.dash-bottom-nav{direction:rtl!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
+.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
 .dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .dash-bottom-nav .hwc-mobile-nav-btn{position:relative;min-width:0;gap:3px;padding:2px 0;color:#a5a7ad;overflow:visible}
 .dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{width:29px;height:27px;display:grid;place-items:center;border-radius:10px;color:#aeb1b8;font-size:24px;line-height:1;text-shadow:0 2px 3px #000}
