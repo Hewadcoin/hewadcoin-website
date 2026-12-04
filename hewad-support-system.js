@@ -617,6 +617,10 @@
       await db.from('support_tickets').update({status:'in_progress',updated_at:new Date().toISOString()}).eq('id',id);
       ticket.status = 'in_progress';
     }
+    if ($('adminSupportRecord')) $('adminSupportRecord').disabled = false;
+    if ($('adminSupportReplyImage')) $('adminSupportReplyImage').disabled = false;
+    if ($('adminSupportReply')) $('adminSupportReply').disabled = false;
+    if ($('adminSupportReplySend')) $('adminSupportReplySend').disabled = false;
     const { data, error } = await db.from('support_messages')
       .select('id,sender_id,sender_role,message,created_at,read_at,attachment_path,attachment_mime_type,attachment_name')
       .eq('ticket_id',id).order('created_at',{ascending:true});
@@ -792,6 +796,7 @@
       if ($('websiteSupportImage')) $('websiteSupportImage').value = '';
       $('websiteSupportInput').disabled = false;
       $('websiteSupportImage').disabled = false;
+      $('websiteSupportRecord').disabled = false;
       $('websiteSupportSend').disabled = false;
       $('websiteSupportMessages').replaceChildren(make('div','support-empty',t('noMessages')));
       if ($('websiteSupportClosedNotice')) $('websiteSupportClosedNotice').hidden = true;
