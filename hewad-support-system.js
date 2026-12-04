@@ -414,7 +414,7 @@
     host.innerHTML = rows.length ? rows.map(function(t){
       var label = statusLabel(t.status);
       var unread = unreadByTicket[t.id] || 0;
-      return '<button class="hsc-list-item" type="button" data-hsc-admin-ticket="' + esc(t.id) + '"><div class="hsc-row between"><strong>' + esc(names[t.user_id] || 'Member') + '</strong><span class="hsc-pill">' + esc(label) + '</span></div><small class="hsc-muted">' + esc(t.user_email || 'No email') + '<br>Account: ' + esc(t.user_id) + '<br>' + esc(fmtDate(t.created_at)) + '</small><div class="hsc-muted">' + esc(t.subject || 'Support request') + '</div></button>';
+      return '<button class="hsc-list-item" type="button" data-hsc-admin-ticket="' + esc(t.id) + '"><div class="hsc-row between"><strong>' + esc(names[t.user_id] || 'Member') + '</strong><span class="hsc-pill">' + esc(label) + (unread ? ' • ' + unread + ' unread' : '') + '</span></div><small class="hsc-muted">' + esc(t.user_email || 'No email') + '<br>Account: ' + esc(t.user_id) + '<br>' + esc(fmtDate(t.created_at)) + '</small><div class="hsc-muted">' + esc(t.subject || 'Support request') + '</div></button>';
     }).join('') : '<div class="hsc-empty">No conversations match this search.</div>';
   }
   async function openAdminTicket(id) {
