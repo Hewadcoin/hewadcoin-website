@@ -556,6 +556,7 @@
     let ticket = (window.__HEWAD_SUPPORT_ADMIN_TICKETS__ || []).find((row) => row.id === id);
     if (ticket && ticket.status === 'open') {
       await db.from('support_tickets').update({status:'in_progress',updated_at:new Date().toISOString()}).eq('id',id);
+      ticket.status = 'in_progress';
     }
     const { data, error } = await db.from('support_messages')
       .select('id,sender_id,sender_role,message,created_at,read_at,attachment_path,attachment_mime_type,attachment_name')
