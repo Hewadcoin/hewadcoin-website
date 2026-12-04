@@ -1,5 +1,5 @@
 -- HEWAD COIN Premium Support: private image storage, admin read receipts and realtime.
--- Existing support tables and RLS policies are retained; this migration adds only missing capabilities.
+-- The existing support tables and owner/admin RLS policies are retained.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('support-attachments', 'support-attachments', false, 5242880,
         array['image/jpeg','image/png','image/webp'])
@@ -8,23 +8,15 @@ set public = false,
     file_size_limit = 5242880,
     allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
-do $$
+-- Uploads go through the authenticated image-validation Edge Function using its server-only key.
+drop policy if exists support_attachments_owner_or_admin_insert on storage.objects;
+
+do $do$
 begin
   if not exists (select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='support_attachments_owner_or_admin_read') then
     create policy support_attachments_owner_or_admin_read on storage.objects
       for select to authenticated
       using (
-        bucket_id = 'support-attachments'
-        and (
-          (storage.foldername(name))[1] = (select auth.uid())::text
-          or (select public.admin_mgmt_has_permission('user_management'))
-        )
-      );
-  end if;
-  if not exists (select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='support_attachments_owner_or_admin_insert') then
-    create policy support_attachments_owner_or_admin_insert on storage.objects
-      for insert to authenticated
-      with check (
         bucket_id = 'support-attachments'
         and (
           (storage.foldername(name))[1] = (select auth.uid())::text
@@ -40,15 +32,14 @@ begin
         and (select public.admin_mgmt_has_permission('user_management'))
       );
   end if;
-end $$;
-
-drop policy if exists support_attachments_owner_or_admin_insert on storage.objects;
+end
+$do$;
 
 create or replace function public.support_validate_attachment_path()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $function$
 begin
   if new.attachment_path is not null
      and split_part(new.attachment_path, '/', 1) <> new.sender_id::text then
@@ -56,7 +47,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 revoke all on function public.support_validate_attachment_path() from public, anon, authenticated;
 
 drop trigger if exists support_validate_attachment_path on public.support_messages;
@@ -65,7 +56,7 @@ before insert or update of attachment_path, sender_id
 on public.support_messages
 for each row execute function public.support_validate_attachment_path();
 
-do $
+do $do$
 begin
   if not exists (select 1 from pg_policies where schemaname='public' and tablename='support_messages' and policyname='support_messages_admin_mark_member_read') then
     create policy support_messages_admin_mark_member_read on public.support_messages
@@ -79,9 +70,10 @@ begin
         and (select public.admin_mgmt_has_permission('user_management'))
       );
   end if;
-end $$;
+end
+$do$;
 
-do $$
+do $do$
 begin
   if not exists (
     select 1 from pg_publication_tables
@@ -95,4 +87,5 @@ begin
   ) then
     alter publication supabase_realtime add table public.support_tickets;
   end if;
-end $$;
+end
+$do$;
