@@ -387,7 +387,7 @@
       '<div class="hsc-grid">' +
       '<button class="hsc-card" type="button" data-hsc-admin-action="website"><span class="hsc-icon">◉</span><span><strong>WEBSITE SUPPORT</strong><small>Open conversations, replies, attachments and history</small></span></button>' +
       '<button class="hsc-card" type="button" data-hsc-admin-action="telegram"><span class="hsc-icon">✈</span><span><strong>TELEGRAM SUPPORT</strong><small>Configure the official Telegram username or mobile number</small></span></button>' +
-      '</div><button class="hsc-btn secondary" data-hsc-admin-back>‹ Control Panel</button>';
+      '</div><button class="hsc-btn secondary" data-hsc-admin-home>‹ Control Panel</button>';
     if (adminChannel) db.removeChannel(adminChannel);
   }
   async function adminWebsiteSupport() {
@@ -431,7 +431,7 @@
       return '<button class="hsc-list-item" type="button" data-hsc-admin-ticket="' + esc(t.id) + '"><div class="hsc-row between"><strong>' + esc(names[t.user_id] || 'Member') + '</strong><span class="hsc-pill">' + esc(label) + (unread ? ' • ' + unread + ' unread' : '') + '</span></div><small class="hsc-muted">' + esc(t.user_email || 'No email') + '<br>Account: ' + esc(t.user_id) + '<br>' + esc(fmtDate(t.created_at)) + '</small><div class="hsc-muted">' + esc(t.subject || 'Support request') + '</div></button>';
     }).join('') : '<div class="hsc-empty">No conversations match this search.</div>';
   }
-  async function openAdminTicket(id) {
+  async function openAdminTicket(id, skipAutoRead) {
     currentTicket = id;
     var t = ticketsCache.find(function(x){return x.id===id;});
     var host = document.getElementById('hscAdminConversation');
@@ -445,7 +445,7 @@
       var mark = await db.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unreadIds);
       if (mark.error) console.warn('Support read receipt could not be updated:',mark.error.message);
     }
-    if (t.status === 'open') {
+    if (!skipAutoRead && t.status === 'open') {
       var statusUpdate = await db.from('support_tickets').update({status:'in_progress',updated_at:new Date().toISOString()}).eq('id',id);
       if (statusUpdate.error) console.warn('Support status could not be marked as read:',statusUpdate.error.message);
       await loadAdminTickets();
@@ -478,8 +478,8 @@
     if (!currentTicket) return;
     var q = await db.from('support_tickets').update({status:status,updated_at:new Date().toISOString()}).eq('id',currentTicket);
     if (q.error) { notice('Could not update conversation status.'); return; }
-    await openAdminTicket(currentTicket);
     await loadAdminTickets();
+    await openAdminTicket(currentTicket, true);
   }
   async function deleteAdminMessage(id) {
     var m = messagesCache.find(function(x){return x.id===id;});
@@ -599,6 +599,12 @@
       if (t) {
         if (t.dataset.hscAdminAction==='website') adminWebsiteSupport();
         else if (t.dataset.hscAdminAction==='telegram') adminTelegramSettings();
+        return;
+      }
+      if (e.target.closest('[data-hsc-admin-home]')) {
+        if (adminChannel) { db.removeChannel(adminChannel); adminChannel=null; }
+        var homeView=adminShell(); homeView.hidden=true;
+        document.querySelectorAll('#adminPanel .admin-view').forEach(function(el){el.hidden=el.id!=='adminHome';});
         return;
       }
       if (e.target.closest('[data-hsc-admin-back]')) {
