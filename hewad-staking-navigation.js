@@ -97,7 +97,7 @@ function runWalletHome(){
  if(old&&old.parentNode)old.parentNode.removeChild(old);
  var script=document.createElement('script');
  script.id='hewad-wallet-navigation-recovery';
- script.src='hewad-main-wallet.js?navigation-recovery=20261203-1';
+ script.src='hewad-main-wallet.js?navigation-recovery=20261204-wallet-syntax-fix-2';
  script.onload=function(){
   var retry=window.openHwcMainWallet;
   if(typeof retry==='function')retry();
