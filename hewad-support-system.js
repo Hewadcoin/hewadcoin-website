@@ -249,7 +249,7 @@
       var path = m.attachment_path ? await signedImage(m.attachment_path) : '';
       html += '<div class="hsc-bubble ' + (role === 'admin' ? 'admin' : 'member') + '">' + esc(m.message || '') +
         (path ? '<img class="hsc-image" src="' + esc(path) + '" alt="Support image attachment">' : '') +
-        '<span class="hsc-time">' + esc(fmtDate(m.created_at)) + ((adminMode && role === 'member' || !adminMode && role === 'member') && m.read_at ? ' • Read' : '') + '</span>' +
+        '<span class="hsc-time">' + esc(fmtDate(m.created_at)) + (m.read_at ? (adminMode ? (role === 'member' ? ' • Read by support' : ' • Seen by user') : (role === 'member' ? ' • Read by support' : ' • Read')) : '') + '</span>' +
         (adminMode ? '<div class="hsc-row"><button class="hsc-btn secondary" data-hsc-copy-message="' + esc(m.id) + '">Copy</button><button class="hsc-btn danger" data-hsc-delete-message="' + esc(m.id) + '">Delete</button></div>' : '') +
         '</div>';
     }
