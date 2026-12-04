@@ -112,3 +112,39 @@ body.theme-light .support-page-heading,body.theme-light .support-admin-heading{b
 body.theme-light .support-page-heading p,body.theme-light .support-admin-heading p{color:#64748b}
 @media(max-width:760px){.support-page-heading{padding:16px}.support-page-mark{flex-basis:48px;width:48px;height:48px;border-radius:15px}.support-option{min-height:98px;padding:14px}}
 @media(prefers-reduced-motion:reduce){.support-option{transition:none}.support-option:hover{transform:none}}
+
+
+/* Voice notes and media attachments — Support module only */
+.support-composer{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+.support-composer-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.support-record-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid rgba(234,198,94,.32);border-radius:12px;background:linear-gradient(145deg,rgba(234,198,94,.14),rgba(234,198,94,.05));color:#f5d777;font-size:12px;font-weight:800;cursor:pointer}
+.support-record-button.is-recording{border-color:rgba(248,113,113,.65);background:rgba(248,113,113,.13);color:#ff9d9d;animation:supportRecordPulse 1.4s ease-in-out infinite}
+.support-record-button:disabled{opacity:.45;cursor:not-allowed}
+.support-composer-hint{color:#8fa0b8;font-size:10px}
+.support-composer textarea{width:100%;flex:none;min-height:76px}
+.support-composer .support-send{align-self:flex-end;min-width:120px}
+.support-attachment-audio{display:block;width:min(100%,330px);max-width:100%;margin-top:8px;border-radius:12px}
+.support-attachment-image{cursor:zoom-in}
+.support-chat-window{scroll-behavior:smooth}
+.support-hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+@keyframes supportRecordPulse{50%{box-shadow:0 0 0 5px rgba(248,113,113,.09)}}
+@media(max-width:760px){
+ .support-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .support-option{min-height:112px;padding:11px;gap:9px;border-radius:15px;align-items:flex-start}
+ .support-option-icon{flex-basis:40px;width:40px;height:40px;border-radius:12px;font-size:21px}
+ .support-option-copy strong{font-size:12px;line-height:1.35}
+ .support-option-copy small{font-size:10px;line-height:1.4}
+ .support-option-arrow{font-size:19px}
+ .support-composer-tools{gap:7px}
+ .support-record-button{min-height:40px;padding:8px 10px;font-size:11px}
+ .support-composer-hint{flex-basis:100%}
+ .support-composer .support-send{width:100%;align-self:stretch}
+}
+@media(max-width:360px){
+ .support-option{min-height:120px;padding:9px}
+ .support-option-icon{flex-basis:34px;width:34px;height:34px;font-size:18px}
+ .support-option-copy strong{font-size:11px}
+ .support-option-copy small{font-size:9px}
+}
+body.theme-light .support-record-button{background:#fff7df;color:#805c0c}
+body.theme-light .support-composer-hint{color:#64748b}
