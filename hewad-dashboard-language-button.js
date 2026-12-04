@@ -59,15 +59,30 @@
       option.setAttribute('role', 'menuitemradio');
       option.setAttribute('aria-selected', item.value === current.value ? 'true' : 'false');
       option.textContent = item.flag + '  ' + item.name;
-      option.addEventListener('click', function () {
-        var exists = Array.prototype.some.call(select.options, function (entry) { return entry.value === item.value; });
-        if (exists) {
-          select.value = item.value;
-          if (typeof window.setHewadLanguage === 'function') {
-            window.setHewadLanguage(item.value);
-          } else {
-            select.dispatchEvent(new Event('change', { bubbles: true }));
-          }
+      option.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        /* Keep the hidden source selector in sync, even if an older cached
+           homepage omitted a language option. */
+        var sourceOption = Array.prototype.find.call(select.options, function (entry) {
+          return entry.value === item.value;
+        });
+        if (!sourceOption) {
+          sourceOption = document.createElement('option');
+          sourceOption.value = item.value;
+          sourceOption.textContent = item.name;
+          select.appendChild(sourceOption);
+        }
+
+        select.value = item.value;
+        if (select.value !== item.value) return;
+
+        /* Run the same change pipeline as the homepage selector. */
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        if (document.documentElement.lang !== item.value &&
+            typeof window.setHewadLanguage === 'function') {
+          window.setHewadLanguage(item.value);
         }
         render();
         closeMenu();
