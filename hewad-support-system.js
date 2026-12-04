@@ -48,6 +48,11 @@
     return el ? el.textContent.trim() : (email() || 'Member');
   }
   function isAdmin() { return window.HEWAD_USER_ROLE === 'admin'; }
+  async function hasSupportPermission() {
+    if (!isAdmin()) return false;
+    var p = await db.rpc('admin_mgmt_has_permission', {p_permission:'user_management'});
+    return !p.error && p.data === true;
+  }
   function ensureStyles() {
     if (document.getElementById('hwc-support-css')) return;
     var s = document.createElement('style');
@@ -153,7 +158,7 @@
   async function loadAiHistory() {
     var host = document.getElementById('hscAiHistory');
     if (!host) return;
-    var q = await db.from('ai_support_conversations').select('id,title,created_at,updated_at').eq('user_id', uid()).order('updated_at', {ascending:false}).limit(100);
+    var q = await db.from('ai_support_conversations').select('id,title,created_at,updated_at').eq('user_id', uid()).order('updated_at', {ascending:false}).limit(1000);
     if (q.error) { host.innerHTML = '<div class="hsc-empty">Could not load AI history: ' + esc(q.error.message) + '</div>'; return; }
     if (!q.data || !q.data.length) { host.innerHTML = '<div class="hsc-empty">No AI conversations yet. Start a new conversation to get help.</div>'; return; }
     host.innerHTML = q.data.map(function (c) {
@@ -350,8 +355,8 @@
       .subscribe();
   }
 
-  function installAdminEntry() {
-    if (!isAdmin()) return;
+  async function installAdminEntry() {
+    if (!(await hasSupportPermission())) return;
     var menu = document.querySelector('#adminHome .admin-menu');
     if (menu && !document.getElementById('hwcAdminSupportEntry')) {
       var b = document.createElement('button');
@@ -377,8 +382,8 @@
     }
     return view;
   }
-  function openAdminSupport() {
-    if (!isAdmin()) { notice('Administrator permission is required.'); return; }
+  async function openAdminSupport() {
+    if (!(await hasSupportPermission())) { notice('The Support Management permission is required.'); return; }
     var view = adminShell();
     if (!view) return;
     document.querySelectorAll('#adminPanel .admin-view').forEach(function (el) { el.hidden = true; });
@@ -404,7 +409,7 @@
   async function loadAdminTickets() {
     var host = document.getElementById('hscAdminTickets');
     if (!host) return;
-    var q = await db.from('support_tickets').select('id,user_id,user_email,subject,message,status,created_at,updated_at').order('updated_at',{ascending:false}).limit(300);
+    var q = await db.from('support_tickets').select('id,user_id,user_email,subject,message,status,created_at,updated_at').order('updated_at',{ascending:false}).limit(1000);
     if (q.error) { host.innerHTML = '<div class="hsc-empty">Could not load conversations: ' + esc(q.error.message) + '</div>'; return; }
     var rows = q.data || [];
     var ids = Array.from(new Set(rows.map(function(x){return x.user_id;})));
@@ -414,7 +419,7 @@
       if (!p.error) (p.data || []).forEach(function(x){names[x.id]=[x.first_name,x.last_name].filter(Boolean).join(' ') || x.email || '';});
     }
     var unreadByTicket = {};
-    var unreadQuery = await db.from('support_messages').select('ticket_id').eq('sender_role','member').is('read_at',null);
+    var unreadQuery = await db.from('support_messages').select('ticket_id').eq('sender_role','member').is('read_at',null).is('deleted_at',null);
     if (!unreadQuery.error) (unreadQuery.data || []).forEach(function(m){unreadByTicket[m.ticket_id]=(unreadByTicket[m.ticket_id]||0)+1;});
     var search = (document.getElementById('hscAdminSearch') || {}).value || '';
     var status = (document.getElementById('hscAdminStatus') || {}).value || '';
