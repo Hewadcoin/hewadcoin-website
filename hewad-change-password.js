@@ -97,10 +97,11 @@
     content.querySelector('#hwcCpEmail').focus();
     content.querySelector('#hwcCpEmailForm').addEventListener('submit', sendCode);
   }
+  function escapeHtml(value) { return String(value).replace(/[&<>\"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char])); }
   function maskedEmail(email) {
     const parts = email.split('@');
     const name = parts[0] || '';
-    return (name.length > 2 ? name.slice(0, 2) + '•••' : name.slice(0, 1) + '••') + '@' + (parts[1] || '');
+    return escapeHtml((name.length > 2 ? name.slice(0, 2) + '•••' : name.slice(0, 1) + '••') + '@' + (parts[1] || ''));
   }
   function renderOtp() {
     stage = 'otp';
@@ -154,10 +155,8 @@
     expiry.textContent = left ? 'Code expires in ' + String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Code expired';
     resend.disabled = wait > 0 || busy;
     resend.textContent = wait ? 'Resend Code in ' + wait + 's' : 'Resend Code';
-    if (!left) {
-      const submit = content.querySelector('#hwcCpOtpForm button[type="submit"]');
-      if (submit) submit.disabled = !left || busy;
-    }
+    const submit = content.querySelector('#hwcCpOtpForm button[type="submit"]');
+    if (submit) submit.disabled = !left || busy;
   }
   async function sendCode(event) {
     event.preventDefault();
