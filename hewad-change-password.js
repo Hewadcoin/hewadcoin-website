@@ -95,7 +95,7 @@
   function progressMarkup() {
     const labels = ['Email', 'OTP', 'New Password', 'Confirm'];
     const stages = ['email', 'otp', 'newPassword', 'confirmPassword'];
-    const current = stages.indexOf(stage);
+    const current = stage === 'success' ? 4 : stages.indexOf(stage);
     return '<div class="hwc-cp-progress" aria-label="Password change progress">' + labels.map((label, i) => {
       const done = i < current;
       const active = i === current;
