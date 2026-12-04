@@ -10,7 +10,7 @@
   var supported = ['en', 'ps', 'fa', 'ar'];
   var current = supported.indexOf(document.documentElement.lang) >= 0 ? document.documentElement.lang : 'en';
 
-  /* English source phrase -> [Pashto, Dari, Arabic, Urdu]. */
+  /* English source phrase -> Pashto, Dari, and Arabic. */
   var ps = {
     'HEWAD COIN':'HEWAD COIN','HEWAD COIN IS YOUR FUTURE':'HEWAD COIN ستاسو راتلونکی دی','CREATE ACCOUNT':'اکونټ جوړ کړئ','LOGIN':'ننوتل','Continue with Google':'له ګوګل سره دوام','GOLD MEMBER CARD':'د سرو زرو غړیتوب کارت','KYC NOT VERIFIED':'KYC نه دی تایید شوی',
     'IDENTIFICATION':'د پېژندنې معلومات','NAME':'نوم','MEMBER NAME':'د غړي نوم','COUNTRY':'هېواد','Afghanistan':'افغانستان','CARD NUMBER':'د کارت شمېره',
@@ -147,46 +147,6 @@
     'No support requests yet.':'لا توجد طلبات دعم بعد.','Your support request has been sent.':'تم إرسال طلب الدعم الخاص بك.',
     'Read':'مقروء','New':'جديد'
   };
-  var ur = {
-    'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN آپ کا مستقبل ہے','CREATE ACCOUNT':'اکاؤنٹ بنائیں','LOGIN':'لاگ اِن','Continue with Google':'گوگل کے ساتھ جاری رکھیں','GOLD MEMBER CARD':'گولڈ ممبر کارڈ','KYC NOT VERIFIED':'KYC کی تصدیق نہیں ہوئی','IDENTIFICATION':'شناختی معلومات','NAME':'نام','MEMBER NAME':'ممبر کا نام','COUNTRY':'ملک','Afghanistan':'افغانستان','CARD NUMBER':'کارڈ نمبر',
-    'COPY':'کاپی','BALANCE':'بیلنس','CARD CREATED:':'کارڈ بننے کی تاریخ:','ADD CARD':'کارڈ شامل کریں','DASHBOARD MENU':'ڈیش بورڈ مینو',
-    'Convert':'تبدیل کریں','Send Hewad':'ہیواڈ بھیجیں','Deposit':'جمع کریں','Staking':'اسٹیکنگ','Withdraw':'نکالیں','Gift':'تحفہ','Mining':'مائننگ',
-    'Ambassador':'سفیر','Leaderboard':'نمایاں صارفین','AFN Wallet':'افغانی والیٹ','Withdrawal Stats':'رقم نکالنے کے اعدادوشمار',
-    'Wallet':'والیٹ','Transactions':'لین دین','Social Media':'سوشل میڈیا','Referral':'ریفرل','WALLET':'والیٹ',
-    'Wallet details and balances will be added in the next development step.':'والیٹ کی تفصیلات اور بیلنس اگلے ترقیاتی مرحلے میں شامل کیے جائیں گے۔',
-    'SUPPORT':'مدد','Support options will be added here in the next development step.':'مدد کے اختیارات اگلے مرحلے میں یہاں شامل کیے جائیں گے۔',
-    'MY PROFILE':'میری پروفائل','Manage your personal information and account':'اپنی ذاتی معلومات اور اکاؤنٹ کا انتظام کریں','MEMBER PROFILE':'ممبر پروفائل',
-    'User Name':'صارف کا نام','＋ Change Photo':'＋ تصویر تبدیل کریں','Remove Photo':'تصویر ہٹائیں','MY BALANCES':'میرے بیلنس',
-    'PERSONAL INFORMATION':'ذاتی معلومات','KYC Verification':'KYC تصدیق','Identity verification status':'شناخت کی تصدیق کی حالت',
-    'Not Verified':'تصدیق نہیں ہوئی','Invited By':'دعوت دینے والا','Your referral information':'آپ کی ریفرل معلومات','Not Available':'دستیاب نہیں',
-    'Link Telegram':'ٹیلیگرام منسلک کریں','Connect your Telegram account':'اپنا ٹیلیگرام اکاؤنٹ منسلک کریں','Not Linked':'منسلک نہیں',
-    'Theme':'تھیم','Customize your appearance':'اپنی ظاہری شکل تبدیل کریں','Light Mode':'روشن موڈ','ACCOUNT SETTINGS':'اکاؤنٹ کی ترتیبات',
-    'Change Password':'پاس ورڈ تبدیل کریں','Update your account security':'اپنے اکاؤنٹ کی سیکیورٹی اپ ڈیٹ کریں','Change Email':'ای میل تبدیل کریں',
-    'Update your email address':'اپنا ای میل پتہ اپ ڈیٹ کریں','Change Phone Number':'فون نمبر تبدیل کریں','Update your contact number':'اپنا رابطہ نمبر اپ ڈیٹ کریں',
-    'ABOUT & ACCOUNT':'اکاؤنٹ کے بارے میں','About Us':'ہمارے بارے میں','Learn more about HEWAD COIN':'HEWAD COIN کے بارے میں مزید جانیں',
-    'Privacy Policy':'رازداری کی پالیسی','How your information is handled':'آپ کی معلومات کا استعمال کیسے ہوتا ہے','Logout':'لاگ آؤٹ',
-    'Sign out of your account':'اپنے اکاؤنٹ سے باہر نکلیں','Delete Account':'اکاؤنٹ حذف کریں','Request permanent account deletion':'اکاؤنٹ مستقل حذف کرنے کی درخواست',
-    'HEWAD COIN · DIGITAL FINANCE':'HEWAD COIN · ڈیجیٹل مالیات','Control Panel':'کنٹرول پینل','Manage your platform':'اپنے پلیٹ فارم کا انتظام کریں',
-    'User Management':'صارفین کا انتظام','KYC Status':'KYC کی حالت','Notifications':'اطلاعات','More management tools can be added here.':'مزید انتظامی ٹولز یہاں شامل کیے جا سکتے ہیں۔',
-    '‹ Control Panel':'‹ کنٹرول پینل','Search and manage platform users.':'پلیٹ فارم کے صارفین تلاش اور منظم کریں۔',
-    'Search by':'تلاش کی بنیاد','Referral Code':'ریفرل کوڈ','Card Number':'کارڈ نمبر','Email Address':'ای میل پتہ','Search':'تلاش',
-    'All Users':'تمام صارفین','10 users per page':'ہر صفحے پر ۱۰ صارفین','No user records available':'صارفین کا ریکارڈ موجود نہیں',
-    'User records will appear here when the secure user database is connected.':'محفوظ ڈیٹا بیس منسلک ہونے پر صارفین کا ریکارڈ یہاں ظاہر ہوگا۔',
-    'Previous':'پچھلا','Page 1':'صفحہ ۱','Next':'اگلا','Review and manage all KYC applications by status.':'تمام KYC درخواستوں کو حالت کے مطابق دیکھیں اور منظم کریں۔',
-    'KYC Requests':'KYC درخواستیں','KYC Approved':'منظور شدہ KYC','KYC Rejected':'مسترد KYC','‹ KYC Status':'‹ KYC کی حالت',
-    'No KYC applications':'کوئی KYC درخواست نہیں','KYC application records will appear here after the secure backend is connected.':'محفوظ بیک اینڈ منسلک ہونے کے بعد KYC درخواستوں کا ریکارڈ یہاں ظاہر ہوگا۔',
-    'All platform notifications in one place.':'پلیٹ فارم کی تمام اطلاعات ایک جگہ۔','No notifications yet':'ابھی کوئی اطلاع نہیں',
-    'Dashboard':'ڈیش بورڈ','Profile':'پروفائل','Support':'مدد','Control':'کنٹرول',
-    'Please log in first.':'پہلے لاگ اِن کریں۔','Loading…':'لوڈ ہو رہا ہے…','Loading wallet information…':'والیٹ کی معلومات لوڈ ہو رہی ہیں…',
-    'No transactions yet.':'ابھی کوئی لین دین نہیں۔','No invited members yet.':'ابھی تک کسی کو مدعو نہیں کیا۔',
-    'Your referral code':'آپ کا ریفرل کوڈ','Invited members':'مدعو کیے گئے ممبران','Share your personal invitation link.':'اپنا ذاتی دعوتی لنک شیئر کریں۔',
-    'Copy invitation link':'دعوتی لنک کاپی کریں','Referral link copied.':'ریفرل لنک کاپی ہوگیا۔',
-    'Subject':'موضوع','Message':'پیغام','SEND MESSAGE':'پیغام بھیجیں','MY SUPPORT REQUESTS':'میری مدد کی درخواستیں',
-    'What do you need help with?':'آپ کو کس چیز میں مدد چاہیے؟','Describe your issue':'اپنا مسئلہ بیان کریں',
-    'No support requests yet.':'ابھی کوئی مدد کی درخواست نہیں۔','Your support request has been sent.':'آپ کی مدد کی درخواست بھیج دی گئی ہے۔',
-    'Read':'پڑھ لیا','New':'نیا'
-  };
-
   var dictionaries = { ps: ps, fa: fa, ar: ar };
   var originalNodes = new WeakMap();
   var originalAttributes = new WeakMap();
