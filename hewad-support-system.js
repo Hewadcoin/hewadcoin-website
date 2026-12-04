@@ -273,23 +273,34 @@
       await renderTicketMessages(id, 'hscTicketMessages', false);
     }
   }
-  async function createTicket() {
-    var subject = window.prompt('Enter a short subject for your support request:');
-    if (subject === null) return;
+  function createTicket() {
+    var host = document.getElementById('hscTicketChat');
+    if (!host) return;
+    host.hidden = false;
+    host.innerHTML = '<div class="hsc-row between"><strong>New Support Request</strong><span class="hsc-pill">HUMAN SUPPORT</span></div>' +
+      '<form id="hscNewTicketForm"><label class="hsc-label" for="hscNewTicketSubject">Subject</label><input class="hsc-input" id="hscNewTicketSubject" maxlength="120" required placeholder="Briefly describe your issue">' +
+      '<label class="hsc-label" for="hscNewTicketMessage">First Message</label><textarea class="hsc-textarea" id="hscNewTicketMessage" maxlength="5000" required placeholder="Explain how our support team can help…"></textarea>' +
+      '<div class="hsc-row"><button class="hsc-btn" type="submit">Create Conversation</button><button class="hsc-btn secondary" type="button" data-hsc-ticket-cancel>Cancel</button></div></form>';
+  }
+  async function submitNewTicket(form) {
+    var subject = (document.getElementById('hscNewTicketSubject') || {}).value || '';
+    var first = (document.getElementById('hscNewTicketMessage') || {}).value || '';
     subject = subject.trim().slice(0,120);
-    if (!subject) { notice('Please enter a subject.'); return; }
-    var first = window.prompt('Describe the issue or question:');
-    if (first === null) return;
     first = first.trim().slice(0,5000);
-    if (!first) { notice('Please enter your first message.'); return; }
-    var q = await db.from('support_tickets').insert({user_id:uid(),subject:subject,message:first,status:'open',category:'General',user_email:email()}).select('id').single();
-    if (q.error) { notice('Could not create support request: ' + q.error.message); return; }
-    var m = await db.from('support_messages').insert({ticket_id:q.data.id,sender_id:uid(),sender_role:'member',message:first});
-    if (m.error) { notice('Request was created, but its first message could not be saved. Contact support and provide the request ID.'); return; }
-    currentTicket = q.data.id;
-    await loadTicketHistory();
-    await openTicket(q.data.id);
-    notice('Your support request was sent.');
+    if (!subject || !first) { notice('Enter a subject and your first message.'); return; }
+    var button = form.querySelector('button[type=submit]');
+    if (button) button.disabled = true;
+    try {
+      var q = await db.from('support_tickets').insert({user_id:uid(),subject:subject,message:first,status:'open',category:'General',user_email:email()}).select('id').single();
+      if (q.error) throw q.error;
+      var m = await db.from('support_messages').insert({ticket_id:q.data.id,sender_id:uid(),sender_role:'member',message:first});
+      if (m.error) throw m.error;
+      currentTicket = q.data.id;
+      await loadTicketHistory();
+      await openTicket(q.data.id);
+      notice('Your support request was sent.');
+    } catch (e) { notice('Could not create support request: ' + (e.message || 'Please try again.')); }
+    finally { if (button) button.disabled = false; }
   }
   async function uploadSupportImage(file, ticketId) {
     if (!file) return null;
@@ -559,11 +570,13 @@
       t = e.target.closest('[data-hsc-ai-delete]');
       if (t) { deleteAiConversation(t.dataset.hscAiDelete); return; }
       if (e.target.closest('[data-hsc-ticket-new]')) { createTicket(); return; }
+      if (e.target.closest('[data-hsc-ticket-cancel]')) { var c=document.getElementById('hscTicketChat'); if(c)c.hidden=true; return; }
       t = e.target.closest('[data-hsc-ticket-open]');
       if (t) { openTicket(t.dataset.hscTicketOpen); return; }
     });
     page.addEventListener('submit',function(e){
       if (e.target.id==='hscAiForm') { e.preventDefault(); sendAiMessage(e.target); }
+      if (e.target.id==='hscNewTicketForm') { e.preventDefault(); submitNewTicket(e.target); }
       if (e.target.id==='hscTicketForm') { e.preventDefault(); sendTicketMessage(e.target); }
     });
     page.addEventListener('change',function(e){
