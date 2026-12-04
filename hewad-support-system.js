@@ -81,7 +81,7 @@
       ':is(#supportPage,#hwcSupportAdminView) .hsc-image{display:block;max-width:min(240px,100%);max-height:200px;border-radius:10px;margin-top:8px;border:1px solid #6d5528}',
       ':is(#supportPage,#hwcSupportAdminView) .hsc-status{font-size:10px;color:#d7b95f;margin-left:5px}',
       '#hwcSupportAdminView{padding:12px 0}#hwcSupportAdminView .hsc-wrap{max-width:100%}',
-      '@media(max-width:560px){:is(#supportPage,#hwcSupportAdminView) .hsc-grid{grid-template-columns:1fr}:is(#supportPage,#hwcSupportAdminView) .hsc-card{min-height:78px;padding:14px}:is(#supportPage,#hwcSupportAdminView) .hsc-chat{height:55vh;min-height:260px}:is(#supportPage,#hwcSupportAdminView) .hsc-bubble{max-width:94%}}'
+      '@media(max-width:560px){:is(#supportPage,#hwcSupportAdminView) .hsc-grid{grid-template-columns:1fr!important}:is(#supportPage,#hwcSupportAdminView) .hsc-card{min-height:78px;padding:14px}:is(#supportPage,#hwcSupportAdminView) .hsc-chat{height:55vh;min-height:260px}:is(#supportPage,#hwcSupportAdminView) .hsc-bubble{max-width:94%}}'
     ].join('');
     document.head.appendChild(s);
   }
