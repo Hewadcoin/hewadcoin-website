@@ -243,7 +243,8 @@
   }
   window.applyLanguage = applySiteLanguage;
   if (select) {
-    select.addEventListener('change', function (event) { applySiteLanguage(event.target.value); });
+    /* Capture the selection before legacy handlers so every selector uses the same full-site language layer. */
+    select.addEventListener('change', function (event) { applySiteLanguage(event.target.value); }, true);
   }
 
   var observer = new MutationObserver(function (records) {
