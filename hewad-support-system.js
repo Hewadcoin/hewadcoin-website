@@ -347,6 +347,10 @@
   async function openUserTicket(id) {
     const user = await requireSignedIn();
     if (!user) return;
+    if (activeTicketId !== id) {
+      setPendingSupportFile('user',null);
+      if ($('websiteSupportImage')) $('websiteSupportImage').value = '';
+    }
     activeTicketId = id;
     const { data, error } = await db.from('support_messages')
       .select('id,sender_id,sender_role,message,created_at,read_at,attachment_path,attachment_mime_type,attachment_name')
@@ -372,8 +376,9 @@
   const AUDIO_TYPES = ['audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/wav','audio/x-wav','audio/aac'];
   function validateSupportFile(file) {
     if (!file) return;
-    const isImage = IMAGE_TYPES.includes(file.type);
-    const isAudio = AUDIO_TYPES.includes(file.type);
+    const mime = String(file.type || '').split(';')[0].toLowerCase();
+    const isImage = IMAGE_TYPES.includes(mime);
+    const isAudio = AUDIO_TYPES.includes(mime);
     if ((!isImage && !isAudio) || (isImage && file.size > 5242880) || (isAudio && file.size > 15728640)) {
       throw new Error(t('mediaError'));
     }
@@ -463,16 +468,17 @@
   async function uploadSupportAttachment(ticketId,file) {
     if (!file) return null;
     validateSupportFile(file);
-    const isAudio = String(file.type || '').startsWith('audio/');
+    const mime = String(file.type || '').split(';')[0].toLowerCase();
+    const isAudio = mime.startsWith('audio/');
     const ext = isAudio
-      ? (file.type.includes('ogg') ? 'ogg' : file.type.includes('mp4') ? 'm4a' : file.type.includes('mpeg') ? 'mp3' : file.type.includes('wav') ? 'wav' : 'webm')
-      : (file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp');
+      ? (mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : mime.includes('mpeg') ? 'mp3' : mime.includes('wav') ? 'wav' : 'webm')
+      : (mime === 'image/jpeg' ? 'jpg' : mime === 'image/png' ? 'png' : 'webp');
     const path = ticketId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
     const { error } = await db.storage.from('support-attachments').upload(path,file,{
-      cacheControl:'3600',upsert:false,contentType:file.type
+      cacheControl:'3600',upsert:false,contentType:mime
     });
     if (error) throw error;
-    return {path,mime:file.type,name:file.name,size:file.size};
+    return {path,mime,name:file.name,size:file.size};
   }
   async function removeSupportAttachment(path) {
     if (!path) return;
@@ -511,7 +517,7 @@
       if (file) attachment = await uploadSupportAttachment(ticketId,file);
       const { error: messageError } = await db.from('support_messages').insert({
         ticket_id:ticketId,sender_id:user.id,sender_role:'member',
-        message:message || t('imageOnly'),
+        message:message || (file && String(file.type).startsWith('audio/') ? t('voiceMessage') : t('imageOnly')),
         attachment_path:attachment && attachment.path,
         attachment_mime_type:attachment && attachment.mime,
         attachment_name:attachment && attachment.name,
@@ -601,6 +607,10 @@
   }
   async function openAdminTicket(id) {
     if (!isAdmin()) return notice(t('noAccess'));
+    if (adminTicketId !== id) {
+      setPendingSupportFile('admin',null);
+      if ($('adminSupportReplyImage')) $('adminSupportReplyImage').value = '';
+    }
     adminTicketId = id;
     let ticket = (window.__HEWAD_SUPPORT_ADMIN_TICKETS__ || []).find((row) => row.id === id);
     if (ticket && ticket.status === 'open') {
@@ -778,6 +788,8 @@
     $('websiteSupportBack')?.addEventListener('click',() => showUserSupportView('supportHome'));
     $('websiteSupportNew')?.addEventListener('click',() => {
       activeTicketId = null;
+      setPendingSupportFile('user',null);
+      if ($('websiteSupportImage')) $('websiteSupportImage').value = '';
       $('websiteSupportInput').disabled = false;
       $('websiteSupportImage').disabled = false;
       $('websiteSupportSend').disabled = false;
