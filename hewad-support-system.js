@@ -296,10 +296,13 @@
     if (!IMAGE_TYPES.includes(file.type)) throw new Error('Only JPG, PNG, and WEBP images are allowed. Video and other files are not accepted.');
     if (file.size <= 0 || file.size > MAX_IMAGE) throw new Error('Image must be 5 MB or smaller.');
     var ext = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
-    var path = uid() + '/' + ticketId + '/' + crypto.randomUUID() + '.' + ext;
-    var q = await db.storage.from(BUCKET).upload(path, file, {contentType:file.type,upsert:false});
+    var form = new FormData();
+    form.append('ticket_id', ticketId);
+    form.append('file', file, file.name);
+    var q = await db.functions.invoke('hewad-support-upload', {body:form});
     if (q.error) throw q.error;
-    return {path:path,mime:file.type,name:file.name,size:file.size};
+    if (q.data && q.data.error) throw new Error(q.data.error);
+    return {path:q.data.path,mime:q.data.mime_type,name:q.data.name,size:q.data.size};
   }
   async function sendTicketMessage(form) {
     if (busy || !currentTicket) return;
