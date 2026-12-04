@@ -90,6 +90,24 @@
     'No support requests yet.':'هنوز درخواست پشتیبانی ندارید.','Your support request has been sent.':'درخواست پشتیبانی شما ارسال شد.',
     'Read':'خوانده‌شده','New':'جدید'
   };
+  Object.assign(fa, {
+    'MY WALLET':'کیف پول من','HEWAD COIN BALANCES':'موجودی‌های HEWAD COIN','WALLET SERVICES':'خدمات کیف پول',
+    'DEPOSIT HDC':'واریز HDC','DEPOSIT AFN':'واریز افغانی','DEPOSIT USDT':'واریز USDT','TRANSACTIONS':'تراکنش‌ها',
+    'RECEIVE HDC':'دریافت HDC','RECEIVE DETAILS':'جزئیات دریافت','YOUR CARD NUMBER':'شماره کارت شما','YOUR EMAIL ADDRESS':'آدرس ایمیل شما',
+    'CARD NUMBER':'شماره کارت','EMAIL ADDRESS':'آدرس ایمیل','COPY':'کاپی','REFRESH':'تازه‌سازی','ALL':'همه',
+    'DASHBOARD':'داشبورد','← DASHBOARD':'← داشبورد','← WALLET':'← کیف پول','WALLET':'کیف پول',
+    'HEWAD STAKING':'استیکینگ HEWAD','AVAILABLE HDC BALANCE':'موجودی قابل استفاده HDC','TOTAL STAKED':'مجموع استیک‌شده',
+    'ACTIVE POSITIONS':'موقعیت‌های فعال','NET RETURN':'سود خالص','TOTAL LOSS':'مجموع زیان','MY POSITIONS':'موقعیت‌های من',
+    'PROFIT HISTORY':'تاریخچه سود','STAKE HDC':'استیک HDC','STAKE NOW':'اکنون استیک کنید','MAX':'حداکثر',
+    'POSITION MANAGEMENT':'مدیریت موقعیت','STAKE DATE':'تاریخ استیک','EXPIRY DATE':'تاریخ پایان','STAKED COINS':'سکه‌های استیک‌شده',
+    'PROFIT':'سود','LOSS':'زیان','LOCKED':'قفل‌شده','UNLOCK':'بازکردن قفل','REMAINING LOCK DAYS':'روزهای باقی‌مانده قفل',
+    'AMOUNT':'مقدار','WITHDRAW':'برداشت','WITHDRAWAL':'برداشت','DEPOSIT':'واریز','PENDING':'در انتظار',
+    'APPROVED':'تأیید شده','REJECTED':'رد شده','COMPLETED':'تکمیل شده','CANCEL':'لغو','SUBMIT':'ثبت',
+    'CONFIRM':'تأیید','BACK':'بازگشت','SAVE':'ذخیره','CLOSE':'بستن','STATUS':'وضعیت','DATE':'تاریخ',
+    'Loading transactions…':'در حال بارگذاری تراکنش‌ها…','No transactions yet.':'هنوز تراکنشی وجود ندارد.',
+    'Your account is not active.':'حساب شما فعال نیست.','Please sign in first.':'لطفاً ابتدا وارد حساب شوید.',
+    'Your wallet balances':'موجودی‌های کیف پول شما','WALLET BALANCE':'موجودی کیف پول'
+  });
   var ar = {
     'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN هو مستقبلك','CREATE ACCOUNT':'إنشاء حساب','LOGIN':'تسجيل الدخول','Continue with Google':'المتابعة باستخدام Google','GOLD MEMBER CARD':'بطاقة العضوية الذهبية','KYC NOT VERIFIED':'لم يتم التحقق من KYC','IDENTIFICATION':'بيانات التعريف','NAME':'الاسم','MEMBER NAME':'اسم العضو','COUNTRY':'الدولة','Afghanistan':'أفغانستان','CARD NUMBER':'رقم البطاقة',
     'COPY':'نسخ','BALANCE':'الرصيد','CARD CREATED:':'تاريخ إنشاء البطاقة:','ADD CARD':'إضافة بطاقة','DASHBOARD MENU':'قائمة لوحة التحكم',
