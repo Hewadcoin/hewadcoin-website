@@ -65,21 +65,37 @@
   #walletPage .hwc-wallet-verified{color:#4bd28e;font-size:10px;font-weight:800}
   #walletPage .hwc-wallet-unverified{color:#f08b72;font-size:10px;font-weight:800}
   #walletPage .hwc-wallet-note{margin-top:13px;padding:11px;border:1px solid #3a493c;border-radius:10px;background:#111c16;color:#b8c9bd;font-size:10px;line-height:1.65}
-  #walletPage .hwc-wallet-history-tools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-  #walletPage .hwc-wallet-filter{padding:7px 11px;border:1px solid #484033;border-radius:8px;background:#151619;color:#bcb5a5;font-size:10px;font-weight:850}
-  #walletPage .hwc-wallet-filter.active{border-color:#c89d39;background:#2c2415;color:#f1d27a}
-  #walletPage .hwc-wallet-history-list{display:flex;flex-direction:column;gap:8px}
-  #walletPage .hwc-wallet-history-row{padding:12px;border:1px solid #39342a;border-radius:11px;background:linear-gradient(145deg,#1b1b1a,#111317)}
-  #walletPage .hwc-wallet-history-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  #walletPage .hwc-wallet-history-type{color:#e8c66b;font-size:10px;font-weight:900;letter-spacing:.7px}
-  #walletPage .hwc-wallet-history-amount{color:#fff;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
-  #walletPage .hwc-wallet-history-detail{margin-top:5px;color:#aaa69b;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
-  #walletPage .hwc-wallet-status{display:inline-block;margin-top:7px;padding:3px 7px;border:1px solid #4b473b;border-radius:20px;color:#d2c49b;font-size:9px;font-weight:850;text-transform:uppercase}
-  #walletPage .hwc-wallet-status.completed,#walletPage .hwc-wallet-status.approved{border-color:#246544;color:#54d48e}
-  #walletPage .hwc-wallet-status.pending{border-color:#8a6b2d;color:#eac76c}
-  #walletPage .hwc-wallet-status.rejected{border-color:#7a3d37;color:#f08070}
-  #walletPage .hwc-wallet-empty{padding:22px 12px;border:1px dashed #494234;border-radius:11px;color:#aaa69b;text-align:center;font-size:11px}
-  #walletPage .hwc-wallet-loading{padding:18px 10px;color:#aaa69b;text-align:center;font-size:11px}
+  #walletPage .hwc-wallet-history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+  #walletPage .hwc-wallet-history-stat{padding:11px 9px;border:1px solid #423923;border-radius:12px;background:linear-gradient(145deg,#242116,#121418)}
+  #walletPage .hwc-wallet-history-stat small{display:block;color:#aaa18c;font-size:8px;font-weight:900;letter-spacing:1px}
+  #walletPage .hwc-wallet-history-stat strong{display:block;margin-top:5px;color:#f0cf73;font-size:19px;font-weight:950;font-variant-numeric:tabular-nums}
+  #walletPage .hwc-wallet-history-tools{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;margin:10px 0;scrollbar-width:none}
+  #walletPage .hwc-wallet-history-tools::-webkit-scrollbar{display:none}
+  #walletPage .hwc-wallet-filter{flex:0 0 auto;padding:8px 12px;border:1px solid #494235;border-radius:20px;background:#151619;color:#bcb5a5;font-size:9px;font-weight:900}
+  #walletPage .hwc-wallet-filter.active{border-color:#d6ad48;background:linear-gradient(145deg,#3b301a,#211c13);color:#f5d77f}
+  #walletPage .hwc-wallet-history-list{display:flex;flex-direction:column;gap:10px}
+  #walletPage .hwc-wallet-history-row{position:relative;padding:13px;border:1px solid #403a2d;border-radius:15px;background:linear-gradient(145deg,#20201d,#14161a 72%,#101216);box-shadow:0 7px 17px #0005;overflow:hidden}
+  #walletPage .hwc-wallet-history-row:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#c99e3b}
+  #walletPage .hwc-wallet-history-row.incoming:before{background:#28bf79}
+  #walletPage .hwc-wallet-history-row.outgoing:before{background:#e07862}
+  #walletPage .hwc-wallet-history-top{display:flex;align-items:center;gap:10px;min-width:0}
+  #walletPage .hwc-wallet-history-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border:1px solid #5a4a2b;border-radius:12px;background:linear-gradient(145deg,#302819,#171819);font-size:19px}
+  #walletPage .hwc-wallet-history-heading{flex:1;min-width:0}
+  #walletPage .hwc-wallet-history-type{display:block;color:#f0d17b;font-size:10px;font-weight:950;letter-spacing:.55px;line-height:1.4}
+  #walletPage .hwc-wallet-history-subtype{display:block;margin-top:3px;color:#9f9b90;font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+  #walletPage .hwc-wallet-history-amount{flex:0 0 auto;max-width:48%;color:#f6f2e8;font-size:clamp(12px,3.5vw,15px);font-weight:950;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #walletPage .hwc-wallet-history-row.incoming .hwc-wallet-history-amount{color:#4bd58e}
+  #walletPage .hwc-wallet-history-row.outgoing .hwc-wallet-history-amount{color:#f08b79}
+  #walletPage .hwc-wallet-history-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px;padding-top:9px;border-top:1px solid #ffffff10}
+  #walletPage .hwc-wallet-history-detail{color:#aaa69b;font-size:9px;line-height:1.55;overflow-wrap:anywhere}
+  #walletPage .hwc-wallet-history-date{color:#c1b9a6;font-size:9px;font-weight:750}
+  #walletPage .hwc-wallet-status{display:inline-flex;padding:4px 8px;border:1px solid #4b473b;border-radius:20px;color:#d2c49b;font-size:8px;font-weight:950;text-transform:uppercase}
+  #walletPage .hwc-wallet-status.completed,#walletPage .hwc-wallet-status.approved{border-color:#246544;background:#10251b;color:#54d48e}
+  #walletPage .hwc-wallet-status.pending{border-color:#8a6b2d;background:#2a2111;color:#eac76c}
+  #walletPage .hwc-wallet-status.rejected{border-color:#7a3d37;background:#2a1716;color:#f08070}
+  #walletPage .hwc-wallet-empty{padding:25px 14px;border:1px dashed #5a4a2b;border-radius:14px;background:#151510;color:#c6b991;text-align:center;font-size:11px;line-height:1.7}
+  #walletPage .hwc-wallet-loading{padding:22px 10px;color:#c8b77f;text-align:center;font-size:11px}
+  @media(max-width:360px){#walletPage .hwc-wallet-history-amount{font-size:11px}#walletPage .hwc-wallet-history-icon{width:34px;height:34px;flex-basis:34px}}
   @media(max-width:360px){#walletPage .hwc-wallet-wrap{padding-left:8px;padding-right:8px}#walletPage .hwc-wallet-balance{padding:10px 11px}#walletPage .hwc-wallet-service{min-height:80px;padding:10px}}
   `;
   document.head.appendChild(style);
@@ -119,16 +135,23 @@
     </div>
     <div class="hwc-wallet-wrap hwc-wallet-subview" id="hwcWalletHistoryPage" hidden>
       <button class="hwc-wallet-back" type="button" data-hwc-wallet-action="home">← WALLET</button>
-      <h2 class="hwc-wallet-subtitle">TRANSACTIONS</h2>
-      <p class="hwc-wallet-description">Deposit records for AFN, HDC and USDT. Daily staking profit/loss history is not shown here.</p>
+      <h2 class="hwc-wallet-subtitle">TRANSACTION HISTORY</h2>
+      <p class="hwc-wallet-description">✨ Complete HEWAD COIN activity — deposits, conversions, transfers, mining, staking, fees and withdrawals.</p>
+      <div class="hwc-wallet-history-summary">
+        <div class="hwc-wallet-history-stat"><small>ALL RECORDS</small><strong id="hwcWalletTransactionCount">0</strong></div>
+        <div class="hwc-wallet-history-stat"><small>INCOMING</small><strong id="hwcWalletIncomingCount">0</strong></div>
+        <div class="hwc-wallet-history-stat"><small>OUTGOING</small><strong id="hwcWalletOutgoingCount">0</strong></div>
+      </div>
       <div class="hwc-wallet-history-tools">
-        <button class="hwc-wallet-filter active" type="button" data-hwc-wallet-filter="ALL">ALL</button>
-        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="AFN">AFN</button>
-        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="HDC">HDC</button>
-        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="USDT">USDT</button>
+        <button class="hwc-wallet-filter active" type="button" data-hwc-wallet-filter="ALL">✨ ALL</button>
+        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="INCOME">📥 INCOME</button>
+        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="OUTGOING">📤 OUTGOING</button>
+        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="HDC">🟢 HDC</button>
+        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="AFN">🇦🇫 AFN</button>
+        <button class="hwc-wallet-filter" type="button" data-hwc-wallet-filter="USD">💵 USD</button>
         <button class="hwc-wallet-filter" type="button" id="hwcWalletHistoryRefresh">↻ REFRESH</button>
       </div>
-      <div class="hwc-wallet-history-list" id="hwcWalletHistoryList"><div class="hwc-wallet-loading">Loading transactions…</div></div>
+      <div class="hwc-wallet-history-list" id="hwcWalletHistoryList"><div class="hwc-wallet-loading">Loading your activity…</div></div>
     </div>
   `;
 
@@ -223,68 +246,65 @@
 
   function statusText(status) {
     var s = String(status || 'unknown').toLowerCase();
-    if (s === 'approved' || s === 'completed' || s === 'confirmed' || s === 'credited') return 'CREDITED';
-    if (s === 'rejected') return 'REJECTED';
-    if (s === 'pending') return 'PENDING';
-    return s.toUpperCase();
+    if (s === 'approved' || s === 'completed' || s === 'confirmed' || s === 'credited') return 'COMPLETED';
+    if (s === 'rejected' || s === 'failed' || s === 'cancelled') return s.toUpperCase();
+    if (s === 'pending' || s === 'processing') return 'PENDING';
+    return s.replace(/_/g, ' ').toUpperCase();
   }
-
   async function loadAllWalletRows(makeQuery) {
     var all = [], offset = 0, pageSize = 1000, rows = [];
-    do {
-      var result = await makeQuery().range(offset, offset + pageSize - 1);
-      if (result.error) throw result.error;
-      rows = result.data || [];
-      all = all.concat(rows);
-      offset += rows.length;
-    } while (rows.length === pageSize);
+    do { var result = await makeQuery().range(offset, offset + pageSize - 1); if (result.error) throw result.error; rows = result.data || []; all = all.concat(rows); offset += rows.length; } while (rows.length === pageSize);
     return all;
   }
-
   async function loadHistory() {
     if (state.busy) return;
     state.busy = true;
-    $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-loading">Loading AFN, HDC and USDT transactions…</div>';
+    $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-loading">⏳ Loading your complete transaction history…</div>';
     try {
       var user = await getUser();
-      var results = await Promise.all([
-        loadAllWalletRows(function () { return db.from('afn_hdc_deposit_requests').select('id,amount_afn,hdc_amount,status,transaction_id,created_at').eq('user_id', user.id).order('created_at', { ascending: false }); }),
-        loadAllWalletRows(function () { return db.from('deposit_requests').select('id,asset,amount,status,payment_method,reference,created_at,confirmations').eq('user_id', user.id).eq('payment_method', 'USDT_BEP20').order('created_at', { ascending: false }); }),
-        loadAllWalletRows(function () { return db.from('wallet_transactions').select('id,asset,amount,transaction_type,status,description,reference,created_at').eq('user_id', user.id).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', { ascending: false }); })
-      ]);
-      var failed = results.find(function (r) { return r && r.error; });
-      if (failed) throw failed.error;
-      var rows = [];
-      (results[0].data || []).forEach(function (r) {
-        rows.push({ type:'AFN', amount:fmt(r.amount_afn,2)+' AFN', detail:fmt(r.hdc_amount,8)+' HDC expected/credited · HesabPay', status:r.status, created_at:r.created_at, id:r.id });
+      var rows = await loadAllWalletRows(function () { return db.from('wallet_transactions').select('id,asset,amount,transaction_type,status,description,reference,created_at').eq('user_id', user.id).order('created_at', { ascending: false }); });
+      state.history = rows.map(function (r) {
+        var amount = Number(r.amount || 0), desc = String(r.description || '').trim(), type = String(r.transaction_type || '').toLowerCase(), search = (desc + ' ' + type).toLowerCase();
+        var icon = '💠', label = desc || type.replace(/_/g, ' ').toUpperCase() || 'WALLET ACTIVITY';
+        if (/fee/.test(search)) { icon = '🧾'; label = 'TRANSACTION FEE'; }
+        else if (/convert/.test(search)) { icon = '🔄'; label = 'ASSET CONVERSION'; }
+        else if (/mining/.test(search)) { icon = '⛏️'; label = 'MINING REWARD'; }
+        else if (/staking.*profit|profit.*staking/.test(search)) { icon = '📈'; label = 'STAKING PROFIT'; }
+        else if (/staking.*loss|loss.*staking/.test(search)) { icon = '📉'; label = 'STAKING LOSS'; }
+        else if (/staking|principal locked/.test(search)) { icon = '🔒'; label = 'STAKING'; }
+        else if (/transfer.*sent|sent.*transfer/.test(search)) { icon = '📤'; label = 'HDC TRANSFER SENT'; }
+        else if (/received|transfer/.test(search)) { icon = '📥'; label = 'TRANSFER RECEIVED'; }
+        else if (/deposit|hesabpay/.test(search)) { icon = '💳'; label = 'DEPOSIT'; }
+        else if (/withdraw/.test(search)) { icon = '🏧'; label = 'WITHDRAWAL'; }
+        else if (amount > 0 || type === 'credit') { icon = '💰'; label = 'FUNDS RECEIVED'; }
+        else if (amount < 0 || type === 'debit') { icon = '💸'; label = 'WALLET PAYMENT'; }
+        var asset = String(r.asset || 'ASSET').toUpperCase(); if (asset === 'HWC') asset = 'HDC';
+        return {id:r.id,reference:r.reference,asset:asset,amount:amount,description:desc || type.replace(/_/g,' '),status:r.status,created_at:r.created_at,icon:icon,label:label,direction:amount>0?'INCOME':amount<0?'OUTGOING':(type==='credit'||type==='deposit'?'INCOME':'OUTGOING')};
       });
-      (results[1].data || []).forEach(function (r) {
-        rows.push({ type:'USDT', amount:fmt(r.amount,8)+' USDT', detail:'BEP20 · BSC'+(r.confirmations != null ? ' · '+r.confirmations+' confirmations' : ''), status:r.status, created_at:r.created_at, id:r.id });
-      });
-      (results[2].data || []).forEach(function (r) {
-        rows.push({ type:'HDC', amount:'+'+fmt(r.amount,8)+' HDC', detail:'Received through HEWAD COIN member transfer', status:r.status, created_at:r.created_at, id:r.id });
-      });
-      rows.sort(function (a,b) { return new Date(b.created_at || 0) - new Date(a.created_at || 0); });
-      state.history = rows;
       renderHistory();
     } catch (error) {
       console.error('HEWAD Wallet transaction history:', error);
-      $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-empty">'+esc(error.message || 'Transaction history could not be loaded.')+'<br><br><button type="button" class="hwc-wallet-copy" id="hwcWalletHistoryRetry">TRY AGAIN</button></div>';
+      $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-empty">⚠️ '+esc(error.message || 'Transaction history could not be loaded.')+'<br><br><button type="button" class="hwc-wallet-copy" id="hwcWalletHistoryRetry">↻ TRY AGAIN</button></div>';
     } finally { state.busy = false; }
   }
-
   function renderHistory() {
-    var rows = state.filter === 'ALL' ? state.history : state.history.filter(function (r) { return r.type === state.filter; });
-    document.querySelectorAll('#hwcWalletHistoryPage [data-hwc-wallet-filter]').forEach(function (button) {
-      button.classList.toggle('active', button.getAttribute('data-hwc-wallet-filter') === state.filter);
+    var rows = state.history.filter(function (r) {
+      if (state.filter === 'INCOME' || state.filter === 'OUTGOING') return r.direction === state.filter;
+      if (state.filter === 'HDC') return r.asset === 'HDC';
+      if (state.filter === 'AFN') return r.asset === 'AFN';
+      if (state.filter === 'USD') return r.asset === 'USD' || r.asset === 'USDT';
+      return true;
     });
-    if (!rows.length) {
-      $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-empty">No '+(state.filter === 'ALL' ? '' : state.filter+' ')+'deposit transactions yet.</div>';
-      return;
-    }
+    $('hwcWalletTransactionCount').textContent = fmt(state.history.length, 0);
+    $('hwcWalletIncomingCount').textContent = fmt(state.history.filter(function (r) { return r.direction === 'INCOME'; }).length, 0);
+    $('hwcWalletOutgoingCount').textContent = fmt(state.history.filter(function (r) { return r.direction === 'OUTGOING'; }).length, 0);
+    document.querySelectorAll('#hwcWalletHistoryPage [data-hwc-wallet-filter]').forEach(function (button) { button.classList.toggle('active', button.getAttribute('data-hwc-wallet-filter') === state.filter); });
+    if (!rows.length) { $('hwcWalletHistoryList').innerHTML = '<div class="hwc-wallet-empty">✨ No transactions found for this selection.</div>'; return; }
     $('hwcWalletHistoryList').innerHTML = rows.map(function (r) {
+      var amount = Number(r.amount || 0), sign = amount > 0 ? '+' : amount < 0 ? '−' : '', amountText = sign + fmt(Math.abs(amount), 8) + ' ' + r.asset;
       var status = String(r.status || 'unknown').toLowerCase();
-      return '<article class="hwc-wallet-history-row"><div class="hwc-wallet-history-top"><span class="hwc-wallet-history-type">'+esc(r.type)+' DEPOSIT</span><strong class="hwc-wallet-history-amount">'+esc(r.amount)+'</strong></div><div class="hwc-wallet-history-detail">'+esc(r.detail)+'<br>'+esc(r.created_at ? new Date(r.created_at).toLocaleString('en-GB') : 'Date unavailable')+'<br>ID: '+esc(r.id)+'</div><span class="hwc-wallet-status '+esc(status)+'">'+esc(statusText(status))+'</span></article>';
+      var date = r.created_at ? new Date(r.created_at).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : 'Date unavailable';
+      return '<article class="hwc-wallet-history-row '+(r.direction==='INCOME'?'incoming':'outgoing')+'"><div class="hwc-wallet-history-top"><span class="hwc-wallet-history-icon">'+esc(r.icon)+'</span><div class="hwc-wallet-history-heading"><strong class="hwc-wallet-history-type">'+esc(r.label)+'</strong><span class="hwc-wallet-history-subtype">'+esc(r.description)+' · '+esc(r.asset)+'</span></div><strong class="hwc-wallet-history-amount">'+esc(amountText)+'</strong></div><div class="hwc-wallet-history-meta"><span class="hwc-wallet-history-date">🕒 '+esc(date)+'</span><span class="hwc-wallet-status '+esc(status)+'">'+esc(statusText(status))+'</span></div>'+(r.reference?'<div class="hwc-wallet-history-detail">🔎 Reference: '+esc(r.reference)+'</div>':'')+'</article>';
     }).join('');
   }
 
