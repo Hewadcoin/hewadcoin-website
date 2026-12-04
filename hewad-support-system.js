@@ -53,35 +53,35 @@
     var s = document.createElement('style');
     s.id = 'hwc-support-css';
     s.textContent = [
-      '#supportPage{padding-bottom:24px}#supportPage .hsc-wrap{max-width:980px;margin:0 auto;color:#f7f2e6}',
-      '#supportPage .hsc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}',
-      '#supportPage .hsc-kicker{color:#d7ad50;font-size:11px;letter-spacing:2px;font-weight:800}',
-      '#supportPage .hsc-title{font-size:22px;margin:5px 0;color:#f6d77f}',
-      '#supportPage .hsc-muted{color:#aaa;font-size:13px;line-height:1.5}',
-      '#supportPage .hsc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}',
-      '#supportPage .hsc-card{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border:1px solid #4a3a1d;border-radius:17px;background:linear-gradient(145deg,#1b1914,#0c0e13);color:#fff;min-height:94px;box-shadow:0 10px 26px #0005;cursor:pointer}',
-      '#supportPage .hsc-card:active{transform:scale(.99)}#supportPage .hsc-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#f6d77e,#987020);color:#17130a;font-size:23px;flex:none;box-shadow:inset 0 1px 1px #fff8,0 5px 12px #0008}',
-      '#supportPage .hsc-card strong{display:block;color:#f6d77e;font-size:14px}#supportPage .hsc-card small{display:block;color:#aaa;font-size:11px;margin-top:5px;line-height:1.4}',
-      '#supportPage .hsc-panel{border:1px solid #4b3b20;border-radius:17px;background:linear-gradient(145deg,#151617,#090b10);padding:15px;margin:12px 0}',
-      '#supportPage .hsc-btn{border:1px solid #b78c34;border-radius:10px;background:linear-gradient(135deg,#f5d47b,#c09332);color:#191307;font-weight:800;padding:10px 14px;cursor:pointer}',
-      '#supportPage .hsc-btn.secondary{background:#18191c;color:#f2d17b;border-color:#55431f}#supportPage .hsc-btn.danger{background:#311a19;color:#ffaaaa;border-color:#6c3030}',
-      '#supportPage .hsc-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#supportPage .hsc-row.between{justify-content:space-between}',
-      '#supportPage .hsc-input,#supportPage .hsc-select,#supportPage .hsc-textarea{width:100%;background:#080a0e;color:#fff;border:1px solid #48423a;border-radius:10px;padding:11px;font:inherit;outline:none}',
-      '#supportPage .hsc-input:focus,#supportPage .hsc-select:focus,#supportPage .hsc-textarea:focus{border-color:#d5ad52}',
-      '#supportPage .hsc-textarea{min-height:88px;resize:vertical}#supportPage .hsc-label{display:block;color:#d6c59b;font-size:12px;margin:10px 0 6px}',
-      '#supportPage .hsc-list{display:grid;gap:9px;margin-top:12px}#supportPage .hsc-list-item{border:1px solid #37332b;background:#101216;border-radius:12px;padding:12px;color:#eee;text-align:left;cursor:pointer;width:100%}',
-      '#supportPage .hsc-pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#302817;color:#f6d77e;text-transform:uppercase;font-weight:800}',
-      '#supportPage .hsc-chat{height:min(58vh,560px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#080a0d;border:1px solid #332b1c;border-radius:14px}',
-      '#supportPage .hsc-bubble{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}',
-      '#supportPage .hsc-bubble.member{align-self:flex-end;background:#4a3816;border:1px solid #8b6828;color:#fff0c3;border-bottom-right-radius:4px}',
-      '#supportPage .hsc-bubble.admin,#supportPage .hsc-bubble.assistant{align-self:flex-start;background:#1a1d22;border:1px solid #383c42;color:#eee;border-bottom-left-radius:4px}',
-      '#supportPage .hsc-time{display:block;color:#aaa;font-size:10px;margin-top:5px}#supportPage .hsc-compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}',
-      '#supportPage .hsc-attach{display:inline-flex;align-items:center;gap:6px;color:#f2d17b;font-size:12px;cursor:pointer;margin:9px 0}',
-      '#supportPage .hsc-empty{text-align:center;padding:26px 12px;color:#aaa;border:1px dashed #55431f;border-radius:13px}',
-      '#supportPage .hsc-image{display:block;max-width:min(240px,100%);max-height:200px;border-radius:10px;margin-top:8px;border:1px solid #6d5528}',
-      '#supportPage .hsc-status{font-size:10px;color:#d7b95f;margin-left:5px}',
+      ':is(#supportPage,#hwcSupportAdminView){padding-bottom:24px}:is(#supportPage,#hwcSupportAdminView) .hsc-wrap{max-width:980px;margin:0 auto;color:#f7f2e6}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-kicker{color:#d7ad50;font-size:11px;letter-spacing:2px;font-weight:800}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-title{font-size:22px;margin:5px 0;color:#f6d77f}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-muted{color:#aaa;font-size:13px;line-height:1.5}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-card{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border:1px solid #4a3a1d;border-radius:17px;background:linear-gradient(145deg,#1b1914,#0c0e13);color:#fff;min-height:94px;box-shadow:0 10px 26px #0005;cursor:pointer}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-card:active{transform:scale(.99)}:is(#supportPage,#hwcSupportAdminView) .hsc-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#f6d77e,#987020);color:#17130a;font-size:23px;flex:none;box-shadow:inset 0 1px 1px #fff8,0 5px 12px #0008}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-card strong{display:block;color:#f6d77e;font-size:14px}:is(#supportPage,#hwcSupportAdminView) .hsc-card small{display:block;color:#aaa;font-size:11px;margin-top:5px;line-height:1.4}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-panel{border:1px solid #4b3b20;border-radius:17px;background:linear-gradient(145deg,#151617,#090b10);padding:15px;margin:12px 0}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-btn{border:1px solid #b78c34;border-radius:10px;background:linear-gradient(135deg,#f5d47b,#c09332);color:#191307;font-weight:800;padding:10px 14px;cursor:pointer}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-btn.secondary{background:#18191c;color:#f2d17b;border-color:#55431f}:is(#supportPage,#hwcSupportAdminView) .hsc-btn.danger{background:#311a19;color:#ffaaaa;border-color:#6c3030}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}:is(#supportPage,#hwcSupportAdminView) .hsc-row.between{justify-content:space-between}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-input,:is(#supportPage,#hwcSupportAdminView) .hsc-select,:is(#supportPage,#hwcSupportAdminView) .hsc-textarea{width:100%;background:#080a0e;color:#fff;border:1px solid #48423a;border-radius:10px;padding:11px;font:inherit;outline:none}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-input:focus,:is(#supportPage,#hwcSupportAdminView) .hsc-select:focus,:is(#supportPage,#hwcSupportAdminView) .hsc-textarea:focus{border-color:#d5ad52}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-textarea{min-height:88px;resize:vertical}:is(#supportPage,#hwcSupportAdminView) .hsc-label{display:block;color:#d6c59b;font-size:12px;margin:10px 0 6px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-list{display:grid;gap:9px;margin-top:12px}:is(#supportPage,#hwcSupportAdminView) .hsc-list-item{border:1px solid #37332b;background:#101216;border-radius:12px;padding:12px;color:#eee;text-align:left;cursor:pointer;width:100%}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#302817;color:#f6d77e;text-transform:uppercase;font-weight:800}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-chat{height:min(58vh,560px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#080a0d;border:1px solid #332b1c;border-radius:14px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-bubble{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-bubble.member{align-self:flex-end;background:#4a3816;border:1px solid #8b6828;color:#fff0c3;border-bottom-right-radius:4px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-bubble.admin,:is(#supportPage,#hwcSupportAdminView) .hsc-bubble.assistant{align-self:flex-start;background:#1a1d22;border:1px solid #383c42;color:#eee;border-bottom-left-radius:4px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-time{display:block;color:#aaa;font-size:10px;margin-top:5px}:is(#supportPage,#hwcSupportAdminView) .hsc-compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-attach{display:inline-flex;align-items:center;gap:6px;color:#f2d17b;font-size:12px;cursor:pointer;margin:9px 0}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-empty{text-align:center;padding:26px 12px;color:#aaa;border:1px dashed #55431f;border-radius:13px}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-image{display:block;max-width:min(240px,100%);max-height:200px;border-radius:10px;margin-top:8px;border:1px solid #6d5528}',
+      ':is(#supportPage,#hwcSupportAdminView) .hsc-status{font-size:10px;color:#d7b95f;margin-left:5px}',
       '#hwcSupportAdminView{padding:12px 0}#hwcSupportAdminView .hsc-wrap{max-width:100%}',
-      '@media(max-width:560px){#supportPage .hsc-grid{grid-template-columns:1fr}#supportPage .hsc-card{min-height:78px;padding:14px}#supportPage .hsc-chat{height:55vh;min-height:260px}#supportPage .hsc-bubble{max-width:94%}}'
+      '@media(max-width:560px){:is(#supportPage,#hwcSupportAdminView) .hsc-grid{grid-template-columns:1fr}:is(#supportPage,#hwcSupportAdminView) .hsc-card{min-height:78px;padding:14px}:is(#supportPage,#hwcSupportAdminView) .hsc-chat{height:55vh;min-height:260px}:is(#supportPage,#hwcSupportAdminView) .hsc-bubble{max-width:94%}}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -147,7 +147,7 @@
     render(header('AI SUPPORT', 'AI answers are guidance only. Account balances and transactions are never guessed.', 'home') +
       '<div class="hsc-row between"><strong>AI CHAT HISTORY</strong><button class="hsc-btn" data-hsc-ai-new>＋ New Conversation</button></div>' +
       '<div id="hscAiHistory" class="hsc-list"><div class="hsc-empty">Loading your saved conversations…</div></div>' +
-      '<div id="hscAiChat" class="hsc-panel" hidden></div>');
+      '<div id="hscAiChat" class="hsc-panel" hidden></div><div class="hsc-row" style="margin-top:12px"><button class="hsc-btn secondary" data-hsc-action="website">Contact Human Support</button></div>');
     loadAiHistory();
   }
   async function loadAiHistory() {
@@ -381,7 +381,7 @@
   }
   async function adminWebsiteSupport() {
     var view = adminShell();
-    view.querySelector('.hsc-wrap').innerHTML = header('WEBSITE SUPPORT','Manage incoming user conversations, replies, images and support email settings.') +
+    view.querySelector('.hsc-wrap').innerHTML = header('WEBSITE SUPPORT','Manage incoming user conversations, replies, images and support email settings.') + '<button class="hsc-btn secondary" data-hsc-admin-back>‹ Support Management</button>' +
       '<div class="hsc-panel"><label class="hsc-label" for="hscAdminSearch">Search by user name, email or account ID</label><input class="hsc-input" id="hscAdminSearch" placeholder="Search conversations…"><div class="hsc-row"><label class="hsc-label" for="hscAdminStatus">Status</label><select class="hsc-select" id="hscAdminStatus" style="max-width:190px"><option value="">All statuses</option><option value="open">NEW</option><option value="in_progress">READ</option><option value="resolved">REPLIED</option><option value="closed">CLOSED</option></select></div></div>' +
       '<div class="hsc-panel"><label class="hsc-label" for="hscSupportEmail">Official Support Email</label><div class="hsc-row"><input class="hsc-input" id="hscSupportEmail" type="email" placeholder="Official support email"><button class="hsc-btn" data-hsc-save-email>Save Email</button></div></div>' +
       '<div class="hsc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><div id="hscAdminTickets" class="hsc-list"><div class="hsc-empty">Loading conversations…</div></div><div id="hscAdminConversation" class="hsc-panel"><div class="hsc-empty">Select a conversation to read and reply.</div></div></div>';
