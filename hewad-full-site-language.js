@@ -7,7 +7,7 @@
 
   var select = document.getElementById('languageSelect');
   var originalApply = window.applyLanguage;
-  var supported = ['en', 'ps', 'fa', 'ar', 'ur'];
+  var supported = ['en', 'ps', 'fa', 'ar'];
   var current = supported.indexOf(document.documentElement.lang) >= 0 ? document.documentElement.lang : 'en';
 
   /* English source phrase -> [Pashto, Dari, Arabic, Urdu]. */
@@ -187,7 +187,7 @@
     'Read':'پڑھ لیا','New':'نیا'
   };
 
-  var dictionaries = { ps: ps, fa: fa, ar: ar, ur: ur };
+  var dictionaries = { ps: ps, fa: fa, ar: ar };
   var originalNodes = new WeakMap();
   var originalAttributes = new WeakMap();
   var applying = false;
