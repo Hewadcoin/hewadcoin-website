@@ -49,7 +49,7 @@
       userEmail:'Email', accountId:'Account ID', status:'Status', date:'Last activity',
       deleteConversation:'Delete conversation', markClosed:'Close conversation', reopen:'Reopen conversation',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.'
+      telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', unread:'unread'
     },
     ps: {
       support:'ملاتړ', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
@@ -75,7 +75,7 @@
       userEmail:'ایمیل', accountId:'د حساب ID', status:'حالت', date:'وروستی فعالیت',
       deleteConversation:'مکالمه حذف کړئ', markClosed:'مکالمه بنده کړئ', reopen:'بیا پرانیستل',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.'
+      telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', unread:'نه لوستل شوي'
     },
     fa: {
       support:'پشتیبانی', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
@@ -101,7 +101,7 @@
       userEmail:'ایمیل', accountId:'شناسه حساب', status:'وضعیت', date:'آخرین فعالیت',
       deleteConversation:'حذف گفتگو', markClosed:'بستن گفتگو', reopen:'بازگشایی',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.'
+      telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', unread:'خوانده‌نشده'
     },
     ar: {
       support:'الدعم', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
@@ -127,7 +127,7 @@
       userEmail:'البريد الإلكتروني', accountId:'معرّف الحساب', status:'الحالة', date:'آخر نشاط',
       deleteConversation:'حذف المحادثة', markClosed:'إغلاق المحادثة', reopen:'إعادة فتح',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'اسم المستخدم', telegramPhone:'رقم الهاتف', noAccess:'ليس لديك إذن لإدارة الدعم.'
+      telegramUser:'اسم المستخدم', telegramPhone:'رقم الهاتف', noAccess:'ليس لديك إذن لإدارة الدعم.', unread:'غير مقروء'
     }
   };
   const t = (key) => (words[lang()] && words[lang()][key]) || words.en[key] || key;
@@ -510,6 +510,16 @@
       .select('id,user_id,user_email,subject,message,status,created_at,updated_at')
       .order('updated_at',{ascending:false});
     if (error) return notice(error.message || t('noAccess'));
+    const ticketIds = (data || []).map((row) => row.id);
+    const unreadCounts = {};
+    if (ticketIds.length) {
+      const unread = await db.from('support_messages').select('ticket_id')
+        .in('ticket_id',ticketIds).eq('sender_role','member').is('read_at',null);
+      if (unread.error) return notice(unread.error.message || t('failed'));
+      (unread.data || []).forEach((message) => {
+        unreadCounts[message.ticket_id] = (unreadCounts[message.ticket_id] || 0) + 1;
+      });
+    }
     const userIds = [...new Set((data || []).map((row) => row.user_id))];
     let profileMap = {};
     if (userIds.length) {
@@ -519,7 +529,8 @@
       });
     }
     window.__HEWAD_SUPPORT_ADMIN_TICKETS__ = (data || []).map((row) => ({
-      ...row,user_name:profileMap[row.user_id] || row.user_email || row.user_id
+      ...row,user_name:profileMap[row.user_id] || row.user_email || row.user_id,
+      unread_count:unreadCounts[row.id] || 0
     }));
     renderAdminTicketList();
   }
@@ -542,7 +553,11 @@
       const item = make('button','support-admin-ticket' + (row.id === adminTicketId ? ' is-active' : ''));
       item.type = 'button';
       const head = make('span','support-admin-ticket-head');
-      head.append(make('strong','',row.user_name),make('em','support-status status-' + row.status,statusText(row.status)));
+      head.appendChild(make('strong','',row.user_name));
+      if (row.unread_count > 0) {
+        head.appendChild(make('span','support-unread-badge',row.unread_count + ' ' + t('unread')));
+      }
+      head.appendChild(make('em','support-status status-' + row.status,statusText(row.status)));
       item.append(head);
       item.appendChild(make('small','',row.user_email || row.user_id));
       item.appendChild(make('small','',formatDate(row.updated_at || row.created_at)));
@@ -563,6 +578,10 @@
       .eq('ticket_id',id).order('created_at',{ascending:true});
     if (error) return notice(error.message || t('failed'));
     await renderMessages($('adminSupportMessages'),data,'admin');
+    const { error: readError } = await db.from('support_messages').update({read_at:new Date().toISOString()})
+      .eq('ticket_id',id).eq('sender_role','member').is('read_at',null);
+    if (readError) console.warn('Support read receipt:',readError.message);
+    await loadAdminTickets();
     const updatedTicket = (window.__HEWAD_SUPPORT_ADMIN_TICKETS__ || []).find((row) => row.id === id);
     if ($('adminSupportUserName')) $('adminSupportUserName').textContent = (updatedTicket && updatedTicket.user_name) || t('conversation');
     if ($('adminSupportUserEmail')) $('adminSupportUserEmail').textContent = (updatedTicket && updatedTicket.user_email) || '';
