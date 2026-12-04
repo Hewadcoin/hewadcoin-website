@@ -83,11 +83,29 @@ body{min-height:100vh} button,input,select{font:inherit}
 .hwc-card-date{font-size:9px;letter-spacing:1.1px;color:#e0c98d}
 .hwc-card-chip{width:37px;height:27px;border-radius:7px;border:1px solid #f1d27a;background:linear-gradient(135deg,#f9e5a0,#b17b13 50%,#fff0ac);box-shadow:inset 0 0 0 1px #6b4a0b}
 .dash-section-title{margin:22px 2px 12px;color:#f4cf62;font-size:14px;font-weight:900;letter-spacing:1.4px}
-.dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.dash-tile{min-height:112px;border:1px solid #463717;border-radius:19px;background:linear-gradient(155deg,#171a22,#0d0f14 78%);box-shadow:0 7px 18px #0008,inset 0 1px 0 #ffffff0b;color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 5px;cursor:pointer;transition:transform .16s,border-color .16s}
+.dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.dash-tile{min-width:0;min-height:96px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(155deg,#171a22,#0d0f14 78%);box-shadow:0 5px 14px #0007,inset 0 1px 0 #ffffff12;color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 2px;cursor:pointer;transition:transform .16s,border-color .16s}
 .dash-tile:active{transform:scale(.97);border-color:#e4b62d}
-.dash-tile-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid #7c5b14;background:radial-gradient(circle,#40320e,#1d1b12 72%);color:#ffca25;font-size:23px;box-shadow:0 0 14px #d59b1533}
-.dash-tile-name{font-size:12px;font-weight:800;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.dash-tile-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;border:1px solid var(--tile-accent,#7c5b14);background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--tile-accent,#7c5b14) 48%,#fff),color-mix(in srgb,var(--tile-accent,#7c5b14) 22%,#111) 52%,#101116 100%);color:#fff;font-size:27px;line-height:1;text-shadow:0 2px 1px #0009,0 0 10px var(--tile-accent,#7c5b14);box-shadow:0 5px 10px #0008,inset 0 2px 3px #ffffff55,inset 0 -4px 7px #0008}
+.dash-tile-name{width:100%;min-width:0;font-size:10px;font-weight:900;text-align:center;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.1px}
+.dash-tile[data-service="convert"]{--tile-accent:#20c9f2}
+.dash-tile[data-service="send"]{--tile-accent:#4d9cff}
+.dash-tile[data-service="deposit"]{--tile-accent:#39d98a}
+.dash-tile[data-service="staking"]{--tile-accent:#f3c63f}
+.dash-tile[data-service="withdraw"]{--tile-accent:#ff766b}
+.dash-tile[data-service="gift"]{--tile-accent:#ff5da8}
+.dash-tile[data-service="mining"]{--tile-accent:#f39b3d}
+.dash-tile[data-service="ambassador"]{--tile-accent:#b38aff}
+.dash-tile[data-service="wallet"]{--tile-accent:#38d5c4}
+.dash-tile[data-service="stats"]{--tile-accent:#a4df52}
+.dash-tile[data-service="transactions"]{--tile-accent:#7d8cff}
+.dash-tile[data-service="social"]{--tile-accent:#38b6a8}
+.dash-tile[data-service="referral"]{--tile-accent:#e879f9}
+.dash-tile.hwc-binance-tile{--tile-accent:#f0b90b}
+.hwc-binance-tile .hwc-binance-mark{background:radial-gradient(circle at 30% 20%,#fff0a8,#f0b90b 55%,#9b6800)!important;color:#171717!important;box-shadow:0 5px 10px #0008,inset 0 2px 3px #ffffff99,inset 0 -4px 7px #0008!important}
+.hwc-binance-tile .hwc-binance-mark svg{display:none!important}
+.hwc-binance-tile .hwc-binance-mark::after{content:"💳";font-size:25px;line-height:1}
+#hwcLeaderboardTile{display:none!important}
 .dash-bottom-nav{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);height:76px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,12,17,.97);border-top:1px solid #292a30;box-shadow:0 -8px 25px #0009;backdrop-filter:blur(14px)}
 .dash-nav-btn{border:0;background:transparent;color:#8b909c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;cursor:pointer}
 .dash-nav-icon{font-size:21px;line-height:1}
@@ -99,7 +117,7 @@ body{min-height:100vh} button,input,select{font:inherit}
 .dash-subpage h2{color:#f5ca4b;font-size:22px;margin:5px 0 10px}
 .dash-subpage p{color:#c9c3b2;font-size:13px;line-height:1.6}
 .dash-back-home{border:1px solid #a77b1d;background:#211a0b;color:#f6d46e;border-radius:10px;padding:10px 14px;font-weight:800}
-@media(max-width:380px){.dash-shell{padding-left:11px;padding-right:11px}.hwc-card{padding:14px 12px}.hwc-card-columns{gap:9px}.hwc-card-col+.hwc-card-col{padding-left:9px}.hwc-field-value{font-size:12px}.hwc-balance-main{font-size:19px}.dash-grid{gap:8px}.dash-tile{min-height:102px;border-radius:16px}.dash-tile-name{font-size:11px}}
+@media(max-width:380px){.dash-shell{padding-left:11px;padding-right:11px}.hwc-card{padding:14px 12px}.hwc-card-columns{gap:9px}.hwc-card-col+.hwc-card-col{padding-left:9px}.hwc-field-value{font-size:12px}.hwc-balance-main{font-size:19px}.dash-grid{gap:7px}.dash-tile{min-height:88px;border-radius:13px;padding:7px 1px}.dash-tile-icon{width:42px;height:42px;flex-basis:42px;font-size:24px}.dash-tile-name{font-size:8.5px;letter-spacing:0}}
 
 
 /* Accessible password visibility controls */
@@ -370,25 +388,19 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
   <section id="dashboardMain" class="dash-subpage active">
    <h2 class="dash-section-title">DASHBOARD MENU</h2>
    <div class="dash-grid">
-    <button class="dash-tile" type="button" data-action="Convert"><span class="dash-tile-icon">⇅</span><span class="dash-tile-name">Convert</span></button>
-    <button class="dash-tile" type="button" data-action="Send Hewad"><span class="dash-tile-icon">➤</span><span class="dash-tile-name">Send Hewad</span></button>
-    <button class="dash-tile" type="button" data-action="Deposit"><span class="dash-tile-icon">↙</span><span class="dash-tile-name">Deposit</span></button>
-
-    <button class="dash-tile" type="button" data-action="Staking"><span class="dash-tile-icon">♢</span><span class="dash-tile-name">Staking</span></button>
-    <button class="dash-tile" type="button" data-action="Withdraw"><span class="dash-tile-icon">↗</span><span class="dash-tile-name">Withdraw</span></button>
-    <button class="dash-tile" type="button" data-action="Gift"><span class="dash-tile-icon">🎁</span><span class="dash-tile-name">Gift</span></button>
-
-    <button class="dash-tile" type="button" data-action="Mining"><span class="dash-tile-icon">⚒</span><span class="dash-tile-name">Mining</span></button>
-    <button class="dash-tile" type="button" data-action="Ambassador"><span class="dash-tile-icon">♙</span><span class="dash-tile-name">Ambassador</span></button>
-    <button class="dash-tile" type="button" data-action="Leaderboard"><span class="dash-tile-icon">🏆</span><span class="dash-tile-name">Leaderboard</span></button>
-
-    <button class="dash-tile" type="button" data-nav="wallet"><span class="dash-tile-icon">▣</span><span class="dash-tile-name">AFN Wallet</span></button>
-    <button class="dash-tile" type="button" data-action="Withdrawal Stats"><span class="dash-tile-icon">▤</span><span class="dash-tile-name">Withdrawal Stats</span></button>
-    <button class="dash-tile" type="button" data-nav="wallet"><span class="dash-tile-icon">▣</span><span class="dash-tile-name">Wallet</span></button>
-
-    <button class="dash-tile" type="button" data-action="Transactions"><span class="dash-tile-icon">⇄</span><span class="dash-tile-name">Transactions</span></button>
-    <button class="dash-tile" type="button" data-action="Social Media"><span class="dash-tile-icon">◎</span><span class="dash-tile-name">Social Media</span></button>
-    <button class="dash-tile" type="button" data-action="Referral"><span class="dash-tile-icon">♧</span><span class="dash-tile-name">Referral</span></button>
+    <button class="dash-tile" type="button" data-service="convert" data-action="Convert"><span class="dash-tile-icon">💱</span><span class="dash-tile-name">CONVERT</span></button>
+    <button class="dash-tile" type="button" data-service="send" data-action="Send Hewad"><span class="dash-tile-icon">📤</span><span class="dash-tile-name">SEND</span></button>
+    <button class="dash-tile" type="button" data-service="deposit" data-action="Deposit"><span class="dash-tile-icon">💰</span><span class="dash-tile-name">DEPOSIT</span></button>
+    <button class="dash-tile" type="button" data-service="staking" data-action="Staking"><span class="dash-tile-icon">👑</span><span class="dash-tile-name">STAKING</span></button>
+    <button class="dash-tile" type="button" data-service="withdraw" data-action="Withdraw"><span class="dash-tile-icon">💸</span><span class="dash-tile-name">WITHDRAW</span></button>
+    <button class="dash-tile" type="button" data-service="gift" data-action="Gift"><span class="dash-tile-icon">🎁</span><span class="dash-tile-name">GIFT</span></button>
+    <button class="dash-tile" type="button" data-service="mining" data-action="Mining"><span class="dash-tile-icon">⛏️</span><span class="dash-tile-name">MINING</span></button>
+    <button class="dash-tile" type="button" data-service="ambassador" data-action="Ambassador"><span class="dash-tile-icon">🤝</span><span class="dash-tile-name">AMBASSADOR</span></button>
+    <button class="dash-tile" type="button" data-service="wallet" data-nav="wallet"><span class="dash-tile-icon">👛</span><span class="dash-tile-name">WALLET</span></button>
+    <button class="dash-tile" type="button" data-service="stats" data-action="Withdrawal Stats"><span class="dash-tile-icon">📊</span><span class="dash-tile-name">STATS</span></button>
+    <button class="dash-tile" type="button" data-service="transactions" data-action="Transactions"><span class="dash-tile-icon">🔄</span><span class="dash-tile-name">TRANSACTIONS</span></button>
+    <button class="dash-tile" type="button" data-service="social" data-action="Social Media"><span class="dash-tile-icon">🌐</span><span class="dash-tile-name">SOCIAL</span></button>
+    <button class="dash-tile" type="button" data-service="referral" data-action="Referral"><span class="dash-tile-icon">🔗</span><span class="dash-tile-name">REFERRAL</span></button>
    </div>
   </section>
 
