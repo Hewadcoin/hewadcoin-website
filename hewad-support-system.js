@@ -133,11 +133,9 @@
   const t = (key) => (words[lang()] && words[lang()][key]) || words.en[key] || key;
   const isAdmin = () => window.HEWAD_USER_ROLE === 'admin';
   let settings = null;
-  let activeAiId = null;
   let activeTicketId = null;
   let adminTicketId = null;
   let realtimeChannel = null;
-  let sendingAi = false;
   let sendingWebsite = false;
   let sendingAdmin = false;
 
@@ -150,7 +148,7 @@
     });
   }
   function showUserSupportView(id) {
-    ['supportHome','supportAIView','supportWebsiteView'].forEach((viewId) => {
+    ['supportHome','supportWebsiteView'].forEach((viewId) => {
       const node = $(viewId);
       if (node) node.hidden = viewId !== id;
     });
@@ -218,9 +216,10 @@
       if (!email) return notice(t('noEmail'));
       window.location.href = 'mailto:' + email;
     } else if (action === 'ai') {
-      showUserSupportView('supportAIView');
-      await loadAiConversations();
-      startRealtime(user);
+      // Reuse the existing HEWAD homepage AI assistant; do not create a second AI chat.
+      const aiLauncher = document.querySelector('#hewad-ai-help .ha-launch');
+      if (aiLauncher) aiLauncher.click();
+      else notice(t('aiUnavailable'));
     } else if (action === 'website') {
       showUserSupportView('supportWebsiteView');
       await loadUserTickets();
@@ -310,96 +309,6 @@
       container.appendChild(wrap);
     }
     container.scrollTop = container.scrollHeight;
-  }
-
-  async function loadAiConversations() {
-    const user = await requireSignedIn();
-    if (!user) return;
-    const { data, error } = await db.from('ai_support_conversations')
-      .select('id,title,created_at,updated_at').eq('user_id',user.id)
-      .order('updated_at',{ascending:false});
-    if (error) return notice(error.message || t('failed'));
-    renderConversationList($('aiSupportHistoryList'),data,activeAiId,openAiConversation,deleteAiConversation);
-    if (activeAiId) await openAiConversation(activeAiId);
-    else if ($('aiSupportMessages')) $('aiSupportMessages').replaceChildren(make('div','support-empty',t('noMessages')));
-  }
-  async function createAiConversation() {
-    const user = await requireSignedIn();
-    if (!user) return null;
-    const { data, error } = await db.from('ai_support_conversations')
-      .insert({user_id:user.id,title:t('newChat').replace('＋ ','')})
-      .select('id,title').single();
-    if (error) { notice(error.message || t('failed')); return null; }
-    activeAiId = data.id;
-    await loadAiConversations();
-    return data.id;
-  }
-  async function openAiConversation(id) {
-    const user = await requireSignedIn();
-    if (!user) return;
-    activeAiId = id;
-    const { data, error } = await db.from('ai_support_messages')
-      .select('id,role,content,created_at').eq('conversation_id',id).eq('user_id',user.id)
-      .order('created_at',{ascending:true});
-    if (error) return notice(error.message || t('failed'));
-    await renderMessages($('aiSupportMessages'),data,'ai');
-    const { data: conversations } = await db.from('ai_support_conversations')
-      .select('id,title,created_at,updated_at').eq('user_id',user.id)
-      .order('updated_at',{ascending:false});
-    renderConversationList($('aiSupportHistoryList'),conversations,id,openAiConversation,deleteAiConversation);
-  }
-  async function deleteAiConversation(id) {
-    if (!window.confirm(t('confirmDelete'))) return;
-    const { error } = await db.from('ai_support_conversations').delete().eq('id',id);
-    if (error) return notice(error.message || t('failed'));
-    if (activeAiId === id) activeAiId = null;
-    await loadAiConversations();
-  }
-  async function sendAiMessage() {
-    if (sendingAi) return;
-    const input = $('aiSupportInput');
-    const message = (input && input.value || '').trim();
-    if (!message) return;
-    const user = await requireSignedIn();
-    if (!user) return;
-    sendingAi = true;
-    const send = $('aiSupportSend');
-    if (send) { send.disabled = true; send.textContent = t('sending'); }
-    try {
-      if (!activeAiId) {
-        const id = await createAiConversation();
-        if (!id) return;
-      }
-      const { error: insertError } = await db.from('ai_support_messages').insert({
-        conversation_id:activeAiId,user_id:user.id,role:'user',content:message
-      });
-      if (insertError) throw insertError;
-      if (input) input.value = '';
-      const title = message.length > 48 ? message.slice(0,45) + '…' : message;
-      await db.from('ai_support_conversations').update({title,updated_at:new Date().toISOString()})
-        .eq('id',activeAiId).eq('user_id',user.id);
-      await openAiConversation(activeAiId);
-      const result = await db.functions.invoke('hewad-ai-web',{
-        body:{message,conversation_id:activeAiId}
-      });
-      if (result.error) throw result.error;
-      const answer = result.data && result.data.answer;
-      if (!answer) throw new Error((result.data && result.data.error) || t('aiUnavailable'));
-      const { error: answerError } = await db.from('ai_support_messages').insert({
-        conversation_id:activeAiId,user_id:user.id,role:'assistant',content:String(answer).slice(0,8000)
-      });
-      if (answerError) throw answerError;
-      await db.from('ai_support_conversations').update({updated_at:new Date().toISOString()})
-        .eq('id',activeAiId).eq('user_id',user.id);
-      await openAiConversation(activeAiId);
-    } catch (error) {
-      console.error('AI Support:',error);
-      notice((error && error.message) || t('aiUnavailable'));
-    } finally {
-      sendingAi = false;
-      if (send) { send.disabled = false; send.textContent = t('send'); }
-      if (input) input.focus();
-    }
   }
 
   async function loadUserTickets() {
@@ -727,9 +636,6 @@
         loadUserTickets();
         if (isAdmin()) loadAdminTickets();
       })
-      .on('postgres_changes',{event:'*',schema:'public',table:'ai_support_messages'},() => {
-        if (activeAiId) openAiConversation(activeAiId);
-      })
       .subscribe();
   }
 
@@ -737,19 +643,7 @@
     document.querySelectorAll('[data-support-action]').forEach((button) => {
       button.addEventListener('click',() => handleSupportAction(button.dataset.supportAction));
     });
-    $('aiSupportBack')?.addEventListener('click',() => showUserSupportView('supportHome'));
     $('websiteSupportBack')?.addEventListener('click',() => showUserSupportView('supportHome'));
-    $('aiSupportNew')?.addEventListener('click',createAiConversation);
-    $('aiSupportHuman')?.addEventListener('click',async() => {
-      activeTicketId = null;
-      showUserSupportView('supportWebsiteView');
-      await loadUserTickets();
-      $('websiteSupportInput')?.focus();
-    });
-    $('aiSupportSend')?.addEventListener('click',sendAiMessage);
-    $('aiSupportInput')?.addEventListener('keydown',(event) => {
-      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendAiMessage(); }
-    });
     $('websiteSupportNew')?.addEventListener('click',() => {
       activeTicketId = null;
       $('websiteSupportInput').disabled = false;
