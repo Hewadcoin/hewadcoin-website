@@ -91,6 +91,12 @@ Deno.serve(async(req:Request)=>{
   const storedUserMessage=message||"[Image attached]";
   const {error:userMessageError}=await db.from("ai_support_messages").insert({conversation_id:activeConversationId,user_id:user.id,role:"user",content:storedUserMessage});
   if(userMessageError)return out({error:"Could not save your AI message."},500);
+  const saveAssistant=async(content:string)=>{
+   const {error:saveError}=await db.from("ai_support_messages").insert({conversation_id:activeConversationId,user_id:user.id,role:"assistant",content});
+   if(saveError)throw saveError;
+   const {error:updateError}=await db.from("ai_support_conversations").update({updated_at:new Date().toISOString()}).eq("id",activeConversationId).eq("user_id",user.id);
+   if(updateError)throw updateError;
+  };
   let historyText="";
   if(activeConversationId){
    const {data:conversation,error:conversationError}=await db.from("ai_support_conversations").select("id").eq("id",activeConversationId).eq("user_id",user.id).maybeSingle();
@@ -108,7 +114,8 @@ Deno.serve(async(req:Request)=>{
   if(security.blocked){
    const lang=/[\u0600-\u06FF]/.test(message)?(/(فارسی|دری|سیستم|هک|دور زدن)/.test(message)?"fa":"ps"):"en";
    const warning=lang==="fa"?"🚨 هشدار امنیتی: به‌دلیل تکرار درخواست‌های مشکوک، دسترسی چت AI شما برای ۳۰ دقیقه موقتاً محدود شد. مدیر سیستم آگاه شده است. اگر فکر می‌کنید اشتباهی رخ داده، با پشتیبانی تماس بگیرید.":"🚨 امنیتي خبرداری: د مشکوکو غوښتنو د تکرار له امله د AI چټ مو د ۳۰ دقیقو لپاره موقتاً محدود شو. اډمین خبر شوی دی. که دا تېروتنه وي، له ملاتړ سره اړیکه ونیسئ.";
-   return out({answer:warning},200);
+   await saveAssistant(warning);
+   return out({answer:warning,conversation_id:activeConversationId},200);
   }
   if(security.suspicious){
    const lang=/[\u0600-\u06FF]/.test(message)?(/(فارسی|دری|سیستم|هک|دور زدن)/.test(message)?"fa":"ps"):"en";
@@ -125,9 +132,7 @@ Deno.serve(async(req:Request)=>{
   catch(e){console.error("HEWAD web Gemini request failed",String(e));return out({error:"The assistant is temporarily unavailable. Please try again."},502);}
   const answer=(result.steps??[]).filter((x:any)=>x.type==="model_output").flatMap((m:any)=>m.content??[]).filter((x:any)=>x.type==="text").map((x:any)=>x.text).join("\n").trim();
   const finalAnswer=answer||"ځواب جوړ نه شو؛ پوښتنه بیا ولیکئ.";
-  const {error:assistantMessageError}=await db.from("ai_support_messages").insert({conversation_id:activeConversationId,user_id:user.id,role:"assistant",content:finalAnswer});
-  if(assistantMessageError)console.error("Could not persist HEWAD AI response",assistantMessageError.message);
-  await db.from("ai_support_conversations").update({updated_at:new Date().toISOString()}).eq("id",activeConversationId).eq("user_id",user.id);
+  await saveAssistant(finalAnswer);
   return out({answer:finalAnswer,conversation_id:activeConversationId});
  }catch(e){console.error("HEWAD web assistant error",String(e));return out({error:"Could not process your request. Please try again."},500);}
 });
