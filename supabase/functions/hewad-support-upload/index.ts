@@ -2,7 +2,11 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
-const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const PUBLISHABLE_KEYS = (() => {
+  try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}"); }
+  catch { return {}; }
+})();
+const PUBLIC_KEY = PUBLISHABLE_KEYS["default"] ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const cors = {
   "access-control-allow-origin": "*",
