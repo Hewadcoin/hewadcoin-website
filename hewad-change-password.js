@@ -156,7 +156,7 @@
     resend.textContent = wait ? 'Resend Code in ' + wait + 's' : 'Resend Code';
     if (!left) {
       const submit = content.querySelector('#hwcCpOtpForm button[type="submit"]');
-      if (submit) submit.disabled = true;
+      if (submit) submit.disabled = !left || busy;
     }
   }
   async function sendCode(event) {
