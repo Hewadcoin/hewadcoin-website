@@ -445,6 +445,11 @@
       var mark = await db.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unreadIds);
       if (mark.error) console.warn('Support read receipt could not be updated:',mark.error.message);
     }
+    if (t.status === 'open') {
+      var statusUpdate = await db.from('support_tickets').update({status:'in_progress',updated_at:new Date().toISOString()}).eq('id',id);
+      if (statusUpdate.error) console.warn('Support status could not be marked as read:',statusUpdate.error.message);
+      await loadAdminTickets();
+    }
   }
   async function sendAdminReply(form) {
     if (busy || !currentTicket) return;
