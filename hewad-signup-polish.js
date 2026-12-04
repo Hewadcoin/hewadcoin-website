@@ -56,7 +56,8 @@
     languageSelect.innerHTML =
       '<option value="en">🌐 English</option>' +
       '<option value="ps">پښتو</option>' +
-      '<option value="fa">دری</option>';
+      '<option value="fa">دری</option>' +
+      '<option value="ar">العربية</option>';
     languageSelect.setAttribute('aria-label', 'Choose language');
   }
 
