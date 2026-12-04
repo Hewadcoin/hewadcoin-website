@@ -64,7 +64,11 @@
         var exists = Array.prototype.some.call(select.options, function (entry) { return entry.value === item.value; });
         if (exists) {
           select.value = item.value;
-          select.dispatchEvent(new Event('change', { bubbles: true }));
+          if (window.__HEWAD_FULL_SITE_LANGUAGE__ && typeof window.applyLanguage === 'function') {
+            window.applyLanguage(item.value);
+          } else {
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+          }
         }
         render();
         closeMenu();
