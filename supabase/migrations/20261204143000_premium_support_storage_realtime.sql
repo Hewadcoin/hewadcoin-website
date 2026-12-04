@@ -42,7 +42,30 @@ begin
   end if;
 end $$;
 
-do $$
+drop policy if exists support_attachments_owner_or_admin_insert on storage.objects;
+
+create or replace function public.support_validate_attachment_path()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if new.attachment_path is not null
+     and split_part(new.attachment_path, '/', 1) <> new.sender_id::text then
+    raise exception 'Support attachment path must belong to the message sender';
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.support_validate_attachment_path() from public, anon, authenticated;
+
+drop trigger if exists support_validate_attachment_path on public.support_messages;
+create trigger support_validate_attachment_path
+before insert or update of attachment_path, sender_id
+on public.support_messages
+for each row execute function public.support_validate_attachment_path();
+
+do $
 begin
   if not exists (select 1 from pg_policies where schemaname='public' and tablename='support_messages' and policyname='support_messages_admin_mark_member_read') then
     create policy support_messages_admin_mark_member_read on public.support_messages
