@@ -86,6 +86,8 @@ Deno.serve(async(req:Request)=>{
    if(createConversationError||!createdConversation)return out({error:"Could not create your AI conversation."},500);
    activeConversationId=createdConversation.id;
   }
+  const conversationTitle=(message||"Image support request").replace(/\\s+/g," ").slice(0,72)||"New conversation";
+  await db.from("ai_support_conversations").update({title:conversationTitle,updated_at:new Date().toISOString()}).eq("id",activeConversationId).eq("user_id",user.id).eq("title","New conversation");
   const storedUserMessage=message||"[Image attached]";
   const {error:userMessageError}=await db.from("ai_support_messages").insert({conversation_id:activeConversationId,user_id:user.id,role:"user",content:storedUserMessage});
   if(userMessageError)return out({error:"Could not save your AI message."},500);
