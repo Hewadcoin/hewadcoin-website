@@ -20,6 +20,7 @@
   style.id = 'hewad-dashboard-language-button-style';
   style.textContent = [
     'body:has(#dashboard.active) #home .language-wrap{display:none!important}',
+    '#dashboard .dash-top-actions>button[aria-label="Menu"],#dashboard .dash-top-actions>button[aria-label="Log out"]{display:none!important}',
     '.hwc-dashboard-language{position:relative;flex:0 0 38px;width:38px;height:38px}',
     '.hwc-dashboard-language-trigger{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid #70500f;background:#17130b;color:#f5c743;font-size:21px;line-height:1;cursor:pointer}',
     '.hwc-dashboard-language-menu{position:absolute;top:45px;right:0;z-index:10020;min-width:160px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
