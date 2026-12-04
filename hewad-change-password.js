@@ -12,38 +12,47 @@
   const style = document.createElement('style');
   style.id = 'hwc-change-password-style';
   style.textContent = `
-    #hwcChangePasswordModal{display:none;position:fixed;inset:0;z-index:100002;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(7px);box-sizing:border-box}
-    #hwcChangePasswordModal.open{display:flex}
-    #hwcChangePasswordModal *{box-sizing:border-box}
-    #hwcChangePasswordModal .hwc-cp-card{position:relative;width:min(100%,440px);max-height:92vh;overflow:auto;padding:26px 22px;border:1px solid #8b6b2b;border-radius:20px;background:linear-gradient(155deg,#17191f,#0b0c10 72%);color:#f7f7f7;box-shadow:0 24px 80px #000c}
-    #hwcChangePasswordModal .hwc-cp-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid #514323;border-radius:50%;background:#ffffff08;color:#d9bd76;font-size:21px;cursor:pointer}
-    #hwcChangePasswordModal .hwc-cp-mark{display:grid;place-items:center;width:58px;height:58px;margin:2px auto 14px;border:1px solid #b58a36;border-radius:18px;background:linear-gradient(145deg,#3b2d12,#17130b);color:#e8bd4a;font-size:28px;box-shadow:0 8px 26px #0008}
-    #hwcChangePasswordModal h2{margin:0 24px 9px;text-align:center;color:#e8bd4a;font-size:21px;letter-spacing:.04em}
-    #hwcChangePasswordModal .hwc-cp-desc{margin:0 auto 20px;max-width:340px;color:#b9bbc3;text-align:center;font-size:13px;line-height:1.55}
-    #hwcChangePasswordModal label{display:block;margin:13px 0 7px;color:#e5e5e5;font-size:13px;font-weight:600}
-    #hwcChangePasswordModal input{width:100%;height:47px;padding:0 13px;border:1px solid #45434a;border-radius:11px;background:#090a0e;color:#fff;font:inherit;outline:none}
-    #hwcChangePasswordModal input:focus{border-color:#d1a33c;box-shadow:0 0 0 3px #d1a33c20}
-    #hwcChangePasswordModal .hwc-cp-field{position:relative}
-    #hwcChangePasswordModal .hwc-cp-field input{padding-right:48px}
-    #hwcChangePasswordModal .hwc-cp-eye{position:absolute;right:7px;top:6px;width:35px;height:35px;border:0;border-radius:8px;background:transparent;color:#d8b65d;cursor:pointer}
-    #hwcChangePasswordModal .hwc-cp-primary{width:100%;min-height:47px;margin-top:19px;border:1px solid #e6bd58;border-radius:11px;background:linear-gradient(135deg,#f0cb68,#b8892c);color:#17130b;font-size:13px;font-weight:800;letter-spacing:.05em;cursor:pointer}
-    #hwcChangePasswordModal .hwc-cp-primary:disabled{opacity:.55;cursor:wait}
-    #hwcChangePasswordModal .hwc-cp-message{min-height:18px;margin:12px 0 0;color:#bfc2cb;text-align:center;font-size:12px;line-height:1.5}
-    #hwcChangePasswordModal .hwc-cp-message.error{color:#ff8585}
-    #hwcChangePasswordModal .hwc-cp-otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 12px}
-    #hwcChangePasswordModal .hwc-cp-otp input{height:52px;padding:0;text-align:center;font-size:21px;font-weight:800;border-color:#92702f}
-    #hwcChangePasswordModal .hwc-cp-meta{display:flex;justify-content:space-between;gap:8px;color:#b9bbc3;font-size:11px}
-    #hwcChangePasswordModal .hwc-cp-resend{display:block;margin:15px auto 0;padding:5px 8px;border:0;background:none;color:#e8bd4a;font-size:12px;text-decoration:underline;cursor:pointer}
-    #hwcChangePasswordModal .hwc-cp-resend:disabled{color:#858585;text-decoration:none;cursor:default}
-    #hwcChangePasswordModal .hwc-cp-strength{height:5px;margin-top:8px;overflow:hidden;border-radius:5px;background:#34343a}
-    #hwcChangePasswordModal .hwc-cp-strength span{display:block;width:0;height:100%;background:#d5a638;transition:width .2s}
-    #hwcChangePasswordModal .hwc-cp-success{color:#38ce83;text-align:center;font-size:48px;margin:4px 0 12px}
-    @media(max-width:420px){#hwcChangePasswordModal .hwc-cp-card{padding:23px 16px}#hwcChangePasswordModal .hwc-cp-otp{gap:6px}#hwcChangePasswordModal .hwc-cp-otp input{height:47px;font-size:19px}}
+    #hwcChangePasswordPage{display:none;position:fixed;inset:0;z-index:100002;overflow-y:auto;padding:clamp(20px,5vh,48px) 16px;background:radial-gradient(ellipse at top,#202329 0%,#090a0d 65%);box-sizing:border-box}
+    #hwcChangePasswordPage.open{display:block}
+    #hwcChangePasswordPage *{box-sizing:border-box}
+    #hwcChangePasswordPage .hwc-cp-card{position:relative;width:min(100%,700px);min-height:calc(100vh - 2 * clamp(20px,5vh,48px));margin:0 auto;padding:28px clamp(18px,4vw,42px);border:1px solid #8b6b2b;border-radius:22px;background:linear-gradient(155deg,#17191f,#0b0c10 72%);color:#f7f7f7;box-shadow:0 24px 80px #000c}
+    #hwcChangePasswordPage .hwc-cp-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid #514323;border-radius:50%;background:#ffffff08;color:#d9bd76;font-size:21px;cursor:pointer}
+    #hwcChangePasswordPage .hwc-cp-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 34px;padding:15px 12px;border:1px solid #285c43;border-radius:14px;background:linear-gradient(135deg,#10251c,#0c1712);box-shadow:0 8px 26px #0006}
+    #hwcChangePasswordPage .hwc-cp-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;color:#9aa49d;font-size:10px;text-align:center}
+    #hwcChangePasswordPage .hwc-cp-step:not(:last-child):after{content:"";position:absolute;z-index:0;top:14px;left:calc(50% + 18px);width:calc(100% - 28px);height:2px;background:#39443e}
+    #hwcChangePasswordPage .hwc-cp-step.done:not(:last-child):after{background:#35bd79}
+    #hwcChangePasswordPage .hwc-cp-step-number{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border:1px solid #56645b;border-radius:50%;background:#151b17;color:#b7c0b9;font-size:12px;font-weight:800}
+    #hwcChangePasswordPage .hwc-cp-step.active .hwc-cp-step-number{border-color:#e5bd58;background:#d8ad48;color:#17130b;box-shadow:0 0 0 4px #d8ad4820}
+    #hwcChangePasswordPage .hwc-cp-step.done .hwc-cp-step-number{border-color:#35bd79;background:#35bd79;color:#062012}
+    #hwcChangePasswordPage .hwc-cp-step.active{color:#f0cf79;font-weight:700}
+    #hwcChangePasswordPage .hwc-cp-step.done{color:#74d9a4}
+    #hwcChangePasswordPage .hwc-cp-mark{display:grid;place-items:center;width:58px;height:58px;margin:2px auto 14px;border:1px solid #b58a36;border-radius:18px;background:linear-gradient(145deg,#3b2d12,#17130b);color:#e8bd4a;font-size:28px;box-shadow:0 8px 26px #0008}
+    #hwcChangePasswordPage h2{margin:0 24px 9px;text-align:center;color:#e8bd4a;font-size:21px;letter-spacing:.04em}
+    #hwcChangePasswordPage .hwc-cp-desc{margin:0 auto 20px;max-width:340px;color:#b9bbc3;text-align:center;font-size:13px;line-height:1.55}
+    #hwcChangePasswordPage label{display:block;margin:13px 0 7px;color:#e5e5e5;font-size:13px;font-weight:600}
+    #hwcChangePasswordPage input{width:100%;height:47px;padding:0 13px;border:1px solid #45434a;border-radius:11px;background:#090a0e;color:#fff;font:inherit;outline:none}
+    #hwcChangePasswordPage input:focus{border-color:#d1a33c;box-shadow:0 0 0 3px #d1a33c20}
+    #hwcChangePasswordPage .hwc-cp-field{position:relative}
+    #hwcChangePasswordPage .hwc-cp-field input{padding-right:48px}
+    #hwcChangePasswordPage .hwc-cp-eye{position:absolute;right:7px;top:6px;width:35px;height:35px;border:0;border-radius:8px;background:transparent;color:#d8b65d;cursor:pointer}
+    #hwcChangePasswordPage .hwc-cp-primary{width:100%;min-height:47px;margin-top:19px;border:1px solid #e6bd58;border-radius:11px;background:linear-gradient(135deg,#f0cb68,#b8892c);color:#17130b;font-size:13px;font-weight:800;letter-spacing:.05em;cursor:pointer}
+    #hwcChangePasswordPage .hwc-cp-primary:disabled{opacity:.55;cursor:wait}
+    #hwcChangePasswordPage .hwc-cp-message{min-height:18px;margin:12px 0 0;color:#bfc2cb;text-align:center;font-size:12px;line-height:1.5}
+    #hwcChangePasswordPage .hwc-cp-message.error{color:#ff8585}
+    #hwcChangePasswordPage .hwc-cp-otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 12px}
+    #hwcChangePasswordPage .hwc-cp-otp input{height:52px;padding:0;text-align:center;font-size:21px;font-weight:800;border-color:#92702f}
+    #hwcChangePasswordPage .hwc-cp-meta{display:flex;justify-content:space-between;gap:8px;color:#b9bbc3;font-size:11px}
+    #hwcChangePasswordPage .hwc-cp-resend{display:block;margin:15px auto 0;padding:5px 8px;border:0;background:none;color:#e8bd4a;font-size:12px;text-decoration:underline;cursor:pointer}
+    #hwcChangePasswordPage .hwc-cp-resend:disabled{color:#858585;text-decoration:none;cursor:default}
+    #hwcChangePasswordPage .hwc-cp-strength{height:5px;margin-top:8px;overflow:hidden;border-radius:5px;background:#34343a}
+    #hwcChangePasswordPage .hwc-cp-strength span{display:block;width:0;height:100%;background:#d5a638;transition:width .2s}
+    #hwcChangePasswordPage .hwc-cp-success{color:#38ce83;text-align:center;font-size:48px;margin:4px 0 12px}
+    @media(max-width:520px){#hwcChangePasswordPage{padding:10px}#hwcChangePasswordPage .hwc-cp-card{min-height:calc(100vh - 20px);padding:20px 14px}#hwcChangePasswordPage .hwc-cp-progress{padding:12px 6px;margin-bottom:26px}#hwcChangePasswordPage .hwc-cp-step{font-size:9px}#hwcChangePasswordPage .hwc-cp-step:not(:last-child):after{left:calc(50% + 15px);width:calc(100% - 24px)}#hwcChangePasswordPage .hwc-cp-otp{gap:6px}#hwcChangePasswordPage .hwc-cp-otp input{height:47px;font-size:19px}}
   `;
   document.head.appendChild(style);
 
   const modal = document.createElement('div');
-  modal.id = 'hwcChangePasswordModal';
+  modal.id = 'hwcChangePasswordPage';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', 'Change Password');
@@ -57,6 +66,7 @@
   const content = modal.querySelector('.hwc-cp-content');
   const closeButton = modal.querySelector('.hwc-cp-close');
   let stage = 'email';
+  let newPasswordValue = '';
   let accountEmail = '';
   let expiresAt = 0;
   let resendAt = 0;
@@ -79,10 +89,21 @@
     content.innerHTML = '';
     stage = 'email';
     accountEmail = '';
+    newPasswordValue = '';
     busy = false;
   }
+  function progressMarkup() {
+    const labels = ['Email', 'OTP', 'New Password', 'Confirm'];
+    const stages = ['email', 'otp', 'newPassword', 'confirmPassword'];
+    const current = stages.indexOf(stage);
+    return '<div class="hwc-cp-progress" aria-label="Password change progress">' + labels.map((label, i) => {
+      const done = i < current;
+      const active = i === current;
+      return '<div class="hwc-cp-step ' + (done ? 'done ' : '') + (active ? 'active' : '') + '"><span class="hwc-cp-step-number">' + (done ? '✓' : String(i + 1)) + '</span><span>' + label + '</span></div>';
+    }).join('') + '</div>';
+  }
   function frame(icon, heading, description, body) {
-    content.innerHTML = '<div class="hwc-cp-mark">' + icon + '</div><h2>' + heading + '</h2><p class="hwc-cp-desc">' + description + '</p>' + body;
+    content.innerHTML = progressMarkup() + '<div class="hwc-cp-mark">' + icon + '</div><h2>' + heading + '</h2><p class="hwc-cp-desc">' + description + '</p>' + body;
   }
   function renderEmail() {
     stage = 'email';
@@ -237,15 +258,13 @@
     }
   }
   function renderPassword() {
-    stage = 'password';
-    frame('🔐', 'CREATE NEW PASSWORD', 'Your email has been verified. Set a new password for your HEWAD COIN account.', `
+    stage = 'newPassword';
+    frame('🔐', 'CREATE NEW PASSWORD', 'Your email is verified. Enter a strong new password to continue.', `
       <form id="hwcCpPasswordForm">
         <label for="hwcCpNewPassword">Enter New Password</label>
         <div class="hwc-cp-field"><input id="hwcCpNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter new password"><button class="hwc-cp-eye" type="button" data-target="hwcCpNewPassword" aria-label="Show password">◉</button></div>
         <div class="hwc-cp-strength"><span id="hwcCpStrength"></span></div>
-        <label for="hwcCpConfirmPassword">Confirm Password</label>
-        <div class="hwc-cp-field"><input id="hwcCpConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Confirm new password"><button class="hwc-cp-eye" type="button" data-target="hwcCpConfirmPassword" aria-label="Show password">◉</button></div>
-        <button class="hwc-cp-primary" type="submit">UPDATE PASSWORD</button>
+        <button class="hwc-cp-primary" type="submit">CONTINUE</button>
         <p class="hwc-cp-message" role="status" aria-live="polite"></p>
       </form>`);
     const password = content.querySelector('#hwcCpNewPassword');
@@ -265,21 +284,43 @@
       button.setAttribute('aria-label', input.type === 'password' ? 'Show password' : 'Hide password');
       button.textContent = input.type === 'password' ? '◉' : '◎';
     }));
-    content.querySelector('#hwcCpPasswordForm').addEventListener('submit', updatePassword);
+    content.querySelector('#hwcCpPasswordForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (busy) return;
+      const value = password.value;
+      if (value.length < 8) return message('Password must be at least 8 characters.', true);
+      newPasswordValue = value;
+      renderConfirmPassword();
+    });
+  }
+  function renderConfirmPassword() {
+    stage = 'confirmPassword';
+    frame('✓', 'CONFIRM NEW PASSWORD', 'Re-enter your new password to confirm and securely save the change.', `
+      <form id="hwcCpConfirmForm">
+        <label for="hwcCpConfirmPassword">Confirm New Password</label>
+        <div class="hwc-cp-field"><input id="hwcCpConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Re-enter new password"><button class="hwc-cp-eye" type="button" data-target="hwcCpConfirmPassword" aria-label="Show password">◉</button></div>
+        <button class="hwc-cp-primary" type="submit">CONFIRM & UPDATE PASSWORD</button>
+        <p class="hwc-cp-message" role="status" aria-live="polite"></p>
+      </form>`);
+    const confirmInput = content.querySelector('#hwcCpConfirmPassword');
+    confirmInput.focus();
+    content.querySelector('.hwc-cp-eye').addEventListener('click', () => {
+      confirmInput.type = confirmInput.type === 'password' ? 'text' : 'password';
+    });
+    content.querySelector('#hwcCpConfirmForm').addEventListener('submit', updatePassword);
   }
   async function updatePassword(event) {
     event.preventDefault();
     if (busy) return;
-    const password = content.querySelector('#hwcCpNewPassword').value;
     const confirm = content.querySelector('#hwcCpConfirmPassword').value;
-    if (password.length < 8) return message('Password must be at least 8 characters.', true);
-    if (password !== confirm) return message('The passwords do not match.', true);
+    if (newPasswordValue.length < 8) { renderPassword(); return; }
+    if (newPasswordValue !== confirm) return message('The passwords do not match. Please try again.', true);
     busy = true;
     const button = content.querySelector('button[type="submit"]');
     button.disabled = true;
     message('Updating your password securely…');
     try {
-      const result = await db.auth.updateUser({ password: password });
+      const result = await db.auth.updateUser({ password: newPasswordValue });
       if (result.error) throw result.error;
       renderSuccess();
     } catch (error) {
