@@ -65,16 +65,18 @@ async function init(userOverride){
   var user;
   if(arguments.length){user=userOverride||null;}
   else{var u=await db.auth.getUser();user=u.data&&u.data.user||null;}
-  if(!user){owner=false;canList=false;ready=false;myPermissions=[];window.HEWAD_USER_ROLE='member';doc.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=true;});var old=doc.getElementById('hwcAdminManagementEntry');if(old)old.remove();return;}
+  if(!user){owner=false;canList=false;ready=false;myPermissions=[];window.HEWAD_USER_ROLE='member';window.HEWAD_IS_SUPER_ADMIN=false;doc.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=true;});window.dispatchEvent(new CustomEvent('hewad-admin-state-changed'));var old=doc.getElementById('hwcAdminManagementEntry');if(old)old.remove();return;}
   owner=user.id===ownerId && String(user.email||'').toLowerCase()==='hewadcoin@gmail.com';
+  window.HEWAD_IS_SUPER_ADMIN=owner;
   myPermissions=owner?perms.map(function(p){return p[0];}):(await rpc('admin_mgmt_my_permissions'))||[];
   canList=owner||myPermissions.indexOf('admin_list')>=0;
   ready=true;
   window.HEWAD_USER_ROLE=(owner||myPermissions.length>0)?'admin':'member';
   doc.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=window.HEWAD_USER_ROLE!=='admin';});
   if(window.HEWAD_USER_ROLE==='admin')window.dispatchEvent(new CustomEvent('hewad-admin-authorized'));
+  window.dispatchEvent(new CustomEvent('hewad-admin-state-changed'));
   installHomeButton();
- }catch(e){ready=false;console.warn('Admin Management access check:',e.message||e);}
+ }catch(e){ready=false;window.HEWAD_IS_SUPER_ADMIN=false;window.dispatchEvent(new CustomEvent('hewad-admin-state-changed'));console.warn('Admin Management access check:',e.message||e);}
 }
 function installHomeButton(){
  var home=doc.getElementById('adminHome');if(!home)return;
