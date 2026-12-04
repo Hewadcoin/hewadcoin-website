@@ -58,23 +58,6 @@ for each row execute function public.support_validate_attachment_path();
 
 do $do$
 begin
-  if not exists (select 1 from pg_policies where schemaname='public' and tablename='support_messages' and policyname='support_messages_admin_mark_member_read') then
-    create policy support_messages_admin_mark_member_read on public.support_messages
-      for update to authenticated
-      using (
-        sender_role = 'member'
-        and (select public.admin_mgmt_has_permission('user_management'))
-      )
-      with check (
-        sender_role = 'member'
-        and (select public.admin_mgmt_has_permission('user_management'))
-      );
-  end if;
-end
-$do$;
-
-do $do$
-begin
   if not exists (
     select 1 from pg_publication_tables
     where pubname='supabase_realtime' and schemaname='public' and tablename='support_messages'
