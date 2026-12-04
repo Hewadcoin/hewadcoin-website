@@ -15,16 +15,16 @@ var actions=[
  {key:'home',label:'Home',icon:'⌂',tab:'dashboard'},
  {key:'stake',label:'Stake',icon:'◇'},
  {key:'swap',label:'Swap',icon:'⇄'},
- {key:'support',label:'Support',icon:'♧',tab:'support'},
- {key:'profile',label:'Profile',icon:'♙',tab:'profile'}
+ {key:'profile',label:'Profile',icon:'♙',tab:'profile'},
+ {key:'control',label:'Admin',icon:'⚙',tab:'control',adminOnly:true}
 ];
-if(original.control&&!original.control.hidden)actions.push({key:'control',label:'Control',icon:'⚙',tab:'control'});
 nav.innerHTML='';
 nav.setAttribute('aria-label','Main navigation');
 nav.dataset.hwcRedesigned='1';
 function makeButton(item){
  var b=document.createElement('button');
  b.type='button';b.className='dash-nav-btn hwc-mobile-nav-btn'+(item.key==='home'?' active':'');
+ if(item.adminOnly&&window.HEWAD_USER_ROLE!=='admin')b.hidden=true;
  b.dataset.hwcNavAction=item.key;
  b.setAttribute('aria-label',item.label);
  var icon=document.createElement('span');icon.className='dash-nav-icon hwc-nav-icon';icon.setAttribute('aria-hidden','true');icon.textContent=item.icon;
@@ -98,8 +98,16 @@ function runWalletHome(){
  script.onerror=function(){if(typeof window.showNotice==='function')window.showNotice('Wallet module could not download. Check your connection and try again.');};
  document.body.appendChild(script);
 }
+function syncAdminNavigation(){
+ var allowed=window.HEWAD_USER_ROLE==='admin';
+ if(buttons.control)buttons.control.hidden=!allowed;
+ if(original.control)original.control.hidden=!allowed;
+}
+window.addEventListener('hewad-admin-authorized',syncAdminNavigation);
+syncAdminNavigation();
 function route(key){
- if(key==='home'||key==='profile'||key==='support'||key==='control'){
+ if(key==='control'&&window.HEWAD_USER_ROLE!=='admin'){if(buttons.control)buttons.control.hidden=true;return;}
+ if(key==='home'||key==='profile'||key==='control'){
   closeModule();
   var target=original[key==='home'?'dashboard':key];
   if(target)target.click();
