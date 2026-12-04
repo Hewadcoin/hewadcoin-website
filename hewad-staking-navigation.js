@@ -13,10 +13,12 @@ var heading=dash.querySelector('#dashboardMain .dash-section-title');
 if(heading)heading.textContent='HOME MENU';
 var actions=[
  {key:'home',label:'Home',icon:'⌂',tab:'dashboard'},
+ {key:'wallet',label:'Wallet',icon:'▣',tab:'wallet'},
  {key:'stake',label:'Stake',icon:'◇'},
  {key:'swap',label:'Swap',icon:'⇄'},
+ {key:'support',label:'Support',icon:'♧',tab:'support'},
  {key:'profile',label:'Profile',icon:'♙',tab:'profile'},
- {key:'control',label:'Admin',icon:'⚙',tab:'control',adminOnly:true}
+ {key:'control',label:'Control',icon:'⚙',tab:'control',adminOnly:true}
 ];
 nav.innerHTML='';
 nav.setAttribute('aria-label','Main navigation');
@@ -24,7 +26,7 @@ nav.dataset.hwcRedesigned='1';
 function makeButton(item){
  var b=document.createElement('button');
  b.type='button';b.className='dash-nav-btn hwc-mobile-nav-btn'+(item.key==='home'?' active':'');
- if(item.adminOnly&&window.HEWAD_USER_ROLE!=='admin')b.hidden=true;
+ if(item.adminOnly&&window.HEWAD_IS_SUPER_ADMIN!==true)b.hidden=true;
  b.dataset.hwcNavAction=item.key;
  b.setAttribute('aria-label',item.label);
  var icon=document.createElement('span');icon.className='dash-nav-icon hwc-nav-icon';icon.setAttribute('aria-hidden','true');icon.textContent=item.icon;
@@ -99,15 +101,15 @@ function runWalletHome(){
  document.body.appendChild(script);
 }
 function syncAdminNavigation(){
- var allowed=window.HEWAD_USER_ROLE==='admin';
+ var allowed=window.HEWAD_IS_SUPER_ADMIN===true;
  if(buttons.control)buttons.control.hidden=!allowed;
  if(original.control)original.control.hidden=!allowed;
 }
-window.addEventListener('hewad-admin-authorized',syncAdminNavigation);
+window.addEventListener('hewad-admin-state-changed',syncAdminNavigation);
 syncAdminNavigation();
 function route(key){
- if(key==='control'&&window.HEWAD_USER_ROLE!=='admin'){if(buttons.control)buttons.control.hidden=true;return;}
- if(key==='home'||key==='profile'||key==='control'){
+ if(key==='control'&&window.HEWAD_IS_SUPER_ADMIN!==true){if(buttons.control)buttons.control.hidden=true;return;}
+ if(key==='home'||key==='support'||key==='profile'||key==='control'){
   closeModule();
   var target=original[key==='home'?'dashboard':key];
   if(target)target.click();
@@ -135,8 +137,8 @@ document.addEventListener('click',function(e){
 var style=document.createElement('style');
 style.id='hwc-mobile-navigation-style';
 style.textContent=`
-.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
-.dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
+.dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .dash-bottom-nav .hwc-mobile-nav-btn{position:relative;min-width:0;gap:3px;padding:2px 0;color:#a5a7ad;overflow:visible}
 .dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{width:29px;height:27px;display:grid;place-items:center;border-radius:10px;color:#aeb1b8;font-size:24px;line-height:1;text-shadow:0 2px 3px #000}
 .dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap}
