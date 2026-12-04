@@ -271,17 +271,51 @@
     }, true);
   }
 
-  var observer = new MutationObserver(function (records) {
-    if (applying) return;
+  /* Batch DOM updates and pause observation while translating. This prevents
+     repeated full-subtree scans from slowing or freezing dynamic dashboard pages. */
+  var pendingTextNodes = new Set();
+  var pendingRoots = new Set();
+  var flushScheduled = false;
+  var observer;
+  function flushLanguageMutations() {
+    flushScheduled = false;
+    if (!pendingTextNodes.size && !pendingRoots.size) return;
+    var textNodes = Array.from(pendingTextNodes);
+    var roots = Array.from(pendingRoots);
+    pendingTextNodes.clear();
+    pendingRoots.clear();
+    observer.disconnect();
+    textNodes.forEach(function (node) {
+      if (node && node.parentElement) translateTextNode(node, current);
+    });
+    var topRoots = roots.filter(function (node) {
+      return node && node.isConnected && !roots.some(function (other) {
+        return other !== node && other.nodeType === 1 && other.contains(node);
+      });
+    });
+    topRoots.forEach(function (node) {
+      if (node.nodeType === 1 || node.nodeType === 3) translateRoot(node, current);
+    });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+  observer = new MutationObserver(function (records) {
     records.forEach(function (record) {
       if (record.type === 'characterData') {
-        translateTextNode(record.target, current);
+        pendingTextNodes.add(record.target);
       } else {
         record.addedNodes.forEach(function (node) {
-          if (node.nodeType === 1 || node.nodeType === 3) translateRoot(node, current);
+          if (node.nodeType === 1 || node.nodeType === 3) pendingRoots.add(node);
         });
       }
     });
+    if (!flushScheduled) {
+      flushScheduled = true;
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(flushLanguageMutations);
+      } else {
+        window.setTimeout(flushLanguageMutations, 32);
+      }
+    }
   });
   observer.observe(document.body, { childList: true, characterData: true, subtree: true });
 
