@@ -655,6 +655,19 @@
   bindEvents();
   bindAdminEvents();
   document.querySelector('[data-tab="support"]')?.addEventListener('click',function(){setTimeout(renderHome,0);});
+  document.querySelectorAll('[data-tab]').forEach(function(button){
+    button.addEventListener('click',function(){
+      if (button.dataset.tab !== 'support' && userChannel) { db.removeChannel(userChannel); userChannel=null; }
+      if (button.dataset.tab !== 'control' && adminChannel) { db.removeChannel(adminChannel); adminChannel=null; }
+    });
+  });
+  db.auth.onAuthStateChange(function(event){
+    if (event === 'SIGNED_OUT') {
+      if (userChannel) db.removeChannel(userChannel);
+      if (adminChannel) db.removeChannel(adminChannel);
+      userChannel=null; adminChannel=null; currentTicket=null; currentAiConversation=null; settingsCache=null;
+    }
+  });
   window.addEventListener('hewad-admin-authorized',function(){setTimeout(installAdminEntry,0);});
   var adminNav=document.querySelector('[data-tab="control"]');
   if(adminNav)adminNav.addEventListener('click',function(){setTimeout(installAdminEntry,0);});
