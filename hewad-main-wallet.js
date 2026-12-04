@@ -99,6 +99,7 @@
   @media(max-width:360px){#walletPage .hwc-wallet-wrap{padding-left:8px;padding-right:8px}#walletPage .hwc-wallet-balance{padding:10px 11px}#walletPage .hwc-wallet-service{min-height:80px;padding:10px}}
   `;
 
+  style.textContent += `
   /* Transaction History follows the site's selected theme; keep all history
      surfaces and text in the same light/dark palette. */
   body.theme-dark #hwcWalletHistoryPage{color:#f5f1e7!important;background:transparent!important}
@@ -126,6 +127,7 @@
   body.theme-light #hwcWalletHistoryPage .hwc-wallet-status.rejected{background:#fff0ee!important;border-color:#e3aaa3!important;color:#a13e35!important}
   body.theme-light #hwcWalletHistoryPage .hwc-wallet-empty{background:#fff!important;border-color:#d5dbe3!important;color:#596575!important}
   body.theme-light #hwcWalletHistoryPage .hwc-wallet-loading{color:#76530b!important}
+  `;
 
   document.head.appendChild(style);
 
