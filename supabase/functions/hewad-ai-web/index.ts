@@ -81,12 +81,12 @@ Deno.serve(async(req:Request)=>{
   if(conversationId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId))return out({error:"Invalid conversation."},400);
   let activeConversationId=conversationId;
   if(!activeConversationId){
-   const title=(message||"Image support request").replace(/\\s+/g," ").slice(0,72)||"New conversation";
+   const title=(message||"Image support request").replace(/\s+/g," ").slice(0,72)||"New conversation";
    const {data:createdConversation,error:createConversationError}=await db.from("ai_support_conversations").insert({user_id:user.id,title}).select("id").single();
    if(createConversationError||!createdConversation)return out({error:"Could not create your AI conversation."},500);
    activeConversationId=createdConversation.id;
   }
-  const conversationTitle=(message||"Image support request").replace(/\\s+/g," ").slice(0,72)||"New conversation";
+  const conversationTitle=(message||"Image support request").replace(/\s+/g," ").slice(0,72)||"New conversation";
   await db.from("ai_support_conversations").update({title:conversationTitle,updated_at:new Date().toISOString()}).eq("id",activeConversationId).eq("user_id",user.id).eq("title","New conversation");
   const storedUserMessage=message||"[Image attached]";
   const {error:userMessageError}=await db.from("ai_support_messages").insert({conversation_id:activeConversationId,user_id:user.id,role:"user",content:storedUserMessage});
