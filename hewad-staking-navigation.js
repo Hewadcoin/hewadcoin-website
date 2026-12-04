@@ -37,7 +37,13 @@ function makeButton(item){
 }
 var buttons={};
 actions.forEach(function(item){buttons[item.key]=makeButton(item);});
-if(actions.length>5)nav.classList.add('hwc-bottom-nav-admin');
+function syncAdminNavigation(){
+ var allowed=window.HEWAD_IS_SUPER_ADMIN===true;
+ if(buttons.control)buttons.control.hidden=!allowed;
+ nav.classList.toggle('hwc-bottom-nav-admin',allowed);
+}
+window.addEventListener('hewad-admin-state-changed',syncAdminNavigation);
+syncAdminNavigation();
 function setActive(key){Object.keys(buttons).forEach(function(k){buttons[k].classList.toggle('active',k===key);});}
 function closeModule(){
  var back=document.getElementById('hwcStakeBack');
@@ -100,13 +106,12 @@ function runWalletHome(){
  script.onerror=function(){if(typeof window.showNotice==='function')window.showNotice('Wallet module could not download. Check your connection and try again.');};
  document.body.appendChild(script);
 }
-function syncAdminNavigation(){
+function syncOriginalAdminNavigation(){
  var allowed=window.HEWAD_IS_SUPER_ADMIN===true;
- if(buttons.control)buttons.control.hidden=!allowed;
  if(original.control)original.control.hidden=!allowed;
 }
-window.addEventListener('hewad-admin-state-changed',syncAdminNavigation);
-syncAdminNavigation();
+window.addEventListener('hewad-admin-state-changed',syncOriginalAdminNavigation);
+syncOriginalAdminNavigation();
 function route(key){
  if(key==='control'&&window.HEWAD_IS_SUPER_ADMIN!==true){if(buttons.control)buttons.control.hidden=true;return;}
  if(key==='home'||key==='support'||key==='profile'||key==='control'){
