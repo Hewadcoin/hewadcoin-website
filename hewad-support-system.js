@@ -266,6 +266,11 @@
       '<form id="hscTicketForm"><label class="hsc-label" for="hscTicketInput">Message</label><textarea class="hsc-textarea" id="hscTicketInput" maxlength="5000" placeholder="Write your message…"></textarea>' +
       '<label class="hsc-attach">＋ Attach image <input id="hscTicketImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><div class="hsc-row"><span class="hsc-muted" id="hscFileName">No image selected</span><button class="hsc-btn" type="submit">Send Message</button></div></form>';
     await renderTicketMessages(id, 'hscTicketMessages', false);
+    var unreadAdmin = messagesCache.filter(function(m){return m.sender_role==='admin'&&!m.read_at;}).map(function(m){return m.id;});
+    if (unreadAdmin.length) {
+      await db.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unreadAdmin);
+      await renderTicketMessages(id, 'hscTicketMessages', false);
+    }
   }
   async function createTicket() {
     var subject = window.prompt('Enter a short subject for your support request:');
