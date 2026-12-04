@@ -92,3 +92,5 @@ body.theme-light .support-bubble{background:#e8edf5;color:#172033}
 body.theme-light .support-message.is-mine .support-bubble{background:#fff4cf;color:#33280b}
 body.theme-light .support-composer textarea,body.theme-light .support-admin-controls input,body.theme-light .support-admin-controls select,body.theme-light .support-admin-settings input,body.theme-light .support-admin-settings select{background:#fff;color:#172033}
 .support-view[hidden],.admin-view[hidden]{display:none!important}
+
+.support-read-status{color:#e9cb73;font-size:10px;white-space:nowrap}
