@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const supportedLanguages = ['en', 'ps', 'fa', 'ar', 'ur'];
+  const supportedLanguages = ['en', 'ps', 'fa', 'ar'];
   const languageNodes = document.querySelectorAll('#languageSelect');
   languageNodes.forEach((node, index) => { if (index > 0) node.remove(); });
   const languageSelect = $('languageSelect');
