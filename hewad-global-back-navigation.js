@@ -200,7 +200,9 @@
     if (nativeBackInProgress) { nativeBackInProgress = false; updateButton(); return; }
     if (busy) return;
     if (activeModal()) {
+      /* Modal Back consumes one browser step but preserves the current page entry. */
       runBack();
+      try { win.history.pushState({ hwcGlobalBack: true, index: routeIndex }, '', win.location.href); } catch (_) {}
       return;
     }
     if (routeIndex > 0) routeIndex--;
