@@ -21,18 +21,9 @@
     win.history.replaceState(rootState, '', win.location.href);
   } catch (_) {}
 
-  var style = doc.createElement('style');
-  style.id = 'hwc-global-back-style';
-  style.textContent =
-    '#hwcGlobalBackButton{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:12px;z-index:2147483000;display:none;min-width:62px;height:34px;padding:0 13px;border:1px solid rgba(218,181,91,.55);border-radius:9px;background:rgba(19,23,28,.96);color:#f1d27d;font:700 13px/1 Arial, sans-serif;box-shadow:0 3px 12px #0005;cursor:pointer;touch-action:manipulation}#hwcGlobalBackButton:focus-visible{outline:2px solid #f1d27d;outline-offset:2px}body.theme-light #hwcGlobalBackButton{background:#fff;color:#755516;border-color:#b18a36}';
-  (doc.head || doc.documentElement).appendChild(style);
-
-  var backButton = doc.createElement('button');
-  backButton.type = 'button';
-  backButton.id = 'hwcGlobalBackButton';
-  backButton.textContent = 'Back';
-  backButton.setAttribute('aria-label', 'Back');
-  doc.body.appendChild(backButton);
+  /* The floating Back button was removed because it overlapped the member card.
+     Android/browser system Back remains handled by the shared history logic below. */
+  var backButton = null;
 
   function visible(el) {
     if (!el || !el.isConnected) return false;
@@ -152,9 +143,7 @@
   }
 
   function updateButton() {
-    var modal = activeModal();
-    var show = !modal && !isHome();
-    backButton.style.display = show ? 'block' : 'none';
+    /* No floating Back control: preserve the member-card layout. */
   }
 
   function runBack() {
@@ -189,15 +178,6 @@
       win.setTimeout(function () { busy = false; updateButton(); }, 80);
     }
   }
-
-  backButton.addEventListener('click', function () {
-    /* Let popstate perform the one shared action when a route entry exists. */
-    if (routeIndex > 0) {
-      try { win.history.back(); } catch (_) { runBack(); }
-    } else {
-      runBack();
-    }
-  });
 
   win.addEventListener('popstate', function (event) {
     if (nativeBackInProgress) { nativeBackInProgress = false; updateButton(); return; }
