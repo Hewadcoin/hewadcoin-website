@@ -405,7 +405,7 @@
     try {
       window.__HWC_WALLET_RETURN_TO = 'wallet';
       var open = typeof window.openHwcDepositPage === 'function' ? window.openHwcDepositPage :
-        await ensureScript('hewad-bsc-deposit-wallet-retry', 'hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-2', 'openHwcDepositPage');
+        await ensureScript('hewad-bsc-deposit-wallet-retry', 'hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3', 'openHwcDepositPage');
       open();
     } catch (error) { window.__HWC_WALLET_RETURN_TO = ''; say(error.message || 'USDT deposit page could not open.'); }
   }
