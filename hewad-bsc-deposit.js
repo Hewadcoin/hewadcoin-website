@@ -491,4 +491,15 @@ css.textContent += `
 }
 `;
 
+/* Compact only the Min / Confirmations information tiles. */
+css.textContent += `
+.hwc-deposit .hd-metrics{gap:8px!important}
+.hwc-deposit .hd-metric{
+ min-height:60px!important;padding:8px 7px!important;gap:4px!important;
+ border-radius:16px!important;
+}
+.hwc-deposit .hd-metric span{font-size:10px!important}
+.hwc-deposit .hd-metric strong{font-size:16px!important;line-height:1.1!important}
+`;
+
 })();
