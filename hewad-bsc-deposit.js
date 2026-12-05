@@ -504,63 +504,49 @@ css.textContent += `
 
 })();
 
-/* Final refinement: keep Min and Confirmations as compact, separate tiles below the QR/address card. */
-css.textContent += `
-.hwc-deposit .hd-metrics{
- width:100%!important;max-width:320px!important;
- margin:6px auto 0!important;
- display:grid!important;grid-template-columns:1fr 1fr!important;
- gap:8px!important;
-}
-.hwc-deposit .hd-metric{
- min-width:0!important;min-height:46px!important;height:auto!important;
- padding:5px 6px!important;gap:3px!important;
- border-width:1px!important;border-radius:10px!important;
-}
-.hwc-deposit .hd-metric span{
- font-size:9px!important;line-height:1.15!important;
-}
-.hwc-deposit .hd-metric strong{
- font-size:14px!important;line-height:1.1!important;
-}
-`;
 
-
-/* Add a clear vertical gap below the QR/address card before the Min and Confirmations tiles. */
-css.textContent += `
-.hwc-deposit .hd-metrics{
- margin-top:18px!important;
-}
-`;
-
-
-/* Latest layout adjustment: slimmer info tiles, visibly separated and slightly lower than the QR card. */
-css.textContent += `
-.hwc-deposit .hd-metrics{
- width:100%!important;
- max-width:276px!important;
- margin:24px auto 0!important;
- padding-top:12px!important;
- border-top:1px solid rgba(255,255,255,.18)!important;
- display:grid!important;
- grid-template-columns:1fr 1fr!important;
- gap:8px!important;
-}
-.hwc-deposit .hd-metric{
- min-width:0!important;
- min-height:42px!important;
- height:auto!important;
- padding:4px 5px!important;
- gap:2px!important;
- border-width:1px!important;
- border-radius:9px!important;
-}
-.hwc-deposit .hd-metric span{
- font-size:8px!important;
- line-height:1.1!important;
-}
-.hwc-deposit .hd-metric strong{
- font-size:13px!important;
- line-height:1.1!important;
-}
-`;
+/* Independent final layout patch. Keep outside the main module closure and append its own stylesheet. */
+(function(){
+ var style=document.createElement('style');
+ style.id='hwc-bsc-deposit-metrics-layout';
+ style.textContent=`
+ .hwc-deposit .hd-metrics{
+  width:100%!important;
+  max-width:224px!important;
+  margin:18px auto 0!important;
+  padding:10px 0 0!important;
+  border-top:1px solid rgba(255,255,255,.22)!important;
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+  background:transparent!important;
+  border-radius:0!important;
+ }
+ .hwc-deposit .hd-metric{
+  width:100%!important;
+  min-width:0!important;
+  min-height:38px!important;
+  height:auto!important;
+  padding:4px 5px!important;
+  margin:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:2px!important;
+  border:1px solid #17634e!important;
+  border-radius:8px!important;
+  background:#102321!important;
+  box-shadow:none!important;
+ }
+ .hwc-deposit .hd-metric span{
+  font-size:8px!important;
+  line-height:1.05!important;
+ }
+ .hwc-deposit .hd-metric strong{
+  font-size:12px!important;
+  line-height:1.05!important;
+ }
+ `;
+ if(!document.getElementById(style.id))document.head.appendChild(style);
+})(); 
