@@ -1,6 +1,3 @@
-/* HEWAD COIN — Existing Position Management, four-section workflow */
-(function(){
-'use strict';
 var db=window.hwcSupabase,$=function(id){return document.getElementById(id);};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:d==null?8:d});};
@@ -9,25 +6,27 @@ var dt=function(v){return v?new Date(v).toLocaleString('en-GB',{dateStyle:'mediu
 var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
 var admin=function(){return window.HEWAD_USER_ROLE==='admin';};
 var panel=$('adminPanel'),root=null,page='home',bucket='requests',filter={type:'all',value:''},selectedId=null,detailData=null,busy=false;
-if(!db){console.warn('Position Management could not initialize: Supabase client missing.');return;}
- if(!panel){
-  if(!window.__hwcPmPanelWait){
-   window.__hwcPmPanelWait=true;
-   var pmWait=new MutationObserver(function(){
-    if(window.hwcSupabase&&document.getElementById('adminPanel')){
-     pmWait.disconnect();window.__hwcPmPanelWait=false;
-     var retry=document.createElement('script');
-     retry.src='hewad-position-management.js?v=20261205-approved-layout-2';
-     retry.onload=function(){console.info('Position Management initialized after Admin Control became available.');};
-     retry.onerror=function(){console.error('Position Management could not reload after Admin Control became available.');};
-     (document.body||document.documentElement).appendChild(retry);
-    }
-   });
-   pmWait.observe(document.documentElement,{childList:true,subtree:true});
-  }
-  console.info('Position Management waiting for Admin Control panel.');
-  return;
+if(!window.hwcSupabase||!panel){
+ if(!window.__hwcPmInitWait){
+  window.__hwcPmInitWait=true;
+  var pmAttempts=0,pmTimer=setInterval(function(){
+   var readyDb=window.hwcSupabase,readyPanel=$('adminPanel');
+   if(readyDb&&readyPanel){
+    clearInterval(pmTimer);window.__hwcPmInitWait=false;
+    var retry=document.createElement('script');
+    retry.src='hewad-position-management.js?v=20261205-approved-layout-3';
+    retry.onload=function(){console.info('Position Management initialized after database and Admin Control became available.');};
+    retry.onerror=function(){console.error('Position Management failed to initialize after dependencies became available.');};
+    (document.body||document.documentElement).appendChild(retry);
+   }else if(++pmAttempts>=240){
+    clearInterval(pmTimer);window.__hwcPmInitWait=false;
+    console.error('Position Management initialization timed out waiting for database and Admin Control.');
+   }
+  },250);
  }
+ console.info('Position Management waiting for database and Admin Control.');
+ return;
+}
 var css=document.createElement('style');css.id='hwc-position-management-style';
 css.textContent=[
 '#adminHome .hwc-pm-menu{border-color:#80612a;background:radial-gradient(circle at 100% 0%,#d9b55f22,transparent 42%),linear-gradient(135deg,#242118,#111319)}',
