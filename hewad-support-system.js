@@ -229,7 +229,11 @@
     } else if (action === 'ai') {
       // Reuse the existing HEWAD homepage AI assistant; do not create a second AI chat.
       const appWindow = (window.parent && window.parent !== window) ? window.parent : window;
-      const aiLauncher = appWindow.document.querySelector('#hewad-ai-help .ha-launch');
+      let aiLauncher = appWindow.document.querySelector('#hewad-ai-help .ha-launch');
+      for (let attempt = 0; !aiLauncher && attempt < 12; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        aiLauncher = appWindow.document.querySelector('#hewad-ai-help .ha-launch');
+      }
       if (aiLauncher) aiLauncher.click();
       else notice(t('aiUnavailable'));
     } else if (action === 'website') {
@@ -660,7 +664,14 @@
       container.appendChild(make('div','support-empty',t('noAdminTickets')));
       return;
     }
+    let previousDay = '';
     filtered.forEach((row) => {
+      const dateValue = row.updated_at || row.created_at;
+      const dayKey = dateValue ? new Date(dateValue).toLocaleDateString(lang() === 'en' ? 'en-GB' : lang(), {year:'numeric',month:'long',day:'numeric'}) : t('date');
+      if (dayKey !== previousDay) {
+        container.appendChild(make('div','support-admin-date-heading',dayKey));
+        previousDay = dayKey;
+      }
       const item = make('button','support-admin-ticket' + (row.id === adminTicketId ? ' is-active' : ''));
       item.type = 'button';
       const head = make('span','support-admin-ticket-head');
@@ -905,9 +916,11 @@
         if (!isAdmin()) return notice(t('noAccess'));
         if (button.dataset.supportAdminOpen === 'website') {
           showAdminSupportView('adminWebsiteSupport');
+          await loadAdminTickets();
+        } else if (button.dataset.supportAdminOpen === 'email') {
+          showAdminSupportView('adminSupportEmail');
           await loadSettings();
           if ($('adminSupportEmailInput')) $('adminSupportEmailInput').value = (settings && settings.support_email) || '';
-          await loadAdminTickets();
         } else {
           showAdminSupportView('adminTelegramSupport');
           await loadSettings();
