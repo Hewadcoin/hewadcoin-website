@@ -349,7 +349,26 @@ document.addEventListener('submit',function(e){
  if(f&&f.id==='hwcProfitForm'){e.preventDefault();var fd=new FormData(f),btn=f.querySelector('button[type=submit]');btn.disabled=true;db.rpc('hwc_publish_staking_daily_result',{p_result_type:fd.get('result_type'),p_percent:Number(fd.get('percent'))}).then(function(r){if(r.error)throw r.error;say('Distribution completed: '+r.data.positions_processed+' positions · '+money(r.data.total_amount));return profitPage();}).catch(function(ex){say(ex.message||'Distribution failed.');btn.disabled=false;});}
 },true);
 document.addEventListener('click',function(e){
- var m=e.target.closest('[data-hwc-staking-admin]');if(m){e.preventDefault();e.stopImmediatePropagation();if(m.dataset.hwcStakingAdmin==='positions'){if(typeof window.openHwcPositionManagement==='function')window.openHwcPositionManagement();else say('Position Management is still loading. Please try again in a moment.');}else profitPage();return;}
+ var target=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+ var m=target&&target.closest?target.closest('[data-hwc-staking-admin]'):null;
+ if(m){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(m.dataset.hwcStakingAdmin==='positions'){
+   var openPositions=function(){
+    if(typeof window.openHwcPositionManagement==='function'){
+     try{window.openHwcPositionManagement();}catch(err){console.error('Position Management open failed:',err);say('Position Management failed to open: '+(err.message||'unknown error'));}
+    }else say('Position Management could not initialize. Refresh the page and try again.');
+   };
+   if(typeof window.openHwcPositionManagement==='function'){openPositions();return;}
+   var retry=document.getElementById('hwc-pm-click-recovery');
+   if(retry){if(retry.dataset.loaded==='1')openPositions();else retry.addEventListener('load',openPositions,{once:true});return;}
+   retry=document.createElement('script');retry.id='hwc-pm-click-recovery';retry.src='hewad-position-management.js?v=20261205-click-recovery-1';
+   retry.onload=function(){retry.dataset.loaded='1';openPositions();};
+   retry.onerror=function(){say('Position Management file failed to load. Check your connection and refresh.');};
+   (document.body||document.documentElement).appendChild(retry);
+  }else profitPage();
+  return;
+ }
  var back=e.target.closest('[data-hwc-staking-back]');if(back){e.preventDefault();e.stopImmediatePropagation();if(root){root.hidden=true;root.style.display='none';}var h=$('adminHome');if(h){h.hidden=false;h.style.display='block';}return;}
  var s=e.target.closest('[data-hwc-pos-status]');if(s){e.preventDefault();e.stopImmediatePropagation();listPositions(s.dataset.hwcPosStatus,'all','');return;}
  var v=e.target.closest('[data-hwc-pos-view]');if(v){e.preventDefault();e.stopImmediatePropagation();viewPosition(v.dataset.hwcPosView);return;}
