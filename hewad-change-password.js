@@ -12,12 +12,12 @@
   const style = document.createElement('style');
   style.id = 'hwc-change-password-style';
   style.textContent = `
-    #hwcChangePasswordPage{display:none;position:fixed;inset:0;z-index:100002;overflow-y:auto;padding:clamp(20px,5vh,48px) 16px;background:radial-gradient(ellipse at top,#202329 0%,#090a0d 65%);box-sizing:border-box}
+    #hwcChangePasswordPage{display:none;position:fixed;inset:0;z-index:100002;overflow-y:auto;padding:clamp(10px,2.5vh,24px) 12px;background:radial-gradient(ellipse at 12% 0%,#173c2a 0%,#151b19 28%,#080b09 72%);box-sizing:border-box}
     #hwcChangePasswordPage.open{display:block}
     #hwcChangePasswordPage *{box-sizing:border-box}
-    #hwcChangePasswordPage .hwc-cp-card{position:relative;width:min(100%,700px);min-height:calc(100vh - 2 * clamp(20px,5vh,48px));margin:0 auto;padding:28px clamp(18px,4vw,42px);border:1px solid #8b6b2b;border-radius:22px;background:linear-gradient(155deg,#17191f,#0b0c10 72%);color:#f7f7f7;box-shadow:0 24px 80px #000c}
+    #hwcChangePasswordPage .hwc-cp-card{position:relative;width:min(100%,700px);min-height:calc(100vh - 2 * clamp(10px,2.5vh,24px));margin:0 auto;padding:24px clamp(18px,4vw,42px);border:1px solid #397b55;border-radius:24px;background:radial-gradient(ellipse at top right,#1c3b2b 0%,transparent 42%),linear-gradient(155deg,#151d18,#090d0b 72%);color:#f7f7f7;box-shadow:0 24px 80px #000c,0 0 34px #2bb66b12}
     #hwcChangePasswordPage .hwc-cp-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid #514323;border-radius:50%;background:#ffffff08;color:#d9bd76;font-size:21px;cursor:pointer}
-    #hwcChangePasswordPage .hwc-cp-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 34px;padding:15px 12px;border:1px solid #285c43;border-radius:14px;background:linear-gradient(135deg,#10251c,#0c1712);box-shadow:0 8px 26px #0006}
+    #hwcChangePasswordPage .hwc-cp-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 20px;padding:13px 10px;border:1px solid #43b978;border-radius:15px;background:linear-gradient(120deg,#176b43 0%,#0d4b30 48%,#123b28 100%);box-shadow:0 8px 28px #0008,0 0 22px #2fc87925}
     #hwcChangePasswordPage .hwc-cp-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;color:#9aa49d;font-size:10px;text-align:center}
     #hwcChangePasswordPage .hwc-cp-step:not(:last-child):after{content:"";position:absolute;z-index:0;top:14px;left:calc(50% + 18px);width:calc(100% - 28px);height:2px;background:#39443e}
     #hwcChangePasswordPage .hwc-cp-step.done:not(:last-child):after{background:#35bd79}
@@ -35,7 +35,7 @@
     #hwcChangePasswordPage .hwc-cp-field{position:relative}
     #hwcChangePasswordPage .hwc-cp-field input{padding-right:48px}
     #hwcChangePasswordPage .hwc-cp-eye{position:absolute;right:7px;top:6px;width:35px;height:35px;border:0;border-radius:8px;background:transparent;color:#d8b65d;cursor:pointer}
-    #hwcChangePasswordPage .hwc-cp-primary{width:100%;min-height:47px;margin-top:19px;border:1px solid #e6bd58;border-radius:11px;background:linear-gradient(135deg,#f0cb68,#b8892c);color:#17130b;font-size:13px;font-weight:800;letter-spacing:.05em;cursor:pointer}
+    #hwcChangePasswordPage .hwc-cp-primary{width:100%;min-height:48px;margin-top:14px;position:sticky;bottom:8px;z-index:3;border:1px solid #e6bd58;border-radius:12px;background:linear-gradient(135deg,#f4d477,#c59635);color:#17130b;box-shadow:0 8px 22px #0008;font-size:13px;font-weight:800;letter-spacing:.05em;cursor:pointer}
     #hwcChangePasswordPage .hwc-cp-primary:disabled{opacity:.55;cursor:wait}
     #hwcChangePasswordPage .hwc-cp-message{min-height:18px;margin:12px 0 0;color:#bfc2cb;text-align:center;font-size:12px;line-height:1.5}
     #hwcChangePasswordPage .hwc-cp-message.error{color:#ff8585}
@@ -47,7 +47,7 @@
     #hwcChangePasswordPage .hwc-cp-strength{height:5px;margin-top:8px;overflow:hidden;border-radius:5px;background:#34343a}
     #hwcChangePasswordPage .hwc-cp-strength span{display:block;width:0;height:100%;background:#d5a638;transition:width .2s}
     #hwcChangePasswordPage .hwc-cp-success{color:#38ce83;text-align:center;font-size:48px;margin:4px 0 12px}
-    @media(max-width:520px){#hwcChangePasswordPage{padding:10px}#hwcChangePasswordPage .hwc-cp-card{min-height:calc(100vh - 20px);padding:20px 14px}#hwcChangePasswordPage .hwc-cp-progress{padding:12px 6px;margin-bottom:26px}#hwcChangePasswordPage .hwc-cp-step{font-size:9px}#hwcChangePasswordPage .hwc-cp-step:not(:last-child):after{left:calc(50% + 15px);width:calc(100% - 24px)}#hwcChangePasswordPage .hwc-cp-otp{gap:6px}#hwcChangePasswordPage .hwc-cp-otp input{height:47px;font-size:19px}}
+    @media(max-width:520px){#hwcChangePasswordPage{padding:6px;scroll-padding-bottom:16px}#hwcChangePasswordPage .hwc-cp-card{min-height:calc(100vh - 12px);min-height:calc(100dvh - 12px);padding:14px 13px 18px;border-radius:18px}#hwcChangePasswordPage .hwc-cp-progress{padding:9px 5px;margin-bottom:15px;gap:2px}#hwcChangePasswordPage .hwc-cp-step{font-size:9px;gap:5px}#hwcChangePasswordPage .hwc-cp-step-number{width:26px;height:26px}#hwcChangePasswordPage .hwc-cp-step:not(:last-child):after{top:12px}#hwcChangePasswordPage .hwc-cp-mark{width:43px;height:43px;margin:0 auto 8px;border-radius:13px;font-size:22px}#hwcChangePasswordPage h2{font-size:18px;margin:0 20px 6px}#hwcChangePasswordPage .hwc-cp-desc{font-size:12px;margin-bottom:12px}#hwcChangePasswordPage label{margin:9px 0 6px}#hwcChangePasswordPage input{height:45px}#hwcChangePasswordPage .hwc-cp-primary{margin-top:10px;min-height:46px}#hwcChangePasswordPage .hwc-cp-step:not(:last-child):after{left:calc(50% + 15px);width:calc(100% - 24px)}#hwcChangePasswordPage .hwc-cp-otp{gap:6px}#hwcChangePasswordPage .hwc-cp-otp input{height:47px;font-size:19px}}
   `;
   document.head.appendChild(style);
 
@@ -110,12 +110,11 @@
     frame('♙', 'CHANGE PASSWORD', 'Enter the email address registered to your HEWAD COIN account. We will send a six-digit verification code.', `
       <form id="hwcCpEmailForm">
         <label for="hwcCpEmail">Email Address</label>
-        <input id="hwcCpEmail" type="email" autocomplete="email" maxlength="254" required placeholder="Enter your email address">
+        <input id="hwcCpEmail" type="email" inputmode="email" enterkeyhint="go" autocomplete="email" maxlength="254" required placeholder="Enter your email address">
         <button class="hwc-cp-primary" type="submit">CONTINUE</button>
         <p class="hwc-cp-message" role="status" aria-live="polite"></p>
       </form>`);
     content.querySelector('#hwcCpEmail').value = accountEmail;
-    content.querySelector('#hwcCpEmail').focus();
     content.querySelector('#hwcCpEmailForm').addEventListener('submit', sendCode);
   }
   function escapeHtml(value) { return String(value).replace(/[&<>\"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char])); }
