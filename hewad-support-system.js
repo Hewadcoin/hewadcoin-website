@@ -166,7 +166,9 @@
   }
   function showAdminSupportView(id) {
     document.querySelectorAll('#adminPanel .admin-view').forEach((node) => {
-      node.hidden = node.id !== id;
+      const active = node.id === id;
+      node.hidden = !active;
+      node.style.display = active ? 'block' : 'none';
     });
     window.scrollTo(0, 0);
   }
