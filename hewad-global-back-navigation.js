@@ -266,7 +266,7 @@
   doc.addEventListener('click', function (event) {
     var target = event.target && event.target.closest ? event.target.closest('button,a,[role="button"],[data-tab],[data-nav],[data-action],[data-hwc-page],[data-hwc-wallet-action],[data-admin-open]') : null;
     if (!target || target === backButton || target.closest('#hwcGlobalBackButton')) return;
-    if (target.matches('#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],[data-admin-home],[data-hwc-staking-back],.dash-back-home')) return;
+    if (target.matches('#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],[data-admin-home],[data-hwc-staking-back],.dash-back-home')) return;
     lastNavigationElement = target;
   }, true);
 
