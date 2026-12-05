@@ -45,7 +45,7 @@ try {
     await page.waitForFunction(() => {
       const frame = document.querySelector('#hewad-app');
       return !!frame && !!frame.contentDocument && frame.contentDocument.readyState === 'complete';
-    }, { timeout: 60000 });
+    }, null, { timeout: 60000 });
 
     const frame = page.frameLocator('#hewad-app');
     const requiredIds = [
