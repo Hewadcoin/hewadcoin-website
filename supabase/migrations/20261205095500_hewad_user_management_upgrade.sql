@@ -62,7 +62,10 @@ begin
  if not public.hwc_um_authorized() then raise exception 'User Management permission required.' using errcode='42501'; end if;
  select jsonb_build_object(
   'profile',jsonb_build_object('id',p.id,'first_name',p.first_name,'last_name',p.last_name,'full_name',concat_ws(' ',p.first_name,p.last_name),'email',u.email,'country',p.country,'mobile_number',p.mobile_number,'card_number',p.card_number,'registration_date',p.created_at,'kyc_status',p.kyc_status,'account_status',p.account_status,'email_verified',p.email_verified,'username',p.username,'province',p.province),
-  'wallet',jsonb_build_object('usd',coalesce(w.balance_usd,0),'afn',coalesce(w.balance_afn,0),'hdc',coalesce(w.balance_hwc,0),'staked_hdc',coalesce(w.staked_hwc,0),'reserved_hdc',coalesce(w.reserved_hwc,0)),
+  'wallet',jsonb_build_object('usd',coalesce(w.balance_usd,0),'afn',coalesce(w.balance_afn,0),'hdc',coalesce(w.balance_hwc,0),'staked_hdc',coalesce(w.staked_hwc,0),'reserved_hdc',coalesce(w.reserved_hwc,0),
+   'withdrawn_hdc',coalesce((select sum(wr.amount) from public.withdrawal_requests wr where wr.user_id=p.id and wr.asset='HDC' and wr.status='completed'),0),
+   'withdrawn_usd',coalesce((select sum(wr.amount) from public.withdrawal_requests wr where wr.user_id=p.id and wr.asset in ('USD','USDT') and wr.status='completed'),0),
+   'withdrawn_afn',coalesce((select sum(wr.amount) from public.withdrawal_requests wr where wr.user_id=p.id and wr.asset='AFN' and wr.status='completed'),0)),
   'staking',jsonb_build_object(
    'total_staked',coalesce((select sum(coalesce(sp.original_principal,sp.principal)) from public.staking_positions sp where sp.user_id=p.id and sp.deleted_at is null),0),
    'total_positions',(select count(*) from public.staking_positions sp where sp.user_id=p.id and sp.deleted_at is null),
