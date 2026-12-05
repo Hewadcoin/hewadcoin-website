@@ -182,3 +182,37 @@ body.theme-light .support-whatsapp-composer .support-message-input::placeholder{
  .support-whatsapp-composer .support-send{order:0!important;flex:0 0 42px!important}
  .support-whatsapp-composer .support-composer-hint{order:1!important}
 }
+
+
+/* HEWAD COIN direct member chat — clean WhatsApp-inspired layout */
+.support-workspace:has(#websiteSupportMessages){gap:12px;min-height:590px;padding:14px;border-color:rgba(212,175,55,.28);background:linear-gradient(160deg,#101b1a,#07110f 70%);box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.support-direct-chat-head{min-height:58px;padding:8px 4px 13px;border-bottom:1px solid rgba(212,175,55,.16)}
+.support-direct-chat-brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.support-direct-chat-brand h3{margin:0;color:#f3d477;font-size:16px}
+.support-direct-chat-brand small{display:block;margin-top:3px;color:#9eacaa;font-size:10px}
+.support-online-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
+.support-chat-secure{color:#7fba9b;font-size:10px;white-space:nowrap}
+#websiteSupportMessages{flex:1;min-height:360px;max-height:none;padding:16px;border:1px solid rgba(148,163,184,.1);border-radius:14px;background-color:#0b1715;background-image:radial-gradient(rgba(255,255,255,.035) .7px,transparent .7px);background-size:18px 18px}
+#websiteSupportMessages .support-message.is-mine .support-bubble{background:linear-gradient(145deg,#145b3c,#10472f);border-color:rgba(74,222,128,.22);border-bottom-right-radius:5px}
+#websiteSupportMessages .support-message.is-theirs .support-bubble{background:#202b2a;border-color:rgba(255,255,255,.07);border-bottom-left-radius:5px}
+#websiteSupportMessages .support-message-text{font-size:14px;line-height:1.55}
+#websiteSupportMessages .support-message-footer{color:#b6c9c0}
+#websiteSupportMessages .support-copy-button{font-size:13px;opacity:.8}
+#websiteSupportMessages .support-message-delete{color:#fca5a5}
+.support-whatsapp-composer{position:sticky;bottom:4px;z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.support-whatsapp-composer .support-send{background:#168b54;color:#fff}
+.support-whatsapp-composer .support-hold-mic{background:rgba(34,197,94,.12);color:#7ee2a9}
+.support-whatsapp-composer .support-hold-mic.is-recording{background:rgba(248,65,65,.2);color:#ff7777;border-color:#ef4444}
+#websiteSupportFileName:empty{display:none}
+body.theme-light .support-workspace:has(#websiteSupportMessages){background:linear-gradient(160deg,#f8fbf9,#edf5f0)}
+body.theme-light #websiteSupportMessages{background-color:#eaf2ed;background-image:radial-gradient(rgba(22,101,52,.07) .7px,transparent .7px)}
+body.theme-light #websiteSupportMessages .support-message.is-theirs .support-bubble{background:#fff;color:#172033}
+body.theme-light #websiteSupportMessages .support-message.is-mine .support-bubble{background:#d8f8e4;color:#123322}
+body.theme-light .support-direct-chat-brand small{color:#64748b}
+@media(max-width:760px){
+ .support-workspace:has(#websiteSupportMessages){min-height:calc(100dvh - 210px);padding:10px;border-radius:16px}
+ #websiteSupportMessages{min-height:calc(100dvh - 390px);padding:11px}
+ .support-direct-chat-head{gap:8px}
+ .support-chat-secure{font-size:9px}
+ .support-whatsapp-composer{position:sticky;bottom:0}
+}

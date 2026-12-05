@@ -316,11 +316,20 @@
       const copy = make('button','support-copy-button','📋');
       copy.type = 'button';
       copy.title = t('copy');
+      copy.setAttribute('aria-label',t('copy'));
       copy.addEventListener('click',async() => {
         try { await navigator.clipboard.writeText(content || ''); notice(t('copy') + ' ✓'); }
         catch (_) { notice(t('failed')); }
       });
       footer.appendChild(copy);
+      if (mode === 'website' && role === 'member') {
+        const del = make('button','support-copy-button support-message-delete','🗑');
+        del.type = 'button';
+        del.title = t('delete');
+        del.setAttribute('aria-label',t('delete'));
+        del.addEventListener('click',() => deleteUserMessage(row.id,row.attachment_path));
+        footer.appendChild(del);
+      }
       if (mode === 'admin') {
         const del = make('button','support-copy-button','🗑️');
         del.type = 'button';
@@ -342,9 +351,16 @@
       .select('id,subject,status,created_at,updated_at,user_email')
       .eq('user_id',user.id).order('updated_at',{ascending:false});
     if (error) return notice(error.message || t('failed'));
-    renderConversationList($('websiteSupportHistoryList'),data,activeTicketId,openUserTicket,null);
-    if (activeTicketId) await openUserTicket(activeTicketId);
-    else if ($('websiteSupportMessages')) $('websiteSupportMessages').replaceChildren(make('div','support-empty',t('noMessages')));
+    const rows = data || [];
+    if (!activeTicketId && rows.length) {
+      const latestOpen = rows.find((row) => row.status !== 'closed');
+      activeTicketId = (latestOpen || rows[0]).id;
+    }
+    if (activeTicketId && rows.some((row) => row.id === activeTicketId)) {
+      await openUserTicket(activeTicketId);
+    } else if ($('websiteSupportMessages')) {
+      $('websiteSupportMessages').replaceChildren(make('div','support-empty',t('noMessages')));
+    }
   }
   async function openUserTicket(id) {
     const user = await requireSignedIn();
@@ -540,7 +556,10 @@
       if (ticketId) {
         const { data: existing } = await db.from('support_tickets').select('id,status')
           .eq('id',ticketId).eq('user_id',user.id).maybeSingle();
-        if (!existing || existing.status === 'closed') ticketId = null;
+        if (!existing || existing.status === 'closed') {
+          ticketId = null;
+          activeTicketId = null;
+        }
       }
       if (!ticketId) {
         const { data: ticket, error } = await db.from('support_tickets').insert({
@@ -577,8 +596,23 @@
     }
   }
   async function deleteUserTicket(id) {
-    // Members cannot delete human-support records; only admins can remove them.
+    // Conversation history is retained; members may remove only their own messages.
     notice(t('noAccess'));
+  }
+  async function deleteUserMessage(messageId,path) {
+    const user = await requireSignedIn();
+    if (!user || !activeTicketId) return;
+    if (!window.confirm(t('confirmMessage'))) return;
+    try {
+      if (path) await removeSupportAttachment(path);
+      const { error } = await db.from('support_messages').delete()
+        .eq('id',messageId).eq('ticket_id',activeTicketId)
+        .eq('sender_id',user.id).eq('sender_role','member');
+      if (error) throw error;
+      await openUserTicket(activeTicketId);
+    } catch (error) {
+      notice((error && error.message) || t('failed'));
+    }
   }
 
   async function loadAdminTickets() {
@@ -846,25 +880,10 @@
     $('websiteSupportImage')?.addEventListener('change',(event) => handleSupportFileChange('user',event));
     const userMic = $('websiteSupportRecord');
     if (userMic) {
-      userMic.addEventListener('pointerdown',(event) => {
-        if (userMic.disabled) return;
-        event.preventDefault();
-        userMic.setPointerCapture?.(event.pointerId);
-        userMic.dataset.holdActive = '1';
-        toggleVoiceRecording('user').then(() => {
-          if (userMic.dataset.holdActive !== '1' && activeVoiceTarget === 'user') stopVoiceRecording();
-        });
+      // One tap starts recording; the next tap stops and opens a playable preview.
+      userMic.addEventListener('click',() => {
+        if (!userMic.disabled) toggleVoiceRecording('user');
       });
-      const releaseUserMic = (event) => {
-        if (userMic.dataset.holdActive !== '1') return;
-        userMic.dataset.holdActive = '0';
-        if (activeVoiceTarget === 'user') stopVoiceRecording();
-      };
-      userMic.addEventListener('pointerup',releaseUserMic);
-      userMic.addEventListener('pointercancel',releaseUserMic);
-      userMic.addEventListener('lostpointercapture',releaseUserMic);
-      userMic.addEventListener('click',(event) => event.preventDefault());
-      userMic.addEventListener('contextmenu',(event) => event.preventDefault());
     }
     $('adminSupportSearch')?.addEventListener('input',renderAdminTicketList);
     $('adminSupportStatus')?.addEventListener('change',renderAdminTicketList);
