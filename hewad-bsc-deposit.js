@@ -532,3 +532,35 @@ css.textContent += `
  margin-top:18px!important;
 }
 `;
+
+
+/* Latest layout adjustment: slimmer info tiles, visibly separated and slightly lower than the QR card. */
+css.textContent += `
+.hwc-deposit .hd-metrics{
+ width:100%!important;
+ max-width:276px!important;
+ margin:24px auto 0!important;
+ padding-top:12px!important;
+ border-top:1px solid rgba(255,255,255,.18)!important;
+ display:grid!important;
+ grid-template-columns:1fr 1fr!important;
+ gap:8px!important;
+}
+.hwc-deposit .hd-metric{
+ min-width:0!important;
+ min-height:42px!important;
+ height:auto!important;
+ padding:4px 5px!important;
+ gap:2px!important;
+ border-width:1px!important;
+ border-radius:9px!important;
+}
+.hwc-deposit .hd-metric span{
+ font-size:8px!important;
+ line-height:1.1!important;
+}
+.hwc-deposit .hd-metric strong{
+ font-size:13px!important;
+ line-height:1.1!important;
+}
+`;
