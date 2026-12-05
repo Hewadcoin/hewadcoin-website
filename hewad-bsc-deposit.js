@@ -524,3 +524,11 @@ css.textContent += `
  font-size:14px!important;line-height:1.1!important;
 }
 `;
+
+
+/* Add a clear vertical gap below the QR/address card before the Min and Confirmations tiles. */
+css.textContent += `
+.hwc-deposit .hd-metrics{
+ margin-top:18px!important;
+}
+`;
