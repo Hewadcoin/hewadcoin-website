@@ -52,8 +52,14 @@
   }
 
   function currentTab() {
+    /* The active content panel is the source of truth. This avoids showing
+       Home controls when a subpage is open but its nav button state lags. */
+    var pageIds = ['dashboardMain', 'walletPage', 'supportPage', 'profilePage', 'adminPanel'];
+    var activePage = pageIds.map(function (id) { return document.getElementById(id); })
+      .find(function (page) { return page && page.classList.contains('active'); });
+    if (activePage) return activePage.id === 'dashboardMain' ? 'dashboard' : activePage.id.replace(/Page$/, '').replace('adminPanel', 'control');
     var active = navButtons.find(function (button) { return button.classList.contains('active'); });
-    return active ? String(active.getAttribute('data-tab') || active.getAttribute('data-hwc-nav-action') || 'dashboard') : 'dashboard';
+    return active ? String(active.getAttribute('data-tab') || active.getAttribute('data-hwc-nav-action') || 'unknown') : 'unknown';
   }
   function pageTitle(tab) {
     if (tab === 'dashboard') return 'HEWAD COIN';
@@ -74,9 +80,8 @@
     header.hidden = false;
     header.classList.toggle('hwc-home-header', isHome);
     brand.setAttribute('aria-label', pageTitle(tab));
-    /* The original router already switches page content; reinforce isolation for Profile. */
-    var memberCard = document.getElementById('memberCard');
-    if (memberCard) memberCard.hidden = !isHome;
+    /* Do not alter the member card or any page content; only the Home controls
+       (language, notifications, and theme) are limited to the Home screen. */
   }
   navButtons.forEach(function (button) {
     button.addEventListener('click', function () { window.setTimeout(syncHeader, 0); });
