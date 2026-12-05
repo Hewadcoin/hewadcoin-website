@@ -10,7 +10,7 @@
     return !node.classList.contains('dash-brand-mark');
   });
   var actions = dashboard.querySelector('.dash-top-actions');
-  var navButtons = Array.prototype.slice.call(dashboard.querySelectorAll('.dash-nav-btn[data-tab]'));
+  var navButtons = Array.prototype.slice.call(dashboard.querySelectorAll('.dash-nav-btn[data-tab],.hwc-mobile-nav-btn[data-hwc-nav-action]'));
   if (!header || !brand || !mark || !title || !actions || !navButtons.length) return;
   window.__HWC_HOME_HEADER_POLISH__ = true;
 
@@ -25,7 +25,7 @@
     '.dash-brand-mark:before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,244,190,.85);border-radius:50%;box-shadow:inset 0 2px 3px #fff8c7,0 1px 2px #402600;pointer-events:none}',
     '.dash-brand-mark:after{content:"";position:absolute;inset:3px 7px 48% 7px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,235,.72),rgba(255,255,255,0));pointer-events:none}',
     '.dash-brand-mark>span{position:relative;z-index:2;display:block;font-family:Georgia,serif;font-weight:900;transform:translateY(-1px);color:#3c2605}',
-    '.dash-top.hwc-subpage-header{display:none!important}',
+    '.dash-top.hwc-subpage-header{display:flex!important}',
     '.dash-top.hwc-subpage-header .dash-brand{gap:0}',
     '.dash-top.hwc-subpage-header .dash-brand>span:not(.dash-brand-mark){font-size:16px;letter-spacing:1.1px}',
     '.dash-top-actions[hidden],.dash-brand-mark[hidden]{display:none!important}',
@@ -53,11 +53,11 @@
 
   function currentTab() {
     var active = navButtons.find(function (button) { return button.classList.contains('active'); });
-    return active ? String(active.getAttribute('data-tab') || 'dashboard') : 'dashboard';
+    return active ? String(active.getAttribute('data-tab') || active.getAttribute('data-hwc-nav-action') || 'dashboard') : 'dashboard';
   }
   function pageTitle(tab) {
     if (tab === 'dashboard') return 'HEWAD COIN';
-    var button = navButtons.find(function (item) { return item.getAttribute('data-tab') === tab; });
+    var button = navButtons.find(function (item) { return (item.getAttribute('data-tab') || item.getAttribute('data-hwc-nav-action')) === tab; });
     if (button) {
       var label = button.querySelector('span:last-child');
       if (label && label.textContent.trim()) return label.textContent.trim().toUpperCase();
@@ -67,11 +67,11 @@
   function syncHeader() {
     var tab = currentTab();
     var isHome = tab === 'dashboard';
-    title.textContent = pageTitle(tab);
+    if (isHome) title.textContent = 'HEWAD COIN';
     mark.hidden = !isHome;
     actions.hidden = !isHome;
     header.classList.toggle('hwc-subpage-header', !isHome);
-    header.hidden = !isHome;
+    header.hidden = false;
     header.classList.toggle('hwc-home-header', isHome);
     brand.setAttribute('aria-label', pageTitle(tab));
     /* The original router already switches page content; reinforce isolation for Profile. */
