@@ -90,7 +90,7 @@
       '#adminPanel .dash-back-home', '#modulePage.active .dash-back-home',
       '#walletPage .dash-back-home', '.dash-subpage.active .dash-back-home',
       '#hwcAfnWallet .afnw-back', '#hwcAdminDepositPage [data-deposit-action="back"]',
-      '#hwcAdminDepositPage .hdm-back', '#walletPage [data-hwc-wallet-back]'
+      '#hwcAdminDepositPage .hdm-back', '#walletPage [data-hwc-wallet-back]', '#walletPage .hwc-wallet-back'
     ];
     for (var i = 0; i < selectors.length; i++) {
       var list = doc.querySelectorAll(selectors[i]);
@@ -132,7 +132,7 @@
       'login','signup','resetPassword','dashboard','dashboardMain','walletPage',
       'supportPage','profilePage','adminPanel','adminHome','adminUsers','adminKyc',
       'adminKycList','adminNotifications','adminSupportHome','modulePage',
-      'hwcAfnWallet','hwcAfnManualDeposit','hwcAdminDepositPage'
+      'hwcAfnWallet','hwcAfnManualDeposit','hwcAdminDepositPage',\n      'hwcWalletHome','hwcWalletHdcPage','hwcWalletHistoryPage'
     ];
     var values = [];
     ids.forEach(function (id) {
@@ -142,8 +142,8 @@
         el.classList.contains('afnw-open');
       if (active) values.push(id + ':' + (el.getAttribute('data-hwc-active-module') || ''));
     });
-    doc.querySelectorAll('.dash-subpage.active,.admin-view:not([hidden])').forEach(function (el) {
-      if (el.id) values.push(el.id);
+    doc.querySelectorAll('.dash-subpage.active,.admin-view').forEach(function (el) {
+      if (el.id && visible(el)) values.push(el.id);
     });
     return values.join('|') || 'home';
   }
