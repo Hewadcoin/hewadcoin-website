@@ -216,3 +216,6 @@ body.theme-light .support-direct-chat-brand small{color:#64748b}
  .support-chat-secure{font-size:9px}
  .support-whatsapp-composer{position:sticky;bottom:0}
 }
+
+/* Clear day separators in the admin Website Support inbox. */
+.support-admin-date-heading{position:sticky;top:0;z-index:1;margin:9px 0 5px;padding:7px 10px;border:1px solid #39332a;border-radius:8px;background:#17191f;color:#e8c875;font-size:10px;font-weight:800;letter-spacing:.35px;text-align:center}
