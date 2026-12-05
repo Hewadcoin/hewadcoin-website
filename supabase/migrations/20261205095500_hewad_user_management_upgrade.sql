@@ -91,19 +91,30 @@ begin
  if p_user_id=a or p_user_id='2d92f1b7-5134-4026-837f-fb3056923a04'::uuid then raise exception 'This protected account cannot be modified.'; end if;
  select p.account_status,u.email into previous,email_value from public.profiles p join auth.users u on u.id=p.id where p.id=p_user_id for update of p;
  if not found then raise exception 'User not found.'; end if;
- if act='block' and why is null then raise exception 'A blocking reason is required.'; end if;
  if act='block' then
+  if why is null then raise exception 'A blocking reason is required.'; end if;
+  if previous not in ('active','pending') then raise exception 'This account is already suspended or otherwise restricted.'; end if;
   update public.profiles set account_status='suspended',updated_at=now() where id=p_user_id;
   update auth.users set banned_until='infinity'::timestamptz where id=p_user_id;
   delete from auth.sessions where user_id=p_user_id;
  else
-  select coalesce(al.details->>'previous_status','active') into restore_status from public.admin_audit_logs al where al.target_user_id=p_user_id and al.action='user_blocked' order by al.created_at desc limit 1;
+  if not exists(select 1 from public.admin_audit_logs b where b.target_user_id=p_user_id and b.action='user_blocked'
+   and not exists(select 1 from public.admin_audit_logs u where u.target_user_id=p_user_id and u.action='user_unblocked' and u.created_at>b.created_at))
+  then raise exception 'No active administrator block exists for this user.'; end if;
+  select coalesce(b.details->>'previous_status','active') into restore_status from public.admin_audit_logs b
+   where b.target_user_id=p_user_id and b.action='user_blocked'
+   and not exists(select 1 from public.admin_audit_logs u where u.target_user_id=p_user_id and u.action='user_unblocked' and u.created_at>b.created_at)
+   order by b.created_at desc limit 1;
   if restore_status not in ('active','pending') then restore_status:='active'; end if;
   update public.profiles set account_status=restore_status,updated_at=now() where id=p_user_id and account_status='suspended';
   update auth.users set banned_until=null where id=p_user_id;
  end if;
- insert into public.admin_audit_logs(actor_user_id,target_user_id,action,details) values(a,p_user_id,case when act='block' then 'user_blocked' else 'user_unblocked' end,jsonb_build_object('reason',why,'previous_status',previous,'new_status',case when act='block' then 'suspended' else coalesce(restore_status,'active') end,'email',email_value));
- insert into public.notifications(user_id,title,body,notification_type) values(p_user_id,case when act='block' then 'Account access suspended' else 'Account access restored' end,case when act='block' then 'Your account access has been suspended. Contact support for assistance.' else 'Your account access has been restored.' end,'account_status');
+ insert into public.admin_audit_logs(actor_user_id,target_user_id,action,details)
+ values(a,p_user_id,case when act='block' then 'user_blocked' else 'user_unblocked' end,
+  jsonb_build_object('reason',why,'previous_status',previous,'new_status',case when act='block' then 'suspended' else coalesce(restore_status,'active') end,'email',email_value));
+ insert into public.notifications(user_id,title,body,notification_type)
+ values(p_user_id,case when act='block' then 'Account access suspended' else 'Account access restored' end,
+  case when act='block' then 'Your account access has been suspended. Contact support for assistance.' else 'Your account access has been restored.' end,'account_status');
  return jsonb_build_object('status',case when act='block' then 'suspended' else coalesce(restore_status,'active') end);
 end; $$;
 
