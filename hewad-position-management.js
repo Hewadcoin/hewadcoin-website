@@ -1,4 +1,4 @@
-var db=window.hwcSupabase,$=function(id){return document.getElementById(id);};
+var db=window.hwcSupabase||(typeof hwcSupabase!=='undefined'?hwcSupabase:null),$=function(id){return document.getElementById(id);};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:d==null?8:d});};
 var money=function(v){return fmt(v,8)+' HDC';};
@@ -6,15 +6,15 @@ var dt=function(v){return v?new Date(v).toLocaleString('en-GB',{dateStyle:'mediu
 var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
 var admin=function(){return window.HEWAD_USER_ROLE==='admin';};
 var panel=$('adminPanel'),root=null,page='home',bucket='requests',filter={type:'all',value:''},selectedId=null,detailData=null,busy=false;
-if(!window.hwcSupabase||!panel){
+if(!db||!panel){
  if(!window.__hwcPmInitWait){
   window.__hwcPmInitWait=true;
   var pmAttempts=0,pmTimer=setInterval(function(){
-   var readyDb=window.hwcSupabase,readyPanel=$('adminPanel');
+   var readyDb=window.hwcSupabase||(typeof hwcSupabase!=='undefined'?hwcSupabase:null),readyPanel=$('adminPanel');
    if(readyDb&&readyPanel){
     clearInterval(pmTimer);window.__hwcPmInitWait=false;
     var retry=document.createElement('script');
-    retry.src='hewad-position-management.js?v=20261205-approved-layout-3';
+    retry.src='hewad-position-management.js?v=20261205-approved-layout-4';
     retry.onload=function(){console.info('Position Management initialized after database and Admin Control became available.');};
     retry.onerror=function(){console.error('Position Management failed to initialize after dependencies became available.');};
     (document.body||document.documentElement).appendChild(retry);
