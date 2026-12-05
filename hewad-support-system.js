@@ -844,7 +844,28 @@
       if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendWebsiteMessage(); }
     });
     $('websiteSupportImage')?.addEventListener('change',(event) => handleSupportFileChange('user',event));
-    $('websiteSupportRecord')?.addEventListener('click',() => toggleVoiceRecording('user'));
+    const userMic = $('websiteSupportRecord');
+    if (userMic) {
+      userMic.addEventListener('pointerdown',(event) => {
+        if (userMic.disabled) return;
+        event.preventDefault();
+        userMic.setPointerCapture?.(event.pointerId);
+        userMic.dataset.holdActive = '1';
+        toggleVoiceRecording('user').then(() => {
+          if (userMic.dataset.holdActive !== '1' && activeVoiceTarget === 'user') stopVoiceRecording();
+        });
+      });
+      const releaseUserMic = (event) => {
+        if (userMic.dataset.holdActive !== '1') return;
+        userMic.dataset.holdActive = '0';
+        if (activeVoiceTarget === 'user') stopVoiceRecording();
+      };
+      userMic.addEventListener('pointerup',releaseUserMic);
+      userMic.addEventListener('pointercancel',releaseUserMic);
+      userMic.addEventListener('lostpointercapture',releaseUserMic);
+      userMic.addEventListener('click',(event) => event.preventDefault());
+      userMic.addEventListener('contextmenu',(event) => event.preventDefault());
+    }
     $('adminSupportSearch')?.addEventListener('input',renderAdminTicketList);
     $('adminSupportStatus')?.addEventListener('change',renderAdminTicketList);
     $('adminSupportReplySend')?.addEventListener('click',sendAdminReply);
