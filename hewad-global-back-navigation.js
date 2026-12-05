@@ -10,6 +10,7 @@
   var win = window;
   var busy = false;
   var suppressRouteRecord = false;
+  var nativeBackInProgress = false;
   var routeIndex = 0;
   var lastSignature = '';
   var routeStates = [];
@@ -187,15 +188,16 @@
   }
 
   backButton.addEventListener('click', function () {
-    runBack();
-    /* The same action is used for hardware/browser Back; keep browser state aligned. */
+    /* Let popstate perform the one shared action when a route entry exists. */
     if (routeIndex > 0) {
-      try { win.history.back(); } catch (_) {}
-      routeIndex = Math.max(0, routeIndex - 1);
+      try { win.history.back(); } catch (_) { runBack(); }
+    } else {
+      runBack();
     }
   });
 
   win.addEventListener('popstate', function (event) {
+    if (nativeBackInProgress) { nativeBackInProgress = false; updateButton(); return; }
     if (busy) return;
     if (activeModal()) {
       runBack();
@@ -245,7 +247,8 @@
       lastSignature = pageSignature();
       if (routeIndex > 0) {
         routeIndex--;
-        try { win.history.back(); } catch (_) {}
+        nativeBackInProgress = true;
+        try { win.history.back(); } catch (_) { nativeBackInProgress = false; }
       }
       updateButton();
     }, 100);
