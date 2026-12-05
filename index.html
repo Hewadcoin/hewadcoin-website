@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261205-kyc-restore-1';
+  var release='20261205-pm-window-capture-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -24,6 +24,48 @@
     try{
       var doc=frame.contentDocument;
       if(!doc||!doc.body)return;
+      /* Highest-priority Admin Position Management route. Capture on the iframe
+         window so no document-level admin handler can swallow the mobile tap. */
+      if(!doc.defaultView.__HWC_PM_WINDOW_ROUTE){
+        doc.defaultView.__HWC_PM_WINDOW_ROUTE=true;
+        doc.defaultView.addEventListener('click',function(e){
+          var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
+          var entry=node&&node.closest?node.closest('[data-hwc-staking-admin="positions"]'):null;
+          if(!entry)return;
+          e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+          var win=doc.defaultView;
+          function openPositionManagement(){
+            var open=win.openHwcPositionManagement;
+            if(typeof open!=='function'){
+              if(typeof win.showNotice==='function')win.showNotice('Position Management module is not ready. Please try again.');
+              else console.error('Position Management module is not ready.');
+              return;
+            }
+            try{
+              var result=open();
+              Promise.resolve(result).catch(function(err){
+                console.error('Position Management failed to open:',err);
+                if(typeof win.showNotice==='function')win.showNotice('Position Management failed: '+(err&&err.message||'unknown error'));
+              });
+            }catch(err){
+              console.error('Position Management failed to open:',err);
+              if(typeof win.showNotice==='function')win.showNotice('Position Management failed: '+(err&&err.message||'unknown error'));
+            }
+          }
+          if(typeof win.openHwcPositionManagement==='function'){openPositionManagement();return;}
+          var old=doc.getElementById('hwc-pm-window-route-retry');
+          if(old&&old.parentNode)old.parentNode.removeChild(old);
+          var script=doc.createElement('script');
+          script.id='hwc-pm-window-route-retry';
+          script.src='hewad-position-management.js?v=20261205-pm-window-capture-2';
+          script.onload=openPositionManagement;
+          script.onerror=function(){
+            console.error('Position Management module failed to load.');
+            if(typeof win.showNotice==='function')win.showNotice('Position Management failed to load. Check your connection and try again.');
+          };
+          (doc.body||doc.documentElement).appendChild(script);
+        },true);
+      }
       /* Do not make the main app wait for optional enhancement scripts. */
       frame.style.visibility='visible';
       /* Keep Pashto and Dari right-to-left after the language selector updates. */
