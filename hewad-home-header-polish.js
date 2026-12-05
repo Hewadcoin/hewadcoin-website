@@ -28,6 +28,8 @@
     '.dash-top.hwc-subpage-header .dash-brand{gap:0}',
     '.dash-top.hwc-subpage-header .dash-brand>span:not(.dash-brand-mark){font-size:16px;letter-spacing:1.1px}',
     '.dash-top-actions[hidden],.dash-brand-mark[hidden]{display:none!important}',
+    '.dash-top.hwc-subpage-header .dash-top-actions{display:none!important}',
+    '.dash-top.hwc-subpage-header .dash-brand-mark{display:none!important}',
     '.dash-tile[data-action="Gift"] .dash-tile-icon{position:relative;isolation:isolate;display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:50%;font-size:24px;font-family:Georgia,serif;font-weight:950;color:#3a2504;background:radial-gradient(circle at 28% 18%,#fffbd0 0%,#f3d36e 15%,#d49a27 39%,#805009 73%,#3a2303 88%,#e8bb4e 100%);border:2px solid #ffebaa;box-shadow:inset 0 2px 4px #fff8d1,inset 0 -5px 8px #482900,0 3px 0 #684307,0 7px 12px #0009;text-shadow:0 1px 0 #fff7c8,0 2px 3px #603d06;transform:perspective(500px) rotateX(10deg) rotateY(-8deg)}',
     '.dash-tile[data-action="Gift"] .dash-tile-icon:before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,245,196,.82);border-radius:50%;box-shadow:inset 0 2px 3px #fff7c6;pointer-events:none}',
     '.dash-tile[data-action="Gift"] .dash-tile-icon:after{content:"";position:absolute;inset:3px 7px 53%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,245,.68),transparent);pointer-events:none}',
@@ -71,10 +73,8 @@
     header.classList.toggle('hwc-home-header', isHome);
     brand.setAttribute('aria-label', pageTitle(tab));
     /* The original router already switches page content; reinforce isolation for Profile. */
-    if (!isHome) {
-      var memberCard = document.getElementById('memberCard');
-      if (memberCard) memberCard.hidden = true;
-    }
+    var memberCard = document.getElementById('memberCard');
+    if (memberCard) memberCard.hidden = !isHome;
   }
   navButtons.forEach(function (button) {
     button.addEventListener('click', function () { window.setTimeout(syncHeader, 0); });
@@ -86,5 +86,8 @@
     if (page) observer.observe(page, { attributes: true, attributeFilter: ['class'] });
   });
   document.addEventListener('hewad-language-changed', syncHeader);
+  /* Re-sync after the app router changes visible screens or replaces nav state. */
+  var dashboardObserver = new MutationObserver(syncHeader);
+  dashboardObserver.observe(dashboard, { attributes: true, attributeFilter: ['class'] });
   syncHeader();
 })();
