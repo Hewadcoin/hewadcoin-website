@@ -64,7 +64,31 @@ document.addEventListener('click',function(e){
  b=e.target.closest('[data-hwc-pm-action]');if(b){e.preventDefault();e.stopImmediatePropagation();runAction(b.dataset.hwcPmAction);return;}
  b=e.target.closest('[data-hwc-pm-confirm-approve]');if(b){e.preventDefault();e.stopImmediatePropagation();submitAction('approve','');return;}
 },true);
-var homeEl=$('adminHome');if(homeEl)new MutationObserver(addMenu).observe(homeEl,{childList:true,subtree:true});addMenu();
+/* Admin Control is rendered after login. Watch for its home panel even when this module
+   loads before authentication, then keep the menu synchronized with later re-renders. */
+var homeObserver=null,documentObserver=null;
+function watchAdminHome(){
+ var h=$('adminHome');
+ if(h&&!homeObserver){
+  homeObserver=new MutationObserver(addMenu);
+  homeObserver.observe(h,{childList:true,subtree:true});
+  if(documentObserver){documentObserver.disconnect();documentObserver=null;}
+ }
+ addMenu();
+}
+if(document.documentElement){
+ documentObserver=new MutationObserver(watchAdminHome);
+ documentObserver.observe(document.documentElement,{childList:true,subtree:true});
+}
+document.addEventListener('click',watchAdminHome,true);
+window.addEventListener('focus',watchAdminHome);
+window.addEventListener('pageshow',watchAdminHome);
+var menuRetry=window.setInterval(function(){
+ watchAdminHome();
+ var h=$('adminHome'),g=h&&h.querySelector('.hwc-admin-grid');
+ if(admin()&&g&&g.querySelector('[data-hwc-pm-open]'))window.clearInterval(menuRetry);
+},750);
+watchAdminHome();
 /* Member-side: patch only position cards that are newly rendered. This avoids
    rescanning every card for unrelated dashboard mutations (especially at login). */
 function patchMemberCard(card){if(!card||!card.matches||!card.matches('.hwc-position-card'))return;var s=card.querySelector('.hwc-position-status');if(!s)return;var raw=s.textContent.trim().toLowerCase();if(raw.indexOf('deleted')>=0){card.remove();return;}if(raw==='held'||raw.indexOf('held')>=0){if(s.textContent!=='⏸️ ON HOLD')s.textContent='⏸️ ON HOLD';s.classList.add('held');if(!card.querySelector('.hwc-pm-member-note')){var n=document.createElement('span');n.className='hwc-pm-member-note';n.textContent='This position is on hold. Daily profit distribution is paused.';var f=card.querySelector('.hwc-position-footer');if(f)f.insertAdjacentElement('afterend',n);}return;}if(raw.indexOf('unblock_pending')>=0){if(s.textContent!=='UNBLOCK REQUEST PENDING')s.textContent='UNBLOCK REQUEST PENDING';s.classList.add('unblock-pending');if(!card.querySelector('.hwc-pm-member-note')){var n2=document.createElement('span');n2.className='hwc-pm-member-note';n2.textContent='Your request to reactivate this blocked position is waiting for administrator review.';var f2=card.querySelector('.hwc-position-footer');if(f2)f2.insertAdjacentElement('afterend',n2);}return;}if(raw.indexOf('blocked')>=0&&!card.querySelector('[data-hwc-pm-member-unblock]')){if(s.textContent!=='🔒 BLOCKED BY ADMIN')s.textContent='🔒 BLOCKED BY ADMIN';var id=card.querySelector('.hwc-position-id-row b'),code=id?(id.textContent||'').replace(/^HDC-/i,'').trim():'';if(code){var b=document.createElement('button');b.type='button';b.className='hwc-pm-member-request';b.dataset.hwcPmMemberUnblock=code;b.textContent='🔓 REQUEST UNBLOCK';var f3=card.querySelector('.hwc-position-footer');if(f3)f3.insertAdjacentElement('afterend',b);else card.appendChild(b);}}}
