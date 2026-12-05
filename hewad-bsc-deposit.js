@@ -505,48 +505,48 @@ css.textContent += `
 })();
 
 
-/* Independent final layout patch. Keep outside the main module closure and append its own stylesheet. */
+/* Full-width single-row layout for Min and Confirmations tiles. */
 (function(){
  var style=document.createElement('style');
  style.id='hwc-bsc-deposit-metrics-layout';
  style.textContent=`
  .hwc-deposit .hd-metrics{
   width:100%!important;
-  max-width:224px!important;
+  max-width:none!important;
   margin:18px auto 0!important;
   padding:10px 0 0!important;
   border-top:1px solid rgba(255,255,255,.22)!important;
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:7px!important;
+  gap:10px!important;
   background:transparent!important;
   border-radius:0!important;
  }
  .hwc-deposit .hd-metric{
   width:100%!important;
   min-width:0!important;
-  min-height:38px!important;
+  min-height:52px!important;
   height:auto!important;
-  padding:4px 5px!important;
+  padding:7px 8px!important;
   margin:0!important;
   display:flex!important;
   flex-direction:column!important;
   justify-content:center!important;
   align-items:center!important;
-  gap:2px!important;
+  gap:4px!important;
   border:1px solid #17634e!important;
-  border-radius:8px!important;
+  border-radius:10px!important;
   background:#102321!important;
   box-shadow:none!important;
  }
  .hwc-deposit .hd-metric span{
-  font-size:8px!important;
-  line-height:1.05!important;
+  font-size:10px!important;
+  line-height:1.15!important;
  }
  .hwc-deposit .hd-metric strong{
-  font-size:12px!important;
-  line-height:1.05!important;
+  font-size:15px!important;
+  line-height:1.1!important;
  }
  `;
  if(!document.getElementById(style.id))document.head.appendChild(style);
-})(); 
+})();
