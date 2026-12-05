@@ -1,0 +1,61 @@
+name: Production smoke and Lighthouse checks
+
+on:
+  workflow_run:
+    workflows: ["Deploy HEWAD COIN website to GitHub Pages"]
+    types: [completed]
+    branches: ["main"]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-quality-checks
+  cancel-in-progress: true
+
+jobs:
+  production-checks:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout latest production source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser test and Lighthouse tools
+        run: npm install --no-save --no-package-lock playwright @lhci/cli
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run production smoke tests (desktop and mobile)
+        env:
+          SITE_URL: https://hewadcoin.github.io/hewadcoin-website/
+        run: node .github/scripts/production-smoke.mjs
+
+      - name: Configure Chrome for Lighthouse
+        run: echo "CHROME_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
+
+      - name: Collect mobile Lighthouse reports
+        run: npx lhci autorun --config=.lighthouserc.json
+
+      - name: Upload smoke and Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hewadcoin-production-quality-reports
+          path: |
+            artifacts/
+            .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 30
