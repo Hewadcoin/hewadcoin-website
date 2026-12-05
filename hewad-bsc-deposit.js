@@ -503,3 +503,24 @@ css.textContent += `
 `;
 
 })();
+
+/* Final refinement: keep Min and Confirmations as compact, separate tiles below the QR/address card. */
+css.textContent += `
+.hwc-deposit .hd-metrics{
+ width:100%!important;max-width:320px!important;
+ margin:6px auto 0!important;
+ display:grid!important;grid-template-columns:1fr 1fr!important;
+ gap:8px!important;
+}
+.hwc-deposit .hd-metric{
+ min-width:0!important;min-height:46px!important;height:auto!important;
+ padding:5px 6px!important;gap:3px!important;
+ border-width:1px!important;border-radius:10px!important;
+}
+.hwc-deposit .hd-metric span{
+ font-size:9px!important;line-height:1.15!important;
+}
+.hwc-deposit .hd-metric strong{
+ font-size:14px!important;line-height:1.1!important;
+}
+`;
