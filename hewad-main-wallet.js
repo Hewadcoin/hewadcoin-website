@@ -19,9 +19,10 @@
   style.textContent = `
   #walletPage{padding-bottom:92px!important}
   #walletPage .hwc-wallet-wrap{width:100%;max-width:760px;margin:0 auto;padding:4px 10px 24px;color:#f5f1e7}
-  #walletPage .hwc-wallet-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
-  #walletPage .hwc-wallet-heading h2{margin:0;color:#e8bd4a;font-size:20px;font-weight:900;letter-spacing:1.1px}
-  #walletPage .hwc-wallet-kicker{color:#a99a73;font-size:9px;font-weight:800;letter-spacing:1.7px}
+  #walletPage .hwc-wallet-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 10px}
+  #walletPage .hwc-wallet-heading>div{min-width:0;display:flex;flex-direction:column;gap:0}
+  #walletPage .hwc-wallet-heading h2{margin:0!important;padding:0!important;line-height:1!important;color:#e8bd4a;font-size:20px;font-weight:900;letter-spacing:1.1px}
+  #walletPage .hwc-wallet-kicker{display:block;margin:0!important;padding:0!important;line-height:1!important;color:#a99a73;font-size:9px;font-weight:800;letter-spacing:1.7px}
   #walletPage .hwc-wallet-balances{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:18px}
   #walletPage .hwc-wallet-balance{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:12px 15px;border:1px solid #51452d;border-radius:14px;background:linear-gradient(145deg,#242321 0%,#15171a 62%,#101114 100%);box-shadow:0 7px 16px #0006,inset 0 1px 0 #ffffff12,inset 0 -2px 0 #0008;overflow:hidden}
   #walletPage .hwc-wallet-balance:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#c99e35}
@@ -39,7 +40,7 @@
   #walletPage .hwc-wallet-balance.hdc .hwc-wallet-amount{color:#45d48d}
   #walletPage .hwc-wallet-balance.usd .hwc-wallet-amount{color:#22c55e}
   #walletPage .hwc-wallet-balance.afn .hwc-wallet-amount{color:#f7f7f7}
-  #walletPage .hwc-wallet-section-title{margin:17px 1px 10px;color:#e7c56c;font-size:13px;font-weight:900;letter-spacing:1.2px}
+  #walletPage .hwc-wallet-section-title{margin:0 1px 10px;color:#e7c56c;font-size:13px;font-weight:900;letter-spacing:1.2px}
   #walletPage .hwc-wallet-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #walletPage .hwc-wallet-service{display:flex;min-width:0;min-height:86px;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:13px;border:1px solid #51452d;border-radius:14px;background:linear-gradient(145deg,#22201a,#131519 75%);color:#f5f1e7;text-align:left;box-shadow:0 6px 15px #0005,inset 0 1px 0 #ffffff10;cursor:pointer}
   #walletPage .hwc-wallet-service:active{transform:translateY(1px);filter:brightness(1.1)}
@@ -133,7 +134,6 @@
 
   page.innerHTML = `
     <div class="hwc-wallet-wrap" id="hwcWalletHome">
-      <button class="hwc-wallet-back hwc-wallet-dashboard-back" type="button" data-hwc-wallet-action="dashboard">← DASHBOARD</button>
       <div class="hwc-wallet-heading"><div><div class="hwc-wallet-kicker">HEWAD COIN</div><h2>MY WALLET</h2></div><span class="hwc-wallet-asset-icon" aria-hidden="true">▣</span></div>
       <div class="hwc-wallet-section-title">HEWAD COIN BALANCES</div>
       <div class="hwc-wallet-balances" aria-label="Wallet balances">
