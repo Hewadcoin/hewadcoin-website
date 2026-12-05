@@ -148,3 +148,14 @@ body.theme-light .support-page-heading p,body.theme-light .support-admin-heading
 }
 body.theme-light .support-record-button{background:#fff7df;color:#805c0c}
 body.theme-light .support-composer-hint{color:#64748b}
+
+
+/* Accessible attachment previews for member and admin support composers */
+.support-file-name{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:4px 0}
+.support-file-meta{color:#e8d28c;font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.support-pending-preview-image{display:block;width:auto;max-width:min(100%,180px);max-height:120px;border:1px solid rgba(234,198,94,.28);border-radius:12px;object-fit:cover}
+.support-pending-preview-audio{display:block;width:min(100%,300px);height:38px}
+.support-remove-attachment{border:1px solid rgba(248,113,113,.3);border-radius:9px;background:rgba(248,113,113,.08);color:#fca5a5;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}
+.support-remove-attachment:focus-visible{outline:2px solid #fca5a5;outline-offset:2px}
+body.theme-light .support-file-meta{color:#805c0c}
+body.theme-light .support-remove-attachment{background:#fff1f2;color:#b91c1c}
