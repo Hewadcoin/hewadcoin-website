@@ -33,7 +33,7 @@ try {
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
     page.on('response', response => {
       const url = response.url();
-      if (url.startsWith(new URL(siteUrl).origin) && /\\.js(?:$|\\?)/i.test(url) && response.status() >= 400) {
+      if (url.startsWith(new URL(siteUrl).origin) && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) {
         failedFirstPartyScripts.push({ viewport: viewport.name, status: response.status(), url });
       }
     });
