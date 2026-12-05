@@ -12,9 +12,8 @@ if(convertTile)convertTile.hidden=true;
 var heading=dash.querySelector('#dashboardMain .dash-section-title');
 if(heading)heading.textContent='HOME MENU';
 var actions=[
- {key:'home',label:'Home',icon:'⌂',tab:'dashboard'},
+ {key:'home',label:'Dashboard',icon:'▦',tab:'dashboard'},
  {key:'wallet',label:'Wallet',icon:'▣',tab:'wallet'},
- {key:'stake',label:'Stake',icon:'◇'},
  {key:'swap',label:'Swap',icon:'⇄'},
  {key:'support',label:'Support',icon:'♧',tab:'support'},
  {key:'profile',label:'Profile',icon:'♙',tab:'profile'},
@@ -142,8 +141,8 @@ document.addEventListener('click',function(e){
 var style=document.createElement('style');
 style.id='hwc-mobile-navigation-style';
 style.textContent=`
-.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
-.dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
+.dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .dash-bottom-nav .hwc-mobile-nav-btn{position:relative;min-width:0;gap:3px;padding:2px 0;color:#a5a7ad;overflow:visible}
 .dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{width:29px;height:27px;display:grid;place-items:center;border-radius:10px;color:#aeb1b8;font-size:24px;line-height:1;text-shadow:0 2px 3px #000}
 .dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap}
