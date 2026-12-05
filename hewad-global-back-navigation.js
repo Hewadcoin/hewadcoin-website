@@ -134,7 +134,8 @@
       'login','signup','resetPassword','dashboard','dashboardMain','walletPage',
       'supportPage','profilePage','adminPanel','adminHome','adminUsers','adminKyc',
       'adminKycList','adminNotifications','adminSupportHome','modulePage',
-      'hwcAfnWallet','hwcAfnManualDeposit','hwcAdminDepositPage',\n      'hwcWalletHome','hwcWalletHdcPage','hwcWalletHistoryPage'
+      'hwcAfnWallet','hwcAfnManualDeposit','hwcAdminDepositPage',
+      'hwcWalletHome','hwcWalletHdcPage','hwcWalletHistoryPage'
     ];
     var values = [];
     ids.forEach(function (id) {
