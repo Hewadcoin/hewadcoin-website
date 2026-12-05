@@ -158,10 +158,11 @@ body.theme-light .dash-tile{background:#fff!important;color:#20232a!important;bo
 .admin-nav-btn[hidden]{display:none!important}
 .dash-bottom-nav:has(.admin-nav-btn:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
 .admin-panel{width:100%;color:inherit}
-.admin-heading{display:flex;align-items:center;gap:13px;padding:8px 2px 22px}
+.admin-heading{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+.admin-heading>div{min-width:0;display:flex;flex-direction:column;gap:0}
 .admin-brand-mark{width:54px;height:54px;flex:0 0 54px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe99b,#c18a16 55%,#624000);border:1px solid #f4d477;color:#241700;font:900 34px Georgia,serif;box-shadow:0 7px 22px #d49b1c33}
-.admin-brand-name{font-size:12px;letter-spacing:2px;font-weight:900;color:#dcb447}
-.admin-heading h2{margin:4px 0!important;font-size:23px!important}
+.admin-brand-name{display:block;margin:0!important;padding:0!important;line-height:1!important;font-size:12px;letter-spacing:2px;font-weight:900;color:#dcb447}
+.admin-heading h2{margin:0!important;padding:0!important;line-height:1!important;font-size:23px!important}
 .admin-heading p,.admin-description{margin:0;color:#9da2ad;font-size:13px;line-height:1.5}
 .admin-menu{display:grid;gap:12px;margin-top:8px}
 .admin-menu-card,.admin-status-card{position:relative;width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:17px 15px;border:1px solid #4b3a18;border-radius:16px;background:linear-gradient(145deg,#1c1b19,#111318);color:#f5f5f5;cursor:pointer;box-shadow:0 7px 18px #0005}
