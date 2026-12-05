@@ -159,3 +159,26 @@ body.theme-light .support-composer-hint{color:#64748b}
 .support-remove-attachment:focus-visible{outline:2px solid #fca5a5;outline-offset:2px}
 body.theme-light .support-file-meta{color:#805c0c}
 body.theme-light .support-remove-attachment{background:#fff1f2;color:#b91c1c}
+
+
+/* Compact WhatsApp-inspired member composer; existing attachment and ticket handlers are reused. */
+.support-whatsapp-composer{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:8px!important;border:1px solid rgba(148,163,184,.2);border-radius:18px;background:rgba(8,14,27,.96)}
+.support-whatsapp-composer .support-gallery-button{flex:0 0 38px;min-width:38px;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#cbd5e1;font-size:25px;padding:0}
+.support-whatsapp-composer .support-message-input{flex:1 1 auto!important;width:0!important;min-width:0!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:0 12px!important;border:0!important;border-radius:22px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;font-size:14px!important;outline:none!important}
+.support-whatsapp-composer .support-message-input::placeholder{color:#9aa8bc}
+.support-whatsapp-composer .support-hold-mic{flex:0 0 40px;min-width:40px;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#f5d777;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none}
+.support-whatsapp-composer .support-hold-mic.is-recording{background:rgba(248,65,65,.2);color:#ff7777;border:1px solid #ef4444}
+.support-whatsapp-composer .support-send{flex:0 0 42px;min-width:42px;width:42px;height:42px;padding:0;border-radius:50%;background:#dc2626;color:#fff;font-size:20px;display:grid;place-items:center}
+.support-whatsapp-composer .support-composer-hint{flex-basis:100%;padding:0 8px 2px;font-size:9px}
+.support-whatsapp-composer{flex-wrap:wrap}
+body.theme-light .support-whatsapp-composer{background:#fff;border-color:#e2e8f0}
+body.theme-light .support-whatsapp-composer .support-message-input{background:#f1f5f9!important;color:#172033!important}
+body.theme-light .support-whatsapp-composer .support-message-input::placeholder{color:#64748b}
+@media(max-width:760px){
+ .support-composer.support-whatsapp-composer{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important}
+ .support-whatsapp-composer .support-message-input{flex:1 1 80px!important;order:0!important}
+ .support-whatsapp-composer .support-gallery-button{order:0!important}
+ .support-whatsapp-composer .support-hold-mic{order:0!important}
+ .support-whatsapp-composer .support-send{order:0!important;flex:0 0 42px!important}
+ .support-whatsapp-composer .support-composer-hint{order:1!important}
+}
