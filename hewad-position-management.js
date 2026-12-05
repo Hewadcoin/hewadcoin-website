@@ -89,7 +89,7 @@ window.addEventListener('pageshow',watchAdminHome);
 var menuRetry=window.setInterval(function(){
  watchAdminHome();
  var h=$('adminHome'),g=h&&h.querySelector('.hwc-admin-grid');
- if(admin()&&g&&g.querySelector('[data-hwc-pm-open]'))window.clearInterval(menuRetry);
+ if(admin()&&g&&g.querySelector('[data-hwc-staking-admin="positions"]'))window.clearInterval(menuRetry);
 },750);
 watchAdminHome();
 /* Member-side: patch only position cards that are newly rendered. This avoids
