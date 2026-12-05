@@ -73,4 +73,3 @@ var positionRoot=document.getElementById('modulePage')||document.getElementById(
 if(positionRoot){var positionObserver=new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)patchMemberCards(node);});});});positionObserver.observe(positionRoot,{childList:true,subtree:true});patchMemberCards(positionRoot);}
 console.info('HEWAD Position Management module loaded.');
 })();
-})();
