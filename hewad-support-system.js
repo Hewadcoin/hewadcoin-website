@@ -390,8 +390,8 @@
     else pendingAdminFile = file;
     const label = $(target === 'user' ? 'websiteSupportFileName' : 'adminSupportReplyFileName');
     const input = $(target === 'user' ? 'websiteSupportImage' : 'adminSupportReplyImage');
-    const urlKey = target === 'user' ? 'pendingWebsitePreviewUrl' : 'pendingAdminPreviewUrl';
-    if (window[urlKey]) URL.revokeObjectURL(window[urlKey]);
+    const oldPreviewUrl = target === 'user' ? pendingWebsitePreviewUrl : pendingAdminPreviewUrl;
+    if (oldPreviewUrl) URL.revokeObjectURL(oldPreviewUrl);
     if (target === 'user') pendingWebsitePreviewUrl = null;
     else pendingAdminPreviewUrl = null;
     if (!label) return;
