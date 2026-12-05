@@ -526,18 +526,15 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
     <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
     <div class="support-admin-heading"><span class="support-page-kicker">HEWAD COIN · CONTROL CENTER</span><h2 data-support-i18n="support">Support</h2><p>Manage Website Support messages and Telegram contact details.</p></div>
     <div class="support-admin-home">
-     <button class="support-admin-choice" type="button" data-support-admin-open="website"><span class="support-option-icon">🌐</span><span><strong data-support-i18n="websiteTitle">Website Support</strong><small>View conversations, reply to members and configure support email.</small></span></button>
-     <button class="support-admin-choice" type="button" data-support-admin-open="telegram"><span class="support-option-icon">✈️</span><span><strong data-support-i18n="telegramTitle">Telegram Support</strong><small>Update the official Telegram username or mobile number.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="telegram"><span class="support-option-icon">✈️</span><span><strong data-support-i18n="telegramTitle">Telegram Support</strong><small>Choose a username or phone number for members to contact.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="website"><span class="support-option-icon">🌐</span><span><strong data-support-i18n="websiteTitle">Website Support</strong><small>View member conversations by date and reply with text, photos or voice.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="email"><span class="support-option-icon">📧</span><span><strong data-support-i18n="supportEmail">Email Support</strong><small>Set the official email address members can contact.</small></span></button>
     </div>
    </div>
 
    <div id="adminWebsiteSupport" class="admin-view" hidden>
     <button class="admin-back" type="button" data-support-admin-home>‹ Support</button>
     <h2 data-support-i18n="websiteTitle">Website Support</h2>
-    <section class="support-admin-settings">
-     <h3 data-support-i18n="supportEmail">Official Support Email</h3>
-     <form><label class="support-form-full"><span data-support-i18n="supportEmail">Official Support Email</span><input id="adminSupportEmailInput" type="email" data-support-placeholder="emailPlaceholder" placeholder="support@example.com"></label><button id="adminSupportEmailSave" type="button" data-support-i18n="saveEmail">Save Support Email</button></form>
-    </section>
     <div class="support-admin-layout">
      <aside class="support-admin-list-panel"><h3 data-support-i18n="adminInbox">Support Inbox</h3>
       <div class="support-admin-controls"><input id="adminSupportSearch" type="search" data-support-placeholder="search" placeholder="Search conversations…"><select id="adminSupportStatus"><option value="all" data-support-i18n="all">All statuses</option><option value="open" data-support-i18n="open">New</option><option value="in_progress" data-support-i18n="in_progress">Read</option><option value="resolved" data-support-i18n="resolved">Replied</option><option value="closed" data-support-i18n="closed">Closed</option></select></div>
@@ -550,6 +547,15 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
       <div class="support-file-name" id="adminSupportReplyFileName"></div><div class="support-composer"><div class="support-composer-tools"><button class="support-record-button" id="adminSupportRecord" type="button" data-support-i18n="voiceRecord" disabled>🎙 Record voice</button><label class="support-file-button" for="adminSupportReplyImage" title="Attach photo or audio">📎</label><input id="adminSupportReplyImage" type="file" accept="image/jpeg,image/png,image/webp,audio/webm,audio/ogg,audio/mp4,audio/mpeg,audio/wav,audio/x-wav,audio/aac" hidden disabled><span class="support-composer-hint">Photo ≤ 5 MB · Voice ≤ 15 MB</span></div><textarea id="adminSupportReply" data-support-placeholder="reply" placeholder="Write your reply…" rows="2"></textarea><button class="support-send" id="adminSupportReplySend" type="button" data-support-i18n="send">Send</button></div>
      </section>
     </div>
+   </div>
+
+   <div id="adminSupportEmail" class="admin-view" hidden>
+    <button class="admin-back" type="button" data-support-admin-home>‹ Support</button>
+    <h2 data-support-i18n="supportEmail">Email Support</h2>
+    <section class="support-admin-settings">
+     <p class="admin-description">Set the official email address. Members will open their email app directly to contact this address.</p>
+     <form><label class="support-form-full"><span data-support-i18n="supportEmail">Official Support Email</span><input id="adminSupportEmailInput" type="email" data-support-placeholder="emailPlaceholder" placeholder="support@example.com"></label><button id="adminSupportEmailSave" type="button" data-support-i18n="saveEmail">Save Support Email</button></form>
+    </section>
    </div>
 
    <div id="adminTelegramSupport" class="admin-view" hidden>
@@ -764,7 +770,7 @@ restoreHwcSession();
  }));
 
  // Admin Control navigation. Access visibility is supplied by the authenticated server session.
- const adminViews=["adminHome","adminUsers","adminKyc","adminKycList","adminNotifications","adminSupportHome","adminWebsiteSupport","adminTelegramSupport"];
+ const adminViews=["adminHome","adminUsers","adminKyc","adminKycList","adminNotifications","adminSupportHome","adminWebsiteSupport","adminSupportEmail","adminTelegramSupport"];
  function showAdminView(viewId){
   if(!isAdmin())return;
   adminViews.forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=id!==viewId;});
@@ -894,6 +900,7 @@ applyLanguage("en");
 <script src="hewad-dashboard-language-button.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-full-site-language.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-change-password.js?v=20261204-profile-change-password-otp-1"></script>
- <script src="hewad-support-system.js?v=20261205-hold-to-record-2"></script>
+ <script src="hewad-ai-web-assistant.js?v=20261205-restore-ai-support-1"></script>
+ <script src="hewad-support-system.js?v=20261205-three-channel-admin-1"></script>
 </body>
 </html>
