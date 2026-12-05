@@ -429,7 +429,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
      <div class="support-closed-notice" id="websiteSupportClosedNotice" hidden data-support-i18n="closedNotice">This conversation is closed. Start a new conversation to contact support.</div>
      <div class="support-chat-window" id="websiteSupportMessages" aria-live="polite"></div>
      <div class="support-file-name" id="websiteSupportFileName"></div>
-     <div class="support-composer"><div class="support-composer-tools"><button class="support-record-button" id="websiteSupportRecord" type="button" data-support-i18n="voiceRecord">🎙 Record voice</button><label class="support-file-button" for="websiteSupportImage" title="Attach photo or audio">📎</label><input id="websiteSupportImage" type="file" accept="image/jpeg,image/png,image/webp,audio/webm,audio/ogg,audio/mp4,audio/mpeg,audio/wav,audio/x-wav,audio/aac" hidden><span class="support-composer-hint" data-support-i18n="mediaHint">Photo ≤ 5 MB · Voice ≤ 15 MB</span></div><textarea id="websiteSupportInput" data-support-placeholder="message" placeholder="Write your message…" rows="2"></textarea><button class="support-send" id="websiteSupportSend" type="button" data-support-i18n="send">Send</button></div>
+     <div class="support-composer support-whatsapp-composer"><label class="support-file-button support-gallery-button" for="websiteSupportImage" title="Choose photo from gallery" aria-label="Choose photo from gallery">▧</label><input id="websiteSupportImage" type="file" accept="image/jpeg,image/png,image/webp,audio/webm,audio/ogg,audio/mp4,audio/mpeg,audio/wav,audio/x-wav,audio/aac" hidden><input id="websiteSupportInput" class="support-message-input" type="text" data-support-placeholder="message" placeholder="Write a message…" autocomplete="off"><button class="support-record-button support-hold-mic" id="websiteSupportRecord" type="button" aria-label="Hold to record voice" title="Hold to record voice">🎙</button><button class="support-send" id="websiteSupportSend" type="button" aria-label="Send message" title="Send message">➤</button><span class="support-composer-hint" data-support-i18n="mediaHint">Photo ≤ 5 MB · Voice ≤ 15 MB</span></div>
     </div>
    </div>
   </section>
@@ -752,7 +752,7 @@ restoreHwcSession();
   Object.entries(tabs).forEach(([key,id])=>document.getElementById(id).classList.toggle("active",key===tab));
   navButtons.forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===tab));
   const memberCard=document.getElementById("memberCard");
-  if(memberCard)memberCard.hidden=tab==="control";
+  if(memberCard)memberCard.hidden=tab!=="dashboard";
   if(tab==="control")showAdminView("adminHome");
   window.scrollTo(0,0);
  }
@@ -891,6 +891,7 @@ applyLanguage("en");
 })();
 </script>
 <script src="hewad-main-wallet.js?v=20261204-transaction-details-2"></script>
+<script src="hewad-staking-navigation.js?v=20261205-restore-swap-navigation-1"></script>
 <script src="hewad-dashboard-language-button.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-full-site-language.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-change-password.js?v=20261204-profile-change-password-otp-1"></script>
