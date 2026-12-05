@@ -14,6 +14,8 @@
   var routeIndex = 0;
   var lastSignature = '';
   var routeStates = [];
+  var routeActions = [];
+  var lastNavigationElement = null;
   var rootState = { hwcGlobalBack: true, index: 0 };
   try {
     win.history.replaceState(rootState, '', win.location.href);
@@ -199,6 +201,26 @@
   win.addEventListener('popstate', function (event) {
     if (nativeBackInProgress) { nativeBackInProgress = false; updateButton(); return; }
     if (busy) return;
+    var destinationIndex = event.state && event.state.hwcGlobalBack === true ? Number(event.state.index || 0) : null;
+    if (destinationIndex !== null && destinationIndex > routeIndex) {
+      var forwardAction = routeActions[destinationIndex];
+      routeIndex = destinationIndex;
+      if (forwardAction && forwardAction.isConnected) {
+        suppressRouteRecord = true;
+        busy = true;
+        forwardAction.click();
+        win.setTimeout(function () {
+          lastSignature = pageSignature();
+          suppressRouteRecord = false;
+          busy = false;
+          updateButton();
+        }, 180);
+      } else {
+        updateButton();
+        console.warn('HEWAD COIN: Forward history entry has no reusable in-app action.');
+      }
+      return;
+    }
     if (activeModal()) {
       /* Modal Back consumes one browser step but preserves the current page entry. */
       runBack();
@@ -228,6 +250,8 @@
     if (isHome()) return;
     routeIndex++;
     routeStates.push(next);
+    routeActions[routeIndex] = lastNavigationElement;
+    lastNavigationElement = null;
     try {
       win.history.pushState({ hwcGlobalBack: true, index: routeIndex }, '', win.location.href);
     } catch (_) {}
@@ -236,6 +260,15 @@
     subtree: true, childList: true, attributes: true,
     attributeFilter: ['class','hidden','style','aria-hidden','data-hwc-active-module']
   });
+
+  /* Remember the control that caused each real route change so browser Forward
+     can replay the same in-app destination without changing its route semantics. */
+  doc.addEventListener('click', function (event) {
+    var target = event.target && event.target.closest ? event.target.closest('button,a,[role="button"],[data-tab],[data-nav],[data-action],[data-hwc-page],[data-hwc-wallet-action],[data-admin-open]') : null;
+    if (!target || target === backButton || target.closest('#hwcGlobalBackButton')) return;
+    if (target.matches('#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],[data-admin-home],[data-hwc-staking-back],.dash-back-home')) return;
+    lastNavigationElement = target;
+  }, true);
 
   /* If an app-local legacy back control is used, synchronize the same history stack. */
   doc.addEventListener('click', function (event) {
