@@ -75,7 +75,31 @@ function renderDetails(){var d=detailData,p=d.position,m=d.member,tx=d.wallet_tr
 function confirmationPage(action){var p=detailData.position,m=detailData.member;page='confirm';var amount=Number(p.original_principal||0);show(backControl()+'<header class="hwc-pm-hero"><span class="hwc-pm-kicker">FINAL ADMINISTRATOR REVIEW</span><h2>Confirm HDC Return</h2><p>Verify the member and original principal before approving this unlock request.</p></header><div class="hwc-pm-card hwc-pm-confirm"><h3>Member & Position</h3><div class="hwc-pm-detail-grid">'+info('Member',m.full_name)+info('User ID',m.id)+info('Email',m.email)+info('Position ID',p.id)+info('Start date',dt(p.started_at))+info('Expiry date',dt(p.matures_at))+info('Unlock request date',dt(p.unlock_requested_at))+info('Current status',statusLabel(p.status))+'</div><h3 class="hwc-pm-section-title">Exact principal to return</h3><b class="hwc-pm-amount">'+money(amount)+'</b><p class="hwc-pm-muted">This amount is read directly from the original position record. It cannot be edited. Profit and loss remain separate. The same position cannot be refunded twice.</p><div class="hwc-pm-actions"><button type="button" class="hwc-pm-btn success" data-hwc-pm-confirm-approve>Confirm Unblock & Return HDC</button></div></div>');}
 async function runAction(action){if(busy)return;if(action==='approve'){confirmationPage(action);return;}var words={block:'Block this position? Future profit accrual will stop. The original HDC remains locked.',unblock:'Unblock and restore the previous position status? This does not issue a wallet credit.',delete:'Archive this position? No HDC will be returned and no wallet credit will be created.'};if(!window.confirm(words[action]||'Confirm this action?'))return;var note=window.prompt('Optional administrator note:','')||'';await submitAction(action,note);}
 async function submitAction(action,note){if(busy)return;busy=true;var buttons=root.querySelectorAll('button');buttons.forEach(function(b){b.disabled=true;});try{var q=await db.rpc('hwc_admin_position_management_action',{p_position_id:selectedId,p_action:action,p_note:note||null});if(q.error)throw q.error;var result=q.data||{};say(action==='approve'?'Original principal returned: '+money(result.returned_amount):'Position action completed successfully.');detailData=null;var nextBucket=action==='approve'?'approved':action==='block'?'blocked':action==='delete'?'deleted':null;if(nextBucket)await bucketPage(nextBucket,'all','');else home();}catch(e){say(e.message||'Position action failed. No success was reported.');if(page==='details')renderDetails();else if(page==='confirm')confirmationPage('approve');}finally{busy=false;}}
-function addMenu(){if(!admin())return;var h=$('adminHome'),g=h&&h.querySelector('.hwc-admin-grid');if(!g)return;var existing=g.querySelector('[data-hwc-staking-admin="positions"]');if(existing){existing.classList.add('hwc-pm-menu');var desc=existing.querySelector('small');if(desc)desc.textContent='Request, Block, Delete and Approve Positions';}}
+function addMenu(){
+ if(!admin())return;
+ var h=$('adminHome');
+ if(!h)return;
+ /* The live Control Panel uses .admin-menu, not the obsolete .hwc-admin-grid. */
+ var g=h.querySelector('.admin-menu')||h.querySelector('.hwc-admin-grid');
+ if(!g)return;
+ var existing=g.querySelector('[data-hwc-staking-admin="positions"]');
+ if(!existing){
+  existing=document.createElement('button');
+  existing.type='button';
+  existing.className='admin-menu-card hwc-pm-menu';
+  existing.setAttribute('data-hwc-staking-admin','positions');
+  existing.innerHTML='<span class="admin-menu-icon">⚙</span><span class="admin-menu-copy"><strong>Position Management</strong><small>Pending, blocked, unlocked and reset staking positions</small></span><span class="admin-chevron">›</span>';
+  var future=h.querySelector('.admin-future-space');
+  if(future&&future.parentNode===g.parentNode)g.parentNode.insertBefore(existing,future);
+  else g.appendChild(existing);
+ }else{
+  existing.classList.add('hwc-pm-menu');
+  var title=existing.querySelector('strong');
+  var desc=existing.querySelector('small');
+  if(title)title.textContent='Position Management';
+  if(desc)desc.textContent='Pending, blocked, unlocked and reset staking positions';
+ }
+}
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-hwc-pm-open]');if(b){e.preventDefault();e.stopImmediatePropagation();home();return;}
  b=e.target.closest('[data-hwc-pm-back]');if(b){e.preventDefault();e.stopImmediatePropagation();if(page==='details'){bucketPage(bucket,filter.type,filter.value);return;}if(page==='confirm'){detailsPage(selectedId);return;}if(page==='bucket'){home();return;}if(root){root.hidden=true;root.style.display='none';}var h=$('adminHome');if(h){h.hidden=false;h.style.display='block';}page='home';return;}
