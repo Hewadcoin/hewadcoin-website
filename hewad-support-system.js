@@ -49,7 +49,7 @@
       userEmail:'Email', accountId:'Account ID', status:'Status', date:'Last activity',
       deleteConversation:'Delete conversation', markClosed:'Close conversation', reopen:'Reopen conversation',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', voiceRecord:"Record voice", stopRecording:"Stop recording", recording:"Recording", attachMedia:"Attach photo / audio", voiceMessage:"Voice message", mediaError:"Use JPG, PNG or WEBP up to 5 MB, or audio up to 15 MB.", micError:"Microphone access is unavailable. Allow microphone access and use the secure website.", audioUnsupported:"Voice recording is not supported by this browser.", unread:'unread'
+      telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', voiceRecord:"Record voice", stopRecording:"Stop recording", recording:"Recording", attachMedia:"Attach photo / audio", voiceMessage:"Voice message", removeAttachment:"Remove attachment", mediaHint:"Photo up to 5 MB · Voice up to 15 MB", mediaError:"Use JPG, PNG or WEBP up to 5 MB, or audio up to 15 MB.", micError:"Microphone access is unavailable. Allow microphone access and use the secure website.", audioUnsupported:"Voice recording is not supported by this browser.", unread:'unread'
     },
     ps: {
       support:'د ملاتړ مرکز', supportDesc:'د HEWAD COIN له ملاتړ سره د اړیکې لپاره له څلورو لارو یوه وټاکئ.', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
@@ -75,7 +75,7 @@
       userEmail:'ایمیل', accountId:'د حساب ID', status:'حالت', date:'وروستی فعالیت',
       deleteConversation:'مکالمه حذف کړئ', markClosed:'مکالمه بنده کړئ', reopen:'بیا پرانیستل',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', voiceRecord:"غږ ثبتول", stopRecording:"ثبت بندول", recording:"غږ ثبتېږي", attachMedia:"عکس / غږ نښلول", voiceMessage:"غږیز پیغام", mediaError:"JPG، PNG یا WEBP عکس تر ۵ MB، او غږ تر ۱۵ MB پورې وکاروئ.", micError:"مایکروفون ته لاسرسی نشته. د مایکروفون اجازه ورکړئ او خوندي وېب‌سایټ وکاروئ.", audioUnsupported:"دا براوزر د غږ ثبتولو ملاتړ نه کوي.", unread:'نه لوستل شوي'
+      telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', voiceRecord:"غږ ثبتول", stopRecording:"ثبت بندول", recording:"غږ ثبتېږي", attachMedia:"عکس / غږ نښلول", voiceMessage:"غږیز پیغام", removeAttachment:"ضمیمه لرې کول", mediaHint:"عکس تر ۵ MB · غږ تر ۱۵ MB", mediaError:"JPG، PNG یا WEBP عکس تر ۵ MB، او غږ تر ۱۵ MB پورې وکاروئ.", micError:"مایکروفون ته لاسرسی نشته. د مایکروفون اجازه ورکړئ او خوندي وېب‌سایټ وکاروئ.", audioUnsupported:"دا براوزر د غږ ثبتولو ملاتړ نه کوي.", unread:'نه لوستل شوي'
     },
     fa: {
       support:'مرکز پشتیبانی', supportDesc:'برای ارتباط با پشتیبانی HEWAD COIN یکی از چهار راه رسمی را انتخاب کنید.', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
@@ -101,7 +101,7 @@
       userEmail:'ایمیل', accountId:'شناسه حساب', status:'وضعیت', date:'آخرین فعالیت',
       deleteConversation:'حذف گفتگو', markClosed:'بستن گفتگو', reopen:'بازگشایی',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', voiceRecord:"ضبط صدا", stopRecording:"توقف ضبط", recording:"در حال ضبط", attachMedia:"پیوست عکس / صدا", voiceMessage:"پیام صوتی", mediaError:"تصویر JPG، PNG یا WEBP تا ۵ مگابایت و صدای تا ۱۵ مگابایت مجاز است.", micError:"دسترسی به میکروفون ممکن نیست. اجازه میکروفون را فعال کرده و از وب‌سایت امن استفاده کنید.", audioUnsupported:"این مرورگر از ضبط صدا پشتیبانی نمی‌کند.", unread:'خوانده‌نشده'
+      telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', voiceRecord:"ضبط صدا", stopRecording:"توقف ضبط", recording:"در حال ضبط", attachMedia:"پیوست عکس / صدا", voiceMessage:"پیام صوتی", removeAttachment:"حذف پیوست", mediaHint:"تصویر تا ۵ MB · صدا تا ۱۵ MB", mediaError:"تصویر JPG، PNG یا WEBP تا ۵ مگابایت و صدای تا ۱۵ مگابایت مجاز است.", micError:"دسترسی به میکروفون ممکن نیست. اجازه میکروفون را فعال کرده و از وب‌سایت امن استفاده کنید.", audioUnsupported:"این مرورگر از ضبط صدا پشتیبانی نمی‌کند.", unread:'خوانده‌نشده'
     },
     ar: {
       support:'مركز الدعم', supportDesc:'اختر إحدى الطرق الرسمية الأربع للتواصل مع دعم HEWAD COIN.', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
@@ -127,7 +127,7 @@
       userEmail:'البريد الإلكتروني', accountId:'معرّف الحساب', status:'الحالة', date:'آخر نشاط',
       deleteConversation:'حذف المحادثة', markClosed:'إغلاق المحادثة', reopen:'إعادة فتح',
       emailPlaceholder:'support@example.com', usernamePlaceholder:'@hewadcoin_support', phonePlaceholder:'+93…',
-      telegramUser:'اسم المستخدم', telegramPhone:'رقم الهاتف', noAccess:'ليس لديك إذن لإدارة الدعم.', voiceRecord:"تسجيل صوت", stopRecording:"إيقاف التسجيل", recording:"جارٍ التسجيل", attachMedia:"إرفاق صورة / صوت", voiceMessage:"رسالة صوتية", mediaError:"صور JPG أو PNG أو WEBP حتى 5 ميغابايت أو صوت حتى 15 ميغابايت.", micError:"الميكروفون غير متاح. اسمح بالوصول إلى الميكروفون واستخدم الموقع الآمن.", audioUnsupported:"هذا المتصفح لا يدعم تسجيل الصوت.", unread:'غير مقروء'
+      telegramUser:'اسم المستخدم', telegramPhone:'رقم الهاتف', noAccess:'ليس لديك إذن لإدارة الدعم.', voiceRecord:"تسجيل صوت", stopRecording:"إيقاف التسجيل", recording:"جارٍ التسجيل", attachMedia:"إرفاق صورة / صوت", voiceMessage:"رسالة صوتية", removeAttachment:"إزالة المرفق", mediaHint:"صورة حتى 5 MB · صوت حتى 15 MB", mediaError:"صور JPG أو PNG أو WEBP حتى 5 ميغابايت أو صوت حتى 15 ميغابايت.", micError:"الميكروفون غير متاح. اسمح بالوصول إلى الميكروفون واستخدم الموقع الآمن.", audioUnsupported:"هذا المتصفح لا يدعم تسجيل الصوت.", unread:'غير مقروء'
     }
   };
   const t = (key) => (words[lang()] && words[lang()][key]) || words.en[key] || key;
@@ -140,6 +140,8 @@
   let sendingAdmin = false;
   let pendingWebsiteFile = null;
   let pendingAdminFile = null;
+  let pendingWebsitePreviewUrl = null;
+  let pendingAdminPreviewUrl = null;
   let activeVoiceRecorder = null;
   let activeVoiceTarget = null;
   let activeVoiceStream = null;
@@ -387,7 +389,42 @@
     if (target === 'user') pendingWebsiteFile = file;
     else pendingAdminFile = file;
     const label = $(target === 'user' ? 'websiteSupportFileName' : 'adminSupportReplyFileName');
-    if (label) label.textContent = file ? ((file.type || '').startsWith('audio/') ? '🎙 ' : '📎 ') + file.name : '';
+    const input = $(target === 'user' ? 'websiteSupportImage' : 'adminSupportReplyImage');
+    const urlKey = target === 'user' ? 'pendingWebsitePreviewUrl' : 'pendingAdminPreviewUrl';
+    if (window[urlKey]) URL.revokeObjectURL(window[urlKey]);
+    if (target === 'user') pendingWebsitePreviewUrl = null;
+    else pendingAdminPreviewUrl = null;
+    if (!label) return;
+    label.replaceChildren();
+    if (!file) return;
+    const isAudio = String(file.type || '').startsWith('audio/');
+    const previewUrl = URL.createObjectURL(file);
+    if (target === 'user') pendingWebsitePreviewUrl = previewUrl;
+    else pendingAdminPreviewUrl = previewUrl;
+    const details = make('span','support-file-meta',
+      (isAudio ? '🎙 ' : '🖼 ') + file.name + ' · ' + (file.size / 1048576).toFixed(2) + ' MB');
+    label.appendChild(details);
+    if (isAudio) {
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'metadata';
+      audio.src = previewUrl;
+      audio.className = 'support-pending-preview-audio';
+      label.appendChild(audio);
+    } else {
+      const image = document.createElement('img');
+      image.src = previewUrl;
+      image.alt = file.name || 'Selected support image';
+      image.className = 'support-pending-preview-image';
+      label.appendChild(image);
+    }
+    const remove = make('button','support-remove-attachment','× ' + t('removeAttachment'));
+    remove.type = 'button';
+    remove.addEventListener('click',() => {
+      if (input) input.value = '';
+      setPendingSupportFile(target,null);
+    });
+    label.appendChild(remove);
   }
   function supportFileFor(target) {
     const input = $(target === 'user' ? 'websiteSupportImage' : 'adminSupportReplyImage');
