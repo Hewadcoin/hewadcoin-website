@@ -273,7 +273,7 @@
   /* If an app-local legacy back control is used, synchronize the same history stack. */
   doc.addEventListener('click', function (event) {
     var node = event.target && event.target.closest ? event.target.closest(
-      '#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,[data-wd-back],' +
+      '#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,[data-wd-back],' +
       '[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],' +
       '[data-admin-home],[data-hwc-staking-back],.dash-back-home'
     ) : null;
