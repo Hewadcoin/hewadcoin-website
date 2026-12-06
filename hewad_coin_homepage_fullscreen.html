@@ -358,20 +358,23 @@ body{min-height:100vh;min-height:100dvh}
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
 }
-#dashboard .dash-bottom-nav{
+/* The navigation is portaled to body after dashboard handlers initialize,
+   so fixed positioning is relative to the device viewport, not a scrolling app ancestor. */
+.dash-bottom-nav{
   position:fixed!important;
-  left:50%!important;
-  bottom:0!important;
-  transform:translateX(-50%)!important;
+  inset:auto 0 0 0!important;
+  margin-inline:auto!important;
+  transform:none!important;
   width:min(100%,560px)!important;
   height:calc(76px + env(safe-area-inset-bottom, 0px))!important;
   padding:7px 8px calc(7px + env(safe-area-inset-bottom, 0px))!important;
-  display:grid!important;
+  display:none!important;
   visibility:visible!important;
   opacity:1!important;
   pointer-events:auto!important;
-  z-index:110!important;
+  z-index:2147483000!important;
 }
+#dashboard.active ~ .dash-bottom-nav{display:grid!important}
 body.theme-light #dashboard .dash-top{
   background:rgba(255,255,255,.97)!important;
   box-shadow:0 4px 14px rgba(20,24,32,.08);
@@ -1011,6 +1014,13 @@ applyLanguage("en");
 <script src="hewad-kyc-integration.js?v=20261205-kyc-restore-1"></script>
 <script src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
 <script src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
+<script id="hewad-fixed-main-nav-viewport-20261206">
+/* Move the already-initialized nav node once: its click handlers stay attached. */
+(function(){
+  const nav=document.querySelector("#dashboard .dash-bottom-nav");
+  if(nav && nav.parentElement!==document.body) document.body.appendChild(nav);
+})();
+</script>
 
 
 
