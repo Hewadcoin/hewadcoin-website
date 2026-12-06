@@ -147,18 +147,105 @@
     'No support requests yet.':'لا توجد طلبات دعم بعد.','Your support request has been sent.':'تم إرسال طلب الدعم الخاص بك.',
     'Read':'مقروء','New':'جديد'
   };
+  Object.assign(ps, {
+    'AFN WALLET':'د افغانیو والټ','AFN Wallet':'د افغانیو والټ','MY AFN BALANCE':'زما د افغانیو بیلانس','AFN BALANCE':'د افغانیو بیلانس',
+    'Deposit AFN':'افغانۍ زېرمه کړئ','Withdraw AFN':'افغانۍ وباسئ','Deposit History':'د زېرمه کولو تاریخچه','Withdrawal History':'د ایستلو تاریخچه',
+    'All Transactions':'ټولې راکړې ورکړې','Account Activity':'د حساب فعالیت','Available AFN Balance':'د افغانیو موجود بیلانس',
+    'Swap':'تبادله','Convert':'تبادله','CURRENCY EXCHANGE':'د اسعارو تبادله','MY BALANCES':'زما بیلانسونه','USD BALANCE':'د ډالرو بیلانس',
+    'HEWAD COIN BALANCE':'د هیواد کوین بیلانس','FROM':'څخه','TO':'ته','AMOUNT':'اندازه','MAX':'ټول','CONTINUE':'دوام',
+    'CONFIRM CONVERSION':'د تبادلې تایید','CONVERSION SUCCESSFUL':'تبادله بریالۍ شوه','Your wallet balances have been updated.':'ستاسو د والټ بیلانسونه تازه شول.',
+    'Mining':'ماینینګ','Tap to Mine HDC':'د HDC ترلاسه کولو لپاره کېکاږئ','Your HDC Wallet Balance':'ستاسو د HDC والټ بیلانس','Tap to Mine':'د ماین لپاره کېکاږئ',
+    'Daily Mining Goal':'د ماین ورځنی هدف','Mining Statistics':'د ماین احصائیه','Total Taps':'ټول کېکاږل','Total Mined':'ټول ترلاسه شوي',
+    'Completed Cycles':'بشپړ شوي دورې','Remaining Taps':'پاتې کېکاږل','Loading Mining…':'ماینینګ چمتو کېږي…','Mining unavailable':'ماینینګ اوس شتون نه لري',
+    'Please sign in to your HEWAD COIN account.':'مهرباني وکړئ خپل HEWAD COIN حساب ته ننوځئ.','Loading wallet information…':'د والټ معلومات لوډ کېږي…',
+    'Pending':'تر کار لاندې','Approved':'تایید شوی','Rejected':'رد شوی','Completed':'بشپړ شوی','Processing…':'تر پروسس لاندې…',
+    'Search':'لټون','Filter':'فلټر','Save':'ثبت','Cancel':'لغوه','Close':'بندول','Back':'بېرته','Next':'بل','Previous':'مخکینی',
+    'Notifications':'خبرتیاوې','Change language':'ژبه بدله کړئ','Light Mode':'روښانه بڼه','Dark Mode':'تیاره بڼه','Home':'کور',
+    'Support':'ملاتړ','Profile':'پروفایل','Control':'کنټرول','Transactions':'راکړې ورکړې','Referral':'ریفرل','Ambassador':'استازی',
+    'Social Media':'ټولنیزې رسنۍ','Gift':'ډالۍ','Send Hewad':'هیواد ولېږئ','Deposit':'زېرمه','Withdraw':'ایستل','Staking':'سټېکینګ',
+    'Position Management':'د پوزیشنونو مدیریت','Recipient account':'د ترلاسه کوونکي حساب','Recipient Card Number':'د ترلاسه کوونکي کارت شمېره','Full Name':'بشپړ نوم',
+    'OUTGOING':'لېږل شوي','INCOME':'عاید','All Statistics':'ټولې احصائیې','Admin List':'د اډمینونو لېست','Account Status':'د حساب حالت',
+    'KYC REQUIRED':'KYC اړین دی','Not issued':'نه دی صادر شوی','OFF':'بند','ACTIVE':'فعال','BEP20':'BEP20 شبکه',
+    'Please enter a valid email address.':'مهرباني وکړئ سم ایمیل ادرس ولیکئ.','Mobile number is valid.':'د موبایل شمېره سمه ده.',
+    'Password must be at least 8 characters.':'پاسورډ باید لږ تر لږه ۸ توري ولري.','Please try again.':'مهرباني وکړئ بیا هڅه وکړئ.',
+    'Deposit could not open. Please refresh and try again.':'د زېرمه کولو پاڼه نه پرانیستل کېږي. مهرباني وکړئ پاڼه تازه کړئ او بیا هڅه وکړئ.'
+  });
+  Object.assign(fa, {
+    'AFN WALLET':'کیف پول افغانی','AFN Wallet':'کیف پول افغانی','MY AFN BALANCE':'موجودی افغانی من','AFN BALANCE':'موجودی افغانی',
+    'Deposit AFN':'واریز افغانی','Withdraw AFN':'برداشت افغانی','Deposit History':'تاریخچه واریز','Withdrawal History':'تاریخچه برداشت',
+    'All Transactions':'همه تراکنش‌ها','Account Activity':'فعالیت حساب','Available AFN Balance':'موجودی قابل برداشت افغانی',
+    'Swap':'تبدیل','Convert':'تبدیل','CURRENCY EXCHANGE':'تبدیل ارز','MY BALANCES':'موجودی‌های من','USD BALANCE':'موجودی دالر',
+    'HEWAD COIN BALANCE':'موجودی هیواد کوین','FROM':'از','TO':'به','AMOUNT':'مقدار','MAX':'حداکثر','CONTINUE':'ادامه',
+    'CONFIRM CONVERSION':'تأیید تبدیل','CONVERSION SUCCESSFUL':'تبدیل موفقانه انجام شد','Your wallet balances have been updated.':'موجودی کیف پول شما به‌روزرسانی شد.',
+    'Mining':'استخراج','Tap to Mine HDC':'برای استخراج HDC لمس کنید','Your HDC Wallet Balance':'موجودی کیف پول HDC شما','Tap to Mine':'برای استخراج لمس کنید',
+    'Daily Mining Goal':'هدف روزانه استخراج','Mining Statistics':'آمار استخراج','Total Taps':'مجموع لمس‌ها','Total Mined':'مجموع استخراج‌شده',
+    'Completed Cycles':'دوره‌های تکمیل‌شده','Remaining Taps':'لمس‌های باقی‌مانده','Loading Mining…':'در حال آماده‌سازی استخراج…','Mining unavailable':'استخراج در دسترس نیست',
+    'Please sign in to your HEWAD COIN account.':'لطفاً وارد حساب HEWAD COIN خود شوید.','Pending':'در انتظار','Approved':'تأیید شده',
+    'Rejected':'رد شده','Completed':'تکمیل شده','Processing…':'در حال پردازش…','Search':'جستجو','Filter':'فیلتر','Save':'ذخیره',
+    'Cancel':'لغو','Close':'بستن','Back':'بازگشت','Next':'بعدی','Previous':'قبلی','Notifications':'اعلان‌ها',
+    'Change language':'تغییر زبان','Light Mode':'حالت روشن','Dark Mode':'حالت تاریک','Home':'خانه','Support':'پشتیبانی',
+    'Profile':'پروفایل','Control':'مدیریت','Transactions':'تراکنش‌ها','Referral':'معرفی','Ambassador':'سفیر','Social Media':'شبکه‌های اجتماعی',
+    'Gift':'هدیه','Send Hewad':'ارسال هیواد','Deposit':'واریز','Withdraw':'برداشت','Staking':'استیکینگ',
+    'Position Management':'مدیریت موقعیت‌ها','Recipient account':'حساب دریافت‌کننده','Recipient Card Number':'شماره کارت دریافت‌کننده','Full Name':'نام کامل',
+    'OUTGOING':'ارسالی','INCOME':'درآمد','All Statistics':'همه آمار','Admin List':'فهرست مدیران','Account Status':'وضعیت حساب',
+    'KYC REQUIRED':'تأیید KYC لازم است','Not issued':'صادر نشده','OFF':'خاموش','ACTIVE':'فعال','BEP20':'شبکه BEP20',
+    'Please enter a valid email address.':'لطفاً نشانی ایمیل معتبر وارد کنید.','Mobile number is valid.':'شماره موبایل معتبر است.',
+    'Password must be at least 8 characters.':'رمز عبور باید حداقل ۸ نویسه باشد.','Please try again.':'لطفاً دوباره تلاش کنید.',
+    'Deposit could not open. Please refresh and try again.':'صفحه واریز باز نشد. لطفاً صفحه را تازه‌سازی و دوباره تلاش کنید.'
+  });
+  Object.assign(ar, {
+    'AFN WALLET':'محفظة الأفغاني','AFN Wallet':'محفظة الأفغاني','MY AFN BALANCE':'رصيد الأفغاني الخاص بي','AFN BALANCE':'رصيد الأفغاني',
+    'Deposit AFN':'إيداع الأفغاني','Withdraw AFN':'سحب الأفغاني','Deposit History':'سجل الإيداع','Withdrawal History':'سجل السحب',
+    'All Transactions':'جميع المعاملات','Account Activity':'نشاط الحساب','Available AFN Balance':'رصيد الأفغاني المتاح',
+    'Swap':'تحويل','Convert':'تحويل','CURRENCY EXCHANGE':'صرف العملات','MY BALANCES':'أرصدتي','USD BALANCE':'رصيد الدولار',
+    'HEWAD COIN BALANCE':'رصيد عملة هیواد','FROM':'من','TO':'إلى','AMOUNT':'المبلغ','MAX':'الحد الأقصى','CONTINUE':'متابعة',
+    'CONFIRM CONVERSION':'تأكيد التحويل','CONVERSION SUCCESSFUL':'تم التحويل بنجاح','Your wallet balances have been updated.':'تم تحديث أرصدة محفظتك.',
+    'Mining':'التعدين','Tap to Mine HDC':'اضغط لتعدين HDC','Your HDC Wallet Balance':'رصيد محفظة HDC الخاصة بك','Tap to Mine':'اضغط للتعدين',
+    'Daily Mining Goal':'هدف التعدين اليومي','Mining Statistics':'إحصائيات التعدين','Total Taps':'إجمالي النقرات','Total Mined':'إجمالي المعدّن',
+    'Completed Cycles':'الدورات المكتملة','Remaining Taps':'النقرات المتبقية','Loading Mining…':'جارٍ تجهيز التعدين…','Mining unavailable':'التعدين غير متاح',
+    'Please sign in to your HEWAD COIN account.':'يرجى تسجيل الدخول إلى حساب HEWAD COIN.','Pending':'قيد الانتظار','Approved':'تمت الموافقة',
+    'Rejected':'مرفوض','Completed':'مكتمل','Processing…':'جارٍ المعالجة…','Search':'بحث','Filter':'تصفية','Save':'حفظ',
+    'Cancel':'إلغاء','Close':'إغلاق','Back':'رجوع','Next':'التالي','Previous':'السابق','Notifications':'الإشعارات',
+    'Change language':'تغيير اللغة','Light Mode':'الوضع الفاتح','Dark Mode':'الوضع الداكن','Home':'الرئيسية','Support':'الدعم',
+    'Profile':'الملف الشخصي','Control':'الإدارة','Transactions':'المعاملات','Referral':'الإحالة','Ambassador':'السفير',
+    'Social Media':'وسائل التواصل','Gift':'هدية','Send Hewad':'إرسال هیواد','Deposit':'إيداع','Withdraw':'سحب','Staking':'التخزين',
+    'Position Management':'إدارة المراكز','Recipient account':'حساب المستلم','Recipient Card Number':'رقم بطاقة المستلم','Full Name':'الاسم الكامل',
+    'OUTGOING':'الصادر','INCOME':'الدخل','All Statistics':'جميع الإحصائيات','Admin List':'قائمة المسؤولين','Account Status':'حالة الحساب',
+    'KYC REQUIRED':'التحقق من الهوية مطلوب','Not issued':'لم يصدر','OFF':'إيقاف','ACTIVE':'نشط','BEP20':'شبكة BEP20',
+    'Please enter a valid email address.':'يرجى إدخال عنوان بريد إلكتروني صالح.','Mobile number is valid.':'رقم الهاتف صالح.',
+    'Password must be at least 8 characters.':'يجب ألا تقل كلمة المرور عن ٨ أحرف.','Please try again.':'يرجى المحاولة مرة أخرى.',
+    'Deposit could not open. Please refresh and try again.':'تعذر فتح صفحة الإيداع. يرجى تحديث الصفحة والمحاولة مجدداً.'
+  });
+
   var dictionaries = { ps: ps, fa: fa, ar: ar };
   var originalNodes = new WeakMap();
   var originalAttributes = new WeakMap();
   var applying = false;
 
   function normalize(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
+  function captureOriginalRoot(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!originalNodes.has(root)) originalNodes.set(root, root.nodeValue); return; }
+    if (root.nodeType !== 1 && root !== document.body) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (!originalNodes.has(walker.currentNode)) originalNodes.set(walker.currentNode, walker.currentNode.nodeValue);
+    var elements = root.nodeType === 1 ? [root].concat(Array.from(root.querySelectorAll('*'))) : Array.from(root.querySelectorAll('*'));
+    elements.forEach(function (el) {
+      var store = originalAttributes.get(el) || {};
+      ['placeholder','title','aria-label','alt'].forEach(function (attr) {
+        if (el.hasAttribute(attr) && !Object.prototype.hasOwnProperty.call(store, attr)) store[attr] = el.getAttribute(attr);
+      });
+      if (Object.keys(store).length) originalAttributes.set(el, store);
+    });
+  }
+
   function translateTextNode(node, language) {
     if (!node || !node.parentElement) return;
     var parent = node.parentElement;
-    if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|OPTION)$/i.test(parent.tagName)) return;
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT)$/i.test(parent.tagName)) return;
     if (parent.closest('[contenteditable="true"]')) return;
-    var source = originalNodes.has(node) ? originalNodes.get(node) : node.nodeValue;
+    if (!originalNodes.has(node)) originalNodes.set(node, node.nodeValue);
+    var source = originalNodes.get(node);
     var key = normalize(source);
     if (!key) return;
     if (key !== source.trim()) {
@@ -200,6 +287,7 @@
   }
   function translateRoot(root, language) {
     if (!root) return;
+    captureOriginalRoot(root);
     if (root.nodeType === 3) { translateTextNode(root, language); return; }
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [];
@@ -284,6 +372,7 @@
     var stored = localStorage.getItem('hewad-coin-language');
     if (supported.indexOf(stored) >= 0) saved = stored;
   } catch (_) {}
-  if (select && supported.indexOf(select.value) >= 0 && select.value !== 'en') saved = select.value;
+  /* The HTML selector defaults to English on every reload; localStorage is the source of truth. */
+  captureOriginalRoot(document.body);
   applySiteLanguage(saved);
 })();

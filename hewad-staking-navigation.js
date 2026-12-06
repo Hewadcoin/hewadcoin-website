@@ -48,6 +48,11 @@ window.addEventListener('hewad-admin-authorized',syncAdminNavigation);
 syncAdminNavigation();
 function setActive(key){Object.keys(buttons).forEach(function(k){buttons[k].classList.toggle('active',k===key);});}
 function closeModule(){
+ /* Dismiss standalone full-screen modules before routing to another main item. */
+ if(typeof window.closeHwcConvertPage==='function')window.closeHwcConvertPage();
+ if(typeof window.closeHwcAfnWalletPage==='function')window.closeHwcAfnWalletPage();
+ var activeModule=document.getElementById('modulePage');
+ if(activeModule&&activeModule.getAttribute('data-hwc-active-module')==='mining'&&typeof window.closeHwcMiningPage==='function'){window.closeHwcMiningPage();return;}
  var page=document.getElementById('modulePage');
  if(page&&page.classList.contains('active')){
   var back=document.getElementById('hwcStakeBack');

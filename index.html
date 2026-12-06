@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261206-home-admin-control-3';
+  var release='20261206-targeted-ui-fixes-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -438,7 +438,7 @@
             });
 
             /* Initialize the main navigation immediately after its prerequisites. */
-            loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-home-admin-control-2',function(){
+            loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
               var featureScripts=[
                 ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
                 ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
@@ -459,15 +459,15 @@
                 ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
                 ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
                 ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261203-wallet-return-3'],
-                ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261202-afn-wallet-withdrawal-1'],
+                ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
                 ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
                 ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
                 ['hewad-kyc-action-router','hewad-kyc-action-router.js'],
                 ['hewad-leaderboard','hewad-leaderboard.js'],
                 ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
                 ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
-                ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261205-header-controls-1'],
-                ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261206-shared-header-all-pages-2']
+                ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
+                ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261206-rounded-pages-polish-1']
               ];
               function loadFeatureAt(index){
                 if(index>=featureScripts.length){frame.style.visibility='visible';return;}

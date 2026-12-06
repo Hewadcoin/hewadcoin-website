@@ -18,6 +18,18 @@
   style.id = 'hwc-home-header-polish-style';
   style.textContent = [
     '.dash-top{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);width:min(100%,560px);min-height:58px;z-index:2147483002;padding:7px 14px 8px;margin:0;background:linear-gradient(180deg,rgba(8,8,10,.98),rgba(8,8,10,.92));border-bottom:1px solid #292a30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}',
+    '#dashboard .dash-top{border-radius:0 0 18px 18px!important}',
+    '#dashboard .dash-top-actions{align-items:center;gap:8px!important}',
+    '#dashboard .dash-top-actions>button{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;border:1px solid rgba(220,177,73,.48)!important;background:linear-gradient(145deg,#252016,#111216)!important;color:#f6d477!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 12px rgba(0,0,0,.28)!important;display:grid;place-items:center}',
+    '#dashboard .dash-brand-mark{border-radius:13px!important;box-shadow:inset 0 1px 3px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.28)!important}',
+    '#dashboard .dash-brand>span:not(.dash-brand-mark){letter-spacing:1.05px!important}',
+    '#dashboard .dash-subpage-card,#dashboard .profile-panel,#dashboard .admin-panel,#dashboard .profile-row,#dashboard .profile-balances>div{border-radius:18px!important;box-shadow:0 8px 24px rgba(0,0,0,.16)}',
+    '#dashboard .dash-subpage.active{animation:hwcPageEnter .18s ease-out both}',
+    '@keyframes hwcPageEnter{from{opacity:.86;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}',
+    '#dashboard .dash-subpage{scroll-margin-top:78px}',
+    '#dashboard #modulePage{max-height:none;overflow:visible}',
+    'body.theme-light #dashboard .dash-top-actions>button{background:linear-gradient(145deg,#fff,#f3f4f6)!important;border-color:#e3d4ac!important;color:#8b6819!important;box-shadow:0 3px 10px rgba(20,24,32,.08)!important}',
+
     '.dash-shell{padding-top:76px!important}',
     'body.theme-light .dash-top{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.86))}',
     '.dash-brand{min-height:42px}',

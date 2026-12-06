@@ -51,6 +51,9 @@ css.textContent=`
 .hwc-mining .hm-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #2c3440;font-size:12px}.hwc-mining .hm-row:last-child{border:0}.hwc-mining .hm-row span{color:#adb7c3}.hwc-mining .hm-row b{text-align:right;overflow-wrap:anywhere}
 .hwc-mining .hm-history{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #2c3440;font-size:12px}.hwc-mining .hm-history:last-child{border:0}.hwc-mining .hm-history b{color:#6cdeb0}
 .hwc-mining .hm-note{color:#aeb9c4;font-size:11px;line-height:1.5;margin-top:10px}
+.hwc-mining .hm-loading{display:flex;align-items:center;justify-content:center;gap:11px;min-height:104px;color:#e9cf8a;font-size:13px}
+.hwc-mining .hm-loading:before{content:'';width:20px;height:20px;border:2px solid #735d32;border-top-color:#f1d27b;border-radius:50%;animation:hwcMiningSpin .8s linear infinite}
+@keyframes hwcMiningSpin{to{transform:rotate(360deg)}}
 @media(max-width:520px){.hwc-mining .hm-hero{padding:15px}.hwc-mining .hm-logo{width:48px;height:48px}.hwc-mining .hm-hero h2{font-size:17px}.hwc-mining .hm-tag{font-size:9px}.hwc-mining .hm-stats{gap:8px}.hwc-mining .hm-stat{padding:12px}.hwc-mining .hm-stat b{font-size:15px}.hwc-mining .hm-tap{width:128px;height:128px}}
 `;
 doc.head.appendChild(css);
@@ -120,7 +123,8 @@ async function syncWalletFromServer(){
 async function refresh(){
  var root=$(rootId);
  if(!root||root.getAttribute('data-hwc-active-module')!=='mining'){if(timer){clearInterval(timer);timer=null;}return;}
- var u=await user(),r=await db.rpc('hwc_mining_status');if(r.error)throw r.error;
+ /* The status RPC already authenticates with auth.uid(); avoid a redundant getUser() network request. */
+ var r=await db.rpc('hwc_mining_status');if(r.error)throw r.error;
  root=$(rootId);if(!root||root.getAttribute('data-hwc-active-module')!=='mining')return;
  var s=r.data||{};
  syncWalletBalance(s.balance_hdc);
@@ -143,7 +147,7 @@ async function open(){
  var root=$(rootId);if(!root)return;
  try{
   activatePage();
-  root.innerHTML='<button class="dash-back-home" id="hm-back" type="button">← Dashboard</button><div class="hwc-mining hm-card">Loading Mining…</div>';
+  root.innerHTML='<button class="dash-back-home" id="hm-back" type="button">← Dashboard</button><div class="hwc-mining hm-card hm-loading">Loading Mining…</div>';
   $('hm-back').addEventListener('click',closePage);
   await refresh();
   if(root.getAttribute('data-hwc-active-module')!=='mining')return;
@@ -161,4 +165,5 @@ doc.addEventListener('click',function(e){
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();
 },true);
 window.openHwcMiningPage=open;
+window.closeHwcMiningPage=closePage;
 })();
