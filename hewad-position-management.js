@@ -15,7 +15,7 @@ if(!db||!panel){
    if(readyDb&&readyPanel){
     clearInterval(pmTimer);window.__hwcPmInitWait=false;
     var retry=document.createElement('script');
-    retry.src='hewad-position-management.js?v=20261206-position-management-retry-2';
+    retry.src='hewad-position-management.js?v=20261206-position-management-retry-3';
     retry.onload=function(){console.info('Position Management initialized after database and Admin Control became available.');};
     retry.onerror=function(){console.error('Position Management failed to initialize after dependencies became available.');};
     (document.body||document.documentElement).appendChild(retry);
