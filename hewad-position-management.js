@@ -15,7 +15,7 @@ if(!db||!panel){
    if(readyDb&&readyPanel){
     clearInterval(pmTimer);window.__hwcPmInitWait=false;
     var retry=document.createElement('script');
-    retry.src='hewad-position-management.js?v=20261206-position-management-admin-suite-1';
+    retry.src='hewad-position-management.js?v=20261206-position-management-retry-2';
     retry.onload=function(){console.info('Position Management initialized after database and Admin Control became available.');};
     retry.onerror=function(){console.error('Position Management failed to initialize after dependencies became available.');};
     (document.body||document.documentElement).appendChild(retry);
@@ -65,7 +65,10 @@ var sections=[
 async function home(){
  if(!admin()){
   try{
-   var access=await db.rpc('admin_mgmt_my_permissions');
+   var access=await Promise.race([
+    db.rpc('admin_mgmt_my_permissions'),
+    new Promise(function(_,reject){setTimeout(function(){reject(new Error('Administrator permission check timed out.'));},10000);})
+   ]);
    if(access.error)throw access.error;
    if(Array.isArray(access.data)&&access.data.length){window.HEWAD_USER_ROLE='admin';}
   }catch(err){console.warn('Position Management authorization check failed:',err);}
