@@ -42,12 +42,11 @@ try {
     assert(response, 'Production homepage returned no HTTP response');
     assert(response.status() < 400, `Homepage returned HTTP ${response.status()}`);
     await page.locator('#hewad-app').waitFor({ state: 'attached', timeout: 15000 });
-    await page.waitForFunction(() => {
-      const frame = document.querySelector('#hewad-app');
-      return !!frame && !!frame.contentDocument && frame.contentDocument.readyState === 'complete';
-    }, null, { timeout: 60000 });
-
     const frame = page.frameLocator('#hewad-app');
+    /* Wait for the actual embedded app, not merely the first iframe document
+       to finish loading. The shell previously navigated the iframe twice,
+       which could make mobile checks observe the transient empty document. */
+    await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
     const requiredIds = [
       'loginForm',
       'loginEmail',
@@ -75,6 +74,15 @@ try {
 
     const frameTitle = await frame.locator('title').textContent().catch(() => '');
     assert((frameTitle || '').toUpperCase().includes('HEWAD'), 'Embedded application title is missing');
+
+    /* Exercise the home-to-login and back navigation on both touch and desktop. */
+    await frame.locator('#openLogin').click();
+    await frame.locator('#login').waitFor({ state: 'visible', timeout: 10000 });
+    await frame.locator('#loginBack').click();
+    await frame.locator('#home').waitFor({ state: 'visible', timeout: 10000 });
+    await frame.locator('#openSignup').click();
+    await frame.locator('#signup').waitFor({ state: 'visible', timeout: 10000 });
+    report.viewports[report.viewports.length - 1].navigationSmoke = 'passed';
     await context.close();
   }
 
