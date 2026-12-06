@@ -5,65 +5,6 @@
 var nav=document.querySelector('.dash-bottom-nav');
 var dash=document.getElementById('dashboard');
 if(!nav||!dash||nav.dataset.hwcRedesigned==='1')return;
-/* Keep the primary navigation outside the scrolling dashboard tree. This prevents
-   transformed/scrolling dashboard containers from moving or clipping the fixed bar. */
-document.body.appendChild(nav);
-/* Once the authenticated dashboard has appeared, keep the primary bar mounted
-   and visible. Internal page switches and any amount of content scrolling must
-   never hide it or make its visibility depend on the dashboard's active class. */
-var hasEnteredDashboard=false;
-function dashboardIsVisible(){
- return dash.classList.contains('active');
-}
-function setImportant(el,name,value){
- if(el.style.getPropertyValue(name)!==value||el.style.getPropertyPriority(name)!=='important'){
-  el.style.setProperty(name,value,'important');
- }
-}
-function syncMainNavVisibility(){
- if(dashboardIsVisible())hasEnteredDashboard=true;
- if(hasEnteredDashboard)pinMainNav();
- else nav.hidden=true;
-}
-function pinMainNav(){
- if(!hasEnteredDashboard)return;
- if(nav.hidden)nav.hidden=false;
- setImportant(nav,'display','grid');
- setImportant(nav,'visibility','visible');
- setImportant(nav,'opacity','1');
- setImportant(nav,'pointer-events','auto');
- setImportant(nav,'position','fixed');
- setImportant(nav,'left','0px');
- setImportant(nav,'right','0px');
- setImportant(nav,'top','auto');
- setImportant(nav,'bottom','0px');
- setImportant(nav,'transform','none');
- setImportant(nav,'width','100vw');
- setImportant(nav,'max-width','none');
- setImportant(nav,'z-index','2147483647');
-}
-syncMainNavVisibility();
-/* Observe login state and any script that tries to hide/move the main navigation.
-   After login the bar is permanently visible, regardless of scroll direction. */
-if(window.MutationObserver){
- new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class','style','hidden']});
- new MutationObserver(function(){if(hasEnteredDashboard)pinMainNav();}).observe(nav,{attributes:true,attributeFilter:['class','style','hidden']});
- new MutationObserver(function(){if(hasEnteredDashboard){if(nav.parentNode!==document.body)document.body.appendChild(nav);pinMainNav();}}).observe(document.body,{childList:true});
-}
-window.addEventListener('scroll',function(){syncMainNavVisibility();pinMainNav();},true);
-window.addEventListener('resize',pinMainNav,{passive:true});
-window.addEventListener('pageshow',syncMainNavVisibility);
-window.addEventListener('orientationchange',pinMainNav);
-if(window.visualViewport){
- window.visualViewport.addEventListener('scroll',pinMainNav,{passive:true});
- window.visualViewport.addEventListener('resize',pinMainNav,{passive:true});
-}
-/* Defensive enforcement against legacy scroll handlers that toggle nav visibility. */
-var navGuardTimer=window.setInterval(function(){
- if(dash.classList.contains('active'))hasEnteredDashboard=true;
- if(hasEnteredDashboard)pinMainNav();
-},300);
-pinMainNav();
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
 var convertTile=dash.querySelector('[data-action="Convert"]');
@@ -204,69 +145,17 @@ document.addEventListener('click',function(e){
 var style=document.createElement('style');
 style.id='hwc-mobile-navigation-style';
 style.textContent=`
-/* Viewport-anchored navigation: independent of page and inner-panel scrolling. */
-body>.dash-bottom-nav[hidden]{display:none!important}
-body>.dash-bottom-nav{
- position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;
- top:auto!important;bottom:0!important;transform:none!important;
- width:100vw!important;max-width:none!important;min-width:0!important;
- z-index:2147483647!important;isolation:isolate!important;direction:ltr!important;
- display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
- height:calc(clamp(70px,9svh,82px) + env(safe-area-inset-bottom))!important;
- min-height:70px!important;box-sizing:border-box!important;
- padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
- gap:5px!important;overflow:visible!important;
- background:linear-gradient(180deg,#211a0c 0%,#0b0906 100%)!important;
- border-top:1px solid #9a762b!important;
- box-shadow:0 -5px 22px #000b!important;
-}
-body>.dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-body>.dash-bottom-nav .hwc-mobile-nav-btn:not([hidden]){
- display:flex!important;visibility:visible!important;opacity:1!important;
- position:relative!important;transform:none!important;float:none!important;
- min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;
- margin:0!important;padding:4px 1px!important;box-sizing:border-box!important;
- flex-direction:column!important;align-items:center!important;justify-content:center!important;
- gap:4px!important;overflow:hidden!important;
- border:1px solid #57451f!important;border-radius:10px!important;
- background:linear-gradient(180deg,#292111 0%,#151109 100%)!important;
- color:#d7d1c2!important;box-shadow:inset 0 1px 0 #ffffff12!important;
-}
-body>.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{
- display:grid!important;visibility:visible!important;opacity:1!important;
- place-items:center!important;width:clamp(22px,6vw,28px)!important;
- height:clamp(22px,6vw,28px)!important;border:0!important;border-radius:6px!important;
- background:transparent!important;color:inherit!important;
- font-size:clamp(19px,5.5vw,24px)!important;line-height:1!important;box-shadow:none!important;
-}
-/* Restore the distinctive raised gold 3-D Swap control without changing its route. */
-body>.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"] .hwc-nav-icon{
- width:clamp(34px,9vw,40px)!important;height:clamp(34px,9vw,40px)!important;
- border:1px solid #ffe27a!important;border-radius:50%!important;
- background:radial-gradient(circle at 32% 22%,#fff4b0 0%,#f8d24c 28%,#d99608 67%,#704400 100%)!important;
- color:#261700!important;font-size:25px!important;font-weight:900!important;
- text-shadow:0 1px 0 #fff5c7!important;
- box-shadow:inset 0 2px 3px #fff9b8,inset 0 -4px 6px #754500,0 4px 8px #000b,0 0 12px #f3bd3288!important;
-}
-body>.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"].active .hwc-nav-icon{
- filter:drop-shadow(0 0 5px #f5c84b)!important;
-}
-body>.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{
- display:block!important;visibility:visible!important;opacity:1!important;
- max-width:100%!important;font-size:clamp(8px,2.45vw,11px)!important;
- font-weight:800!important;line-height:1.1!important;white-space:nowrap!important;
- overflow:visible!important;text-overflow:clip!important;
-}
-body>.dash-bottom-nav .hwc-mobile-nav-btn.active{
- color:#ffdf82!important;border-color:#e2b94c!important;
- background:linear-gradient(180deg,#493715 0%,#241a0b 100%)!important;
- box-shadow:inset 0 0 0 1px #e2b94c44,0 0 10px #d99b1622!important;
-}
-@media(max-width:360px){
- body>.dash-bottom-nav{gap:3px!important;padding-left:3px!important;padding-right:3px!important}
- body>.dash-bottom-nav .hwc-mobile-nav-btn:not([hidden]){border-radius:8px!important;padding-inline:0!important}
- body>.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{font-size:8px!important}
-}
+.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
+.dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.dash-bottom-nav .hwc-mobile-nav-btn{position:relative;min-width:0;gap:3px;padding:2px 0;color:#a5a7ad;overflow:visible}
+.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{width:29px;height:27px;display:grid;place-items:center;border-radius:10px;color:#aeb1b8;font-size:24px;line-height:1;text-shadow:0 2px 3px #000}
+.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap}
+.dash-bottom-nav .hwc-mobile-nav-btn.active:not([data-hwc-nav-action="swap"]){color:#f2c75a}
+.dash-bottom-nav .hwc-mobile-nav-btn.active:not([data-hwc-nav-action="swap"]) .hwc-nav-icon{color:#f5d477;text-shadow:0 0 12px #e8b83b66}
+.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"]{transform:translateY(-12px);color:#f6d36d}
+.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"] .hwc-nav-icon{width:55px;height:55px;border:1px solid #fff0ad;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff3ae 0%,#f7d76b 24%,#e3ad35 57%,#9b6716 100%);color:#241704;font-size:29px;font-weight:900;box-shadow:inset 0 2px 5px #fff8c8, inset 0 -5px 8px #80520c,0 0 0 4px #d6a43b20,0 0 22px #e9b73e88,0 7px 15px #000b;text-shadow:0 1px 0 #fff5c9}
+.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"].active .hwc-nav-icon{box-shadow:inset 0 2px 5px #fff8c8,inset 0 -5px 8px #80520c,0 0 0 5px #e9bb4c35,0 0 28px #f0c14fbd,0 7px 15px #000b}
+@media(max-width:360px){.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{font-size:9px}.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"] .hwc-nav-icon{width:49px;height:49px}}
 `;
 document.head.appendChild(style);
 })();
