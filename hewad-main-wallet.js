@@ -128,6 +128,21 @@
   body.theme-light #hwcWalletHistoryPage .hwc-wallet-status.rejected{background:#fff0ee!important;border-color:#e3aaa3!important;color:#a13e35!important}
   body.theme-light #hwcWalletHistoryPage .hwc-wallet-empty{background:#fff!important;border-color:#d5dbe3!important;color:#596575!important}
   body.theme-light #hwcWalletHistoryPage .hwc-wallet-loading{color:#76530b!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-history-toggle{background:transparent!important;color:#f5f1e7!important;border:0!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-panel{background:#11151b!important;border:1px solid #403a2d!important;color:#f5f1e7!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-title{color:#f0cf73!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-table th{color:#c9bea4!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-table td{color:#f5f1e7!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-table th,body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-table td{border-color:#ffffff18!important}
+  body.theme-dark #hwcWalletHistoryPage .hwc-wallet-detail-note{color:#aaa69b!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-history-toggle{background:transparent!important;color:#20242b!important;border:0!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-panel{background:linear-gradient(145deg,#fff,#f2f4f7)!important;border:1px solid #d8dde5!important;color:#20242b!important;box-shadow:0 4px 12px #17203310!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-title{color:#76530b!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-table th{color:#596575!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-table td{color:#20242b!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-table th,body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-table td{border-color:#202b3a18!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-detail-note{color:#596575!important}
+  body.theme-light #hwcWalletHistoryPage .hwc-wallet-history-toggle:focus-visible{outline:2px solid #c49a36!important;outline-offset:-3px}
   `;
 
   document.head.appendChild(style);
