@@ -391,6 +391,16 @@
         }
       },true);
       function loadScript(id,src,next){
+        /* The embedded app already loads several core modules from its own
+           HTML. Do not inject the same file a second time from this shell.
+           A duplicate execution was registering duplicate admin listeners
+           and observers on every dashboard session. */
+        var targetFile=String(src||'').split('?')[0].split('/').pop();
+        var existingScripts=doc.querySelectorAll('script[src]');
+        for(var si=0;si<existingScripts.length;si++){
+          var existingFile=String(existingScripts[si].getAttribute('src')||'').split('?')[0].split('/').pop();
+          if(existingFile&&existingFile===targetFile){if(next)next();return;}
+        }
         if(doc.getElementById(id)){if(next)next();return;}
         var script=doc.createElement('script'),finished=false;
         script.id=id;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
