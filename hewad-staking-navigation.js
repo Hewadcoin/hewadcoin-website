@@ -8,7 +8,14 @@ if(!nav||!dash||nav.dataset.hwcRedesigned==='1')return;
 /* Keep the primary navigation outside the scrolling dashboard tree. This prevents
    transformed/scrolling dashboard containers from moving or clipping the fixed bar. */
 document.body.appendChild(nav);
-function syncMainNavVisibility(){nav.hidden=!dash.classList.contains('active');}
+/* Once the authenticated dashboard has appeared, keep the primary bar mounted
+   and visible. Internal page switches and any amount of content scrolling must
+   never hide it or make its visibility depend on the dashboard's active class. */
+var hasEnteredDashboard=dash.classList.contains('active');
+function syncMainNavVisibility(){
+ if(dash.classList.contains('active'))hasEnteredDashboard=true;
+ nav.hidden=!hasEnteredDashboard;
+}
 syncMainNavVisibility();
 if(window.MutationObserver){new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class']});}
 var original={};
@@ -186,6 +193,18 @@ body>.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{
  background:transparent!important;color:inherit!important;
  font-size:clamp(19px,5.5vw,24px)!important;line-height:1!important;box-shadow:none!important;
 }
+/* Restore the distinctive raised gold 3-D Swap control without changing its route. */
+body>.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"] .hwc-nav-icon{
+ width:clamp(34px,9vw,40px)!important;height:clamp(34px,9vw,40px)!important;
+ border:1px solid #ffe27a!important;border-radius:50%!important;
+ background:radial-gradient(circle at 32% 22%,#fff4b0 0%,#f8d24c 28%,#d99608 67%,#704400 100%)!important;
+ color:#261700!important;font-size:25px!important;font-weight:900!important;
+ text-shadow:0 1px 0 #fff5c7!important;
+ box-shadow:inset 0 2px 3px #fff9b8,inset 0 -4px 6px #754500,0 4px 8px #000b,0 0 12px #f3bd3288!important;
+}
+body>.dash-bottom-nav .hwc-mobile-nav-btn[data-hwc-nav-action="swap"].active .hwc-nav-icon{
+ filter:drop-shadow(0 0 5px #f5c84b)!important;
+}
 body>.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{
  display:block!important;visibility:visible!important;opacity:1!important;
  max-width:100%!important;font-size:clamp(8px,2.45vw,11px)!important;
@@ -203,6 +222,5 @@ body>.dash-bottom-nav .hwc-mobile-nav-btn.active{
  body>.dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-label{font-size:8px!important}
 }
 `;
-document.head.appendChild(style);
 document.head.appendChild(style);
 })();
