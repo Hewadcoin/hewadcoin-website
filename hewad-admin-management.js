@@ -87,7 +87,7 @@ function installHomeButton(){
   var cards=grid.querySelectorAll('[data-admin-open]');
   cards.forEach(function(item){
    var key=item.getAttribute('data-admin-open');
-   var needed=key==='users'?['all_users','user_management']:key==='kyc'?['kyc_management']:['dashboard'];
+   var needed=key==='users'?['all_users','user_management']:key==='kyc'?['kyc_management']:key==='referral'?['referral_management']:['dashboard'];
    item.style.display=(owner||needed.some(function(p){return myPermissions.indexOf(p)>=0;}))?'':'none';
   });
   var existing=doc.getElementById('hwcAdminManagementEntry');
