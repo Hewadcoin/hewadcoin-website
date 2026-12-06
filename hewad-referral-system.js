@@ -165,6 +165,7 @@ async function renderMembers(root,search,level){
 document.addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;
  if(t.matches('[data-action="Referral"]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showMemberPage();return;}
+ if(t.matches('.dash-nav-btn')&&memberRoot&&memberRoot.classList.contains('active'))backMember();
  if(t.matches('.admin-nav-btn')){if(adminRoot){adminRoot.hidden=true;adminRoot.style.display='none';}return;}
  if(t.matches('[data-admin-open="referral"]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showAdminHome();return;}
  if(t.hasAttribute('data-ref-copy')){var inp=$('hwcMemberReferralLink');if(inp){inp.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(function(){say('Referral link copied.');}).catch(function(){document.execCommand('copy');say('Referral link copied.');});else{document.execCommand('copy');say('Referral link copied.');}}return;}
