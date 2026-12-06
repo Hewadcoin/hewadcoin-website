@@ -201,7 +201,7 @@ function installAdminEntry(){
  if(menu&&!menu.querySelector('[data-admin-open="referral"]')){
   var b=document.createElement('button');b.className='admin-menu-card';b.type='button';b.setAttribute('data-admin-open','referral');
   b.innerHTML='<span class="admin-menu-icon">🔗</span><span class="admin-menu-copy"><strong>Referral Management</strong><small>Leaders, levels, commissions and statistics</small></span><span class="admin-chevron">›</span>';
-  var future=menu.parentNode.querySelector('.admin-future-space');if(future)menu.parentNode.insertBefore(b,future);else menu.appendChild(b);
+  var future=menu.parentNode.querySelector('.admin-future-space');if(future)future.hidden=true;menu.appendChild(b);
  }
 }
 installAdminEntry();
