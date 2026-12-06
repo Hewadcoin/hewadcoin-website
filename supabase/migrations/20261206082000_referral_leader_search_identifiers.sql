@@ -72,7 +72,7 @@ BEGIN
            p.mobile_number,
            p.country,
            p.card_number::text AS card_number,
-           p.national_id_number::text AS national_id_number,
+           kyc.national_id_number AS national_id_number,
            p.referral_code,
            c.total_referrals,
            c.active_referrals,
@@ -86,9 +86,16 @@ BEGIN
     LEFT JOIN paid pa ON pa.leader_id = p.id
     LEFT JOIN pending pe ON pe.leader_id = p.id
     LEFT JOIN public.referral_leader_controls lc ON lc.user_id = p.id
+    LEFT JOIN LATERAL (
+      SELECT ka.national_id_number
+      FROM public.kyc_applications ka
+      WHERE ka.user_id = p.id
+      ORDER BY ka.updated_at DESC NULLS LAST, ka.created_at DESC
+      LIMIT 1
+    ) kyc ON true
     WHERE v_term = ''
        OR (v_type = 'name' AND lower(trim(coalesce(p.first_name,'') || ' ' || coalesce(p.last_name,''))) LIKE '%' || v_term || '%')
-       OR (v_type IN ('verification','id','tazkira','national_id') AND lower(coalesce(p.national_id_number::text,'')) LIKE '%' || v_term || '%')
+       OR (v_type IN ('verification','id','tazkira','national_id') AND lower(coalesce(kyc.national_id_number,'')) LIKE '%' || v_term || '%')
        OR (v_type IN ('card','card_number') AND lower(coalesce(p.card_number::text,'')) LIKE '%' || v_term || '%')
        OR (v_type = 'email' AND lower(coalesce(u.email,'')) LIKE '%' || v_term || '%')
        OR (v_type IN ('phone','mobile') AND lower(coalesce(p.mobile_number::text,'')) LIKE '%' || v_term || '%')
