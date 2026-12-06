@@ -13,10 +13,17 @@
 html,body{margin:0;min-height:100%;background:#050403;color:#fff;font-family:Arial,Helvetica,sans-serif}
 body{min-height:100vh} button,input,select{font:inherit}
 .screen{display:none;min-height:100vh;width:100%} .screen.active{display:flex}
-#home{justify-content:center;align-items:stretch;padding:0;background:#050403;min-height:100vh;height:100vh;overflow:hidden}
-.home-stage{position:relative;width:100vw;max-width:none;height:100%;min-height:100%;aspect-ratio:auto;overflow:hidden;background:#090603;box-shadow:0 0 50px #d99b16aa}
+#home{justify-content:center;align-items:stretch;padding:0;background:#050403;min-height:100vh;height:auto;overflow:visible}
+.home-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:560px;height:auto;min-height:100vh;aspect-ratio:auto;overflow:visible;padding:76px 22px 36px;background:radial-gradient(ellipse at 50% 20%,#3a290c 0%,#151008 45%,#080706 100%);box-shadow:0 0 50px #d99b1633}
+.home-content{display:grid;justify-items:center;gap:15px;width:min(100%,420px);margin:auto;text-align:center}
+.home-logo{display:grid;place-items:center;width:76px;height:76px;border:2px solid #ffe17b;border-radius:50%;background:radial-gradient(circle,#f8d86a 0%,#a66a08 58%,#281900 100%);color:#261700;font:900 48px Georgia,serif;box-shadow:0 0 24px #f5bf3d66}
+.home-content h1{margin:4px 0 0;color:#ffe08a;font:900 clamp(27px,7vw,38px) Georgia,serif;letter-spacing:2px;text-shadow:0 2px 14px #b77a00}
+.home-content p{margin:0 0 12px;color:#d8bd7c;font-size:13px;letter-spacing:1.2px}
+.home-content .home-hit{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:54px;padding:13px 18px;border:1px solid #ffe477;border-radius:13px;background:linear-gradient(180deg,#ffe34b,#ffb900 52%,#e99500);color:#171006;text-align:center;text-decoration:none;font-size:15px;font-weight:900;letter-spacing:.5px;box-shadow:0 5px 18px #ffae0033}
+.home-content .login-hit{background:#17130b;color:#ffe08a;border-color:#a77b1d}
+.home-content .google-hit{background:#f5f5f5;color:#222;border-color:#fff}
 .poster{display:block;width:100%;height:100%;object-fit:fill}
-@supports (height:100dvh){#home{min-height:100dvh;height:100dvh}.home-stage{height:100%;min-height:100%}}
+@supports (min-height:100dvh){#home{min-height:100dvh}.home-stage{min-height:100dvh}}
 .home-hit{position:absolute;left:8%;width:84%;height:6.15%;border:0;border-radius:999px;background:transparent;cursor:pointer;display:block;text-decoration:none;outline-offset:4px}
 .create-hit{top:68.77%} .login-hit{top:76.97%} .google-hit{top:84.87%}
 .home-hit:focus-visible{outline:3px solid #fff}
@@ -297,9 +304,14 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
     <option value="en">🌐 English</option><option value="ps">پښتو</option><option value="fa">دری</option><option value="ar">العربية</option>
    </select>
   </div>
-  <a class="home-hit create-hit" href="#create-account" aria-label="Create account" id="openSignup"></a>
-  <a class="home-hit login-hit" href="#login" aria-label="Login" id="openLogin"></a>
-  <a class="home-hit google-hit" href="#" aria-label="Continue with Google" id="googleHome"></a>
+  <div class="home-content">
+   <div class="home-logo" aria-hidden="true">H</div>
+   <h1>HEWAD COIN</h1>
+   <p>SECURE MEMBER PLATFORM</p>
+   <a class="home-hit create-hit" href="#create-account" aria-label="Create account" id="openSignup">CREATE ACCOUNT</a>
+   <a class="home-hit login-hit" href="#login" aria-label="Login" id="openLogin">LOGIN TO YOUR ACCOUNT</a>
+   <a class="home-hit google-hit" href="#" aria-label="Continue with Google" id="googleHome">CONTINUE WITH GOOGLE</a>
+  </div>
  </div>
 </main>
 
