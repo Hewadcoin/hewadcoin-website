@@ -45,6 +45,8 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the real app markup, not a transient iframe navigation. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
+    /* The form markup exists before its inline authentication handlers are attached. */
+    await frame.locator('html[data-hwc-auth-ui-ready="true"]').waitFor({ state: 'attached', timeout: 60000 });
     const requiredIds = [
       'loginForm',
       'loginEmail',

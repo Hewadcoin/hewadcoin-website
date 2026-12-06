@@ -751,6 +751,8 @@ document.getElementById("loginBack").addEventListener("click",()=>showScreen("ho
 document.getElementById("goSignup").addEventListener("click",()=>showScreen("signup"));
 document.getElementById("googleHome").addEventListener("click",e=>{e.preventDefault();showNotice(msg("googleLater"))});
 document.getElementById("googleLogin").addEventListener("click",()=>showNotice(msg("googleLater")));
+/* Signal that the public authentication navigation handlers are attached. */
+document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
 
 let resetEmailValue="";
 const resetForms=[document.getElementById("resetEmailForm"),document.getElementById("resetCodeForm"),document.getElementById("resetPasswordForm")];
