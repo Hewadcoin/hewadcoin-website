@@ -295,6 +295,45 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
 @media(max-width:380px){#memberCard .hwc-card-title{font-size:12px!important}#memberCard .hwc-field-value{font-size:11px!important}#memberCard .hwc-balance-main{font-size:16px!important}}
 </style>
  <link rel="stylesheet" href="hewad-support-system.css?v=20261205-whatsapp-composer-2">
+<style id="hewad-universal-mobile-responsive-20261206">
+/* One fluid layout for small phones, large phones and tablets. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh}
+.screen{width:100%;max-width:100%;min-height:100vh;min-height:100dvh}
+#dashboard.screen{width:100%;min-height:100vh;min-height:100dvh;align-items:stretch;justify-content:center;padding:0 0 calc(100px + env(safe-area-inset-bottom))!important}
+#dashboard .dash-shell{width:100%!important;max-width:1100px!important;min-width:0;min-height:100vh;min-height:100dvh;margin:0 auto;padding:clamp(12px,2.8vw,30px) clamp(12px,3vw,32px) calc(112px + env(safe-area-inset-bottom))!important}
+#dashboard #dashboardMain,#dashboard #walletPage,#dashboard #supportPage,#dashboard #profilePage,#dashboard #adminPanel,#dashboard .dash-subpage,#dashboard #modulePage{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#dashboard .dash-top{gap:clamp(8px,2vw,18px);margin-bottom:clamp(12px,2.4vh,22px)}
+#dashboard .dash-brand{font-size:clamp(16px,2.2vw,22px)}
+#dashboard .dash-brand-mark{width:clamp(34px,4.2vw,44px);height:clamp(34px,4.2vw,44px);font-size:clamp(22px,2.8vw,28px)}
+#dashboard .dash-top-actions{gap:clamp(6px,1.5vw,12px)}
+#dashboard .dash-top-actions button{width:clamp(36px,4.5vw,44px);height:clamp(36px,4.5vw,44px)}
+#dashboard .dash-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.8vw,16px)}
+#dashboard .dash-tile{min-width:0;min-height:clamp(104px,15vw,142px);padding:clamp(10px,1.7vw,17px) 4px;gap:clamp(7px,1.2vw,11px)}
+#dashboard .dash-tile-icon{width:clamp(40px,5.5vw,54px);height:clamp(40px,5.5vw,54px);flex-basis:clamp(40px,5.5vw,54px);font-size:clamp(23px,3vw,30px)}
+#dashboard .dash-tile-name{font-size:clamp(9px,1.25vw,12px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#dashboard .dash-section-title{font-size:clamp(13px,1.7vw,17px);margin:clamp(16px,2.6vh,25px) 2px 12px}
+#dashboard .dash-bottom-nav{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;z-index:2147483000!important}
+#dashboard .dash-subpage{min-height:calc(100dvh - 100px);padding:clamp(12px,2.4vw,24px) 0 calc(110px + env(safe-area-inset-bottom))}
+#dashboard .dash-subpage-card{width:100%;min-width:0}
+#dashboard button,#dashboard input,#dashboard select,#dashboard textarea{max-width:100%;min-width:0}
+#dashboard img,#dashboard svg{max-width:100%;height:auto}
+@media(min-width:700px){
+ #dashboard .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #dashboard .dash-shell{padding-left:clamp(24px,4vw,48px)!important;padding-right:clamp(24px,4vw,48px)!important}
+}
+@media(max-width:380px){
+ #dashboard .dash-shell{padding-left:10px!important;padding-right:10px!important}
+ #dashboard .dash-grid{gap:8px}
+ #dashboard .dash-tile-name{font-size:clamp(8.5px,2.7vw,10px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .dash-shell{padding-top:8px!important}
+ #dashboard .dash-bottom-nav{height:64px!important}
+ #dashboard.screen{padding-bottom:76px!important}
+}
+</style>
 </head>
 <body>
 <main id="home" class="screen active" aria-label="Hewad Coin home page">
