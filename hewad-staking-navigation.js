@@ -13,47 +13,56 @@ document.body.appendChild(nav);
    never hide it or make its visibility depend on the dashboard's active class. */
 var hasEnteredDashboard=false;
 function dashboardIsVisible(){
- if(dash.classList.contains('active'))return true;
- var computed=window.getComputedStyle?window.getComputedStyle(dash):null;
- return !!(computed&&computed.display!=='none'&&computed.visibility!=='hidden');
+ return dash.classList.contains('active');
+}
+function setImportant(el,name,value){
+ if(el.style.getPropertyValue(name)!==value||el.style.getPropertyPriority(name)!=='important'){
+  el.style.setProperty(name,value,'important');
+ }
 }
 function syncMainNavVisibility(){
  if(dashboardIsVisible())hasEnteredDashboard=true;
- nav.hidden=!hasEnteredDashboard;
- pinMainNav();
+ if(hasEnteredDashboard)pinMainNav();
+ else nav.hidden=true;
 }
 function pinMainNav(){
- if(hasEnteredDashboard){
-  nav.hidden=false;
-  nav.style.setProperty('display','grid','important');
-  nav.style.setProperty('visibility','visible','important');
-  nav.style.setProperty('opacity','1','important');
-  nav.style.setProperty('pointer-events','auto','important');
-  nav.style.setProperty('position','fixed','important');
-  nav.style.setProperty('left','0','important');
-  nav.style.setProperty('right','0','important');
-  nav.style.setProperty('top','auto','important');
-  nav.style.setProperty('bottom','0','important');
-  nav.style.setProperty('transform','none','important');
-  nav.style.setProperty('width','100vw','important');
-  nav.style.setProperty('z-index','2147483647','important');
- }
+ if(!hasEnteredDashboard)return;
+ if(nav.hidden)nav.hidden=false;
+ setImportant(nav,'display','grid');
+ setImportant(nav,'visibility','visible');
+ setImportant(nav,'opacity','1');
+ setImportant(nav,'pointer-events','auto');
+ setImportant(nav,'position','fixed');
+ setImportant(nav,'left','0px');
+ setImportant(nav,'right','0px');
+ setImportant(nav,'top','auto');
+ setImportant(nav,'bottom','0px');
+ setImportant(nav,'transform','none');
+ setImportant(nav,'width','100vw');
+ setImportant(nav,'max-width','none');
+ setImportant(nav,'z-index','2147483647');
 }
 syncMainNavVisibility();
-/* Detect both class-based and inline-style login transitions. Once authenticated,
-   the primary bar stays visible and fixed for every dashboard page and scroll. */
+/* Observe login state and any script that tries to hide/move the main navigation.
+   After login the bar is permanently visible, regardless of scroll direction. */
 if(window.MutationObserver){
  new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class','style','hidden']});
- new MutationObserver(syncMainNavVisibility).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
- new MutationObserver(syncMainNavVisibility).observe(document.body,{attributes:true,attributeFilter:['class','style']});
+ new MutationObserver(function(){if(hasEnteredDashboard)pinMainNav();}).observe(nav,{attributes:true,attributeFilter:['class','style','hidden']});
+ new MutationObserver(function(){if(hasEnteredDashboard){if(nav.parentNode!==document.body)document.body.appendChild(nav);pinMainNav();}}).observe(document.body,{childList:true});
 }
-window.addEventListener('scroll',pinMainNav,{passive:true});
+window.addEventListener('scroll',function(){syncMainNavVisibility();pinMainNav();},true);
 window.addEventListener('resize',pinMainNav,{passive:true});
-window.addEventListener('pageshow',pinMainNav);
+window.addEventListener('pageshow',syncMainNavVisibility);
+window.addEventListener('orientationchange',pinMainNav);
 if(window.visualViewport){
  window.visualViewport.addEventListener('scroll',pinMainNav,{passive:true});
  window.visualViewport.addEventListener('resize',pinMainNav,{passive:true});
 }
+/* Defensive enforcement against legacy scroll handlers that toggle nav visibility. */
+var navGuardTimer=window.setInterval(function(){
+ if(dash.classList.contains('active'))hasEnteredDashboard=true;
+ if(hasEnteredDashboard)pinMainNav();
+},300);
 pinMainNav();
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
