@@ -10,14 +10,15 @@
     return !node.classList.contains('dash-brand-mark');
   });
   var actions = dashboard.querySelector('.dash-top-actions');
-  var navButtons = Array.prototype.slice.call(dashboard.querySelectorAll('.dash-nav-btn[data-tab],.hwc-mobile-nav-btn[data-hwc-nav-action]'));
+  var navButtons = Array.prototype.slice.call(document.querySelectorAll('#dashboard .dash-nav-btn[data-tab],.hwc-mobile-nav-btn[data-hwc-nav-action]'));
   if (!header || !brand || !mark || !title || !actions || !navButtons.length) return;
   window.__HWC_HOME_HEADER_POLISH__ = true;
 
   var style = document.createElement('style');
   style.id = 'hwc-home-header-polish-style';
   style.textContent = [
-    '.dash-top{position:sticky;top:0;z-index:1200;padding:8px 2px 9px;margin:0 0 12px;background:linear-gradient(180deg,rgba(8,8,10,.97),rgba(8,8,10,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}',
+    '.dash-top{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);width:min(100%,560px);min-height:58px;z-index:2147483002;padding:7px 14px 8px;margin:0;background:linear-gradient(180deg,rgba(8,8,10,.98),rgba(8,8,10,.92));border-bottom:1px solid #292a30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}',
+    '.dash-shell{padding-top:76px!important}',
     'body.theme-light .dash-top{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.86))}',
     '.dash-brand{min-height:42px}',
     '.dash-brand>span:not(.dash-brand-mark){font-size:17px;letter-spacing:1.3px;font-weight:950}',
@@ -29,7 +30,8 @@
     '.dash-top.hwc-subpage-header .dash-brand{gap:10px}',
     '.dash-top.hwc-subpage-header .dash-brand>span:not(.dash-brand-mark){font-size:16px;letter-spacing:1.1px}',
     '.dash-top-actions[hidden],.dash-brand-mark[hidden]{display:none!important}',
-    '.dash-top.hwc-subpage-header .dash-top-actions{display:none!important}',
+    '.dash-top.hwc-subpage-header .dash-top-actions{display:flex!important}',
+    '.dash-top-actions>button[aria-label="Menu"],.dash-top-actions>button[aria-label="Log out"]{display:none!important}',
     '.dash-tile[data-action="Gift"] .dash-tile-icon{position:static;transform:none!important;box-shadow:none!important;text-shadow:none!important;background:none!important;border:0!important;border-radius:0!important;font-family:inherit;font-size:27px;color:inherit;width:48px;height:48px;flex:0 0 48px}',
     '.dash-tile[data-action="Gift"] .dash-tile-icon:before{content:none!important}',
     '.dash-tile[data-action="Gift"] .dash-tile-icon:after{content:none!important}',
@@ -76,7 +78,7 @@
     var isHome = tab === 'dashboard';
     title.textContent = 'HEWAD COIN';
     mark.hidden = false;
-    actions.hidden = !isHome;
+    actions.hidden = false;
     header.classList.toggle('hwc-subpage-header', !isHome);
     header.hidden = false;
     header.classList.toggle('hwc-home-header', isHome);
