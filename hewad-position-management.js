@@ -4,7 +4,7 @@ var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{maximumFract
 var money=function(v){return fmt(v,8)+' HDC';};
 var dt=function(v){return v?new Date(v).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'—';};
 var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
-var admin=function(){return window.HEWAD_USER_ROLE==='admin';};
+var admin=function(){return window.HEWAD_USER_ROLE==='admin'||window.HEWAD_IS_SUPER_ADMIN===true;};
 var panel=$('adminPanel'),root=null,page='home',bucket='requests',filter={type:'all',value:''},selectedId=null,detailData=null,busy=false;
 if(!db||!panel){
  if(!window.__hwcPmInitWait){
@@ -58,8 +58,19 @@ var sections=[
  {id:'deleted',name:'Delete Positions',desc:'Archived positions. Principal and history remain preserved.'},
  {id:'approved',name:'Approve Positions',desc:'Approved unlocks, returned principal and transaction references.'}
 ];
-function home(){page='home';show('<header class="hwc-pm-hero"><span class="hwc-pm-kicker">HEWAD COIN · ADMIN CONTROL</span><h2>Position Management</h2><p>Review unlock requests and manage existing member positions. All records and totals are loaded from the production database.</p></header><div class="hwc-pm-section-title">POSITION SECTIONS</div><div class="hwc-pm-grid">'+sections.map(function(s){return '<button type="button" class="hwc-pm-tile" data-hwc-pm-section="'+s.id+'"><span class="hwc-pm-count" data-hwc-pm-count="'+s.id+'">—</span><span><b>'+s.name+'</b><small>'+s.desc+'</small></span></button>';}).join('')+'</div><div class="hwc-pm-card"><h3>Minimum Stake Setting</h3><div id="hwcPmMinSetting" class="hwc-pm-muted">Loading minimum stake setting…</div></div>');loadSummary();loadMinSetting();}
+async function home(){
+ if(!admin()){
+  try{
+   var access=await db.rpc('admin_mgmt_my_permissions');
+   if(access.error)throw access.error;
+   if(Array.isArray(access.data)&&access.data.length){window.HEWAD_USER_ROLE='admin';}
+  }catch(err){console.warn('Position Management authorization check failed:',err);}
+ }
+ if(!admin()){say('Administrator access required. Your admin permission could not be confirmed.');return;}
+ page='home';show('<header class="hwc-pm-hero"><span class="hwc-pm-kicker">HEWAD COIN · ADMIN CONTROL</span><h2>Position Management</h2><p>Review unlock requests and manage existing member positions. All records and totals are loaded from the production database.</p></header><div class="hwc-pm-section-title">POSITION SECTIONS</div><div class="hwc-pm-grid">'+sections.map(function(s){return '<button type="button" class="hwc-pm-tile" data-hwc-pm-section="'+s.id+'"><span class="hwc-pm-count" data-hwc-pm-count="'+s.id+'">—</span><span><b>'+s.name+'</b><small>'+s.desc+'</small></span></button>';}).join('')+'</div><div class="hwc-pm-card"><h3>Minimum Stake Setting</h3><div id="hwcPmMinSetting" class="hwc-pm-muted">Loading minimum stake setting…</div></div>');loadSummary();loadMinSetting();}
 window.openHwcPositionManagement=home;
+window.addEventListener('hewad-admin-authorized',addMenu);
+window.addEventListener('hewad-admin-state-changed',addMenu);
 async function loadSummary(){var counts=await Promise.all(sections.map(async function(s){try{var q=await db.rpc('hwc_admin_position_management_list',{p_bucket:s.id,p_search_type:'all',p_search_value:null});if(q.error)throw q.error;return {id:s.id,count:Array.isArray(q.data)?q.data.length:0};}catch(e){console.warn('Position Management count unavailable for '+s.id,e);return {id:s.id,count:'—'};}}));counts.forEach(function(x){var node=document.querySelector('[data-hwc-pm-count="'+x.id+'"]');if(node)node.textContent=String(x.count);});}
 async function loadMinSetting(){var host=$('hwcPmMinSetting');if(!host)return;try{var q=await db.from('staking_plans').select('id,name,min_amount,max_amount').eq('active',true).eq('asset','HDC').eq('duration_days',360).order('created_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;if(!q.data){host.textContent='No active 360-day HDC plan.';return;}host.innerHTML='<form id="hwcPmMinForm"><label>Minimum stake (HDC)<input name="min_amount" type="number" min="0.00000001" max="'+esc(q.data.max_amount)+'" step="0.00000001" value="'+esc(q.data.min_amount)+'" required></label><p class="hwc-pm-muted">The 360-day lock duration remains unchanged. The maximum is limited by each member’s available HDC balance.</p><button class="hwc-pm-btn" type="submit">Save Minimum Stake</button></form>';var form=$('hwcPmMinForm');form.onsubmit=async function(e){e.preventDefault();var btn=form.querySelector('button[type="submit"]');btn.disabled=true;try{var result=await db.rpc('hwc_admin_set_minimum_stake',{p_plan_id:q.data.id,p_min_amount:Number(new FormData(form).get('min_amount'))});if(result.error)throw result.error;say('Minimum stake updated.');await loadMinSetting();}catch(err){say(err.message||'Could not update minimum stake.');}finally{btn.disabled=false;}};}catch(e){host.innerHTML='<span class="hwc-pm-error">'+esc(e.message||'Could not load staking settings.')+'</span>';}}
 function statusClass(s){if(s==='blocked'||s==='unblock_pending')return 'blocked';if(s==='unlock_pending')return 'pending';if(s==='deleted')return 'deleted';if(s==='active')return 'active';return '';}
@@ -129,7 +140,7 @@ window.addEventListener('focus',watchAdminHome);
 window.addEventListener('pageshow',watchAdminHome);
 var menuRetry=window.setInterval(function(){
  watchAdminHome();
- var h=$('adminHome'),g=h&&h.querySelector('.hwc-admin-grid');
+ var h=$('adminHome'),g=h&&(h.querySelector('.admin-menu')||h.querySelector('.hwc-admin-grid'));
  if(admin()&&g&&g.querySelector('[data-hwc-staking-admin="positions"]'))window.clearInterval(menuRetry);
 },750);
 watchAdminHome();
