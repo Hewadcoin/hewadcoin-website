@@ -5,6 +5,12 @@
 var nav=document.querySelector('.dash-bottom-nav');
 var dash=document.getElementById('dashboard');
 if(!nav||!dash||nav.dataset.hwcRedesigned==='1')return;
+/* Keep the primary navigation outside the scrolling dashboard tree. This prevents
+   transformed/scrolling dashboard containers from moving or clipping the fixed bar. */
+document.body.appendChild(nav);
+function syncMainNavVisibility(){nav.hidden=!dash.classList.contains('active');}
+syncMainNavVisibility();
+if(window.MutationObserver){new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class']});}
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
 var convertTile=dash.querySelector('[data-action="Convert"]');
@@ -145,7 +151,8 @@ document.addEventListener('click',function(e){
 var style=document.createElement('style');
 style.id='hwc-mobile-navigation-style';
 style.textContent=`
-.dash-bottom-nav{
+body>.dash-bottom-nav[hidden]{display:none!important}
+body>.dash-bottom-nav{
  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
  transform:none!important;width:100%!important;max-width:none!important;min-width:0!important;
  z-index:2147483000!important;direction:ltr!important;display:grid!important;
