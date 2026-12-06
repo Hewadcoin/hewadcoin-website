@@ -45,6 +45,49 @@ var css=document.createElement('style');css.textContent='#hwcConvertLiveRoot{pos
 #hwcConvertLiveRoot .cv-summary>div{margin:3px 0!important}
 #hwcConvertLiveRoot .cv-continue{margin-top:6px!important;padding:9px!important}
 }`;
+
+/* Responsive full-screen sizing: replace the earlier compact preview overrides. */
+css.textContent += `
+#hwcConvertLiveRoot{
+  z-index:1000000;
+  padding: max(10px,env(safe-area-inset-top)) clamp(12px,3.2vw,30px) calc(108px + env(safe-area-inset-bottom))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+#hwcConvertLiveRoot .cv-shell{width:100%!important;max-width:980px!important;margin:0 auto!important;min-height:calc(100dvh - 108px)}
+#hwcConvertLiveRoot .cv-top{padding:clamp(10px,2.2vh,22px) 0 clamp(12px,2.5vh,24px)!important;gap:12px!important}
+#hwcConvertLiveRoot .cv-brand i{width:clamp(36px,5vw,48px)!important;height:clamp(36px,5vw,48px)!important;font-size:clamp(20px,3vw,27px)!important}
+#hwcConvertLiveRoot .cv-brand b{font-size:clamp(12px,1.8vw,16px)!important}
+#hwcConvertLiveRoot .cv-brand small{font-size:clamp(9px,1.2vw,11px)!important}
+#hwcConvertLiveRoot .cv-top button{font-size:clamp(11px,1.5vw,13px)!important;padding:10px 13px!important}
+#hwcConvertLiveRoot .cv-balances{gap:clamp(8px,1.4vw,13px)!important;margin-bottom:clamp(12px,2vh,20px)!important}
+#hwcConvertLiveRoot .cv-balance{min-height:clamp(58px,8vh,82px)!important;padding:clamp(11px,2vw,18px)!important}
+#hwcConvertLiveRoot .cv-balance span{font-size:clamp(11px,1.5vw,14px)!important}
+#hwcConvertLiveRoot .cv-balance strong{font-size:clamp(18px,3vw,27px)!important}
+#hwcConvertLiveRoot .cv-card{padding:clamp(18px,3.6vw,34px)!important;border-radius:clamp(15px,2.4vw,22px)!important}
+#hwcConvertLiveRoot .cv-card header{margin-bottom:clamp(12px,2vh,20px)!important}
+#hwcConvertLiveRoot .cv-card header small{font-size:clamp(10px,1.4vw,13px)!important}
+#hwcConvertLiveRoot .cv-card h1{font-size:clamp(23px,4vw,34px)!important;margin:6px 0!important}
+#hwcConvertLiveRoot .cv-card header p{display:block!important;font-size:clamp(12px,1.6vw,15px)!important}
+#hwcConvertLiveRoot .cv-live{font-size:clamp(10px,1.4vw,12px)!important}
+#hwcConvertLiveRoot .cv-label{font-size:clamp(12px,1.6vw,15px)!important;margin:clamp(10px,1.8vh,16px) 2px 7px!important}
+#hwcConvertLiveRoot .cv-label span{font-size:clamp(10px,1.3vw,12px)!important}
+#hwcConvertLiveRoot .cv-card select{font-size:clamp(14px,1.8vw,17px)!important;padding:clamp(12px,1.8vh,17px)!important}
+#hwcConvertLiveRoot .cv-swap-row{height:clamp(36px,5vh,50px)!important}
+#hwcConvertLiveRoot .cv-swap-row button{width:clamp(32px,4vw,40px)!important;height:clamp(32px,4vw,40px)!important;font-size:clamp(20px,2.8vw,25px)!important}
+#hwcConvertLiveRoot .cv-amount-head{margin-top:clamp(10px,1.8vh,16px)!important}
+#hwcConvertLiveRoot .cv-amount-head button{font-size:clamp(11px,1.4vw,13px)!important;padding:8px 14px!important}
+#hwcConvertLiveRoot .cv-input{padding:clamp(12px,2vh,17px)!important}
+#hwcConvertLiveRoot .cv-input input{font-size:clamp(22px,3.6vw,32px)!important}
+#hwcConvertLiveRoot .cv-input b{font-size:clamp(12px,1.5vw,14px)!important}
+#hwcConvertLiveRoot .cv-summary{margin-top:clamp(12px,2vh,19px)!important;padding:clamp(12px,2vw,18px)!important}
+#hwcConvertLiveRoot .cv-summary>div{font-size:clamp(12px,1.6vw,15px)!important;margin:8px 0!important}
+#hwcConvertLiveRoot .cv-summary .cv-net strong{font-size:clamp(19px,3vw,27px)!important}
+#hwcConvertLiveRoot .cv-continue{font-size:clamp(14px,1.8vw,17px)!important;padding:clamp(13px,2vh,17px)!important;margin-top:clamp(12px,2vh,18px)!important}
+@media(min-width:700px){#hwcConvertLiveRoot .cv-card{max-width:980px;margin:0 auto}#hwcConvertLiveRoot .cv-balances{max-width:980px;margin-left:auto!important;margin-right:auto!important}}
+@media(max-width:360px){#hwcConvertLiveRoot{padding-left:9px!important;padding-right:9px!important}#hwcConvertLiveRoot .cv-card{padding:15px 12px!important}#hwcConvertLiveRoot .cv-balance strong{font-size:clamp(15px,4.8vw,18px)!important}}
+`;
 document.head.appendChild(css);document.body.appendChild(root);
 var $=function(id){return document.getElementById(id)},wallet={USD:0,HDC:0,AFN:0},rates={},fee={percent:1,enabled:true},from='AFN',to='HDC',busy=false,pending=null;
 var allowed={USD:['AFN','HDC'],AFN:['USD','HDC'],HDC:['AFN','USD']},names={USD:'USD',AFN:'AFN',HDC:'HEWAD COIN (HDC)'};
