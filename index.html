@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261206-position-management-admin-suite-1';
+  var release='20261206-position-management-retry-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -52,7 +52,18 @@
             if(pm&&pm.parentNode)pm.parentNode.removeChild(pm);
             pm=document.createElement('script');pm.id='hwc-pm-window-route-retry';
             pm.src='hewad-position-management.js?v=20261206-position-management-admin-suite-1';
-            pm.onload=function(){invoke('openHwcPositionManagement','Position Management');};
+            pm.onload=function(){
+              var attempts=0;
+              var waitForModule=setInterval(function(){
+                if(typeof win.openHwcPositionManagement==='function'){
+                  clearInterval(waitForModule);
+                  invoke('openHwcPositionManagement','Position Management');
+                }else if(++attempts>=300){
+                  clearInterval(waitForModule);
+                  reportFailure('Position Management',new Error('Module did not become ready. Check the secure database connection and reload.'));
+                }
+              },200);
+            };
             pm.onerror=function(){reportFailure('Position Management',new Error('Module failed to load.'));};
             (doc.body||doc.documentElement).appendChild(pm);
             return;
