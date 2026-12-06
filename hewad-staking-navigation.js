@@ -45,6 +45,10 @@ window.addEventListener('hewad-admin-state-changed',syncAdminNavigation);
 syncAdminNavigation();
 function setActive(key){Object.keys(buttons).forEach(function(k){buttons[k].classList.toggle('active',k===key);});}
 function closeModule(){
+ /* Close full-screen feature overlays before switching the persistent main tabs. */
+ var convertRoot=document.getElementById('hwcConvertLiveRoot');
+ var convertBack=document.getElementById('cvBack');
+ if(convertRoot&&convertRoot.classList.contains('open')&&convertBack)convertBack.click();
  var back=document.getElementById('hwcStakeBack');
  if(back){back.click();return;}
  var page=document.getElementById('modulePage');
@@ -141,7 +145,7 @@ document.addEventListener('click',function(e){
 var style=document.createElement('style');
 style.id='hwc-mobile-navigation-style';
 style.textContent=`
-.dash-bottom-nav{direction:ltr!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:82px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
+.dash-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;z-index:2147483000!important;direction:ltr!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:calc(82px + env(safe-area-inset-bottom))!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
 .dash-bottom-nav.hwc-bottom-nav-admin{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .dash-bottom-nav .hwc-mobile-nav-btn{position:relative;min-width:0;gap:3px;padding:2px 0;color:#a5a7ad;overflow:visible}
 .dash-bottom-nav .hwc-mobile-nav-btn .hwc-nav-icon{width:29px;height:27px;display:grid;place-items:center;border-radius:10px;color:#aeb1b8;font-size:24px;line-height:1;text-shadow:0 2px 3px #000}
