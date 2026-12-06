@@ -480,7 +480,7 @@
   });
 
   document.addEventListener('click', function (event) {
-    var transactionTile = event.target && event.target.closest ? event.target.closest('#dashboard [data-action="Transactions"]') : null;
+    var transactionTile = event.target && event.target.closest ? event.target.closest('#dashboard [data-action="Transactions"], #dashboard [data-service="transactions"]') : null;
     if (!transactionTile) return;
     event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
     openWalletTab(); showView('history');
