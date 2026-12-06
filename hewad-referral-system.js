@@ -236,7 +236,7 @@ document.addEventListener('click',function(e){
  }
 },true);
 document.addEventListener('change',function(e){
- if(e.target&&(/^hwcRefOn\\d+$/.test(e.target.id)||e.target.id==='hwcRefNewEnabled')){var stateLabel=e.target.parentNode&&e.target.parentNode.querySelector('[data-ref-level-state]');if(stateLabel)stateLabel.textContent=e.target.checked?'ON':'OFF';}
+ if(e.target&&(/^hwcRefOn\d+$/.test(e.target.id)||e.target.id==='hwcRefNewEnabled')){var stateLabel=e.target.parentNode&&e.target.parentNode.querySelector('[data-ref-level-state]');if(stateLabel)stateLabel.textContent=e.target.checked?'ON':'OFF';}
  if(e.target&&e.target.id==='hwcRefStatsPeriod'){
   rpc('hwc_admin_referral_stats',{p_period:e.target.value}).then(function(d){var host=$('hwcRefStatsContent');if(host)host.innerHTML=statsHtml(d);}).catch(function(x){say(x.message||x);});
  }
