@@ -59,6 +59,18 @@ body{min-height:100vh} button,input,select{font:inherit}
 #dashboard .dash-shell,#dashboard .dash-subpage,#dashboard .dash-subpage-card,#dashboard .profile-panel,#dashboard .admin-panel{min-width:0;max-width:100%}
 #dashboard .dash-subpage p,#dashboard .dash-subpage strong,#dashboard .dash-subpage small,#dashboard .dash-subpage label{overflow-wrap:anywhere;word-break:normal}
 #dashboard .dash-subpage button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* Prominent admin entry on Home; the existing secured Control Panel remains the destination. */
+#hwcHomeAdminControl[hidden]{display:none!important}
+#hwcHomeAdminControl{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;margin:16px 0 8px;padding:16px;text-align:left;border:1px solid #e1b83e;border-radius:17px;background:radial-gradient(circle at 0% 0%,#574019 0%,transparent 60%),linear-gradient(135deg,#29200e,#15130f 72%);color:#ffe18a;box-shadow:0 8px 22px #0008,0 0 18px #d49b1c24;cursor:pointer}
+#hwcHomeAdminControl:active{transform:scale(.99)}
+#hwcHomeAdminControl .hwc-home-admin-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border:1px solid #f3d36d;border-radius:15px;background:linear-gradient(145deg,#ffe89a,#c58d1d 58%,#694400);font-size:29px;box-shadow:inset 0 1px 3px #fff8,0 4px 10px #0007}
+#hwcHomeAdminControl .hwc-home-admin-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
+#hwcHomeAdminControl .hwc-home-admin-copy strong{font-size:16px;font-weight:950;letter-spacing:.8px}
+#hwcHomeAdminControl .hwc-home-admin-copy small{font-size:11px;line-height:1.45;color:#d5c18c;white-space:normal}
+#hwcHomeAdminControl .hwc-home-admin-arrow{font-size:27px;color:#f1cd68}
+body.theme-light #hwcHomeAdminControl{background:linear-gradient(135deg,#fff8df,#fff);color:#79580c;border-color:#d7ad3a}
+body.theme-light #hwcHomeAdminControl .hwc-home-admin-copy small{color:#77663e}
+
 
 
  .reset-step[hidden]{display:none!important}
@@ -524,6 +536,11 @@ body.theme-light #dashboard .dash-top{
     <button class="dash-tile" type="button" data-service="social" data-action="Social Media"><span class="dash-tile-icon">🌐</span><span class="dash-tile-name">SOCIAL</span></button>
     <button class="dash-tile" type="button" data-service="referral" data-action="Referral"><span class="dash-tile-icon">🔗</span><span class="dash-tile-name">REFERRAL</span></button>
    </div>
+   <button id="hwcHomeAdminControl" class="hwc-home-admin-control" type="button" hidden aria-label="Open Admin Control">
+    <span class="hwc-home-admin-icon" aria-hidden="true">⚙️</span>
+    <span class="hwc-home-admin-copy"><strong>ADMIN CONTROL</strong><small>All administration tools, systems and processes</small></span>
+    <span class="hwc-home-admin-arrow" aria-hidden="true">›</span>
+   </button>
   </section>
 
   <section id="walletPage" class="dash-subpage">
