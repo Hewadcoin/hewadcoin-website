@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261205-pm-window-capture-4';
+  var release='20261206-admin-staking-both-buttons-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -26,44 +26,38 @@
       if(!doc||!doc.body)return;
       /* Highest-priority Admin Position Management route. Capture on the iframe
          window so no document-level admin handler can swallow the mobile tap. */
-      if(!doc.defaultView.__HWC_PM_WINDOW_ROUTE){
-        doc.defaultView.__HWC_PM_WINDOW_ROUTE=true;
+      if(!doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE){
+        doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE=true;
         doc.defaultView.addEventListener('click',function(e){
           var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
-          var entry=node&&node.closest?node.closest('[data-hwc-staking-admin="positions"]'):null;
+          var entry=node&&node.closest?node.closest('[data-hwc-staking-admin]'):null;
           if(!entry)return;
+          var kind=String(entry.getAttribute('data-hwc-staking-admin')||'');
+          if(kind!=='positions'&&kind!=='distribution')return;
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           var win=doc.defaultView;
-          function openPositionManagement(){
-            var open=win.openHwcPositionManagement;
-            if(typeof open!=='function'){
-              if(typeof win.showNotice==='function')win.showNotice('Position Management module is not ready. Please try again.');
-              else console.error('Position Management module is not ready.');
-              return;
-            }
-            try{
-              var result=open();
-              Promise.resolve(result).catch(function(err){
-                console.error('Position Management failed to open:',err);
-                if(typeof win.showNotice==='function')win.showNotice('Position Management failed: '+(err&&err.message||'unknown error'));
-              });
-            }catch(err){
-              console.error('Position Management failed to open:',err);
-              if(typeof win.showNotice==='function')win.showNotice('Position Management failed: '+(err&&err.message||'unknown error'));
-            }
+          function reportFailure(label,err){
+            console.error(label+' failed to open:',err);
+            if(typeof win.showNotice==='function')win.showNotice(label+' failed: '+(err&&err.message||'Please refresh and try again.'));
           }
-          if(typeof win.openHwcPositionManagement==='function'){openPositionManagement();return;}
-          var old=doc.getElementById('hwc-pm-window-route-retry');
-          if(old&&old.parentNode)old.parentNode.removeChild(old);
-          var script=doc.createElement('script');
-          script.id='hwc-pm-window-route-retry';
-          script.src='hewad-position-management.js?v=20261206-pm-click-fix-2';
-          script.onload=openPositionManagement;
-          script.onerror=function(){
-            console.error('Position Management module failed to load.');
-            if(typeof win.showNotice==='function')win.showNotice('Position Management failed to load. Check your connection and try again.');
-          };
-          (doc.body||doc.documentElement).appendChild(script);
+          function invoke(name,label){
+            var fn=win[name];
+            if(typeof fn!=='function'){reportFailure(label,new Error('Module is not ready.'));return;}
+            try{Promise.resolve(fn()).catch(function(err){reportFailure(label,err);});}
+            catch(err){reportFailure(label,err);}
+          }
+          if(kind==='positions'){
+            if(typeof win.openHwcPositionManagement==='function'){invoke('openHwcPositionManagement','Position Management');return;}
+            var pm=document.getElementById('hwc-pm-window-route-retry');
+            if(pm&&pm.parentNode)pm.parentNode.removeChild(pm);
+            pm=document.createElement('script');pm.id='hwc-pm-window-route-retry';
+            pm.src='hewad-position-management.js?v=20261206-admin-staking-both-buttons-1';
+            pm.onload=function(){invoke('openHwcPositionManagement','Position Management');};
+            pm.onerror=function(){reportFailure('Position Management',new Error('Module failed to load.'));};
+            (doc.body||doc.documentElement).appendChild(pm);
+            return;
+          }
+          invoke('openHwcProfitDistribution','Profit Distribution');
         },true);
       }
       /* Do not make the main app wait for optional enhancement scripts. */
