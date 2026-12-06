@@ -16,8 +16,7 @@ var actions=[
  {key:'wallet',label:'Wallet',icon:'▣',tab:'wallet'},
  {key:'swap',label:'Swap',icon:'⇄'},
  {key:'support',label:'Support',icon:'♧',tab:'support'},
- {key:'profile',label:'Profile',icon:'♙',tab:'profile'},
- {key:'control',label:'Control',icon:'⚙',tab:'control',adminOnly:true}
+ {key:'profile',label:'Profile',icon:'♙',tab:'profile'}
 ];
 nav.innerHTML='';
 nav.setAttribute('aria-label','Main navigation');
@@ -36,12 +35,16 @@ function makeButton(item){
 }
 var buttons={};
 actions.forEach(function(item){buttons[item.key]=makeButton(item);});
+var homeControl=dash.querySelector('#hwcHomeAdminControl');
+function isAdmin(){return window.HEWAD_USER_ROLE==='admin'||window.HEWAD_IS_SUPER_ADMIN===true;}
 function syncAdminNavigation(){
- var allowed=window.HEWAD_IS_SUPER_ADMIN===true;
- if(buttons.control)buttons.control.hidden=!allowed;
- nav.classList.toggle('hwc-bottom-nav-admin',allowed);
+ var allowed=isAdmin();
+ if(homeControl)homeControl.hidden=!allowed;
+ if(original.control)original.control.hidden=!allowed;
+ nav.classList.remove('hwc-bottom-nav-admin');
 }
 window.addEventListener('hewad-admin-state-changed',syncAdminNavigation);
+window.addEventListener('hewad-admin-authorized',syncAdminNavigation);
 syncAdminNavigation();
 function setActive(key){Object.keys(buttons).forEach(function(k){buttons[k].classList.toggle('active',k===key);});}
 function closeModule(){
@@ -106,13 +109,14 @@ function runWalletHome(){
  document.body.appendChild(script);
 }
 function syncOriginalAdminNavigation(){
- var allowed=window.HEWAD_IS_SUPER_ADMIN===true;
+ var allowed=isAdmin();
  if(original.control)original.control.hidden=!allowed;
+ if(homeControl)homeControl.hidden=!allowed;
 }
 window.addEventListener('hewad-admin-state-changed',syncOriginalAdminNavigation);
 syncOriginalAdminNavigation();
 function route(key){
- if(key==='control'&&window.HEWAD_IS_SUPER_ADMIN!==true){if(buttons.control)buttons.control.hidden=true;return;}
+ if(key==='control'&&!isAdmin()){if(homeControl)homeControl.hidden=true;return;}
  if(key==='home'||key==='support'||key==='profile'||key==='control'){
   closeModule();
   var target=original[key==='home'?'dashboard':key];
@@ -134,6 +138,7 @@ function route(key){
   setActive('stake');runStakeOverview();
  }
 }
+if(homeControl)homeControl.addEventListener('click',function(){route('control');});
 document.addEventListener('click',function(e){
  var back=e.target&&e.target.closest?e.target.closest('#hwcStakeBack'):null;
  if(back)setActive('home');
