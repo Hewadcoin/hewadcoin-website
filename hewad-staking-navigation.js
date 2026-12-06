@@ -11,20 +11,24 @@ document.body.appendChild(nav);
 /* Once the authenticated dashboard has appeared, keep the primary bar mounted
    and visible. Internal page switches and any amount of content scrolling must
    never hide it or make its visibility depend on the dashboard's active class. */
-var hasEnteredDashboard=dash.classList.contains('active');
-function syncMainNavVisibility(){
- if(dash.classList.contains('active'))hasEnteredDashboard=true;
- nav.hidden=!hasEnteredDashboard;
+var hasEnteredDashboard=false;
+function dashboardIsVisible(){
+ if(dash.classList.contains('active'))return true;
+ var computed=window.getComputedStyle?window.getComputedStyle(dash):null;
+ return !!(computed&&computed.display!=='none'&&computed.visibility!=='hidden');
 }
-syncMainNavVisibility();
-/* Re-check dashboard entry and keep the bar anchored during all viewport scrolling. */
-if(window.MutationObserver){
- new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class']});
- new MutationObserver(syncMainNavVisibility).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+function syncMainNavVisibility(){
+ if(dashboardIsVisible())hasEnteredDashboard=true;
+ nav.hidden=!hasEnteredDashboard;
+ pinMainNav();
 }
 function pinMainNav(){
  if(hasEnteredDashboard){
   nav.hidden=false;
+  nav.style.setProperty('display','grid','important');
+  nav.style.setProperty('visibility','visible','important');
+  nav.style.setProperty('opacity','1','important');
+  nav.style.setProperty('pointer-events','auto','important');
   nav.style.setProperty('position','fixed','important');
   nav.style.setProperty('left','0','important');
   nav.style.setProperty('right','0','important');
@@ -34,6 +38,14 @@ function pinMainNav(){
   nav.style.setProperty('width','100vw','important');
   nav.style.setProperty('z-index','2147483647','important');
  }
+}
+syncMainNavVisibility();
+/* Detect both class-based and inline-style login transitions. Once authenticated,
+   the primary bar stays visible and fixed for every dashboard page and scroll. */
+if(window.MutationObserver){
+ new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class','style','hidden']});
+ new MutationObserver(syncMainNavVisibility).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
+ new MutationObserver(syncMainNavVisibility).observe(document.body,{attributes:true,attributeFilter:['class','style']});
 }
 window.addEventListener('scroll',pinMainNav,{passive:true});
 window.addEventListener('resize',pinMainNav,{passive:true});
