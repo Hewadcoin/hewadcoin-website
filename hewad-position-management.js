@@ -55,7 +55,7 @@ css.textContent=[
 function rootView(){if(!root){root=$('hwcPositionManagementView');if(!root){root=document.createElement('section');root.id='hwcPositionManagementView';root.className='admin-view hwc-pm-page';panel.appendChild(root);}}return root;}
 function hideViews(){panel.querySelectorAll('.admin-view').forEach(function(x){x.hidden=true;x.style.display='none';});['adminHome','adminUsers','adminKyc','adminKycList','adminNotifications','hwcAdminRates','hwcAdminRequests','hwcAdminBalance','hwcAdminGift'].forEach(function(id){var x=$(id);if(x){x.hidden=true;x.style.display='none';}});}
 function show(html){if(!admin()){say('Administrator access required.');return;}var r=rootView();hideViews();r.hidden=false;r.style.display='block';r.innerHTML=html;window.scrollTo(0,0);}
-function backControl(){return '<button class="hwc-pm-back" type="button" data-hwc-pm-back>Back</button>';}
+function backControl(label){return '<button class="hwc-pm-back" type="button" data-hwc-pm-back>'+(label||'← Back')+'</button>';}
 var sections=[
  {id:'requests',name:'Request Position',desc:'Matured member positions awaiting administrator approval.'},
  {id:'blocked',name:'Block Position',desc:'Positions blocked by an administrator or awaiting unblock review.'},

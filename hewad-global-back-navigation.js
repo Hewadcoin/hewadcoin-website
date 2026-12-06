@@ -142,8 +142,55 @@
     return values.join('|') || 'home';
   }
 
+  function backHost() {
+    var module = doc.getElementById('modulePage');
+    if (visible(module) && module.classList.contains('active')) return module;
+    var customIds = ['hwcWalletHome','hwcWalletHdcPage','hwcWalletHistoryPage',
+      'hwcAfnWallet','hwcAfnManualDeposit','hwcAdminDepositPage'];
+    for (var i = customIds.length - 1; i >= 0; i--) {
+      var custom = doc.getElementById(customIds[i]);
+      if (visible(custom)) return custom;
+    }
+    var pm = doc.getElementById('hwcPositionManagementView');
+    if (visible(pm)) return pm;
+    var adminPanel = doc.getElementById('adminPanel');
+    if (visible(adminPanel)) {
+      var adminViews = adminPanel.querySelectorAll('.admin-view');
+      for (var j = adminViews.length - 1; j >= 0; j--) {
+        if (visible(adminViews[j]) && adminViews[j].id !== 'adminHome') return adminViews[j];
+      }
+    }
+    var subpages = doc.querySelectorAll('.dash-subpage.active');
+    for (var k = subpages.length - 1; k >= 0; k--) {
+      var subpage = subpages[k];
+      if (subpage.id !== 'walletPage' && subpage.id !== 'supportPage' &&
+          subpage.id !== 'profilePage' && visible(subpage)) return subpage;
+    }
+    return null;
+  }
+
   function updateButton() {
-    /* No floating Back control: preserve the member-card layout. */
+    var host = backHost();
+    if (!host || isHome()) return;
+    if (host.querySelector('[data-hwc-global-back]')) return;
+    var localBack = host.querySelector(
+      '[data-hwc-pm-back],#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,' +
+      '.hwc-wallet-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],' +
+      '[data-hwc-page="home"],[data-admin-home],[data-hwc-admin-back],.dash-back-home,' +
+      '[data-hwc-wallet-back],[data-deposit-action="back"],.hdm-back'
+    );
+    if (visible(localBack)) return;
+    var button = doc.createElement('button');
+    button.type = 'button';
+    button.setAttribute('data-hwc-global-back', 'true');
+    button.textContent = '← Back';
+    button.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:0 0 12px;padding:8px 14px;border:1px solid #a77b1d;border-radius:10px;background:#211a0b;color:#f6d46e;font-size:13px;font-weight:800;cursor:pointer;position:relative;z-index:2;';
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      runBack();
+    });
+    host.insertBefore(button, host.firstChild);
   }
 
   function runBack() {
@@ -165,13 +212,26 @@
       if (target) {
         target.click();
       } else {
-        var dashboardTab = doc.querySelector('#dashboard [data-tab="dashboard"],#dashboard [data-nav="dashboard"]');
-        if (dashboardTab && visible(dashboardTab)) dashboardTab.click();
-        else {
-          var dash = doc.getElementById('dashboardMain');
-          var views = doc.querySelectorAll('.dash-subpage.active');
-          views.forEach(function (el) { el.classList.remove('active'); el.hidden = true; });
-          if (dash) { dash.hidden = false; dash.classList.add('active'); }
+        var adminPanel = doc.getElementById('adminPanel');
+        if (visible(adminPanel)) {
+          var adminHome = doc.getElementById('adminHome');
+          if (adminHome) {
+            adminPanel.querySelectorAll('.admin-view').forEach(function (view) {
+              view.hidden = view !== adminHome;
+              view.style.display = view === adminHome ? 'block' : 'none';
+            });
+            adminHome.hidden = false;
+            adminHome.style.display = 'block';
+          }
+        } else {
+          var dashboardTab = doc.querySelector('#dashboard [data-tab="dashboard"],#dashboard [data-nav="dashboard"]');
+          if (dashboardTab && visible(dashboardTab)) dashboardTab.click();
+          else {
+            var dash = doc.getElementById('dashboardMain');
+            var views = doc.querySelectorAll('.dash-subpage.active');
+            views.forEach(function (el) { el.classList.remove('active'); el.hidden = true; });
+            if (dash) { dash.hidden = false; dash.classList.add('active'); }
+          }
         }
       }
     } finally {
@@ -246,7 +306,7 @@
      can replay the same in-app destination without changing its route semantics. */
   doc.addEventListener('click', function (event) {
     var target = event.target && event.target.closest ? event.target.closest('button,a,[role="button"],[data-tab],[data-nav],[data-action],[data-hwc-page],[data-hwc-wallet-action],[data-admin-open]') : null;
-    if (!target || target === backButton || target.closest('#hwcGlobalBackButton')) return;
+    if (!target || target === backButton || target.matches('[data-hwc-global-back]') || target.closest('#hwcGlobalBackButton')) return;
     if (target.matches('#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],[data-admin-home],[data-hwc-staking-back],.dash-back-home')) return;
     lastNavigationElement = target;
   }, true);
