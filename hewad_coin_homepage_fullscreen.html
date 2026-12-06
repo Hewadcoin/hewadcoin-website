@@ -335,35 +335,22 @@ body{min-height:100vh;min-height:100dvh}
 </style>
 
 <style id="hewad-home-and-dashboard-sticky-fix-20261206">
-/* Keep the home actions comfortably inside short mobile viewports. */
-@media(max-width:480px), (max-height:760px){
-  #home .home-stage{padding:24px 16px 56px!important}
-  #home .home-content{gap:11px!important}
-  #home .home-logo{width:68px;height:68px;font-size:43px}
-  #home .home-content p{margin-bottom:6px}
-  #home .home-content .home-hit{min-height:48px;padding:10px 14px;font-size:14px}
-}
-@media(max-height:560px){
-  #home .home-stage{padding:10px 14px 24px!important}
-  #home .home-content{gap:7px!important}
-  #home .home-logo{width:54px;height:54px;font-size:36px}
-  #home .home-content h1{font-size:clamp(23px,6vw,30px);margin-top:1px}
-  #home .home-content p{font-size:11px;margin-bottom:2px}
-  #home .home-content .home-hit{min-height:42px;padding:8px 12px;font-size:13px}
-}
-/* Keep both dashboard navigation bars pinned to the viewport at all times.
-   Only the content between them scrolls; neither bar replaces or hides the other. */
+/* Keep the existing dashboard header and main navigation visible without
+   changing their visual design. Respect device safe areas on mobile. */
 #dashboard .dash-shell{
-  padding-top:76px!important;
-  padding-bottom:104px!important;
+  padding-top:calc(64px + env(safe-area-inset-top, 0px))!important;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px))!important;
 }
 #dashboard .dash-top{
   position:fixed!important;
-  top:0!important;
+  top:env(safe-area-inset-top, 0px)!important;
   left:50%!important;
   transform:translateX(-50%)!important;
   width:min(100%,560px)!important;
-  z-index:60!important;
+  z-index:100!important;
+  display:flex!important;
+  align-items:center!important;
+  min-height:54px!important;
   padding:8px 16px 10px!important;
   margin:0!important;
   background:linear-gradient(180deg,rgba(8,8,10,.99),rgba(8,8,10,.94))!important;
@@ -377,7 +364,13 @@ body{min-height:100vh;min-height:100dvh}
   bottom:0!important;
   transform:translateX(-50%)!important;
   width:min(100%,560px)!important;
-  z-index:70!important;
+  height:calc(76px + env(safe-area-inset-bottom, 0px))!important;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom, 0px))!important;
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  z-index:110!important;
 }
 body.theme-light #dashboard .dash-top{
   background:rgba(255,255,255,.97)!important;
