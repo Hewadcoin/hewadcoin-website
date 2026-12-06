@@ -98,7 +98,6 @@ async function showAdminSection(page){
  try{
   if(page==='leaders')await renderLeaders(root);
   else if(page==='blocked')await renderBlocked(root);
-  else if(page==='levels')await renderLevels(root);
   else if(page==='commission'||page==='settings')await renderCommissionSettings(root,page);
   else if(page==='stats')await renderStats(root);
   else if(page==='history')await renderHistory(root);
@@ -208,7 +207,8 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-ref-admin-page')){showAdminSection(t.getAttribute('data-ref-admin-page'));return;}
   if(t.hasAttribute('data-ref-search-leaders')){renderLeaders(adminRoot,$('hwcRefLeaderSearchType').value,$('hwcRefLeaderSearch').value.trim());return;}
   if(t.hasAttribute('data-ref-search-members')){renderMembers(adminRoot,$('hwcRefMemberSearch').value.trim(),$('hwcRefMemberLevel').value);return;}
-  if(t.hasAttribute('data-ref-leader')){renderLeaderDetail(adminRoot,t.getAttribute('data-ref-leader'));return;}\n   if(t.hasAttribute('data-ref-leader-history')){renderLeaderHistory(adminRoot,t.getAttribute('data-ref-leader-history'));return;}
+  if(t.hasAttribute('data-ref-leader')){renderLeaderDetail(adminRoot,t.getAttribute('data-ref-leader'));return;}
+   if(t.hasAttribute('data-ref-leader-history')){renderLeaderHistory(adminRoot,t.getAttribute('data-ref-leader-history'));return;}
   if(t.hasAttribute('data-ref-unblock')){rpc('hwc_admin_referral_set_leader_block',{p_user_id:t.getAttribute('data-ref-unblock'),p_blocked:false,p_reason:null}).then(function(){say('Leader unblocked.');renderBlocked(adminRoot);}).catch(function(x){say(x.message||x);});return;}
   if(t.hasAttribute('data-ref-toggle-leader')){rpc('hwc_admin_referral_set_leader_block',{p_user_id:t.getAttribute('data-ref-toggle-leader'),p_blocked:t.dataset.blocked==='true',p_reason:t.dataset.blocked==='true'?'Blocked by administrator':null}).then(function(){say('Leader referral earnings updated.');renderLeaderDetail(adminRoot,currentLeader);}).catch(function(x){say(x.message||x);});return;}
   if(t.hasAttribute('data-ref-save-level')){var n=t.getAttribute('data-ref-save-level');rpc('hwc_admin_referral_save_level',{p_level:Number(n),p_percent:Number($('hwcRefPct'+n).value),p_enabled:$('hwcRefOn'+n).checked}).then(function(){say('Commission Level '+n+' saved.');showAdminSection('commission');}).catch(function(x){say(x.message||x);});return;}
