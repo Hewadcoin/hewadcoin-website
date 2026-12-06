@@ -470,7 +470,7 @@ body.theme-light #dashboard .dash-top{
  <div class="dash-shell">
   <header class="dash-top">
    <div class="dash-brand"><span class="dash-brand-mark">H</span><span>HEWAD COIN</span></div>
-   <div class="dash-top-actions"><button type="button" aria-label="Notifications">♧</button><button type="button" id="hwcThemeButton" aria-label="Switch to light mode" title="Switch to light mode">☀</button><button type="button" aria-label="Menu">☰</button><button type="button" id="hwcLogout" aria-label="Log out" title="Log out">↪</button></div>
+   <div class="dash-top-actions"><button type="button" aria-label="Notifications">🔔</button><button type="button" id="hwcThemeButton" aria-label="Switch to light mode" title="Switch to light mode">☀</button><button type="button" aria-label="Menu">☰</button><button type="button" id="hwcLogout" aria-label="Log out" title="Log out">↪</button></div>
   </header>
 
   <section class="hwc-card" id="memberCard" aria-label="Hewad Coin member card">
@@ -1008,7 +1008,7 @@ applyLanguage("en");
 </script>
 <script src="hewad-main-wallet.js?v=20261206-transaction-theme-fix-1"></script>
 <script src="hewad-convert-live.js?v=20261206-swap-compact-1"></script>
-<script src="hewad-staking-navigation.js?v=20261206-home-nav-compact-2"></script>
+<script src="hewad-staking-navigation.js?v=20261206-nav-fixed-swap-compact-3"></script>
 <script src="hewad-dashboard-language-button.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-full-site-language.js?v=20261204-arabic-click-fix-7"></script>
 <script src="hewad-change-password.js?v=20261204-profile-change-password-otp-1"></script>
@@ -1019,22 +1019,23 @@ applyLanguage("en");
 <script src="hewad-kyc-integration.js?v=20261205-kyc-restore-1"></script>
 <script src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
 <script src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
-<script id="hewad-fixed-main-nav-viewport-20261206-v2">
+<script id="hewad-fixed-main-nav-viewport-20261206-v3">
 /* Keep the existing navigation node and its click handlers; only detach it from scrolling ancestors. */
 (function(){
   const dash=document.getElementById("dashboard");
   const nav=dash?.querySelector(".dash-bottom-nav");
   if(!dash||!nav)return;
-  if(nav.parentElement!==document.body)document.body.appendChild(nav);
+  /* Keep the nav inside #dashboard so dashboard routing and header state remain connected. */
   const apply=()=>{
     const active=dash.classList.contains("active");
     document.body.classList.toggle("hewad-dashboard-open",active);
     nav.style.setProperty("position","fixed","important");
-    nav.style.setProperty("left","0","important");
-    nav.style.setProperty("right","0","important");
+    nav.style.setProperty("left","50%","important");
+    nav.style.setProperty("right","auto","important");
+    nav.style.setProperty("width","min(100%,560px)","important");
     nav.style.setProperty("bottom","0","important");
     nav.style.setProperty("top","auto","important");
-    nav.style.setProperty("transform","none","important");
+    nav.style.setProperty("transform","translateX(-50%)","important");
     nav.style.setProperty("z-index","2147483000","important");
     nav.style.setProperty("display",active?"grid":"none","important");
   };
