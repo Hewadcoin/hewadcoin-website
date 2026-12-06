@@ -1,3 +1,4 @@
+(function(){
 var db=window.hwcSupabase||(typeof hwcSupabase!=='undefined'?hwcSupabase:null),$=function(id){return document.getElementById(id);};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var fmt=function(v,d){return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:d==null?8:d});};
@@ -5,7 +6,7 @@ var money=function(v){return fmt(v,8)+' HDC';};
 var dt=function(v){return v?new Date(v).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'—';};
 var say=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
 var admin=function(){return window.HEWAD_USER_ROLE==='admin'||window.HEWAD_IS_SUPER_ADMIN===true;};
-var panel=$('adminPanel'),root=null,page='home',bucket='requests',filter={type:'all',value:''},selectedId=null,detailData=null,busy=false;
+var panel=$('adminPanel'),root=null,page='home',bucket='requests',filter={type:'all',value:''},selectedId=null,detailData=null,busy=false,detailReturn={type:'bucket'},memberSearchResults=[],memberSearchType='card',memberSearchValue='',selectedMemberIndex=-1;
 if(!db||!panel){
  if(!window.__hwcPmInitWait){
   window.__hwcPmInitWait=true;
@@ -14,7 +15,7 @@ if(!db||!panel){
    if(readyDb&&readyPanel){
     clearInterval(pmTimer);window.__hwcPmInitWait=false;
     var retry=document.createElement('script');
-    retry.src='hewad-position-management.js?v=20261205-approved-layout-4';
+    retry.src='hewad-position-management.js?v=20261206-position-management-admin-suite-1';
     retry.onload=function(){console.info('Position Management initialized after database and Admin Control became available.');};
     retry.onerror=function(){console.error('Position Management failed to initialize after dependencies became available.');};
     (document.body||document.documentElement).appendChild(retry);
@@ -35,6 +36,7 @@ css.textContent=[
 '.hwc-pm-hero{padding:19px;border:1px solid #85652e;border-radius:18px;background:radial-gradient(circle at 95% 0%,#e7be5d22,transparent 42%),linear-gradient(135deg,#252219,#11151c)}',
 '.hwc-pm-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#d9b55f}.hwc-pm-hero h2{margin:7px 0;color:#ffe9ad;font-size:22px}.hwc-pm-hero p{margin:0;color:#b9b3a2;font-size:12px;line-height:1.6}',
 '.hwc-pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}',
+'.hwc-pm-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}.hwc-pm-stat-card{min-width:0;padding:14px;border:1px solid #806b3c;border-radius:15px;background:linear-gradient(145deg,#29271f,#171b22);box-shadow:0 5px 16px #0004}.hwc-pm-stat-card strong{display:block;color:#f5d98b;font-size:24px;font-weight:900}.hwc-pm-stat-card span{display:block;margin-top:5px;color:#f7f1df;font-size:11px;font-weight:800}.hwc-pm-stat-card small{display:block;margin-top:4px;color:#bfc3cc;font-size:9px;line-height:1.4}.hwc-pm-option-all{grid-column:1/-1}.hwc-pm-option-all .hwc-pm-tile{width:100%;min-height:70px;border-color:#b18a3c;background:linear-gradient(135deg,#30291a,#171b22)}.hwc-pm-search-results{display:grid;gap:10px}.hwc-pm-search-result{padding:14px;border:1px solid #414653;border-radius:14px;background:linear-gradient(145deg,#1e242d,#131820)}.hwc-pm-search-result h3{margin:0;color:#f5dfa2;font-size:14px}.hwc-pm-search-result p{margin:5px 0 0;color:#c0c5cf;font-size:10px;line-height:1.5;overflow-wrap:anywhere}.hwc-pm-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hwc-pm-member-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:9px;align-items:end}.hwc-pm-option-icon{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid #5c5139;border-radius:10px;background:#11161e;font-size:17px;flex:0 0 auto}',
 '.hwc-pm-tile{display:flex;align-items:center;gap:11px;min-height:84px;padding:14px;border:1px solid #51452d;border-radius:15px;background:linear-gradient(145deg,#24231f,#12161d);color:#f7f1df;text-align:left;cursor:pointer}.hwc-pm-count{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;border:1px solid #80612a;border-radius:9px;background:#0e1218;color:#f5dfa2;font-size:12px;font-weight:900}',
 '.hwc-pm-tile b{display:block;font-size:13px;color:#f5dfa2}.hwc-pm-tile small{display:block;margin-top:5px;color:#aeb1ba;font-size:10px;line-height:1.4}',
 '.hwc-pm-card{margin:12px 0;padding:15px;border:1px solid #3e3a30;border-radius:15px;background:linear-gradient(145deg,#1c1f25,#11141a)}.hwc-pm-card h3{margin:0 0 12px;color:#f0d58e;font-size:14px}.hwc-pm-muted{color:#aeb2bc;font-size:11px;line-height:1.55}',
@@ -45,18 +47,18 @@ css.textContent=[
 '.hwc-pm-pill{display:inline-flex;padding:5px 8px;border-radius:20px;background:#29313a;color:#d7dce5;font-size:9px;font-weight:900;white-space:nowrap}.hwc-pm-pill.active{background:#173c2a;color:#8fe1ad}.hwc-pm-pill.blocked{background:#49242a;color:#ff9da5}.hwc-pm-pill.pending{background:#44351c;color:#f2d080}.hwc-pm-pill.deleted{background:#33343a;color:#c2c5cc}.hwc-pm-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}',
 '.hwc-pm-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.hwc-pm-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hwc-pm-section-title{margin:18px 0 9px;color:#f0d58e;font-size:13px}.hwc-pm-table-wrap{overflow:auto;border:1px solid #353943;border-radius:11px}.hwc-pm-table{width:100%;min-width:520px;border-collapse:collapse;font-size:10px}.hwc-pm-table th{padding:10px;background:#20232a;color:#e6c777;text-align:left}.hwc-pm-table td{padding:9px;border-top:1px solid #30343d;color:#e1e2e5;vertical-align:top}',
 '.hwc-pm-empty,.hwc-pm-loading,.hwc-pm-error{padding:22px 14px;border:1px dashed #4b4d53;border-radius:13px;text-align:center;color:#aeb2bc;font-size:11px;line-height:1.6}.hwc-pm-error{border-color:#8c434a;color:#ffb0b4}.hwc-pm-confirm{border:1px solid #8d713b;background:#211e17}.hwc-pm-confirm h3{color:#f2d28b}.hwc-pm-amount{font-size:22px!important;color:#8fe1ad!important}',
-'@media(min-width:700px){.hwc-pm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hwc-pm-meta,.hwc-pm-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
-'@media(max-width:560px){.hwc-pm-search{grid-template-columns:1fr}.hwc-pm-search .hwc-pm-btn{width:100%}.hwc-pm-hero{padding:16px}.hwc-pm-hero h2{font-size:19px}.hwc-pm-meta,.hwc-pm-detail-grid{grid-template-columns:1fr 1fr}}'
+'@media(min-width:700px){.hwc-pm-grid,.hwc-pm-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hwc-pm-meta,.hwc-pm-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+'@media(max-width:560px){.hwc-pm-search,.hwc-pm-member-search{grid-template-columns:1fr}.hwc-pm-search .hwc-pm-btn,.hwc-pm-member-search .hwc-pm-btn{width:100%}.hwc-pm-hero{padding:16px}.hwc-pm-hero h2{font-size:19px}.hwc-pm-meta,.hwc-pm-detail-grid{grid-template-columns:1fr 1fr}.hwc-pm-stat-card{padding:12px}.hwc-pm-stat-card strong{font-size:22px}}'
 ].join('\n');document.head.appendChild(css);
 function rootView(){if(!root){root=$('hwcPositionManagementView');if(!root){root=document.createElement('section');root.id='hwcPositionManagementView';root.className='admin-view hwc-pm-page';panel.appendChild(root);}}return root;}
 function hideViews(){panel.querySelectorAll('.admin-view').forEach(function(x){x.hidden=true;x.style.display='none';});['adminHome','adminUsers','adminKyc','adminKycList','adminNotifications','hwcAdminRates','hwcAdminRequests','hwcAdminBalance','hwcAdminGift'].forEach(function(id){var x=$(id);if(x){x.hidden=true;x.style.display='none';}});}
 function show(html){if(!admin()){say('Administrator access required.');return;}var r=rootView();hideViews();r.hidden=false;r.style.display='block';r.innerHTML=html;window.scrollTo(0,0);}
 function backControl(){return '<button class="hwc-pm-back" type="button" data-hwc-pm-back>Back</button>';}
 var sections=[
- {id:'requests',name:'Request Positions',desc:'Matured positions awaiting administrator approval.'},
- {id:'blocked',name:'Block Positions',desc:'Blocked positions and preserved member requests.'},
- {id:'deleted',name:'Delete Positions',desc:'Archived positions. Principal and history remain preserved.'},
- {id:'approved',name:'Approve Positions',desc:'Approved unlocks, returned principal and transaction references.'}
+ {id:'requests',name:'Request Position',desc:'Matured member positions awaiting administrator approval.'},
+ {id:'blocked',name:'Block Position',desc:'Positions blocked by an administrator or awaiting unblock review.'},
+ {id:'deleted',name:'Deleted Position',desc:'Archived positions with principal and history preserved.'},
+ {id:'approved',name:'Approved Position',desc:'Positions approved and principal returned to member wallets.'}
 ];
 async function home(){
  if(!admin()){
@@ -67,7 +69,10 @@ async function home(){
   }catch(err){console.warn('Position Management authorization check failed:',err);}
  }
  if(!admin()){say('Administrator access required. Your admin permission could not be confirmed.');return;}
- page='home';show('<header class="hwc-pm-hero"><span class="hwc-pm-kicker">HEWAD COIN · ADMIN CONTROL</span><h2>Position Management</h2><p>Review unlock requests and manage existing member positions. All records and totals are loaded from the production database.</p></header><div class="hwc-pm-section-title">POSITION SECTIONS</div><div class="hwc-pm-grid">'+sections.map(function(s){return '<button type="button" class="hwc-pm-tile" data-hwc-pm-section="'+s.id+'"><span class="hwc-pm-count" data-hwc-pm-count="'+s.id+'">—</span><span><b>'+s.name+'</b><small>'+s.desc+'</small></span></button>';}).join('')+'</div><div class="hwc-pm-card"><h3>Minimum Stake Setting</h3><div id="hwcPmMinSetting" class="hwc-pm-muted">Loading minimum stake setting…</div></div>');loadSummary();loadMinSetting();}
+ page='home';
+ show('<header class="hwc-pm-hero"><span class="hwc-pm-kicker">HEWAD COIN · ADMIN CONTROL</span><h2>Position Management</h2><p>Clear, secure administration of member staking positions, unlock requests and financial records.</p></header><div class="hwc-pm-section-title">POSITION STATISTICS</div><div class="hwc-pm-stat-grid">'+sections.map(function(s){return '<article class="hwc-pm-stat-card"><strong data-hwc-pm-count="'+s.id+'">—</strong><span>'+s.name+'</span><small>'+s.desc+'</small></article>';}).join('')+'</div><div class="hwc-pm-section-title">POSITION OPTIONS</div><div class="hwc-pm-grid">'+sections.map(function(s){var icon=s.id==='requests'?'📨':s.id==='blocked'?'🔒':s.id==='deleted'?'🗑️':'✅';return '<button type="button" class="hwc-pm-tile" data-hwc-pm-section="'+s.id+'"><span class="hwc-pm-option-icon">'+icon+'</span><span><b>'+s.name+'</b><small>'+s.desc+'</small></span><span class="admin-chevron">›</span></button>';}).join('')+'<div class="hwc-pm-option-all"><button type="button" class="hwc-pm-tile" data-hwc-pm-all><span class="hwc-pm-option-icon">🔎</span><span><b>All Position Management</b><small>Search members, view profiles and manage every member position.</small></span><span class="admin-chevron">›</span></button></div></div>');
+ loadSummary();
+}
 window.openHwcPositionManagement=home;
 window.addEventListener('hewad-admin-authorized',addMenu);
 window.addEventListener('hewad-admin-state-changed',addMenu);
