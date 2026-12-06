@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#050403;color:#fff;font-family:Arial,Helvetica,sans-serif}
 body{min-height:100vh} button,input,select{font:inherit}
-.screen{display:none;min-height:100vh;width:100%} .screen.active{display:flex}
+.screen{display:none;min-height:100vh;width:100%} .screen.active{display:flex} #home.screen{display:flex}
 #home{justify-content:center;align-items:stretch;padding:0;background:#050403;min-height:100vh;height:100vh;overflow:hidden}
 .home-stage{position:relative;width:100vw;max-width:none;height:100%;min-height:100%;aspect-ratio:auto;overflow:hidden;background:#090603;box-shadow:0 0 50px #d99b16aa}
 .poster{display:block;width:100%;height:100%;object-fit:fill}
@@ -590,6 +590,7 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
 
 <section id="kycScreen" class="kyc-overlay" aria-label="KYC Verification" hidden><div class="kyc-panel"><button type="button" class="kyc-close" id="closeKyc">×</button><div class="kyc-brand">HEWAD COIN</div><h2>IDENTITY VERIFICATION</h2><p class="kyc-muted">Complete all steps to request your member card.</p><form id="kycForm"><h3>STEP 1 — PERSONAL DETAILS</h3><label>First Name<input id="kycFirst" required></label><label>Last Name<input id="kycLast" required></label><h3>STEP 2 — IDENTITY DETAILS</h3><label>Country<select id="kycCountry"><option>Afghanistan</option><option>Pakistan</option><option>India</option><option>Other</option></select></label><label>Province / State<select id="kycProvince" required><option value="">Select Province</option></select></label><label>National ID Number (Tazkira)<input id="kycIdNumber" required></label><label>Date of Birth<input id="kycDob" type="date" required></label><h3>STEP 3 — DOCUMENT VERIFICATION</h3><label>National ID — Front Side<input id="kycFront" type="file" accept="image/*" required></label><label>National ID — Back Side<input id="kycBack" type="file" accept="image/*" required></label><label>Upload Your Selfie<input id="kycSelfie" type="file" accept="image/*" capture="user" required></label><p class="kyc-muted">Your request will remain Pending until an administrator reviews it.</p><button class="kyc-submit" type="submit">SUBMIT KYC</button></form></div></section><div class="notice" id="notice" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
 const HWC_SUPABASE_URL = "https://qjclffmzkqfgqbbawhaz.supabase.co";
 const HWC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS";
