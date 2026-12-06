@@ -205,16 +205,33 @@ document.addEventListener('submit',function(e){
   rpc('hwc_admin_referral_send_message',{p_user_id:currentLeader,p_title:title,p_message:message}).then(function(){say('Message sent to leader.');e.target.reset();}).catch(function(x){say(x.message||x);});
  }
 },true);
+var adminEntryObserver=null;
 function installAdminEntry(){
- var menu=document.querySelector('#adminHome .admin-menu');
- if(menu&&!menu.querySelector('[data-admin-open="referral"]')){
-  var b=document.createElement('button');b.className='admin-menu-card';b.type='button';b.setAttribute('data-admin-open','referral');
-  b.innerHTML='<span class="admin-menu-icon">🔗</span><span class="admin-menu-copy"><strong>Referral Management</strong><small>Leaders, levels, commissions and statistics</small></span><span class="admin-chevron">›</span>';
-  var future=menu.parentNode.querySelector('.admin-future-space');if(future)future.hidden=true;menu.appendChild(b);
+ var home=$('adminHome');
+ if(!home)return;
+ /* The live Control Panel replaces .admin-menu with .hwc-admin-grid after login.
+    Support both layouts and re-inject after the panel rebuilds its cards. */
+ var menu=home.querySelector('.hwc-admin-grid')||home.querySelector('.admin-menu');
+ if(!menu)return;
+ if(!menu.querySelector('[data-admin-open="referral"]')){
+  var modern=menu.classList.contains('hwc-admin-grid');
+  var b=document.createElement('button');b.type='button';
+  b.className=modern?'hwc-admin-option':'admin-menu-card';
+  b.setAttribute('data-admin-open','referral');
+  b.innerHTML=modern
+   ?'<span class="ico">🔗</span><span><strong>Referral Management</strong><small>Leaders, blocked leaders, five-level commissions, members and reports</small></span><span class="arrow">›</span>'
+   :'<span class="admin-menu-icon">🔗</span><span class="admin-menu-copy"><strong>Referral Management</strong><small>Leaders, levels, commissions and statistics</small></span><span class="admin-chevron">›</span>';
+  menu.appendChild(b);
+ }
+ var future=home.querySelector('.admin-future-space');if(future)future.hidden=true;
+ if(!adminEntryObserver){
+  adminEntryObserver=new MutationObserver(function(){installAdminEntry();});
+  adminEntryObserver.observe(home,{childList:true,subtree:true});
  }
 }
 installAdminEntry();
 window.addEventListener('hewad-admin-authorized',installAdminEntry);
+window.addEventListener('hewad-admin-state-changed',installAdminEntry);
 var adminNav=document.querySelector('.admin-nav-btn');
 if(adminNav)adminNav.addEventListener('click',installAdminEntry);
 console.info('HEWAD multi-level Referral module initialized.');
