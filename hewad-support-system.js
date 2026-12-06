@@ -870,6 +870,16 @@
   }
 
   function bindEvents() {
+    $('hwcSupportHomeBack')?.addEventListener('click',() => {
+      const homeNav = document.querySelector('.dash-bottom-nav [data-hwc-nav-action="home"]');
+      if (homeNav) homeNav.click();
+      else {
+        const supportPage = $('supportPage');
+        const dashboardMain = $('dashboardMain');
+        if (supportPage) supportPage.classList.remove('active');
+        if (dashboardMain) { dashboardMain.hidden = false; dashboardMain.classList.add('active'); }
+      }
+    });
     document.querySelectorAll('[data-support-action]').forEach((button) => {
       button.addEventListener('click',() => handleSupportAction(button.dataset.supportAction));
     });
