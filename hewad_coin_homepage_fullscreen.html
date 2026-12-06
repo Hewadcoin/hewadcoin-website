@@ -49,6 +49,17 @@ body{min-height:100vh} button,input,select{font:inherit}
 @media(min-width:700px){#home{align-items:center;padding:18px}.home-stage{border-radius:14px}}
 @media(max-width:480px){#home{align-items:flex-start}.auth-screen{padding:16px 12px}.auth-panel{margin:auto 0;padding:22px 17px 19px;border-radius:18px}.form-grid{gap:12px 10px}.field label{font-size:13px}.field input{height:47px;padding:0 10px;font-size:15px}.primary{height:51px;font-size:17px}}
 @media(max-width:350px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+/* Mobile fit and overflow safeguards for the home/auth screens and dashboard content. */
+@media(max-width:480px){
+ #home .home-stage{padding:calc(58px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+ #home .home-content{gap:10px}
+ #home .home-logo{width:64px;height:64px;font-size:40px}
+ #home .home-content .home-hit{min-height:48px;padding:11px 14px;font-size:14px}
+}
+#dashboard .dash-shell,#dashboard .dash-subpage,#dashboard .dash-subpage-card,#dashboard .profile-panel,#dashboard .admin-panel{min-width:0;max-width:100%}
+#dashboard .dash-subpage p,#dashboard .dash-subpage strong,#dashboard .dash-subpage small,#dashboard .dash-subpage label{overflow-wrap:anywhere;word-break:normal}
+#dashboard .dash-subpage button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
 
  .reset-step[hidden]{display:none!important}
  .reset-help{margin:-8px 0 18px;text-align:center;color:#e7d9b3;font-size:14px;line-height:1.5}
