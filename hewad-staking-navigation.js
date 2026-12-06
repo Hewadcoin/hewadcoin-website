@@ -17,6 +17,24 @@ nav.style.setProperty('width','100%','important');
 nav.style.setProperty('max-width','560px','important');
 nav.style.setProperty('margin-inline','auto','important');
 nav.style.setProperty('z-index','2147482000','important');
+/* Keep the persistent menu inside the actually visible mobile viewport.
+   Android browser controls can resize/offset the visual viewport while scrolling. */
+(function(){
+ var vv=window.visualViewport;
+ function pinToVisibleViewport(){
+  var visible=vv?vv.height:window.innerHeight;
+  var offset=vv?vv.offsetTop:0;
+  var gap=Math.max(0,window.innerHeight-(visible+offset));
+  nav.style.setProperty('bottom',gap+'px','important');
+ }
+ pinToVisibleViewport();
+ window.addEventListener('resize',pinToVisibleViewport,{passive:true});
+ window.addEventListener('orientationchange',pinToVisibleViewport,{passive:true});
+ if(vv){
+  vv.addEventListener('resize',pinToVisibleViewport,{passive:true});
+  vv.addEventListener('scroll',pinToVisibleViewport,{passive:true});
+ }
+})();
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
 var convertTile=dash.querySelector('[data-action="Convert"]');
