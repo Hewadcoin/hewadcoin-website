@@ -358,23 +358,28 @@ body{min-height:100vh;min-height:100dvh}
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
 }
-/* The navigation is portaled to body after dashboard handlers initialize,
-   so fixed positioning is relative to the device viewport, not a scrolling app ancestor. */
+/* Fixed viewport navigation: independent of every scrolling app section. */
 .dash-bottom-nav{
   position:fixed!important;
-  inset:auto 0 0 0!important;
-  margin-inline:auto!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  top:auto!important;
+  margin:0 auto!important;
   transform:none!important;
   width:min(100%,560px)!important;
   height:calc(76px + env(safe-area-inset-bottom, 0px))!important;
   padding:7px 8px calc(7px + env(safe-area-inset-bottom, 0px))!important;
-  display:none!important;
+  display:grid!important;
   visibility:visible!important;
   opacity:1!important;
   pointer-events:auto!important;
   z-index:2147483000!important;
+  contain:layout paint;
 }
-#dashboard.active ~ .dash-bottom-nav{display:grid!important}
+body:not(.hewad-dashboard-open) .dash-bottom-nav{
+  display:none!important;
+}
 body.theme-light #dashboard .dash-top{
   background:rgba(255,255,255,.97)!important;
   box-shadow:0 4px 14px rgba(20,24,32,.08);
@@ -1014,11 +1019,29 @@ applyLanguage("en");
 <script src="hewad-kyc-integration.js?v=20261205-kyc-restore-1"></script>
 <script src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
 <script src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
-<script id="hewad-fixed-main-nav-viewport-20261206">
-/* Move the already-initialized nav node once: its click handlers stay attached. */
+<script id="hewad-fixed-main-nav-viewport-20261206-v2">
+/* Keep the existing navigation node and its click handlers; only detach it from scrolling ancestors. */
 (function(){
-  const nav=document.querySelector("#dashboard .dash-bottom-nav");
-  if(nav && nav.parentElement!==document.body) document.body.appendChild(nav);
+  const dash=document.getElementById("dashboard");
+  const nav=dash?.querySelector(".dash-bottom-nav");
+  if(!dash||!nav)return;
+  if(nav.parentElement!==document.body)document.body.appendChild(nav);
+  const apply=()=>{
+    const active=dash.classList.contains("active");
+    document.body.classList.toggle("hewad-dashboard-open",active);
+    nav.style.setProperty("position","fixed","important");
+    nav.style.setProperty("left","0","important");
+    nav.style.setProperty("right","0","important");
+    nav.style.setProperty("bottom","0","important");
+    nav.style.setProperty("top","auto","important");
+    nav.style.setProperty("transform","none","important");
+    nav.style.setProperty("z-index","2147483000","important");
+    nav.style.setProperty("display",active?"grid":"none","important");
+  };
+  apply();
+  new MutationObserver(apply).observe(dash,{attributes:true,attributeFilter:["class"]});
+  window.addEventListener("pageshow",apply);
+  window.addEventListener("resize",apply,{passive:true});
 })();
 </script>
 
