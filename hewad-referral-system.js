@@ -78,7 +78,7 @@ function adminHeader(title,sub){
  return '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · CONTROL CENTER</div><h2>REFERRAL MANAGEMENT</h2><p class="ref-muted">'+esc(sub||'Manage the multi-level referral program.')+'</p></div><button class="ref-back" type="button" data-ref-admin-home>‹ Control Panel</button></div><div class="ref-card"><div class="ref-detail-top"><h3>'+esc(title)+'</h3><button class="ref-btn secondary" type="button" data-ref-admin-menu>All Referral Tools</button></div>';
 }
 function adminMenuHtml(){
- var items=[['leaders','♙','Referral Leaders','Top leaders by active referrals and paid rewards'],['blocked','⊘','Blocked Leaders','Review and restore blocked referral leaders'],['levels','⇧','Level Control','Edit percentages, enable levels and add levels'],['commission','◷','Commission Control','Set distribution mode and payment duration'],['stats','▥','All Statistics','Daily, weekly, monthly, yearly and total results'],['history','↻','Commission History','Review every HDC commission payment'],['members','♧','Referral Members','Search members and inspect their referral level'],['settings','⚙','Referral Settings','Enable or pause the referral program']];
+ var items=[['leaders','♙','Referral Leaders','Detailed ranking by invited members, HDC earned and referral levels'],['blocked','⊘','Blocked Leaders','Review blocked leaders and their commission history'],['commission','⇧','Commission Settings','Manage unlimited commission levels, percentages and ON/OFF switches'],['stats','▥','All Statistics','Daily, weekly, monthly, yearly and total results'],['history','↻','Commission History','Review every HDC commission payment'],['members','♧','Referral Members','Search members and inspect their referral level'],['settings','⚙','Referral Settings','Enable or pause the referral program']];
  return '<div class="ref-grid">'+items.map(function(x){return '<button class="ref-menu-card" type="button" data-ref-admin-page="'+x[0]+'"><span class="ref-menu-icon">'+x[1]+'</span><span><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span></button>';}).join('')+'</div>';
 }
 function showAdminHome(){
@@ -93,7 +93,7 @@ async function showAdminSection(page){
  if(page==='menu'){showAdminHome();return;}
  root.hidden=false;root.style.display='block';
  document.querySelectorAll('#adminPanel .admin-view').forEach(function(v){if(v!==root){v.hidden=true;v.style.display='none';}});
- var names={leaders:'Referral Leaders',blocked:'Blocked Leaders',levels:'Level Control',commission:'Commission Control',stats:'All Statistics',history:'Commission History',members:'Referral Members',settings:'Referral Settings'};
+ var names={leaders:'Referral Leaders',blocked:'Blocked Leaders',commission:'Commission Settings',stats:'All Statistics',history:'Commission History',members:'Referral Members',settings:'Referral Settings'};
  root.innerHTML=adminHeader(names[page]||'Referral Management','Admin-only referral controls and reports.')+'<div class="ref-loading">Loading…</div></div>';
  try{
   if(page==='leaders')await renderLeaders(root);
@@ -106,19 +106,28 @@ async function showAdminSection(page){
  }catch(e){root.innerHTML=adminHeader(names[page]||'Referral Management')+'<div class="ref-empty">Unable to load this section: '+esc(e.message||e)+'</div></div>';}
 }
 async function renderLeaders(root,searchType,search){
+ var config=await rpc('hwc_admin_referral_get_settings',{});
+ window.hwcReferralAdminLevels=(config.levels||[]).map(function(x){return Number(x.level);}).sort(function(a,b){return a-b;});
  var data=await rpc('hwc_admin_referral_leaders',{p_search_type:searchType||'email',p_search:search||null});
- root.innerHTML=adminHeader('Referral Leaders','Maximum 50 results · Sorted by active referrals, then total commission.')+
- '<div class="ref-row"><select id="hwcRefLeaderSearchType"><option value="email">Email Address</option><option value="referral">Referral Code</option></select><input id="hwcRefLeaderSearch" placeholder="Search email or referral code" value="'+esc(search||'')+'"><button class="ref-btn" type="button" data-ref-search-leaders>Search</button></div>'+
- '<div class="ref-table-wrap"><table><thead><tr><th>Leader</th><th>Active Invites</th><th>Total Invites</th><th>Commission Paid</th><th>Status</th></tr></thead><tbody>'+
- ((data||[]).map(function(x){return '<tr><td><button class="ref-btn secondary" type="button" data-ref-leader="'+esc(x.user_id)+'">'+esc(x.full_name||'Leader')+'</button><div class="ref-muted">'+esc(x.email||'')+' · '+esc(x.referral_code||'')+'</div></td><td>'+num(x.active_referrals,0)+'</td><td>'+num(x.total_referrals,0)+'</td><td>'+hdc(x.total_commission)+'</td><td><span class="ref-pill '+(x.earnings_blocked?'off':'')+'">'+(x.earnings_blocked?'Blocked':'Active')+'</span></td></tr>';}).join('')||'<tr><td colspan="5" class="ref-empty">No referral leaders found.</td></tr>')+
+ root.innerHTML=adminHeader('Referral Leaders','Top leaders ranked by invited members and HDC commission earned.')+
+ '<div class="ref-row"><select id="hwcRefLeaderSearchType"><option value="email">Email Address</option><option value="name">Full Name</option><option value="referral">Referral Code</option></select><input id="hwcRefLeaderSearch" placeholder="Search name, email or referral code" value="'+esc(search||'')+'"><button class="ref-btn" type="button" data-ref-search-leaders>Search</button></div>'+
+ '<div class="ref-table-wrap"><table><thead><tr><th>Leader</th><th>Total Invited</th><th>Active Invited</th>'+window.hwcReferralAdminLevels.map(function(n){return '<th>Level '+n+'</th>';}).join('')+'<th>Total HDC Earned</th><th>Paid</th><th>Pending</th><th>Joined</th><th>Status</th><th>Details</th></tr></thead><tbody>'+
+ ((data||[]).map(function(x){var earned=Number(x.total_commission||0)+Number(x.pending_commission||0);return '<tr><td><strong>'+esc(x.full_name||'Leader')+'</strong><div class="ref-muted">'+esc(x.email||'')+'<br>'+esc(x.referral_code||'')+'</div></td><td>'+num(x.total_referrals,0)+'</td><td>'+num(x.active_referrals,0)+'</td>'+window.hwcReferralAdminLevels.map(function(n){return '<td>'+num((x.level_counts||{})[String(n)]||0,0)+'</td>';}).join('')+'<td>'+hdc(earned)+'</td><td>'+hdc(x.total_commission)+'</td><td>'+hdc(x.pending_commission)+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString():'—')+'</td><td><span class="ref-pill '+(x.earnings_blocked?'off':'')+'">'+(x.earnings_blocked?'Blocked':'Active')+'</span></td><td><button class="ref-btn secondary" type="button" data-ref-leader="'+esc(x.user_id)+'">View</button><button class="ref-btn secondary" type="button" data-ref-leader-history="'+esc(x.user_id)+'">History</button></td></tr>';}).join('')||'<tr><td colspan="10" class="ref-empty">No referral leaders found.</td></tr>')+
  '</tbody></table></div></div>';
  if($('hwcRefLeaderSearchType'))$('hwcRefLeaderSearchType').value=searchType||'email';
 }
 async function renderBlocked(root){
  var data=await rpc('hwc_admin_referral_blocked_leaders',{});
- root.innerHTML=adminHeader('Blocked Leaders','Leaders whose referral earnings are currently blocked.')+
- '<div class="ref-table-wrap"><table><thead><tr><th>Leader</th><th>Email</th><th>Referral Code</th><th>Paid</th><th>Action</th></tr></thead><tbody>'+
- ((data||[]).filter(function(x){return x.earnings_blocked;}).map(function(x){return '<tr><td>'+esc(x.full_name||'Leader')+'</td><td>'+esc(x.email||'')+'</td><td>'+esc(x.referral_code||'')+'</td><td>'+hdc(x.total_commission)+'</td><td><button class="ref-btn" type="button" data-ref-unblock="'+esc(x.user_id)+'">Unblock</button></td></tr>';}).join('')||'<tr><td colspan="5" class="ref-empty">No blocked leaders.</td></tr>')+
+ root.innerHTML=adminHeader('Blocked Leaders','Blocked referral leaders, their invite totals, unpaid commission and full payment history.')+
+ '<div class="ref-table-wrap"><table><thead><tr><th>Leader</th><th>Email</th><th>Referral Code</th><th>Total Invited</th><th>Paid HDC</th><th>Pending HDC</th><th>Commission History</th><th>Action</th></tr></thead><tbody>'+
+ ((data||[]).filter(function(x){return x.earnings_blocked;}).map(function(x){return '<tr><td>'+esc(x.full_name||'Leader')+'</td><td>'+esc(x.email||'')+'</td><td>'+esc(x.referral_code||'')+'</td><td>'+num(x.total_referrals,0)+'</td><td>'+hdc(x.total_commission)+'</td><td>'+hdc(x.pending_commission)+'</td><td><button class="ref-btn secondary" type="button" data-ref-leader-history="'+esc(x.user_id)+'">View History</button></td><td><button class="ref-btn" type="button" data-ref-unblock="'+esc(x.user_id)+'">Unblock</button></td></tr>';}).join('')||'<tr><td colspan="8" class="ref-empty">No blocked leaders.</td></tr>')+
+ '</tbody></table></div></div>';
+}
+async function renderLeaderHistory(root,id){
+ var data=await rpc('hwc_admin_referral_leader_history',{p_user_id:id,p_limit:500});
+ root.innerHTML=adminHeader('Leader Commission History','Complete commission payment history for this referral leader.')+
+ '<div class="ref-table-wrap"><table><thead><tr><th>Date</th><th>Invited Member</th><th>Level</th><th>Position ID</th><th>HDC Paid</th><th>Transaction ID</th></tr></thead><tbody>'+
+ ((data||[]).map(function(x){return '<tr><td>'+esc(x.date||'')+'</td><td>'+esc(x.staker_name||x.staker_id)+'</td><td>'+num(x.level,0)+'</td><td>'+esc(String(x.position_id||'').slice(0,12))+'</td><td>'+hdc(x.amount)+'</td><td>'+esc(String(x.transaction_id||'').slice(0,12))+'</td></tr>';}).join('')||'<tr><td colspan="6" class="ref-empty">No commission payments recorded for this leader.</td></tr>')+
  '</tbody></table></div></div>';
 }
 async function renderLeaderDetail(root,id){
@@ -144,17 +153,21 @@ async function renderLevels(root){
 async function renderCommissionSettings(root,page){
  var d=await rpc('hwc_admin_referral_get_settings',{});
  referralSettingsCache=d;
- var settingsPage=page==='settings';
- if(settingsPage){
-  root.innerHTML=adminHeader('Referral Settings','Turn the referral program on or off. Other settings are managed separately in Commission Control.')+
-   '<div class="ref-card"><h3>Program Status</h3><label class="ref-switch"><input type="checkbox" id="hwcRefSystemEnabled" '+(d.system_enabled?'checked':'')+'> Referral System ON</label><p class="ref-muted">When OFF, no new referral schedules are created and all referral payouts pause. Turning it ON resumes eligible active schedules.</p></div>'+
-   '<div class="ref-card"><h3>Current Configuration</h3><div class="ref-table-wrap"><table><tbody><tr><th>Configured Levels</th><td>'+num((d.levels||[]).length,0)+'</td></tr><tr><th>Distribution Mode</th><td>'+(d.distribution_enabled?'Daily':'One-time')+'</td></tr><tr><th>Distribution Days</th><td>'+num(d.distribution_days,0)+'</td></tr><tr><th>Commission Asset</th><td>HDC</td></tr><tr><th>Commission Basis</th><td>Referral member HDC staking principal</td></tr></tbody></table></div></div>'+
-   '<div class="ref-actions"><button class="ref-btn" type="button" data-ref-save-system>Save Program Status</button></div></div>';
+ if(page==='settings'){
+  root.innerHTML=adminHeader('Referral Settings','Global controls for the referral program. The system switch pauses new schedules and payouts without deleting member or payment history.')+
+   '<div class="ref-card"><h3>Program Status</h3><label class="ref-switch"><input type="checkbox" id="hwcRefSystemEnabled" '+(d.system_enabled?'checked':'')+'> Referral System ON</label><p class="ref-muted">OFF: no new referral commission schedules are created and payouts pause. ON: eligible active schedules can continue. Existing records remain محفوظ.</p></div>'+
+   '<div class="ref-card"><h3>Current Configuration</h3><div class="ref-table-wrap"><table><tbody><tr><th>Configured Commission Levels</th><td>'+num((d.levels||[]).length,0)+'</td></tr><tr><th>Highest Level Number</th><td>'+num((d.levels||[]).reduce(function(m,x){return Math.max(m,Number(x.level)||0);},0),0)+'</td></tr><tr><th>Distribution Mode</th><td>'+(d.distribution_enabled?'Daily':'One-time')+'</td></tr><tr><th>Distribution Days</th><td>'+num(d.distribution_days,0)+'</td></tr><tr><th>Commission Asset</th><td>HDC</td></tr><tr><th>Commission Basis</th><td>Eligible referral member HDC staking principal</td></tr></tbody></table></div></div>'+
+   '<div class="ref-alert">Each level has its own percentage and ON/OFF switch. New levels can be added at any higher level number. Turning a level OFF does not erase historical payments.</div><div class="ref-actions"><button class="ref-btn" type="button" data-ref-save-system>Save Program Status</button></div></div>';
   return;
  }
- root.innerHTML=adminHeader('Commission Control','Set daily or one-time distribution and choose a duration from 1 to 360 days. These settings are saved with new staking positions.')+
-  '<div class="ref-card"><h3>Commission Distribution</h3><label class="ref-switch"><input type="checkbox" id="hwcRefDistributionEnabled" '+(d.distribution_enabled?'checked':'')+'> Daily Distribution ON</label><p class="ref-muted">ON: each level commission is divided into daily payments. OFF: the full level commission is paid in one payment when both the referral position and leader eligibility conditions are met.</p><label class="ref-muted" for="hwcRefDays">Distribution Days (1–360)</label><input id="hwcRefDays" type="number" min="1" max="360" step="1" value="'+num(d.distribution_days,0)+'"><div class="ref-alert">Maximum duration is 360 days. Each position keeps the percentage, duration and distribution mode saved when it was created. Changes apply to new positions.</div></div>'+
-  '<div class="ref-actions"><button class="ref-btn" type="button" data-ref-save-settings>Save Distribution Settings</button></div></div>';
+ var levels=(d.levels||[]).slice().sort(function(a,b){return Number(a.level)-Number(b.level);});
+ var maxLevel=levels.reduce(function(m,x){return Math.max(m,Number(x.level)||0);},0);
+ root.innerHTML=adminHeader('Commission Settings','Manage unlimited commission levels, individual percentages and ON/OFF switches, plus distribution settings.')+
+  '<div class="ref-card"><h3>Commission Levels</h3><p class="ref-muted">Each level has its own percentage and switch. Percentage changes apply to new staking positions; existing schedules keep their saved rate.</p><div class="ref-level-row"><strong>Level</strong><strong>Percent</strong><strong>Status</strong><strong>Action</strong></div>'+
+  (levels.map(function(x){return '<div class="ref-level-row"><strong>Level '+num(x.level,0)+'</strong><input type="number" min="0" max="100" step="0.0001" id="hwcRefPct'+x.level+'" value="'+esc(x.percent)+'"><label class="ref-switch"><input type="checkbox" id="hwcRefOn'+x.level+'" '+(x.enabled?'checked':'')+'>'+ (x.enabled?'ON':'OFF')+'</label><button class="ref-btn" type="button" data-ref-save-level="'+x.level+'">Save</button></div>';}).join('')||'<p class="ref-empty">No commission levels configured.</p>')+
+  '<div class="ref-actions"><button class="ref-btn secondary" type="button" data-ref-add-level>＋ Add Commission Level</button></div><div id="hwcRefAddLevel" hidden><div class="ref-row"><label class="ref-muted">Level number<input id="hwcRefNewLevel" type="number" min="1" max="32767" step="1" value="'+(maxLevel+1)+'"></label><label class="ref-muted">Commission percentage<input id="hwcRefNewPct" type="number" min="0" max="100" step="0.0001" value="0"></label><button class="ref-btn" type="button" data-ref-create-level>Add Level</button></div><p class="ref-muted">Add Level 6, 7, 8, 9, 10 or any later level. Level numbers must be unique.</p></div></div>'+
+  '<div class="ref-card"><h3>Commission Distribution</h3><label class="ref-switch"><input type="checkbox" id="hwcRefDistributionEnabled" '+(d.distribution_enabled?'checked':'')+'> Daily Distribution ON</label><p class="ref-muted">ON: commission is distributed over the selected days. OFF: eligible commission is paid in one payment. This setting does not change the existing 360-day staking rule.</p><label class="ref-muted" for="hwcRefDays">Distribution Days (1–360)</label><input id="hwcRefDays" type="number" min="1" max="360" step="1" value="'+num(d.distribution_days,0)+'"><div class="ref-alert">New settings apply to newly created referral commission schedules. Existing schedules retain their saved configuration.</div></div>'+
+  '<div class="ref-actions"><button class="ref-btn" type="button" data-ref-save-settings>Save Commission Settings</button></div></div>';
 }
 async function renderStats(root){
  var d=await rpc('hwc_admin_referral_stats',{p_period:'all'});
@@ -174,8 +187,8 @@ async function renderHistory(root){
 async function renderMembers(root,search,level){
  var data=await rpc('hwc_admin_referral_members',{p_leader_id:null,p_search:search||null,p_level:level?Number(level):null});
  root.innerHTML=adminHeader('Referral Members','Search all referral members and inspect their assigned level.')+
- '<div class="ref-row"><input id="hwcRefMemberSearch" placeholder="Search name, email or referral code" value="'+esc(search||'')+'"><select id="hwcRefMemberLevel"><option value="">All Levels</option>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option value="'+n+'" '+(String(level||'')===String(n)?'selected':'')+'>Level '+n+'</option>';}).join('')+'</select><button class="ref-btn" type="button" data-ref-search-members>Search</button></div>'+
- '<div class="ref-table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Leader</th><th>Level</th><th>Active Positions</th><th>Staked HDC</th><th>Paid</th></tr></thead><tbody>'+
+ var levelConfig=await rpc('hwc_admin_referral_get_settings',{});var levelOptions=(levelConfig.levels||[]).map(function(x){return Number(x.level);}).sort(function(a,b){return a-b;});root.innerHTML=adminHeader('Referral Members','All users connected to a referral leader, across every configured level.')+'<div class="ref-row"><input id="hwcRefMemberSearch" placeholder="Search name, email or referral code" value="'+esc(search||'')+'"><select id="hwcRefMemberLevel"><option value="">All Levels</option>'+levelOptions.map(function(n){return '<option value="'+n+'" '+(String(level||'')===String(n)?'selected':'')+'>Level '+n+'</option>';}).join('')+'</select><button class="ref-btn" type="button" data-ref-search-members>Search</button></div>'+
+ '<div class="ref-table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Leader</th><th>Level</th><th>Account Status</th><th>Active Positions</th><th>Staked HDC</th><th>Commission Paid</th><th>Joined</th></tr></thead><tbody>'+
  ((data||[]).map(function(x){return '<tr><td>'+esc((x.first_name||'')+' '+(x.last_name||''))+'<div class="ref-muted">'+esc(x.referral_code||'')+'</div></td><td>'+esc(x.email||'')+'</td><td>'+esc(x.leader_name||String(x.leader_id||'').slice(0,8))+'<div class="ref-muted">'+esc(x.leader_email||'')+'</div>'+'</td><td>'+num(x.level_no,0)+'</td><td>'+num(x.active_positions,0)+'</td><td>'+hdc(x.active_staked_hdc)+'</td><td>'+hdc(x.paid_commission)+'</td></tr>';}).join('')||'<tr><td colspan="7" class="ref-empty">No referral members found.</td></tr>')+
  '</tbody></table></div></div>';
 }
@@ -193,14 +206,14 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-ref-admin-page')){showAdminSection(t.getAttribute('data-ref-admin-page'));return;}
   if(t.hasAttribute('data-ref-search-leaders')){renderLeaders(adminRoot,$('hwcRefLeaderSearchType').value,$('hwcRefLeaderSearch').value.trim());return;}
   if(t.hasAttribute('data-ref-search-members')){renderMembers(adminRoot,$('hwcRefMemberSearch').value.trim(),$('hwcRefMemberLevel').value);return;}
-  if(t.hasAttribute('data-ref-leader')){renderLeaderDetail(adminRoot,t.getAttribute('data-ref-leader'));return;}
+  if(t.hasAttribute('data-ref-leader')){renderLeaderDetail(adminRoot,t.getAttribute('data-ref-leader'));return;}\n   if(t.hasAttribute('data-ref-leader-history')){renderLeaderHistory(adminRoot,t.getAttribute('data-ref-leader-history'));return;}
   if(t.hasAttribute('data-ref-unblock')){rpc('hwc_admin_referral_set_leader_block',{p_user_id:t.getAttribute('data-ref-unblock'),p_blocked:false,p_reason:null}).then(function(){say('Leader unblocked.');renderBlocked(adminRoot);}).catch(function(x){say(x.message||x);});return;}
   if(t.hasAttribute('data-ref-toggle-leader')){rpc('hwc_admin_referral_set_leader_block',{p_user_id:t.getAttribute('data-ref-toggle-leader'),p_blocked:t.dataset.blocked==='true',p_reason:t.dataset.blocked==='true'?'Blocked by administrator':null}).then(function(){say('Leader referral earnings updated.');renderLeaderDetail(adminRoot,currentLeader);}).catch(function(x){say(x.message||x);});return;}
-  if(t.hasAttribute('data-ref-save-level')){var n=t.getAttribute('data-ref-save-level');rpc('hwc_admin_referral_save_level',{p_level:Number(n),p_percent:Number($('hwcRefPct'+n).value),p_enabled:$('hwcRefOn'+n).checked}).then(function(){say('Level '+n+' saved.');renderLevels(adminRoot);}).catch(function(x){say(x.message||x);});return;}
-  if(t.hasAttribute('data-ref-add-level')){$('hwcRefAddLevel').hidden=false;return;}
-  if(t.hasAttribute('data-ref-create-level')){rpc('hwc_admin_referral_save_level',{p_level:Number($('hwcRefNewLevel').value),p_percent:Number($('hwcRefNewPct').value),p_enabled:true}).then(function(){say('New referral level added.');renderLevels(adminRoot);}).catch(function(x){say(x.message||x);});return;}
+  if(t.hasAttribute('data-ref-save-level')){var n=t.getAttribute('data-ref-save-level');rpc('hwc_admin_referral_save_level',{p_level:Number(n),p_percent:Number($('hwcRefPct'+n).value),p_enabled:$('hwcRefOn'+n).checked}).then(function(){say('Commission Level '+n+' saved.');showAdminSection('commission');}).catch(function(x){say(x.message||x);});return;}
+  if(t.hasAttribute('data-ref-add-level')){$('hwcRefAddLevel').hidden=false;var field=$('hwcRefNewLevel');if(field)field.focus();return;}
+  if(t.hasAttribute('data-ref-create-level')){var newLevel=Number($('hwcRefNewLevel').value),newPct=Number($('hwcRefNewPct').value);if(!Number.isInteger(newLevel)||newLevel<1||newLevel>32767||!Number.isFinite(newPct)||newPct<0||newPct>100){say('Enter a unique level number from 1 to 32767 and a percentage from 0 to 100.');return;}if((referralSettingsCache.levels||[]).some(function(x){return Number(x.level)===newLevel;})){say('That commission level already exists.');return;}rpc('hwc_admin_referral_save_level',{p_level:newLevel,p_percent:newPct,p_enabled:true}).then(function(){say('Commission Level '+newLevel+' added.');showAdminSection('commission');}).catch(function(x){say(x.message||x);});return;}
   if(t.hasAttribute('data-ref-save-system')){rpc('hwc_admin_referral_save_settings',{p_system_enabled:$('hwcRefSystemEnabled').checked,p_distribution_enabled:referralSettingsCache.distribution_enabled,p_days:referralSettingsCache.distribution_days}).then(function(){say('Referral program status saved.');renderCommissionSettings(adminRoot,'settings');}).catch(function(x){say(x.message||x);});return;}
-  if(t.hasAttribute('data-ref-save-settings')){var days=Number($('hwcRefDays').value);if(!Number.isInteger(days)||days<1||days>360){say('Enter a whole number from 1 to 360 days.');return;}rpc('hwc_admin_referral_save_settings',{p_system_enabled:referralSettingsCache?referralSettingsCache.system_enabled:true,p_distribution_enabled:$('hwcRefDistributionEnabled').checked,p_days:days}).then(function(){say('Referral settings saved.');renderCommissionSettings(adminRoot,'commission');}).catch(function(x){say(x.message||x);});return;}
+  if(t.hasAttribute('data-ref-save-settings')){var days=Number($('hwcRefDays').value);if(!Number.isInteger(days)||days<1||days>360){say('Enter a whole number from 1 to 360 days.');return;}rpc('hwc_admin_referral_save_settings',{p_system_enabled:referralSettingsCache?referralSettingsCache.system_enabled:true,p_distribution_enabled:$('hwcRefDistributionEnabled').checked,p_days:days}).then(function(){say('Commission settings saved.');renderCommissionSettings(adminRoot,'commission');}).catch(function(x){say(x.message||x);});return;}
   if(t.hasAttribute('data-ref-refresh-stats')){renderStats(adminRoot);return;}
  }
 },true);
@@ -229,7 +242,7 @@ function installAdminEntry(){
   b.className=modern?'hwc-admin-option':'admin-menu-card';
   b.setAttribute('data-admin-open','referral');
   b.innerHTML=modern
-   ?'<span class="ico">🔗</span><span><strong>Referral Management</strong><small>Leaders, blocked leaders, five-level commissions, members and reports</small></span><span class="arrow">›</span>'
+   ?'<span class="ico">🔗</span><span><strong>Referral Management</strong><small>Detailed leaders, all referral members, unlimited commission levels and reports</small></span><span class="arrow">›</span>'
    :'<span class="admin-menu-icon">🔗</span><span class="admin-menu-copy"><strong>Referral Management</strong><small>Leaders, levels, commissions and statistics</small></span><span class="admin-chevron">›</span>';
   menu.appendChild(b);
  }
