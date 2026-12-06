@@ -1012,5 +1012,41 @@ applyLanguage("en");
 <script src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
 <script src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
 
+<script id="hewad-main-navigation-viewport-lock-20261206">
+(function(){
+ 'use strict';
+ var nav=document.querySelector('#dashboard .dash-bottom-nav');
+ var dashboard=document.getElementById('dashboard');
+ if(!nav||!dashboard||nav.dataset.hwcViewportLocked==='1')return;
+
+ /* Keep the main navigation as a viewport-level control, outside every
+    scrolling page/module container so page scrolling cannot move or cover it. */
+ nav.dataset.hwcViewportLocked='1';
+ document.body.appendChild(nav);
+ var setNavState=function(){
+  var visible=dashboard.classList.contains('active');
+  nav.style.setProperty('display',visible?'grid':'none','important');
+  nav.style.setProperty('visibility',visible?'visible':'hidden','important');
+  nav.style.setProperty('opacity',visible?'1':'0','important');
+  nav.style.setProperty('pointer-events',visible?'auto':'none','important');
+ };
+ [
+  ['position','fixed'],['left','50%'],['bottom','0'],['top','auto'],
+  ['right','auto'],['transform','translateX(-50%)'],
+  ['width','min(100%, 560px)'],
+  ['height','calc(82px + env(safe-area-inset-bottom, 0px))'],
+  ['padding','7px 7px calc(7px + env(safe-area-inset-bottom, 0px))'],
+  ['z-index','2147483000'],['box-sizing','border-box'],
+  ['background','rgba(10,12,17,.98)'],
+  ['border-top','1px solid #292a30'],
+  ['box-shadow','0 -8px 25px #0009'],
+  ['backdrop-filter','blur(14px)'],
+  ['-webkit-backdrop-filter','blur(14px)']
+ ].forEach(function(pair){nav.style.setProperty(pair[0],pair[1],'important');});
+ setNavState();
+ new MutationObserver(setNavState).observe(dashboard,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
 </body>
 </html>
