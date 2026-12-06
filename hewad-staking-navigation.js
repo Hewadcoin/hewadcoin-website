@@ -48,10 +48,10 @@ window.addEventListener('hewad-admin-authorized',syncAdminNavigation);
 syncAdminNavigation();
 function setActive(key){Object.keys(buttons).forEach(function(k){buttons[k].classList.toggle('active',k===key);});}
 function closeModule(){
- var back=document.getElementById('hwcStakeBack');
- if(back){back.click();return;}
  var page=document.getElementById('modulePage');
  if(page&&page.classList.contains('active')){
+  var back=document.getElementById('hwcStakeBack');
+  if(back){back.click();return;}
   page.classList.remove('active');page.hidden=true;
   if(page.getAttribute('data-hwc-active-module'))page.removeAttribute('data-hwc-active-module');
   var home=document.getElementById('dashboardMain');if(home)home.classList.add('active');
