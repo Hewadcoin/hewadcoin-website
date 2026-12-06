@@ -5,36 +5,6 @@
 var nav=document.querySelector('.dash-bottom-nav');
 var dash=document.getElementById('dashboard');
 if(!nav||!dash||nav.dataset.hwcRedesigned==='1')return;
-/* Mount the bar at the document root so scrolling/transforming dashboard containers cannot move or clip it. */
-document.body.appendChild(nav);
-nav.style.setProperty('position','fixed','important');
-nav.style.setProperty('left','0','important');
-nav.style.setProperty('right','0','important');
-nav.style.setProperty('bottom','0','important');
-nav.style.setProperty('top','auto','important');
-nav.style.setProperty('transform','none','important');
-nav.style.setProperty('width','100%','important');
-nav.style.setProperty('max-width','560px','important');
-nav.style.setProperty('margin-inline','auto','important');
-nav.style.setProperty('z-index','2147482000','important');
-/* Keep the persistent menu inside the actually visible mobile viewport.
-   Android browser controls can resize/offset the visual viewport while scrolling. */
-(function(){
- var vv=window.visualViewport;
- function pinToVisibleViewport(){
-  var visible=vv?vv.height:window.innerHeight;
-  var offset=vv?vv.offsetTop:0;
-  var gap=Math.max(0,window.innerHeight-(visible+offset));
-  nav.style.setProperty('bottom',gap+'px','important');
- }
- pinToVisibleViewport();
- window.addEventListener('resize',pinToVisibleViewport,{passive:true});
- window.addEventListener('orientationchange',pinToVisibleViewport,{passive:true});
- if(vv){
-  vv.addEventListener('resize',pinToVisibleViewport,{passive:true});
-  vv.addEventListener('scroll',pinToVisibleViewport,{passive:true});
- }
-})();
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
 var convertTile=dash.querySelector('[data-action="Convert"]');
@@ -75,10 +45,6 @@ window.addEventListener('hewad-admin-state-changed',syncAdminNavigation);
 syncAdminNavigation();
 function setActive(key){Object.keys(buttons).forEach(function(k){buttons[k].classList.toggle('active',k===key);});}
 function closeModule(){
- /* Close full-screen feature overlays before switching the persistent main tabs. */
- var convertRoot=document.getElementById('hwcConvertLiveRoot');
- var convertBack=document.getElementById('cvBack');
- if(convertRoot&&convertRoot.classList.contains('open')&&convertBack)convertBack.click();
  var back=document.getElementById('hwcStakeBack');
  if(back){back.click();return;}
  var page=document.getElementById('modulePage');
