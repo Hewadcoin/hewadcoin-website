@@ -5,6 +5,18 @@
 var nav=document.querySelector('.dash-bottom-nav');
 var dash=document.getElementById('dashboard');
 if(!nav||!dash||nav.dataset.hwcRedesigned==='1')return;
+/* Mount the bar at the document root so scrolling/transforming dashboard containers cannot move or clip it. */
+document.body.appendChild(nav);
+nav.style.setProperty('position','fixed','important');
+nav.style.setProperty('left','0','important');
+nav.style.setProperty('right','0','important');
+nav.style.setProperty('bottom','0','important');
+nav.style.setProperty('top','auto','important');
+nav.style.setProperty('transform','none','important');
+nav.style.setProperty('width','100%','important');
+nav.style.setProperty('max-width','560px','important');
+nav.style.setProperty('margin-inline','auto','important');
+nav.style.setProperty('z-index','2147482000','important');
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
 var convertTile=dash.querySelector('[data-action="Convert"]');
