@@ -17,7 +17,32 @@ function syncMainNavVisibility(){
  nav.hidden=!hasEnteredDashboard;
 }
 syncMainNavVisibility();
-if(window.MutationObserver){new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class']});}
+/* Re-check dashboard entry and keep the bar anchored during all viewport scrolling. */
+if(window.MutationObserver){
+ new MutationObserver(syncMainNavVisibility).observe(dash,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(syncMainNavVisibility).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+}
+function pinMainNav(){
+ if(hasEnteredDashboard){
+  nav.hidden=false;
+  nav.style.setProperty('position','fixed','important');
+  nav.style.setProperty('left','0','important');
+  nav.style.setProperty('right','0','important');
+  nav.style.setProperty('top','auto','important');
+  nav.style.setProperty('bottom','0','important');
+  nav.style.setProperty('transform','none','important');
+  nav.style.setProperty('width','100vw','important');
+  nav.style.setProperty('z-index','2147483647','important');
+ }
+}
+window.addEventListener('scroll',pinMainNav,{passive:true});
+window.addEventListener('resize',pinMainNav,{passive:true});
+window.addEventListener('pageshow',pinMainNav);
+if(window.visualViewport){
+ window.visualViewport.addEventListener('scroll',pinMainNav,{passive:true});
+ window.visualViewport.addEventListener('resize',pinMainNav,{passive:true});
+}
+pinMainNav();
 var original={};
 Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'),function(btn){original[btn.dataset.tab]=btn;});
 var convertTile=dash.querySelector('[data-action="Convert"]');
