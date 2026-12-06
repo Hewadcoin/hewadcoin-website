@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261206-mobile-iframe-single-load-2';
+  var release='20261206-swap-compact-back-nav-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -50,7 +50,7 @@
             var pm=document.getElementById('hwc-pm-window-route-retry');
             if(pm&&pm.parentNode)pm.parentNode.removeChild(pm);
             pm=document.createElement('script');pm.id='hwc-pm-window-route-retry';
-            pm.src='hewad-position-management.js?v=20261206-mobile-iframe-single-load-2';
+            pm.src='hewad-position-management.js?v=20261206-visible-page-back-1';
             pm.onload=function(){
               var attempts=0;
               var waitForModule=setInterval(function(){
