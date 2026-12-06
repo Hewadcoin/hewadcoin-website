@@ -366,7 +366,7 @@
       if (received != null) rows.push(['📥 Received', fmt(received,8)+' '+receivedRow.asset]);
       if (net > 0 && received > 0) rows.push(['📊 Rate', '1 '+netRow.asset+' = '+fmt(received/net,8)+' '+receivedRow.asset]);
     } else if (/transfer/.test(desc) || /transfer/.test(String(r.label||'').toLowerCase())) {
-      var feeMatch = String(r.description||'').match(/fee of\\s*([0-9,.]+)\\s*HDC/i);
+      var feeMatch = String(r.description||'').match(/fee of\s*([0-9,.]+)\s*HDC/i);
       var transferFee = feeMatch ? Number(feeMatch[1].replace(/,/g,'')) : null;
       if (transferFee != null) rows.push(['💸 Transfer fee', fmt(transferFee,8)+' HDC']);
       if (r.direction === 'OUTGOING' && transferFee != null) rows.push(['📥 Recipient gets', fmt(Math.max(0,Math.abs(amount)-transferFee),8)+' HDC']);
