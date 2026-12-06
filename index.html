@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261206-admin-staking-both-buttons-1';
+  var release='20261206-position-management-admin-suite-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
@@ -51,7 +51,7 @@
             var pm=document.getElementById('hwc-pm-window-route-retry');
             if(pm&&pm.parentNode)pm.parentNode.removeChild(pm);
             pm=document.createElement('script');pm.id='hwc-pm-window-route-retry';
-            pm.src='hewad-position-management.js?v=20261206-admin-staking-both-buttons-1';
+            pm.src='hewad-position-management.js?v=20261206-position-management-admin-suite-1';
             pm.onload=function(){invoke('openHwcPositionManagement','Position Management');};
             pm.onerror=function(){reportFailure('Position Management',new Error('Module failed to load.'));};
             (doc.body||doc.documentElement).appendChild(pm);
@@ -428,7 +428,7 @@
                 ['hewad-site-control-center','hewad-site-control.js'],
                 ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
                 ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261205-position-management-route-6'],
-                ['hewad-position-management-20261205-approved-layout-1','hewad-position-management.js?v=20261206-pm-click-fix-2'],
+                ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-position-management-admin-suite-1'],
                 ['hewad-mining-production','hewad-mining-production.js'],
                 ['hewad-send-hewad','hewad-send-hewad.js'],
                 ['hewad-gift-telegram-24h-claims-2','hewad-gift-telegram.js'],
