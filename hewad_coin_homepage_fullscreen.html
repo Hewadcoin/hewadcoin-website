@@ -351,20 +351,36 @@ body{min-height:100vh;min-height:100dvh}
   #home .home-content p{font-size:11px;margin-bottom:2px}
   #home .home-content .home-hit{min-height:42px;padding:8px 12px;font-size:13px}
 }
-/* Pin the existing dashboard brand/header while the page content scrolls.
-   The menu tiles and the fixed bottom navigation retain their existing design. */
+/* Keep both dashboard navigation bars pinned to the viewport at all times.
+   Only the content between them scrolls; neither bar replaces or hides the other. */
+#dashboard .dash-shell{
+  padding-top:76px!important;
+  padding-bottom:104px!important;
+}
 #dashboard .dash-top{
-  position:sticky!important;
+  position:fixed!important;
   top:0!important;
-  z-index:40!important;
-  padding:8px 0 10px!important;
-  margin:0 0 12px!important;
-  background:linear-gradient(180deg,rgba(8,8,10,.98),rgba(8,8,10,.91))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(100%,560px)!important;
+  z-index:60!important;
+  padding:8px 16px 10px!important;
+  margin:0!important;
+  background:linear-gradient(180deg,rgba(8,8,10,.99),rgba(8,8,10,.94))!important;
+  border-bottom:1px solid rgba(212,166,43,.22)!important;
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
 }
+#dashboard .dash-bottom-nav{
+  position:fixed!important;
+  left:50%!important;
+  bottom:0!important;
+  transform:translateX(-50%)!important;
+  width:min(100%,560px)!important;
+  z-index:70!important;
+}
 body.theme-light #dashboard .dash-top{
-  background:rgba(255,255,255,.96)!important;
+  background:rgba(255,255,255,.97)!important;
   box-shadow:0 4px 14px rgba(20,24,32,.08);
 }
 </style>
