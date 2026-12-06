@@ -170,27 +170,11 @@
   }
 
   function updateButton() {
-    var host = backHost();
-    if (!host || isHome()) return;
-    if (host.querySelector('[data-hwc-global-back]')) return;
-    var localBack = host.querySelector(
-      '[data-hwc-pm-back],#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,' +
-      '.hwc-wallet-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],' +
-      '[data-hwc-page="home"],[data-admin-home],[data-hwc-admin-back],.dash-back-home,' +
-      '[data-hwc-wallet-back],[data-deposit-action="back"],.hdm-back'
-    );
-    if (visible(localBack)) return;
-    var button = doc.createElement('button');
-    button.type = 'button';
-    button.setAttribute('data-hwc-global-back', 'true');
-    button.textContent = '← Back';
-    button.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:0 0 12px;padding:8px 14px;border:1px solid #a77b1d;border-radius:10px;background:#211a0b;color:#f6d46e;font-size:13px;font-weight:800;cursor:pointer;position:relative;z-index:2;';
-    button.addEventListener('click', function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      runBack();
+    /* Visible Back buttons belong to each page module, not to a global injector.
+       Remove any stale injected control left by an earlier script version. */
+    doc.querySelectorAll('[data-hwc-global-back]').forEach(function (node) {
+      if (node && node.parentNode) node.parentNode.removeChild(node);
     });
-    host.insertBefore(button, host.firstChild);
   }
 
   function runBack() {
