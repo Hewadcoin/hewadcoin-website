@@ -28,6 +28,8 @@ if(!db||!panel){
  console.info('Position Management waiting for database and Admin Control.');
  return;
 }
+if(window.__HWC_POSITION_MANAGEMENT_INITIALIZED){console.info('Position Management module already initialized.');return;}
+window.__HWC_POSITION_MANAGEMENT_INITIALIZED=true;
 var css=document.createElement('style');css.id='hwc-position-management-style';
 css.textContent=[
 '#adminHome .hwc-pm-menu{border-color:#80612a;background:radial-gradient(circle at 100% 0%,#d9b55f22,transparent 42%),linear-gradient(135deg,#242118,#111319)}',
