@@ -376,6 +376,17 @@ body.theme-light #dashboard .dash-top{
   background:rgba(255,255,255,.97)!important;
   box-shadow:0 4px 14px rgba(20,24,32,.08);
 }
+/* Mobile-only scroll behavior: retain the existing header and navigation UI. */
+@media(max-width:699px){
+  #dashboard .dash-top{
+    transition:transform .24s ease!important;
+    will-change:transform;
+  }
+  #dashboard .dash-top.hwc-header-hidden{
+    transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px)))!important;
+    pointer-events:none!important;
+  }
+}
 </style>
 
 </head>
@@ -1011,5 +1022,35 @@ applyLanguage("en");
 <script src="hewad-kyc-integration.js?v=20261205-kyc-restore-1"></script>
 <script src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
 <script src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
+<script id="hewad-mobile-header-scroll-behavior-20261206">
+(function(){
+ 'use strict';
+ var header=document.querySelector('#dashboard .dash-top');
+ if(!header)return;
+ var mobile=window.matchMedia('(max-width:699px)');
+ var lastY=Math.max(0,window.scrollY||window.pageYOffset||0);
+ var threshold=6;
+ function show(){header.classList.remove('hwc-header-hidden');}
+ function onScroll(){
+  if(!mobile.matches){show();lastY=Math.max(0,window.scrollY||window.pageYOffset||0);return;}
+  var y=Math.max(0,window.scrollY||window.pageYOffset||0);
+  var delta=y-lastY;
+  if(y<=24){show();}
+  else if(delta>threshold){header.classList.add('hwc-header-hidden');}
+  else if(delta< -threshold){show();}
+  if(Math.abs(delta)>threshold)lastY=y;
+ }
+ window.addEventListener('scroll',onScroll,{passive:true});
+ window.addEventListener('resize',function(){
+  if(!mobile.matches)show();
+  lastY=Math.max(0,window.scrollY||window.pageYOffset||0);
+ },{passive:true});
+ window.addEventListener('orientationchange',function(){show();lastY=Math.max(0,window.scrollY||window.pageYOffset||0);},{passive:true});
+ document.addEventListener('click',function(e){
+  if(e.target&&e.target.closest&&e.target.closest('.dash-bottom-nav'))show();
+ });
+ show();
+})();
+</script>
 </body>
 </html>
