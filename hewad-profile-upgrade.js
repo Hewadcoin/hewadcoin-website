@@ -93,6 +93,23 @@
     #hewadProfileDetail .hwcp-status.good{background:#17452e;color:#9be1b5}
     #hewadProfileDetail .hwcp-status.bad{background:#51272b;color:#ffb2b2}
     @media(max-height:700px){#profilePage .hewad-profile-hero{padding:8px!important}#profilePage .profile-avatar-wrap{width:38px!important;height:38px!important}#profilePage .hwcp-primary-list .hewad-profile-row,#hewadProfileExtraCards .hewad-profile-extra-card{min-height:56px!important;padding:7px!important}}
+    #profilePage .hewad-profile-card{--hewad-profile-accent:#2998e8;border:1.5px solid var(--hewad-profile-accent)!important;border-radius:16px!important;padding:9px!important;background:#11151b!important;color:#f5f7fa!important}
+    #profilePage .hewad-profile-blue{--hewad-profile-accent:#2998e8}
+    #profilePage .hewad-profile-green{--hewad-profile-accent:#20a568}
+    #profilePage .hewad-profile-yellow{--hewad-profile-accent:#d9ad30}
+    #profilePage .hewad-profile-orange{--hewad-profile-accent:#f07828}
+    #profilePage .hewad-profile-red{--hewad-profile-accent:#dc4545}
+    #profilePage .hewad-profile-card .hewad-profile-row{width:100%!important;min-height:58px!important;background:transparent!important;color:inherit!important;border:0!important;border-bottom:1px solid #ffffff18!important;border-radius:0!important;box-shadow:none!important}
+    #profilePage .hewad-profile-card .hewad-profile-row:last-child{border-bottom:0!important}
+    #profilePage .hewad-profile-card .hewad-profile-copy strong{color:var(--hewad-profile-accent)!important}
+    #profilePage .hewad-profile-card .hewad-profile-icon{background:color-mix(in srgb,var(--hewad-profile-accent) 17%,transparent)!important;color:var(--hewad-profile-accent)!important}
+    #profilePage .hewad-profile-hero{border:1.5px solid #2998e8!important;background:#11151b!important}
+    #profilePage .hewad-profile-status-badge{display:inline-flex;align-items:center;justify-content:center;margin-top:5px;padding:4px 10px;border-radius:20px;background:#1b5638;color:#a9efc4;font-size:9px;font-weight:900;letter-spacing:.5px}
+    #profilePage .hewad-profile-status-badge[data-status="inactive"],#profilePage .hewad-profile-status-badge[data-status="suspended"],#profilePage .hewad-profile-status-badge[data-status="blocked"]{background:#54272b;color:#ffb7b7}
+    #profilePage .hewad-profile-status-badge[data-status="unknown"],#profilePage .hewad-profile-status-badge[data-status="unavailable"]{background:#343a43;color:#d4d9e0}
+    body.theme-light #profilePage .hewad-profile-card,body.theme-light #profilePage .hewad-profile-hero{background:#fff!important;color:#20242b!important}
+    body.theme-light #profilePage .hewad-profile-card .hewad-profile-row{color:#20242b!important;border-bottom-color:#e8ebef!important}
+    body.theme-light #profilePage .hewad-profile-heading p{color:#626b78!important}
     body.theme-light #hewadProfileDetail .hwcp-card,body.theme-light .hewad-profile-extra-card{background:linear-gradient(145deg,#fff,#f5f2e9)!important;color:#20232a!important;border-color:#d8c89d!important}
     body.theme-light #hewadProfileDetail .hwcp-muted,body.theme-light .hewad-profile-extra-card small{color:#5d6570!important}
     body.theme-light #hewadProfileDetail .hwcp-row{border-color:#e0e4ea!important}
@@ -101,6 +118,24 @@
   `;
   document.head.appendChild(style);
 
+  const statusBadge = $('profileAccountStatus');
+  if (statusBadge) {
+    (async function syncAccountStatus() {
+      try {
+        const currentUser = await user();
+        const result = await db.from('profiles').select('account_status').eq('id', currentUser.id).maybeSingle();
+        if (result.error) throw result.error;
+        const status = String(result.data?.account_status || '').trim();
+        const normalized = status.toLowerCase();
+        statusBadge.textContent = status ? status.replace(/[_-]+/g, ' ').toUpperCase() : 'STATUS NOT SET';
+        statusBadge.dataset.status = normalized || 'unknown';
+      } catch (error) {
+        statusBadge.textContent = 'STATUS UNAVAILABLE';
+        statusBadge.dataset.status = 'unavailable';
+        console.warn('Profile account status could not be loaded:', error);
+      }
+    })();
+  }
   const wrap = $('profilePage') && $('profilePage').querySelector('.hewad-profile-wrap');
   if (!wrap) return;
   const detail = document.createElement('section');
