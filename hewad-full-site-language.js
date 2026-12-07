@@ -323,15 +323,18 @@
      repeated full-subtree scans from slowing or freezing dynamic dashboard pages. */
   var pendingTextNodes = new Set();
   var pendingRoots = new Set();
+  var pendingAttributes = new Set();
   var flushScheduled = false;
   var observer;
   function flushLanguageMutations() {
     flushScheduled = false;
-    if (!pendingTextNodes.size && !pendingRoots.size) return;
+    if (!pendingTextNodes.size && !pendingRoots.size && !pendingAttributes.size) return;
     var textNodes = Array.from(pendingTextNodes);
     var roots = Array.from(pendingRoots);
+    var attributeNodes = Array.from(pendingAttributes);
     pendingTextNodes.clear();
     pendingRoots.clear();
+    pendingAttributes.clear();
     observer.disconnect();
     textNodes.forEach(function (node) {
       if (node && node.parentElement) translateTextNode(node, current);
@@ -344,12 +347,17 @@
     topRoots.forEach(function (node) {
       if (node.nodeType === 1 || node.nodeType === 3) translateRoot(node, current);
     });
-    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    attributeNodes.forEach(function (node) {
+      if (node && node.isConnected && node.nodeType === 1) translateAttributes(node, current);
+    });
+    observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
   }
   observer = new MutationObserver(function (records) {
     records.forEach(function (record) {
       if (record.type === 'characterData') {
         pendingTextNodes.add(record.target);
+      } else if (record.type === 'attributes') {
+        pendingAttributes.add(record.target);
       } else {
         record.addedNodes.forEach(function (node) {
           if (node.nodeType === 1 || node.nodeType === 3) pendingRoots.add(node);
@@ -365,7 +373,7 @@
       }
     }
   });
-  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
 
   var saved = 'en';
   try {
