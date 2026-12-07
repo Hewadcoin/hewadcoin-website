@@ -127,12 +127,14 @@
     detail.hidden = false;
     detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back aria-label="Back">‹</button><div class="hwcp-title">' + esc(title) + '</div></div>' + body;
     detail.scrollTop = 0;
+    const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
   }
   function backLanding() {
     detail.hidden = true;
     detail.innerHTML = '';
     Array.from(wrap.children).forEach(node => { if (node !== detail) node.hidden = false; });
     otpSent = false;
+    const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
   }
   function row(label, value) {
     return '<div class="hwcp-row"><span>' + esc(label) + '</span><b>' + esc(value == null || value === '' ? '—' : value) + '</b></div>';
