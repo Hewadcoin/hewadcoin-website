@@ -101,7 +101,7 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261207-luxury-hdc-circular-loader-1';
+  var release='20261207-luxury-hdc-circular-loader-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -274,7 +274,7 @@ body{min-height:100vh}
         if(!tile)return;
         e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
         var win=doc.defaultView;
-        if(requireApprovedKyc('AFN Wallet'))return;
+        /* AFN Wallet remains accessible; KYC is required only when the member opens a deposit or withdrawal action. */
         function openAfn(){
           var fn=win.openHwcAfnWallet;
           if(typeof fn==='function'){
@@ -363,7 +363,7 @@ body{min-height:100vh}
         }
         openDeposit();
       },true);
-      /* Deposit and Mining use the same central KYC gate as Gift and Withdraw. */
+      /* Deposit uses the central KYC gate; Mining remains accessible without KYC. */
       doc.addEventListener('click',function(e){
         var simpleFeatureTile=e.target&&e.target.closest?e.target.closest('[data-action="Deposit" i],[data-action="Mining" i]'):null;
         if(!simpleFeatureTile){
@@ -376,11 +376,7 @@ body{min-height:100vh}
         if(!simpleFeatureTile)return;
         var actionName=String(simpleFeatureTile.getAttribute('data-action')||'');
         if(!actionName){var normalizedLabel=(simpleFeatureTile.innerText||simpleFeatureTile.textContent||'').replace(/\s+/g,' ').trim();actionName=/^mining$/i.test(normalizedLabel)?'Mining':'Deposit';}
-        if(actionName.trim().toLowerCase()==='mining'&&requireApprovedKyc(actionName)){
-          e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-          return;
-        }
-        if(actionName.trim().toLowerCase()==='deposit'){
+                if(actionName.trim().toLowerCase()==='deposit'){
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
           var openDeposit=doc.defaultView.openHwcDepositPage;
           if(typeof openDeposit==='function')Promise.resolve(openDeposit()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
@@ -422,7 +418,7 @@ body{min-height:100vh}
         }
         if(tile){
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-          if(requireApprovedKyc('Staking'))return;
+          /* Staking is not KYC-gated. */
           var win=doc.defaultView,open=win.openHwcStakingPage;
           if(typeof open==='function'){
             Promise.resolve().then(open).catch(function(err){
