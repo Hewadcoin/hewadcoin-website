@@ -16,19 +16,21 @@ body{min-height:100vh}
 #hwc-splash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:28px 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(ellipse at 50% 44%,rgba(150,105,13,.23),transparent 37%),radial-gradient(ellipse at 50% 110%,rgba(52,32,12,.3),transparent 48%),linear-gradient(155deg,#11110b 0%,#090a09 52%,#17120d 100%);color:#f7e7b4;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;opacity:1;transition:opacity .65s ease,visibility .65s ease}
 #hwc-splash.hwc-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
 #hwc-splash:before{content:"";position:absolute;inset:12px;border:1px solid rgba(215,174,70,.13);border-radius:26px;pointer-events:none}
-#hwc-splash .hwc-splash-inner{position:relative;z-index:1;width:min(100%,430px);display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(-52px)}
+#hwc-splash .hwc-splash-inner{position:relative;z-index:1;width:min(100%,430px);display:flex;flex-direction:column;align-items:center;text-align:center;transform:none}
+#hwc-splash .hwc-candles{display:block;width:min(78vw,250px);height:86px;margin:15px 0 17px;opacity:.52;filter:blur(.12px);background:rgba(0,0,0,.22);border-radius:8px}
+#hwc-splash .hwc-candles canvas{display:block;width:100%;height:100%}
 #hwc-splash .hwc-brand,#hwc-splash .hwc-mini-mark,#hwc-splash .hwc-welcome{display:none}
 #hwc-splash .hwc-title{font-size:clamp(22px,5.8vw,29px);line-height:1.15;letter-spacing:.3px;font-weight:950;color:#ffdf78;text-shadow:0 2px 20px rgba(255,194,45,.48);margin:0;text-align:center}
 #hwc-splash .hwc-tagline{font-size:clamp(12px,3.5vw,15px);line-height:1.5;font-weight:650;letter-spacing:.15px;color:#ffe7a3;margin:7px 0 12px;text-align:center;text-shadow:0 1px 14px rgba(255,205,76,.28);max-width:340px}
 #hwc-splash .hwc-coin{width:clamp(88px,25vw,112px);height:auto;margin:0 0 12px;filter:drop-shadow(0 7px 24px rgba(255,190,35,.68)) drop-shadow(0 0 12px rgba(255,225,120,.48))}
-#hwc-splash .hwc-loader{position:relative;width:70px;height:70px;display:grid;place-items:center;margin:2px 0 8px;transform:translateY(42px)}
+#hwc-splash .hwc-loader{position:relative;width:70px;height:70px;display:grid;place-items:center;margin:0 0 8px;transform:none}
 #hwc-splash .hwc-loader svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 #hwc-splash .hwc-ring-track{fill:none;stroke:rgba(255,220,135,.2);stroke-width:5}
 #hwc-splash .hwc-ring-progress{fill:none;stroke:url(#hwcGoldRing);stroke-width:5;stroke-linecap:round;stroke-dasharray:439.82;stroke-dashoffset:439.82;filter:drop-shadow(0 0 5px rgba(255,199,61,.75));transition:stroke-dashoffset .18s linear}
 #hwc-splash .hwc-percent{font-size:22px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#fff0ad;text-shadow:0 0 16px rgba(255,199,61,.38)}
 #hwc-splash .hwc-loading{margin:0;color:#ffdf78;font-size:11px;font-weight:850;letter-spacing:2px}
 #hwc-splash .hwc-loading-sub{margin:6px 0 0;color:#b6a06c;font-size:9px;letter-spacing:1px}
-@media(max-height:690px){#hwc-splash{padding-top:12px;padding-bottom:12px}#hwc-splash .hwc-splash-inner{transform:translateY(-36px)}#hwc-splash .hwc-coin{width:82px;margin-bottom:8px}#hwc-splash .hwc-tagline{margin:5px 0 8px}#hwc-splash .hwc-loader{width:62px;height:62px;margin-bottom:6px;transform:translateY(32px)}}
+@media(max-height:690px){#hwc-splash{padding-top:12px;padding-bottom:12px}#hwc-splash .hwc-splash-inner{transform:none}#hwc-splash .hwc-coin{width:82px;margin-bottom:8px}#hwc-splash .hwc-tagline{margin:5px 0 4px}#hwc-splash .hwc-candles{height:64px;margin:8px 0 10px}#hwc-splash .hwc-loader{width:62px;height:62px;margin-bottom:6px;transform:none}}
 @media(prefers-reduced-motion:reduce){#hwc-splash,#hwc-splash .hwc-ring-progress{transition:none}}
 </style>
 </head>
@@ -59,16 +61,63 @@ body{min-height:100vh}
     </svg>
     <h1 class="hwc-title">Hewad coin is your Future</h1>
     <p class="hwc-tagline">Join the Hewad coin and create your own future.</p>
+    <div class="hwc-candles" aria-hidden="true"><canvas id="hwc-candle-chart"></canvas></div>
     <div class="hwc-loader">
       <svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="hwcGoldRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a3"/><stop offset=".48" stop-color="#eab638"/><stop offset="1" stop-color="#a96c0c"/></linearGradient></defs><circle class="hwc-ring-track" cx="80" cy="80" r="70"/><circle id="hwc-loading-ring" class="hwc-ring-progress" cx="80" cy="80" r="70"/></svg>
       <span id="hwc-loading-percent" class="hwc-percent">0%</span>
     </div>
-    <p class="hwc-loading">HDC LOADING...</p>
-    <p class="hwc-loading-sub">SECURELY PREPARING YOUR EXPERIENCE</p>
+    <p class="hwc-loading" style="display:none">HDC LOADING...</p>
+    <p class="hwc-loading-sub" style="display:none">SECURELY PREPARING YOUR EXPERIENCE</p>
   </div>
 </div>
 <iframe id="hewad-app" title="HEWAD COIN" scrolling="yes"></iframe>
 <script>
+(function(){
+  var canvas=document.getElementById('hwc-candle-chart');
+  if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  var candles=[];
+  var count=19;
+  for(var i=0;i<count;i++){
+    var close=0.48+Math.random()*0.12;
+    var open=close+(Math.random()-.5)*.16;
+    candles.push({open:open,close:close,wickTop:Math.random()*.10,wickBottom:Math.random()*.10,phase:Math.random()*6.28,speed:.45+Math.random()*.65});
+  }
+  var width=0,height=0,dpr=1;
+  function resize(){
+    var rect=canvas.getBoundingClientRect();
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    width=Math.max(1,rect.width);height=Math.max(1,rect.height);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function draw(now){
+    if(!canvas.isConnected)return;
+    if(!width||!height)resize();
+    ctx.clearRect(0,0,width,height);
+    var step=width/count;
+    for(var i=0;i<candles.length;i++){
+      var q=candles[i];
+      var drift=Math.sin(now*.00035*q.speed+q.phase)*.045;
+      var o=(q.open+drift)*height;
+      var cl=(q.close+drift)*height;
+      var x=(i+.5)*step;
+      var green=cl<o;
+      var tone=green?'rgba(48,112,83,.62)':'rgba(139,61,58,.62)';
+      var wick=green?'rgba(65,135,101,.55)':'rgba(156,76,70,.55)';
+      var top=Math.max(5,Math.min(o,cl)-q.wickTop*height);
+      var bottom=Math.min(height-5,Math.max(o,cl)+q.wickBottom*height);
+      ctx.strokeStyle=wick;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+      ctx.fillStyle=tone;
+      var bodyTop=Math.min(o,cl),bodyHeight=Math.max(3,Math.abs(cl-o));
+      ctx.fillRect(x-step*.23,bodyTop,step*.46,bodyHeight);
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize,{passive:true});
+  resize();requestAnimationFrame(draw);
+})();
 (function(){
   var started=Date.now(),progress=0,done=false;
   var ring=document.getElementById('hwc-loading-ring');
