@@ -50,21 +50,27 @@
     #profilePage .hewad-profile-balances small{font-size:8px!important}
     #profilePage .hewad-profile-balances strong{font-size:12px!important}
     #profilePage .hewad-profile-section-label{margin:9px 2px 7px!important;font-size:9px!important}
-    #profilePage .hwcp-primary-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:0!important;background:transparent!important;border:0!important}
-    #profilePage .hwcp-primary-list .hewad-profile-row{min-height:65px!important;padding:9px!important;border:1px solid #66532c!important;border-radius:13px!important;background:linear-gradient(145deg,#20232a,#12161c)!important;display:flex!important;gap:7px!important}
-    #profilePage .hwcp-primary-list .hewad-profile-copy strong{font-size:10px!important}
-    #profilePage .hwcp-primary-list .hewad-profile-copy small{font-size:8px!important;line-height:1.3!important}
-    #profilePage .hwcp-primary-list .hewad-profile-icon{width:31px!important;height:31px!important;flex:0 0 31px!important;font-size:16px!important}
-    #profilePage .hwcp-primary-list .hewad-profile-row>b{font-size:8px!important;max-width:58px;overflow-wrap:anywhere}
-    
+    #profilePage .hwcp-primary-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:10px!important;width:100%!important;padding:0!important;background:transparent!important;border:0!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:72px!important;padding:12px 14px!important;border:1.5px solid #b58b36!important;border-radius:15px!important;background:linear-gradient(110deg,#242a34 0%,#171c25 58%,#202016 100%)!important;box-shadow:0 4px 14px #0005,inset 0 0 0 1px #ffffff08!important;display:flex!important;align-items:center!important;gap:12px!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row:nth-child(4n+1){border-color:#d7ad4b!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row:nth-child(4n+2){border-color:#4bb58a!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row:nth-child(4n+3){border-color:#55a9d8!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row:nth-child(4n){border-color:#a78be0!important}
+    #profilePage .hwcp-primary-list .hewad-profile-copy{flex:1 1 auto!important;min-width:0!important}
+    #profilePage .hwcp-primary-list .hewad-profile-copy strong{display:block!important;font-size:12px!important;font-weight:900!important;color:#f2d17e!important;letter-spacing:.2px!important}
+    #profilePage .hwcp-primary-list .hewad-profile-copy small{display:block!important;margin-top:4px!important;font-size:10px!important;line-height:1.4!important;color:#c6cbd4!important}
+    #profilePage .hwcp-primary-list .hewad-profile-icon{width:38px!important;height:38px!important;flex:0 0 38px!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:#3a321f!important;color:#f5d77f!important;font-size:19px!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row>b{flex:0 0 auto!important;font-size:9px!important;max-width:90px!important;color:#9fe0b5!important;overflow-wrap:anywhere;text-align:right!important}
     #profilePage .hewad-profile-footer{margin:10px 0 0!important;font-size:8px!important}
-    #hewadProfileExtraCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-    .hewad-profile-extra-card{display:flex;align-items:center;gap:8px;min-height:65px;padding:9px;border:1px solid #66532c;border-radius:13px;background:linear-gradient(145deg,#20232a,#12161c);color:#fff;text-align:left}
-    #hewadProfileExtraCards [data-hwcp-open="settings"]{background:linear-gradient(135deg,#762d31,#351a1d)!important;border:2px solid #2ba765!important;box-shadow:0 0 16px #22a45b22}
+    #hewadProfileExtraCards{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:10px!important;margin-top:10px!important;width:100%!important}
+    .hewad-profile-extra-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;display:flex!important;align-items:center!important;gap:12px!important;min-height:72px!important;padding:12px 14px!important;border:1.5px solid #b58b36!important;border-radius:15px!important;background:linear-gradient(110deg,#242a34 0%,#171c25 58%,#202016 100%)!important;color:#f2d17e!important;text-align:left!important;box-shadow:0 4px 14px #0005,inset 0 0 0 1px #ffffff08!important}
+    #hewadProfileExtraCards [data-hwcp-open="settings"]{background:linear-gradient(110deg,#762d31,#351a1d)!important;border:1.5px solid #43c47b!important;box-shadow:0 4px 16px #22a45b25!important}
+    #hewadProfileExtraCards [data-hwcp-open="about"]{border-color:#59a8d6!important}
+    #hewadProfileExtraCards [data-hwcp-open="account"]{border-color:#a78be0!important}
     #hewadProfileExtraCards [data-hwcp-open="settings"] .hewad-profile-icon{background:#1b5738!important;color:#b8f5ce!important}
-    .hewad-profile-extra-card .hewad-profile-icon{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:9px;background:#39301e;color:#f4d27c;font-size:16px}
-    .hewad-profile-extra-card strong{display:block;font-size:10px}
-    .hewad-profile-extra-card small{display:block;margin-top:3px;color:#b9bbc3;font-size:8px;line-height:1.3}
+    .hewad-profile-extra-card .hewad-profile-icon{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:11px!important;background:#39301e!important;color:#f4d27c!important;font-size:19px!important}
+    .hewad-profile-extra-card strong{display:block!important;font-size:12px!important;font-weight:900!important;color:#f2d17e!important}
+    .hewad-profile-extra-card small{display:block!important;margin-top:4px!important;color:#c6cbd4!important;font-size:10px!important;line-height:1.4!important}
     #hewadProfileDetail{max-width:560px;margin:0 auto;padding:4px 0 22px}
     #hewadProfileDetail .hwcp-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
     #hewadProfileDetail .hwcp-back{width:38px;height:38px;border:1px solid #715b2c;border-radius:11px;background:#1b1d22;color:#f2d17e;font-size:21px}
