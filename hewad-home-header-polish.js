@@ -68,6 +68,22 @@
     '@media(max-width:420px){#dashboard .dash-top{padding-left:10px!important;padding-right:16px!important}#dashboard .dash-top-actions{gap:5px!important}#dashboard .dash-brand>span:not(.dash-brand-mark){font-size:14px!important;letter-spacing:.5px!important}#dashboard .dash-brand-mark{width:34px!important;height:34px!important;flex-basis:34px!important}}',
     '@media(min-width:700px){#dashboard .dash-shell{gap:20px!important}}'
   ].join('');
+  style.textContent += [
+
+    /* One shared vertical rhythm for every in-app page. The sticky brand bar
+       owns the top edge; page wrappers and local Back controls must not add
+       different, cumulative margins on different modules. */
+    '#dashboard .dash-top{margin-bottom:0!important}',
+    '#dashboard .dash-shell{row-gap:12px!important}',
+    '#dashboard .dash-subpage.active,#dashboard #modulePage.active,#dashboard #walletPage.active,#dashboard #supportPage.active,#dashboard #profilePage.active,#dashboard #adminPanel.active{margin-top:0!important;padding-top:12px!important;scroll-margin-top:calc(70px + env(safe-area-inset-top,0px))!important}',
+    '#dashboard #modulePage.active{padding-left:0!important;padding-right:0!important}',
+    '#dashboard .dash-subpage.active>.dash-back-home,#dashboard .dash-subpage.active>[data-back],#dashboard #modulePage.active>.dash-back-home,#dashboard #walletPage.active .dash-back-home,#dashboard #profilePage.active .dash-back-home,#dashboard #supportPage.active .dash-back-home,#dashboard #adminPanel.active .dash-back-home,#dashboard .admin-view:not([hidden]) .dash-back-home,#dashboard .afnw-open .afnw-back,#dashboard #hwcAfnWallet.afnw-open .afnw-back{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;margin:0 0 12px!important;padding:8px 13px!important;border-radius:10px!important;line-height:1.2!important;vertical-align:middle}',
+    '#dashboard .dash-subpage.active>h2:first-child,#dashboard #modulePage.active>h2:first-child,#dashboard .dash-subpage.active>.hwc-page-title{margin:0 0 12px!important}',
+    '#dashboard .dash-subpage.active .dash-back-home+ h2,#dashboard #modulePage.active .dash-back-home+ h2{margin:0 0 12px!important}',
+    '#dashboard #dashboardMain.active~#modulePage:not(.active) .dash-back-home{display:none!important}',
+    '@media(max-width:560px){#dashboard .dash-subpage.active,#dashboard #modulePage.active,#dashboard #walletPage.active,#dashboard #supportPage.active,#dashboard #profilePage.active,#dashboard #adminPanel.active{padding-top:10px!important}#dashboard .dash-subpage.active>.dash-back-home,#dashboard #modulePage.active>.dash-back-home,#dashboard #walletPage.active .dash-back-home,#dashboard #profilePage.active .dash-back-home,#dashboard #supportPage.active .dash-back-home{margin-bottom:10px!important}}'
+
+  ].join('');
   document.head.appendChild(style);
 
   /* Keep the H brand mark simple, flat, and upright. */
