@@ -116,6 +116,8 @@
   wrap.appendChild(detail);
   let lastPage = 'home';
   let otpSent = false;
+  let supportAiWasHidden = null;
+  let supportPageObserver = null;
 
   function showDetail(title, body) {
     const sections = Array.from(wrap.children).filter(node => node !== detail);
@@ -143,7 +145,22 @@
     home.hidden = false;
     if (website) website.hidden = true;
     const ai = page.querySelector('[data-support-action="ai"]');
-    if (ai) ai.hidden = true;
+    if (ai) {
+      if (supportAiWasHidden === null) supportAiWasHidden = ai.hidden;
+      ai.hidden = true;
+    }
+    if (!supportPageObserver) {
+      supportPageObserver = new MutationObserver(() => {
+        if (!page.classList.contains('active')) {
+          const currentAi = page.querySelector('[data-support-action="ai"]');
+          if (currentAi && supportAiWasHidden !== null) currentAi.hidden = supportAiWasHidden;
+          supportAiWasHidden = null;
+          supportPageObserver.disconnect();
+          supportPageObserver = null;
+        }
+      });
+      supportPageObserver.observe(page, { attributes: true, attributeFilter: ['class'] });
+    }
     return true;
   }
   function goSupport(action) {
