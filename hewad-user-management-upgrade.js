@@ -21,7 +21,7 @@ function styles(){
 }
 function shell(body){
  var r=root();if(!r)return;show();
- var names=[['all','All Users'],['blocked','Blocked Users'],['control','User Control'],['stats','All Statistics']];
+ var names=[['all','All Users'],['blocked','Blocked Users'],['control','User Control'],['stats','All Statistics'],['request_delete','Request Delete'],['delete_account','Delete Account']];
  r.innerHTML='<button type="button" class="hwc-admin-back" data-hwc-page="home">‹ Control Panel</button><h2>User Management</h2><div class="hwcum-tabs">'+names.map(function(x){return '<button type="button" data-um-tab="'+x[0]+'" class="'+(tab===x[0]?'active':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+body;
 }
 async function rpc(name,args){var q=await db.rpc(name,args);if(q.error)throw q.error;return q.data;}
@@ -31,6 +31,8 @@ function load(){
  if(tab==='all')return loadAllUsers();
  if(tab==='blocked')return loadBlocked();
  if(tab==='control')return loadControl();
+ if(tab==='request_delete')return loadDeletionList('requested');
+ if(tab==='delete_account')return loadDeletionList('deleted');
  return loadStats();
 }
 function searchPanel(mode){
@@ -130,6 +132,34 @@ async function userPositionAction(id,action){
  try{await rpc('hwc_um_user_position_action',{p_position_id:id,p_action:action,p_note:noteValue||null});notice('Position '+(action==='block'?'blocked':'unblocked')+' successfully.');await loadUserPositions(selectedUser);}
  catch(e){notice(e.message||'Position action failed.');}
 }
+async function loadDeletionList(status){
+ if(status==='requested'){
+  shell('<div class="hwcum-card"><div class="hwcum-section-title">REQUEST DELETE</div><div class="hwcum-muted">Accounts with a verified permanent-deletion request. The 24-hour waiting period is shown for each request.</div><label>Search Type</label><select id="hwcum-deletion-type"><option value="name">Name</option><option value="email">Email Address</option><option value="referral">Referral Code</option><option value="card">Card Number</option></select><label>Search Information</label><input id="hwcum-deletion-term" type="search" placeholder="Search name, email, referral code or card number"><button class="hwcum-btn" data-um-deletion-search>Search</button><div id="hwcum-deletion-results"><div class="hwcum-empty">Loading deletion requests…</div></div></div>');
+ }else{
+  shell('<div class="hwcum-card"><div class="hwcum-section-title">DELETE ACCOUNT</div><div class="hwcum-muted">Permanent deletion receipts. Only the deletion reference ID and deletion date are retained.</div><div id="hwcum-deletion-results"><div class="hwcum-empty">Loading completed deletions…</div></div></div>');
+ }
+ await runDeletionSearch();
+}
+async function runDeletionSearch(){
+ var box=$('hwcum-deletion-results');if(!box)return;
+ var status=tab==='request_delete'?'requested':'deleted';
+ var type=$('hwcum-deletion-type')?$('hwcum-deletion-type').value:'name';
+ var term=$('hwcum-deletion-term')?$('hwcum-deletion-term').value.trim():'';
+ box.innerHTML='<div class="hwcum-empty">Loading secure deletion records…</div>';
+ try{
+  var data=await rpc('hwc_admin_account_deletion_list',{p_status:status,p_search_type:type,p_search_value:term});
+  var rows=data&&Array.isArray(data.records)?data.records:[];
+  if(status==='requested'){
+   box.innerHTML=rows.length?rows.map(function(x){
+    var remaining=Math.max(0,new Date(x.execute_after).getTime()-Date.now());
+    var hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000);
+    return '<article class="hwcum-user-card"><div class="hwcum-user-head"><div><b>'+esc(x.full_name||'Member')+'</b><div class="hwcum-muted">'+esc(x.email||'—')+'</div></div><span class="hwcum-pill">'+esc(x.status||'requested')+'</span></div><div class="hwcum-grid" style="margin-top:10px"><div class="hwcum-field"><small>Request Reference</small><b>'+esc(x.request_reference)+'</b></div><div class="hwcum-field"><small>Card Number</small><b>'+esc(x.card_number||'—')+'</b></div><div class="hwcum-field"><small>Referral Code</small><b>'+esc(x.referral_code||'—')+'</b></div><div class="hwcum-field"><small>Requested At</small><b>'+esc(date(x.requested_at))+'</b></div><div class="hwcum-field"><small>Scheduled Deletion</small><b>'+esc(date(x.execute_after))+'</b></div><div class="hwcum-field"><small>Time Until Due</small><b>'+esc(remaining?'About '+hours+'h '+minutes+'m':'Ready for processing')+'</b></div></div><div class="hwcum-muted" style="margin-top:8px">The account is not deleted before the full 24-hour waiting period. No recovery action is available.</div></article>';
+   }).join(''):'<div class="hwcum-empty">No deletion requests found.</div>';
+  }else{
+   box.innerHTML=rows.length?'<div class="hwcum-table-wrap"><table class="hwcum-table"><thead><tr><th>Deletion Reference ID</th><th>Deletion Date</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.request_reference)+'</td><td>'+esc(date(x.deleted_at))+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="hwcum-empty">No completed deletions yet.</div>';
+  }
+ }catch(e){box.innerHTML='<div class="hwcum-empty">Could not load deletion records: '+esc(e.message||e)+'</div>';}
+}
 function statCard(label,value,icon){return '<div class="hwcum-stat"><small>'+icon+' '+label+'</small><b>'+fmt(value)+'</b></div>';}
 function chartRows(rows){
  rows=rows||[];if(!rows.length)return '<div class="hwcum-empty">No registration data is available.</div>';
@@ -155,6 +185,7 @@ document.addEventListener('click',function(e){
  b=e.target.closest('[data-hwc-page="home"]');if(b){goHome();return;}
  b=e.target.closest('[data-um-tab]');if(b){tab=b.dataset.umTab;page=0;searchTerm='';searchType=tab==='control'?'user_id':'name';if(tab==='blocked')searchType='blocked';statsData=null;load();return;}
  b=e.target.closest('[data-um-search]');if(b){page=0;runSearch(tab==='blocked');return;}
+ b=e.target.closest('[data-um-deletion-search]');if(b){runDeletionSearch();return;}
  b=e.target.closest('[data-um-page]');if(b){page=Math.max(0,page+Number(b.dataset.umPage));runSearch(tab==='blocked');return;}
  b=e.target.closest('[data-um-profile]');if(b){profile(b.dataset.umProfile);return;}
  b=e.target.closest('[data-um-back]');if(b){runSearch(tab==='blocked');return;}
