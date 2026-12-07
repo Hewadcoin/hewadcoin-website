@@ -312,8 +312,7 @@
     if (!target) return;
     if (target.id === 'kycProfileRow') {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      if (typeof window.openHwcKyc === 'function') window.openHwcKyc();
-      else notice('The secure KYC module is still loading. Please try again.');
+      await renderKyc();
       return;
     }
     if (target.id === 'invitedByRow') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await renderInvited(); return; }
