@@ -2108,6 +2108,7 @@
   function normalize(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
   function captureOriginalRoot(root) {
     if (!root) return;
+    if (root.nodeType === 1 && root.closest && root.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
     if (root.nodeType === 3) { if (!originalNodes.has(root)) originalNodes.set(root, root.nodeValue); return; }
     if (root.nodeType !== 1 && root !== document.body) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -2125,6 +2126,7 @@
   function translateTextNode(node, language) {
     if (!node || !node.parentElement) return;
     var parent = node.parentElement;
+    if (parent.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
     if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT)$/i.test(parent.tagName)) return;
     if (parent.closest('[contenteditable="true"]')) return;
     if (!originalNodes.has(node)) originalNodes.set(node, node.nodeValue);
@@ -2151,6 +2153,7 @@
     var attrs = ['placeholder', 'title', 'aria-label', 'alt'];
     var nodes = [root].concat(Array.from(root.querySelectorAll('*')));
     nodes.forEach(function (el) {
+      if (el.closest && el.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
       attrs.forEach(function (attr) {
         if (!el.hasAttribute(attr)) return;
         var store = originalAttributes.get(el) || {};
@@ -2179,17 +2182,28 @@
     if (root.nodeType === 1) translateAttributes(root, language);
   }
   function applySiteLanguage(language) {
+    if (applying) return;
     current = supported.indexOf(language) >= 0 ? language : 'en';
-    if (typeof originalApply === 'function') {
-      try { originalApply(current); } catch (error) { console.error('Existing language handler:', error); }
+    if (observer) observer.disconnect();
+    applying = true;
+    try {
+      if (typeof originalApply === 'function') {
+        try { originalApply(current); } catch (error) { console.error('Existing language handler:', error); }
+      }
+      document.documentElement.lang = current;
+      document.documentElement.dir = current === 'en' ? 'ltr' : 'rtl';
+      if (select && select.value !== current) select.value = current;
+      try { localStorage.setItem('hewad-coin-language', current); } catch (_) {}
+      translateRoot(document.body, current);
+      translateDashboardMenu(current);
+      document.dispatchEvent(new CustomEvent('hewad-language-changed', { detail: { language: current } }));
+    } finally {
+      applying = false;
+      if (observer) {
+        observer.takeRecords();
+        observer.observe(document.body, { childList: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
+      }
     }
-    document.documentElement.lang = current;
-    document.documentElement.dir = current === 'en' ? 'ltr' : 'rtl';
-    if (select && select.value !== current) select.value = current;
-    try { localStorage.setItem('hewad-coin-language', current); } catch (_) {}
-    translateRoot(document.body, current);
-    translateDashboardMenu(current);
-    document.dispatchEvent(new CustomEvent('hewad-language-changed', { detail: { language: current } }));
   }
 
   /* Shared globe picker: remains visible on home, login and signup screens.
@@ -2204,8 +2218,8 @@
       '.hwc-global-language-picker{position:relative;display:inline-block}',
       '.hwc-global-language-trigger{width:40px;height:40px;min-width:40px;border:1px solid #d6a93b;border-radius:12px;background:rgba(12,10,7,.94);color:#f5c743;font-size:21px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px #0008}',
       '.hwc-global-language-menu{position:absolute;top:46px;right:0;z-index:10040;min-width:148px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
-      '.hwc-global-language-picker.open .hwc-global-language-menu{display:grid;gap:3px}',
-      '.hwc-global-language-option{display:block;width:100%;min-height:38px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer}',
+      '.hwc-global-language-picker.open .hwc-global-language-menu{display:grid;grid-template-columns:1fr;grid-auto-flow:row;align-items:stretch;gap:4px}',
+      '.hwc-global-language-option{display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;line-height:1.35;cursor:pointer}',
       '.hwc-global-language-option:hover,.hwc-global-language-option[aria-selected="true"]{background:#493716;color:#ffe08a}',
       'body.theme-light .hwc-global-language-trigger{background:#fff;color:#8b6819;border-color:#e3d4ac}',
       'body.theme-light .hwc-global-language-menu{background:#fff;border-color:#d8c28b}',
@@ -2282,27 +2296,40 @@
     pendingRoots.clear();
     pendingAttributes.clear();
     observer.disconnect();
-    textNodes.forEach(function (node) {
-      if (node && node.parentElement) translateTextNode(node, current);
-    });
-    var topRoots = roots.filter(function (node) {
-      return node && node.isConnected && !roots.some(function (other) {
-        return other !== node && other.nodeType === 1 && other.contains(node);
+    applying = true;
+    try {
+      textNodes.forEach(function (node) {
+        if (node && node.parentElement) translateTextNode(node, current);
       });
-    });
-    topRoots.forEach(function (node) {
-      if (node.nodeType === 1 || node.nodeType === 3) translateRoot(node, current);
-    });
-    translateDashboardMenu(current);
-    attributeNodes.forEach(function (node) {
-      if (node && node.isConnected && node.nodeType === 1) translateAttributes(node, current);
-    });
-    observer.observe(document.body, { childList: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
+      var topRoots = roots.filter(function (node) {
+        return node && node.isConnected && !roots.some(function (other) {
+          return other !== node && other.nodeType === 1 && other.contains(node);
+        });
+      });
+      var dashboardTouched = false;
+      topRoots.forEach(function (node) {
+        if (node.nodeType === 1 || node.nodeType === 3) {
+          translateRoot(node, current);
+          if (node.nodeType === 1 && (node.matches('#dashboard, .dash-tile, .hwc-mobile-nav-btn') ||
+              node.querySelector('.dash-tile, .hwc-mobile-nav-btn'))) dashboardTouched = true;
+        }
+      });
+      if (dashboardTouched) translateDashboardMenu(current);
+      attributeNodes.forEach(function (node) {
+        if (node && node.isConnected && node.nodeType === 1) translateAttributes(node, current);
+      });
+    } finally {
+      applying = false;
+      observer.takeRecords();
+      observer.observe(document.body, { childList: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
+    }
   }
   observer = new MutationObserver(function (records) {
+    if (applying) return;
     records.forEach(function (record) {
       if (record.type === 'characterData') {
         var changedText = record.target;
+        if (changedText.parentElement && changedText.parentElement.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
         var rememberedText = originalNodes.get(changedText);
         if (typeof rememberedText === 'string') {
           var expectedText = current === 'en' ? rememberedText : translatePhrase(normalize(rememberedText), current);
@@ -2313,6 +2340,7 @@
         pendingTextNodes.add(changedText);
       } else if (record.type === 'attributes') {
         var changedElement = record.target;
+        if (changedElement.closest && changedElement.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
         var attrName = record.attributeName;
         var attrStore = originalAttributes.get(changedElement) || {};
         var previousAttr = record.oldValue;
@@ -2327,6 +2355,8 @@
         pendingAttributes.add(changedElement);
       } else {
         record.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1 && node.closest && node.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
+          if (node.nodeType === 3 && node.parentElement && node.parentElement.closest('.hwc-global-language-picker, .hwc-dashboard-language')) return;
           if (node.nodeType === 1 || node.nodeType === 3) pendingRoots.add(node);
         });
       }
