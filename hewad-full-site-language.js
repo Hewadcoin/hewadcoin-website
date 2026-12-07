@@ -2010,6 +2010,30 @@
     'AFN Wallet':'محفظة الأفغاني','Home':'الرئيسية','Swap':'تحويل','Support':'الدعم','Profile':'الملف الشخصي'
   });
 
+  /* Exact uppercase labels used by the actual dashboard service tiles.
+     These differ from the longer title-case action names above. */
+  Object.assign(ps, {
+    'HOME MENU':'اصلي مېنو','DASHBOARD MENU':'د ډشبورډ مېنو',
+    'CONVERT':'تبادله','SEND':'لېږل','DEPOSIT':'زېرمه','STAKING':'سټېکینګ',
+    'WITHDRAW':'ایستل','GIFT':'ډالۍ','MINING':'استخراج','AMBASSADOR':'استازی',
+    'WALLET':'والټ','STATS':'احصائیې','TRANSACTIONS':'راکړې ورکړې',
+    'SOCIAL':'ټولنیزې رسنۍ','REFERRAL':'ریفرل'
+  });
+  Object.assign(fa, {
+    'HOME MENU':'منوی اصلی','DASHBOARD MENU':'منوی داشبورد',
+    'CONVERT':'تبدیل','SEND':'ارسال','DEPOSIT':'واریز','STAKING':'استیکینگ',
+    'WITHDRAW':'برداشت','GIFT':'هدیه','MINING':'استخراج','AMBASSADOR':'سفیر',
+    'WALLET':'کیف پول','STATS':'آمار','TRANSACTIONS':'تراکنش‌ها',
+    'SOCIAL':'شبکه‌های اجتماعی','REFERRAL':'معرفی'
+  });
+  Object.assign(ar, {
+    'HOME MENU':'القائمة الرئيسية','DASHBOARD MENU':'قائمة لوحة التحكم',
+    'CONVERT':'تحويل','SEND':'إرسال','DEPOSIT':'إيداع','STAKING':'التخزين',
+    'WITHDRAW':'سحب','GIFT':'هدية','MINING':'التعدين','AMBASSADOR':'السفير',
+    'WALLET':'المحفظة','STATS':'الإحصائيات','TRANSACTIONS':'المعاملات',
+    'SOCIAL':'وسائل التواصل','REFERRAL':'الإحالة'
+  });
+
   var dictionaries = { ps: ps, fa: fa, ar: ar };
   var originalNodes = new WeakMap();
   var originalAttributes = new WeakMap();
