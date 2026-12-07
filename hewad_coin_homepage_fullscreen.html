@@ -365,8 +365,8 @@ body{min-height:100vh;min-height:100dvh}
   padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px))!important;
 }
 #dashboard .dash-top{
-  position:sticky!important;
-  top:0!important;
+  position:relative!important;
+  top:auto!important;
   left:auto!important;
   transform:none!important;
   width:100%!important;
@@ -397,7 +397,7 @@ body{min-height:100vh;min-height:100dvh}
   visibility:visible!important;
   opacity:1!important;
   pointer-events:auto!important;
-  z-index:2147483000!important;
+  z-index:30!important;
   contain:layout paint;
 }
 body:not(.hewad-dashboard-open) .dash-bottom-nav{
@@ -442,6 +442,25 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
  .profile-page .hewad-profile-row{min-height:64px;gap:9px!important}
  .profile-page .hewad-profile-copy strong{font-size:12px}
  .profile-page .hewad-profile-icon{width:39px;height:39px;flex-basis:39px}
+}
+</style>
+<style id="hewad-global-layout-layer-fix-20261207">
+/* One consistent stacking order across every dashboard section and overlay. */
+#dashboard .dash-top{position:relative!important;top:auto!important;z-index:5!important;transform:none!important}
+.dash-bottom-nav{position:fixed!important;z-index:30!important;isolation:isolate}
+.notice{z-index:10050!important}
+.hwc-dashboard-language-menu{z-index:10060!important}
+.kyc-overlay,.hwc-kyc-lightbox{z-index:100000!important}
+#hwcConvertLiveRoot,#hwcChangePasswordPage{z-index:1000000!important}
+#hewad-ai-help{z-index:1000001!important}
+#dashboard .dash-shell{scroll-padding-top:12px;scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+#dashboard .dash-subpage{scroll-margin-top:12px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+#dashboard .dash-subpage.active{min-width:0;overflow-wrap:anywhere}
+#dashboard .dash-top-actions{position:relative;z-index:6}
+#dashboard .dash-top-actions button{flex:0 0 auto}
+@media(max-width:560px){
+ #dashboard .dash-shell{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+ #dashboard .dash-subpage{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
 </head>
@@ -1150,7 +1169,7 @@ applyLanguage("en");
     nav.style.setProperty("bottom","0","important");
     nav.style.setProperty("top","auto","important");
     nav.style.setProperty("transform","translateX(-50%)","important");
-    nav.style.setProperty("z-index","2147483000","important");
+    nav.style.setProperty("z-index","30","important");
     nav.style.setProperty("display",active?"grid":"none","important");
   };
   apply();
