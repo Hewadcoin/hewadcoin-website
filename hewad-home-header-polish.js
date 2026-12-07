@@ -96,42 +96,76 @@
     '@media(max-width:560px){#dashboard .dash-subpage.active,#dashboard #modulePage.active,#dashboard #walletPage.active,#dashboard #supportPage.active,#dashboard #profilePage.active,#dashboard #adminPanel.active{padding-top:10px!important}#dashboard .dash-subpage.active>.dash-back-home,#dashboard #modulePage.active>.dash-back-home,#dashboard #walletPage.active .dash-back-home,#dashboard #profilePage.active .dash-back-home,#dashboard #supportPage.active .dash-back-home{margin-bottom:10px!important}}'
 
   ].join('');
+  style.textContent += [
+    /* Compact, consistent spacing across every internal page without changing
+       the structure, actions, calculations, or responsive card grids. */
+    '#dashboard [data-hwc-duplicate-home-return="1"]{display:none!important}',
+    '#dashboard .dash-subpage.active,#dashboard #modulePage.active,#dashboard #walletPage.active,#dashboard #supportPage.active,#dashboard #profilePage.active,#dashboard #adminPanel.active{padding-top:8px!important}',
+    '#dashboard .dash-subpage.active>.dash-back-home,#dashboard #modulePage.active>.dash-back-home,#dashboard #walletPage.active .dash-back-home,#dashboard #supportPage.active .dash-back-home,#dashboard #profilePage.active .dash-back-home,#dashboard #adminPanel.active .dash-back-home{margin:0 0 7px!important}',
+    '#dashboard .dash-subpage.active>.dash-back-home+h1,#dashboard .dash-subpage.active>.dash-back-home+h2,#dashboard #modulePage.active>.dash-back-home+h1,#dashboard #modulePage.active>.dash-back-home+h2{margin-top:0!important}',
+    '#dashboard .dash-subpage.active .dash-subpage-card,#dashboard .dash-subpage.active .profile-panel,#dashboard .dash-subpage.active .admin-panel,#dashboard #modulePage.active .dash-subpage-card,#dashboard #modulePage.active .profile-panel,#dashboard #modulePage.active .admin-panel{margin-top:8px!important;margin-bottom:8px!important}',
+    '#dashboard .hwc-ref-page{padding-top:4px!important;padding-bottom:20px!important}',
+    '#dashboard .hwc-ref-page .ref-head{gap:8px!important;margin-bottom:8px!important;padding:12px!important}',
+    '#dashboard .hwc-ref-page .ref-stats{gap:8px!important;margin:8px 0!important}',
+    '#dashboard .hwc-ref-page .ref-section-label{margin:11px 2px 6px!important}',
+    '#dashboard .hwc-ref-page .ref-card{margin:8px 0!important;padding:12px!important}',
+    '#dashboard .hwc-ref-page .ref-card h3{margin-bottom:8px!important}',
+    '#dashboard .hwc-ref-page .ref-grid,#dashboard .hwc-ref-page .ref-level-grid{gap:8px!important}',
+    '#dashboard .hwc-ref-page .ref-actions,#dashboard .hwc-ref-page .ref-row{gap:7px!important;margin:7px 0!important}',
+    '@media(max-width:560px){#dashboard .dash-subpage.active,#dashboard #modulePage.active,#dashboard #walletPage.active,#dashboard #supportPage.active,#dashboard #profilePage.active,#dashboard #adminPanel.active{padding-top:7px!important}#dashboard .hwc-ref-page .ref-head{padding:10px!important;margin-bottom:7px!important}#dashboard .hwc-ref-page .ref-card{padding:10px!important;margin:7px 0!important}#dashboard .hwc-ref-page .ref-section-label{margin:9px 2px 5px!important}}'
+  ].join('');
   document.head.appendChild(style);
 
 
-  /* Keep only one in-page Home/Dashboard return control on the active module.
-     The persistent bottom navigation Home tab is intentionally untouched. */
+  /* Across the currently visible in-app content, keep exactly one return-to-Home
+     control. The fixed bottom navigation and ordinary Home tiles are not return controls. */
   function dedupeHomeReturns() {
-    var roots = [];
-    var module = document.querySelector('#modulePage.active');
-    if (module) roots.push(module);
-    document.querySelectorAll('.dash-subpage.active').forEach(function (page) { roots.push(page); });
+    var roots = Array.prototype.slice.call(document.querySelectorAll(
+      '#dashboard .dash-subpage.active, #dashboard #modulePage.active, ' +
+      '#dashboard #walletPage.active, #dashboard #supportPage.active, ' +
+      '#dashboard #profilePage.active, #dashboard #adminPanel.active, ' +
+      '#dashboard .admin-view:not([hidden]), #dashboard .admin-page:not([hidden]), ' +
+      '#dashboard .profile-page.active'
+    ));
+    var seen = new Set();
+    var controls = [];
     roots.forEach(function (root) {
-      var controls = Array.prototype.slice.call(root.querySelectorAll(
-        '.dash-back-home,[data-hwc-page="home"],[data-back-home],[data-hwc-home-return]'
-      )).filter(function (node) {
-        if (node.closest('.dash-bottom-nav,.dash-top,.hwc-stake-bottom')) return false;
-        var label = String(node.textContent || node.getAttribute('aria-label') || '').trim().toLowerCase();
-        return /home|dashboard/.test(label) || node.matches('[data-hwc-page="home"],[data-back-home],[data-hwc-home-return]');
+      var candidates = root.querySelectorAll(
+        'button,a,[role="button"],.dash-back-home,[data-back-home],' +
+        '[data-hwc-home-return],[data-wd-back-home],[data-ref-member-back]'
+      );
+      Array.prototype.forEach.call(candidates, function (node) {
+        if (seen.has(node)) return;
+        seen.add(node);
+        if (node.closest('.dash-bottom-nav,.dash-top,.dash-nav,.dash-tile,.hwc-mobile-nav,.hwc-stake-bottom')) return;
+        var text = String(
+          node.getAttribute('aria-label') || node.getAttribute('title') ||
+          node.innerText || node.textContent || ''
+        ).replace(/\\s+/g, ' ').trim().toLowerCase();
+        var marked = node.matches(
+          '.dash-back-home,[data-back-home],[data-hwc-home-return],[data-wd-back-home],[data-ref-member-back],[data-hwc-page="home"]'
+        );
+        var isHomeReturn = /^(?:[←‹↩↶]\\s*)?(?:(?:back|return|go)\\s+to\\s+)?(?:home|dashboard)(?:\\s+(?:page|screen))?$/.test(text);
+        if (marked || isHomeReturn) controls.push(node);
       });
-      var kept = false;
-      controls.forEach(function (node) {
-        if (!node.isConnected) return;
-        if (!kept) {
-          node.hidden = false;
-          node.removeAttribute('data-hwc-duplicate-home-return');
-          kept = true;
-        } else {
-          node.hidden = true;
-          node.setAttribute('data-hwc-duplicate-home-return', '1');
-        }
-      });
+    });
+    var kept = false;
+    controls.forEach(function (node) {
+      if (!node.isConnected) return;
+      if (!kept) {
+        node.hidden = false;
+        node.removeAttribute('data-hwc-duplicate-home-return');
+        kept = true;
+      } else {
+        node.hidden = true;
+        node.setAttribute('data-hwc-duplicate-home-return', '1');
+      }
     });
   }
   var homeReturnObserver = new MutationObserver(dedupeHomeReturns);
   homeReturnObserver.observe(dashboard, {
     subtree: true, childList: true, attributes: true,
-    attributeFilter: ['class', 'hidden', 'style', 'data-hwc-active-module']
+    attributeFilter: ['class', 'hidden', 'aria-label', 'title']
   });
   dedupeHomeReturns();
 
