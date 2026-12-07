@@ -619,6 +619,7 @@
   /* Word-level fallback covers short labels and phrases created dynamically by modules. */
 
   Object.assign(ps, {
+    'Country':'هېواد','Invited User':'بلل شوی کاروونکی','Send':'لېږل','HEWAD COIN · CONTROL CENTER':'HEWAD COIN · د کنټرول مرکز',
     'English':'انګلیسي','LOGIN TO YOUR ACCOUNT':'خپل حساب ته ننوځئ','CONTINUE WITH GOOGLE':'له ګوګل سره دوام ورکړئ',
     "Don't have an account?":'حساب نه لرئ؟','0 HDC':'۰ HDC','0 AFN':'۰ AFN','STAKING':'سټېکینګ','GIFT':'ډالۍ','MINING':'ماینینګ',
     'AMBASSADOR':'استازی','REFERRAL':'ریفرل','Hewad Coin:':'HEWAD COIN:','USD:':'ډالر:','AFN:':'افغانۍ:',
@@ -716,6 +717,7 @@
     'HEWAD multi-level Referral module initialized.':'د HEWAD څو کچیز ریفرل ماډیول فعال شو.'
   });
   Object.assign(fa, {
+    'Country':'کشور','Invited User':'کاربر دعوت‌شده','Send':'ارسال','HEWAD COIN · CONTROL CENTER':'HEWAD COIN · مرکز کنترل',
     'English':'انگلیسی','LOGIN TO YOUR ACCOUNT':'وارد حساب خود شوید','CONTINUE WITH GOOGLE':'ادامه با گوگل',
     '0 HDC':'۰ HDC','0 AFN':'۰ AFN','STAKING':'استیکینگ','GIFT':'هدیه','MINING':'استخراج','AMBASSADOR':'سفیر','REFERRAL':'معرفی',
     'Hewad Coin:':'HEWAD COIN:','USD:':'دالر:','AFN:':'افغانی:','← Home':'← خانه',
@@ -812,6 +814,7 @@
     'HEWAD multi-level Referral module initialized.':'ماژول چندسطحی معرفی HEWAD راه‌اندازی شد.'
   });
   Object.assign(ar, {
+    'Country':'الدولة','Invited User':'المستخدم المدعو','Send':'إرسال','HEWAD COIN · CONTROL CENTER':'HEWAD COIN · مركز التحكم',
     'English':'الإنجليزية','LOGIN TO YOUR ACCOUNT':'تسجيل الدخول إلى حسابك','CONTINUE WITH GOOGLE':'المتابعة باستخدام Google',
     '0 HDC':'٠ HDC','0 AFN':'٠ AFN','STAKING':'التخزين','GIFT':'هدية','MINING':'التعدين','AMBASSADOR':'السفير','REFERRAL':'الإحالة',
     'Hewad Coin:':'HEWAD COIN:','USD:':'الدولار:','AFN:':'الأفغاني:','← Home':'← الرئيسية',
@@ -1072,7 +1075,7 @@
       else if (token.charAt(0) === token.charAt(0).toUpperCase()) value = value.charAt(0).toUpperCase() + value.slice(1);
       return value;
     }).join('');
-    return total && translated / total >= 0.72 && translated >= 2 ? result : null;
+    return total && translated / total >= 0.72 && (translated >= 2 || (total === 1 && translated === 1)) ? result : null;
   }
 
   var dictionaries = { ps: ps, fa: fa, ar: ar };
