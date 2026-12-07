@@ -12,6 +12,7 @@
 
   /* English source phrase -> Pashto, Dari, and Arabic. */
   var ps = {
+    'Welcome back to your HEWAD COIN account':'بېرته خپل HEWAD COIN حساب ته ښه راغلاست','HEWAD COIN NETWORK':'د HEWAD COIN شبکه','CONTINUE WITH GOOGLE':'له ګوګل سره دوام','Google':'ګوګل',
     'HEWAD COIN':'HEWAD COIN','HEWAD COIN IS YOUR FUTURE':'HEWAD COIN ستاسو راتلونکی دی','CREATE ACCOUNT':'اکونټ جوړ کړئ','LOGIN':'ننوتل','Continue with Google':'له ګوګل سره دوام','GOLD MEMBER CARD':'د سرو زرو غړیتوب کارت','KYC NOT VERIFIED':'KYC نه دی تایید شوی',
     'IDENTIFICATION':'د پېژندنې معلومات','NAME':'نوم','MEMBER NAME':'د غړي نوم','COUNTRY':'هېواد','Country Code':'د هېواد کوډ','Afghanistan':'افغانستان','CARD NUMBER':'د کارت شمېره',
     'COPY':'کاپي','BALANCE':'بیلانس','CARD CREATED:':'کارت جوړ شوی:','ADD CARD':'کارت زیاتول','DASHBOARD MENU':'د ډشبورډ مېنو',
@@ -52,6 +53,7 @@
     'Read':'لوستل شوی','New':'نوی','No notifications yet.':'تر اوسه خبرتیا نشته.'
   };
   var fa = {
+    'Welcome back to your HEWAD COIN account':'به حساب HEWAD COIN خود خوش آمدید','HEWAD COIN NETWORK':'شبکه HEWAD COIN','CONTINUE WITH GOOGLE':'ادامه با گوگل','Google':'گوگل',
     'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN آینده شماست','CREATE ACCOUNT':'ایجاد حساب','LOGIN':'ورود','Continue with Google':'ادامه با گوگل','GOLD MEMBER CARD':'کارت عضویت طلایی','KYC NOT VERIFIED':'KYC تأیید نشده','IDENTIFICATION':'مشخصات هویتی','NAME':'نام','MEMBER NAME':'نام عضو','COUNTRY':'کشور','Country Code':'کد کشور','Afghanistan':'افغانستان','CARD NUMBER':'شماره کارت',
     'COPY':'کاپی','BALANCE':'موجودی','CARD CREATED:':'تاریخ ایجاد کارت:','ADD CARD':'افزودن کارت','DASHBOARD MENU':'منوی داشبورد',
     'Convert':'تبدیل','Send Hewad':'ارسال هیواد','Deposit':'سپرده','Staking':'استیکینگ','Withdraw':'برداشت','Gift':'هدیه','Mining':'استخراج',
@@ -109,6 +111,7 @@
     'Your wallet balances':'موجودی‌های کیف پول شما','WALLET BALANCE':'موجودی کیف پول'
   });
   var ar = {
+    'Welcome back to your HEWAD COIN account':'مرحباً بعودتك إلى حساب HEWAD COIN','HEWAD COIN NETWORK':'شبكة HEWAD COIN','CONTINUE WITH GOOGLE':'المتابعة باستخدام جوجل','Google':'جوجل',
     'HEWAD COIN IS YOUR FUTURE':'HEWAD COIN هو مستقبلك','CREATE ACCOUNT':'إنشاء حساب','LOGIN':'تسجيل الدخول','Continue with Google':'المتابعة باستخدام Google','GOLD MEMBER CARD':'بطاقة العضوية الذهبية','KYC NOT VERIFIED':'لم يتم التحقق من KYC','IDENTIFICATION':'بيانات التعريف','NAME':'الاسم','MEMBER NAME':'اسم العضو','COUNTRY':'الدولة','Country Code':'رمز الدولة','Afghanistan':'أفغانستان','CARD NUMBER':'رقم البطاقة',
     'COPY':'نسخ','BALANCE':'الرصيد','CARD CREATED:':'تاريخ إنشاء البطاقة:','ADD CARD':'إضافة بطاقة','DASHBOARD MENU':'قائمة لوحة التحكم',
     'Convert':'تحويل','Send Hewad':'إرسال هيواد','Deposit':'إيداع','Staking':'التخزين','Withdraw':'سحب','Gift':'هدية','Mining':'التعدين',
