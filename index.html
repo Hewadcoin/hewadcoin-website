@@ -176,6 +176,11 @@ body{min-height:100vh}
     try{
       var doc=frame.contentDocument;
       if(!doc||!doc.body)return;
+      /* Show the usable core app as soon as its document has loaded.
+         Optional feature modules continue loading below without blocking the
+         whole site behind the splash screen. */
+      frame.style.visibility='visible';
+      window.parent.__HWC_APP_READY__=true;
       /* Highest-priority Admin Position Management route. Capture on the iframe
          window so no document-level admin handler can swallow the mobile tap. */
       if(!doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE){
