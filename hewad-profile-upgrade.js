@@ -137,7 +137,7 @@
     const profilePage = $('profilePage');
     if (profilePage) profilePage.classList.add('active');
     otpSent = false;
-    const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
+    if (profilePage) profilePage.scrollTop = 0;
   }
   function row(label, value) {
     return '<div class="hwcp-row"><span>' + esc(label) + '</span><b>' + esc(value == null || value === '' ? '—' : value) + '</b></div>';
