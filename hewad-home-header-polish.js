@@ -74,6 +74,11 @@
        owns the top edge; page wrappers and local Back controls must not add
        different, cumulative margins on different modules. */
     '#dashboard .dash-top{margin-bottom:0!important}',
+
+    '#dashboard #modulePage[data-hwc-active-module="deposit"].active{padding-top:0!important;margin-top:0!important;top:calc(env(safe-area-inset-top,0px) + 58px)!important}',
+    '#dashboard #modulePage[data-hwc-active-module="deposit"].active>.dash-back-home{min-height:30px!important;height:30px!important;margin:0 0 4px!important;padding:4px 10px!important}',
+    '#dashboard #modulePage[data-hwc-active-module="deposit"].active>.hwc-deposit{padding-top:0!important;gap:8px!important}',
+
     '#dashboard .dash-shell{row-gap:12px!important}',
     '#dashboard .dash-subpage.active,#dashboard #modulePage.active,#dashboard #walletPage.active,#dashboard #supportPage.active,#dashboard #profilePage.active,#dashboard #adminPanel.active{margin-top:0!important;padding-top:12px!important;scroll-margin-top:calc(70px + env(safe-area-inset-top,0px))!important}',
     '#dashboard #modulePage.active{padding-left:0!important;padding-right:0!important}',
@@ -92,6 +97,43 @@
 
   ].join('');
   document.head.appendChild(style);
+
+
+  /* Keep only one in-page Home/Dashboard return control on the active module.
+     The persistent bottom navigation Home tab is intentionally untouched. */
+  function dedupeHomeReturns() {
+    var roots = [];
+    var module = document.querySelector('#modulePage.active');
+    if (module) roots.push(module);
+    document.querySelectorAll('.dash-subpage.active').forEach(function (page) { roots.push(page); });
+    roots.forEach(function (root) {
+      var controls = Array.prototype.slice.call(root.querySelectorAll(
+        '.dash-back-home,[data-hwc-page="home"],[data-back-home],[data-hwc-home-return]'
+      )).filter(function (node) {
+        if (node.closest('.dash-bottom-nav,.dash-top,.hwc-stake-bottom')) return false;
+        var label = String(node.textContent || node.getAttribute('aria-label') || '').trim().toLowerCase();
+        return /home|dashboard/.test(label) || node.matches('[data-hwc-page="home"],[data-back-home],[data-hwc-home-return]');
+      });
+      var kept = false;
+      controls.forEach(function (node) {
+        if (!node.isConnected) return;
+        if (!kept) {
+          node.hidden = false;
+          node.removeAttribute('data-hwc-duplicate-home-return');
+          kept = true;
+        } else {
+          node.hidden = true;
+          node.setAttribute('data-hwc-duplicate-home-return', '1');
+        }
+      });
+    });
+  }
+  var homeReturnObserver = new MutationObserver(dedupeHomeReturns);
+  homeReturnObserver.observe(dashboard, {
+    subtree: true, childList: true, attributes: true,
+    attributeFilter: ['class', 'hidden', 'style', 'data-hwc-active-module']
+  });
+  dedupeHomeReturns();
 
   /* Keep the H brand mark simple, flat, and upright. */
   mark.innerHTML = '<span aria-hidden="true">H</span>';
