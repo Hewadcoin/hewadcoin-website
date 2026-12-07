@@ -50,13 +50,13 @@
     #profilePage .hewad-profile-balances small{font-size:8px!important}
     #profilePage .hewad-profile-balances strong{font-size:12px!important}
     #profilePage .hewad-profile-section-label{margin:9px 2px 7px!important;font-size:9px!important}
-    #profilePage .hewad-profile-list:first-of-type{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:0!important;background:transparent!important;border:0!important}
-    #profilePage .hewad-profile-list:first-of-type .hewad-profile-row{min-height:65px!important;padding:9px!important;border:1px solid #66532c!important;border-radius:13px!important;background:linear-gradient(145deg,#20232a,#12161c)!important;display:flex!important;gap:7px!important}
-    #profilePage .hewad-profile-list:first-of-type .hewad-profile-copy strong{font-size:10px!important}
-    #profilePage .hewad-profile-list:first-of-type .hewad-profile-copy small{font-size:8px!important;line-height:1.3!important}
-    #profilePage .hewad-profile-list:first-of-type .hewad-profile-icon{width:31px!important;height:31px!important;flex:0 0 31px!important;font-size:16px!important}
-    #profilePage .hewad-profile-list:first-of-type .hewad-profile-row>b{font-size:8px!important;max-width:58px;overflow-wrap:anywhere}
-    #profilePage .hewad-profile-list:not(:first-of-type),#profilePage .hewad-profile-section-label:not(:first-of-type){display:none!important}
+    #profilePage .hwcp-primary-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:0!important;background:transparent!important;border:0!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row{min-height:65px!important;padding:9px!important;border:1px solid #66532c!important;border-radius:13px!important;background:linear-gradient(145deg,#20232a,#12161c)!important;display:flex!important;gap:7px!important}
+    #profilePage .hwcp-primary-list .hewad-profile-copy strong{font-size:10px!important}
+    #profilePage .hwcp-primary-list .hewad-profile-copy small{font-size:8px!important;line-height:1.3!important}
+    #profilePage .hwcp-primary-list .hewad-profile-icon{width:31px!important;height:31px!important;flex:0 0 31px!important;font-size:16px!important}
+    #profilePage .hwcp-primary-list .hewad-profile-row>b{font-size:8px!important;max-width:58px;overflow-wrap:anywhere}
+    
     #profilePage .hewad-profile-footer{margin:10px 0 0!important;font-size:8px!important}
     #hewadProfileExtraCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
     .hewad-profile-extra-card{display:flex;align-items:center;gap:8px;min-height:65px;padding:9px;border:1px solid #66532c;border-radius:13px;background:linear-gradient(145deg,#20232a,#12161c);color:#fff;text-align:left}
@@ -84,7 +84,7 @@
     #hewadProfileDetail .hwcp-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#333;color:#f3d27c;font-size:9px}
     #hewadProfileDetail .hwcp-status.good{background:#17452e;color:#9be1b5}
     #hewadProfileDetail .hwcp-status.bad{background:#51272b;color:#ffb2b2}
-    @media(max-height:700px){#profilePage .hewad-profile-hero{padding:8px!important}#profilePage .profile-avatar-wrap{width:38px!important;height:38px!important}#profilePage .hewad-profile-list:first-of-type .hewad-profile-row,#hewadProfileExtraCards .hewad-profile-extra-card{min-height:56px!important;padding:7px!important}}
+    @media(max-height:700px){#profilePage .hewad-profile-hero{padding:8px!important}#profilePage .profile-avatar-wrap{width:38px!important;height:38px!important}#profilePage .hwcp-primary-list .hewad-profile-row,#hewadProfileExtraCards .hewad-profile-extra-card{min-height:56px!important;padding:7px!important}}
     body.theme-light #hewadProfileDetail .hwcp-card,body.theme-light .hewad-profile-extra-card{background:linear-gradient(145deg,#fff,#f5f2e9)!important;color:#20232a!important;border-color:#d8c89d!important}
     body.theme-light #hewadProfileDetail .hwcp-muted,body.theme-light .hewad-profile-extra-card small{color:#5d6570!important}
     body.theme-light #hewadProfileDetail .hwcp-row{border-color:#e0e4ea!important}
@@ -97,6 +97,10 @@
   if (!wrap) return;
   const lists = wrap.querySelectorAll('.hewad-profile-list');
   if (lists.length) {
+    lists[0].classList.add('hwcp-primary-list');
+    Array.from(lists).slice(1).forEach(node => { node.hidden = true; });
+    const labels = wrap.querySelectorAll('.hewad-profile-section-label');
+    Array.from(labels).slice(1).forEach(node => { node.hidden = true; });
     const extra = document.createElement('div');
     extra.id = 'hewadProfileExtraCards';
     extra.innerHTML =
@@ -114,7 +118,6 @@
   let otpSent = false;
 
   function showDetail(title, body) {
-    const landing = wrap.querySelector(':scope > .hewad-profile-heading');
     const sections = Array.from(wrap.children).filter(node => node !== detail);
     sections.forEach(node => node.hidden = true);
     detail.hidden = false;
@@ -403,7 +406,7 @@
         detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Deletion Request Registered</div></div>' +
           '<div class="hwcp-card"><h3><span class="hwcp-status">24-hour waiting period</span></h3>' + row('Reference ID', request.request_reference || '—') + row('Request Time', fmtDate(request.requested_at)) + row('Scheduled Deletion', fmtDate(request.execute_after)) + '<p class="hwcp-muted">Your account remains scheduled for permanent deletion. The request cannot be reversed.</p></div>';
       } catch (error) {
-        notice(error.message || result?.data?.error || 'The deletion request failed.');
+        notice(error.message || 'The deletion request failed.');
         button.disabled = false;
       }
       return;
