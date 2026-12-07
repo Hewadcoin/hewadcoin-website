@@ -247,7 +247,7 @@
     try { localStorage.setItem('hwc_theme', selected); } catch (_) {}
     const label = $('themeLabel');
     if (label) label.textContent = selected === 'system' ? 'System' : selected === 'light' ? 'White / Light' : 'Dark';
-    const head = $('hewadHeaderThemeToggle');
+    const head = $('hwcThemeButton');
     if (head) {
       head.textContent = effective === 'light' ? '☀' : '☾';
       head.setAttribute('aria-label', effective === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
