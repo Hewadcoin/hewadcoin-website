@@ -2035,6 +2035,54 @@
   });
 
   var dictionaries = { ps: ps, fa: fa, ar: ar };
+
+  /* Translate dashboard controls by their stable action IDs as well as text.
+     The visible tile captions are abbreviated uppercase labels (SEND, STATS,
+     SOCIAL, etc.), while their data-action values use longer title-case names. */
+  function translateDashboardMenu(language) {
+    var tileKeys = {
+      'Convert':'CONVERT','Send Hewad':'SEND','Deposit':'DEPOSIT',
+      'Staking':'STAKING','Withdraw':'WITHDRAW','Gift':'GIFT',
+      'Mining':'MINING','Ambassador':'AMBASSADOR','Withdrawal Stats':'STATS',
+      'Transactions':'TRANSACTIONS','Social Media':'SOCIAL','Referral':'REFERRAL'
+    };
+    document.querySelectorAll('#dashboard .dash-tile').forEach(function (tile) {
+      var label = tile.querySelector('.dash-tile-name');
+      if (!label) return;
+      if (!label.hasAttribute('data-hwc-original-language-label')) {
+        label.setAttribute('data-hwc-original-language-label', label.textContent.trim());
+      }
+      var action = tile.getAttribute('data-action') || '';
+      var key = tile.getAttribute('data-nav') === 'wallet' ? 'WALLET' : tileKeys[action];
+      var original = label.getAttribute('data-hwc-original-language-label') || '';
+      var translated = language === 'en' ? original : (key ? translatePhrase(key, language) : null);
+      if (translated) label.textContent = translated;
+    });
+
+    var heading = document.querySelector('#dashboardMain .dash-section-title');
+    if (heading) {
+      if (!heading.hasAttribute('data-hwc-original-language-label')) {
+        heading.setAttribute('data-hwc-original-language-label', heading.textContent.trim());
+      }
+      var headingSource = heading.getAttribute('data-hwc-original-language-label') || '';
+      var headingText = language === 'en' ? headingSource : translatePhrase(headingSource, language);
+      if (headingText) heading.textContent = headingText;
+    }
+
+    var navKeys = {home:'Home',wallet:'Wallet',swap:'Swap',support:'Support',profile:'Profile'};
+    document.querySelectorAll('#dashboard .hwc-mobile-nav-btn').forEach(function (button) {
+      var label = button.querySelector('.hwc-nav-label');
+      var key = navKeys[button.getAttribute('data-hwc-nav-action') || ''];
+      if (!label || !key) return;
+      if (!label.hasAttribute('data-hwc-original-language-label')) {
+        label.setAttribute('data-hwc-original-language-label', label.textContent.trim());
+      }
+      var source = label.getAttribute('data-hwc-original-language-label') || key;
+      var text = language === 'en' ? source : translatePhrase(key, language);
+      if (text) label.textContent = text;
+    });
+  }
+
   var originalNodes = new WeakMap();
   var originalAttributes = new WeakMap();
   var applying = false;
@@ -2122,6 +2170,7 @@
     if (select && select.value !== current) select.value = current;
     try { localStorage.setItem('hewad-coin-language', current); } catch (_) {}
     translateRoot(document.body, current);
+    translateDashboardMenu(current);
     document.dispatchEvent(new CustomEvent('hewad-language-changed', { detail: { language: current } }));
   }
 
@@ -2226,6 +2275,7 @@
     topRoots.forEach(function (node) {
       if (node.nodeType === 1 || node.nodeType === 3) translateRoot(node, current);
     });
+    translateDashboardMenu(current);
     attributeNodes.forEach(function (node) {
       if (node && node.isConnected && node.nodeType === 1) translateAttributes(node, current);
     });
