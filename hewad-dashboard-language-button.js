@@ -18,7 +18,7 @@
   var style = document.createElement('style');
   style.id = 'hewad-dashboard-language-button-style';
   style.textContent = [
-    'body:has(#dashboard.active) #home .language-wrap{display:none!important}',
+    'body:has(#dashboard.active)>.language-wrap{display:none!important}',
     '#dashboard .dash-top-actions>button[aria-label="Menu"],#dashboard .dash-top-actions>button[aria-label="Log out"]{display:none!important}',
     '.hwc-dashboard-language{position:relative;flex:0 0 40px;width:40px;height:40px}',
     '.hwc-dashboard-language-trigger{width:40px;height:40px;min-width:40px;padding:0;border-radius:13px;display:grid;place-items:center;border:1px solid rgba(220,177,73,.48);background:linear-gradient(145deg,#252016,#111216);color:#f5c743;font-size:21px;line-height:1;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 12px rgba(0,0,0,.28)}',
