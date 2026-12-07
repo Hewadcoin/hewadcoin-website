@@ -62,8 +62,9 @@
     '#dashboard .dash-brand>span:not(.dash-brand-mark){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '#dashboard .dash-top-actions{flex:0 0 auto;min-width:0;gap:6px!important;margin-right:2px!important}',
     '#dashboard .dash-top-actions>button,#dashboard .hwc-dashboard-language-trigger,#dashboard #hewadHeaderThemeToggle{flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important}',
-    '#dashboard .dash-subpage{margin-top:0!important;padding-top:0!important}',
-    '#dashboard #modulePage{margin-top:0!important}',
+    '#dashboard .dash-subpage{position:relative!important;margin-top:14px!important;padding:clamp(18px,2.5vh,26px) 0 calc(110px + env(safe-area-inset-bottom))!important;scroll-margin-top:calc(78px + env(safe-area-inset-top,0px));box-sizing:border-box;min-height:calc(100dvh - 78px - 72px - env(safe-area-inset-bottom,0px))}',
+    '#dashboard #modulePage{position:relative!important;margin-top:14px!important;padding-top:clamp(18px,2.5vh,26px)!important;scroll-margin-top:calc(78px + env(safe-area-inset-top,0px));box-sizing:border-box}',
+    '#dashboard .dash-shell{scroll-padding-top:calc(78px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}',
     '@media(max-width:420px){#dashboard .dash-top{padding-left:10px!important;padding-right:16px!important}#dashboard .dash-top-actions{gap:5px!important}#dashboard .dash-brand>span:not(.dash-brand-mark){font-size:14px!important;letter-spacing:.5px!important}#dashboard .dash-brand-mark{width:34px!important;height:34px!important;flex-basis:34px!important}}',
     '@media(min-width:700px){#dashboard .dash-shell{gap:20px!important}}'
   ].join('');
