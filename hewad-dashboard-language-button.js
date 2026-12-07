@@ -10,10 +10,10 @@
   window.__HEWAD_DASHBOARD_LANGUAGE_BUTTON__ = true;
 
   var languages = [
-    { value: 'ps', flag: '🇦🇫', name: 'پښتو' },
-    { value: 'fa', flag: '🇮🇷', name: 'دری' },
-    { value: 'en', flag: '🇬🇧', name: 'English' },
-    { value: 'ar', flag: '🇸🇦', name: 'العربية' }
+    { value: 'ps', name: 'پښتو' },
+    { value: 'fa', name: 'دری' },
+    { value: 'en', name: 'English' },
+    { value: 'ar', name: 'العربية' }
   ];
   var style = document.createElement('style');
   style.id = 'hewad-dashboard-language-button-style';
@@ -49,9 +49,9 @@
   }
   function render() {
     var current = languages.find(function (item) { return item.value === select.value; }) || languages[2];
-    trigger.textContent = current.flag;
-    trigger.title = current.name;
-    trigger.setAttribute('aria-label', 'Language: ' + current.name);
+    trigger.textContent = '文';
+    trigger.title = 'Change language';
+    trigger.setAttribute('aria-label', 'Change language');
     menu.innerHTML = '';
     languages.forEach(function (item) {
       var option = document.createElement('button');
@@ -59,7 +59,7 @@
       option.className = 'hwc-dashboard-language-option';
       option.setAttribute('role', 'menuitemradio');
       option.setAttribute('aria-selected', item.value === current.value ? 'true' : 'false');
-      option.textContent = item.flag + '  ' + item.name;
+      option.textContent = item.name;
       option.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
