@@ -43,7 +43,7 @@
     #profilePage .profile-avatar-wrap{width:48px!important;height:48px!important}
     #profilePage .profile-user h3{font-size:14px!important;margin:3px 0!important}
     #profilePage .profile-user p{font-size:10px!important;margin:0!important}
-    #profilePage .profile-photo-actions{display:none!important}
+    #profilePage .profile-photo-actions{display:flex!important;gap:4px!important;margin-top:5px!important;flex-wrap:wrap!important}#profilePage .profile-action-btn{min-height:25px!important;padding:4px 7px!important;font-size:8px!important}
     #profilePage .hewad-balance-heading{margin:8px 0 5px!important;font-size:9px!important}
     #profilePage .hewad-profile-balances{gap:6px!important}
     #profilePage .hewad-profile-balances>div{padding:7px!important}
