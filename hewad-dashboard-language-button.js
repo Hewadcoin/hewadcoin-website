@@ -24,8 +24,8 @@
     '.hwc-dashboard-language-trigger{width:40px;height:40px;min-width:40px;padding:0;border-radius:13px;display:grid;place-items:center;border:1px solid rgba(220,177,73,.48);background:linear-gradient(145deg,#252016,#111216);color:#f5c743;font-size:21px;line-height:1;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 12px rgba(0,0,0,.28)}',
     '#dashboard .dash-top-actions .hwc-dashboard-language-trigger{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;padding:0!important}',
     '.hwc-dashboard-language-menu{position:absolute;top:45px;right:0;z-index:10020;min-width:160px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
-    '.hwc-dashboard-language.open .hwc-dashboard-language-menu{display:grid;gap:3px}',
-    '.hwc-dashboard-language-option{display:flex;align-items:center;white-space:nowrap;width:100%;min-height:38px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer}',
+    '.hwc-dashboard-language.open .hwc-dashboard-language-menu{display:grid;grid-template-columns:1fr;grid-auto-flow:row;align-items:stretch;gap:4px}',
+    '.hwc-dashboard-language-option{display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;white-space:nowrap;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;line-height:1.35;cursor:pointer}',
     '.hwc-dashboard-language-option:hover,.hwc-dashboard-language-option[aria-selected="true"]{background:#493716;color:#ffe08a}',
     'body.theme-light .hwc-dashboard-language-trigger{background:linear-gradient(145deg,#fff,#f3f4f6);color:#8b6819;border-color:#e3d4ac;box-shadow:0 3px 10px rgba(20,24,32,.08)}',
     'body.theme-light .hwc-dashboard-language-menu{background:#fff;border-color:#d8c28b}',
@@ -59,6 +59,8 @@
       option.className = 'hwc-dashboard-language-option';
       option.setAttribute('role', 'menuitemradio');
       option.setAttribute('aria-selected', item.value === current.value ? 'true' : 'false');
+      option.lang = item.value;
+      option.dir = item.value === 'en' ? 'ltr' : 'rtl';
       option.textContent = item.name;
       option.addEventListener('click', function (event) {
         event.preventDefault();
