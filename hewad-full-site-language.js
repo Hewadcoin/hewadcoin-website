@@ -1972,6 +1972,44 @@
     return total && translated / total >= 0.72 && (translated >= 2 || (total === 1 && translated === 1)) ? result : null;
   }
 
+  /* Exact dashboard labels: home menu, membership card and every navigation item. */
+  Object.assign(ps, {
+    'HOME MENU':'اصلي مېنو','HOME':'کور','ADMIN CONTROL':'د اډمین مدیریت',
+    'All administration tools, systems and processes':'د ادارې ټولې وسیلې، سیستمونه او بهیرونه',
+    'GOLD MEMBER CARD':'د سرو زرو غړیتوب کارت','ACTIVE':'فعال','IDENTIFICATION':'د پېژندنې معلومات',
+    'NAME':'نوم','COUNTRY':'هېواد','CARD NUMBER':'د کارت شمېره','COPY':'کاپي','BALANCE':'بیلانس',
+    'USD':'امریکایي ډالر','HDC':'Hewad Coin','AFN':'افغانۍ','CARD CREATED:':'د کارت د جوړېدو نېټه:',
+    'DASHBOARD MENU':'د ډشبورډ مېنو','Convert':'تبادله','Send Hewad':'هېواد ولېږئ',
+    'Deposit':'زېرمه','Staking':'سټېکینګ','Withdraw':'ایستل','Binance UID':'د بایننس UID',
+    'Gift':'ډالۍ','Mining':'استخراج','Ambassador':'استازی','Wallet':'والټ',
+    'Withdrawal Stats':'د ایستلو احصائیې','Transactions':'راکړې ورکړې','Referral':'ریفرل',
+    'AFN Wallet':'د افغانیو والټ','Home':'کور','Swap':'تبادله','Support':'ملاتړ','Profile':'پروفایل'
+  });
+  Object.assign(fa, {
+    'HOME MENU':'منوی اصلی','HOME':'خانه','ADMIN CONTROL':'مدیریت مدیر',
+    'All administration tools, systems and processes':'همه ابزارها، سیستم‌ها و روندهای مدیریتی',
+    'GOLD MEMBER CARD':'کارت عضویت طلایی','ACTIVE':'فعال','IDENTIFICATION':'مشخصات هویتی',
+    'NAME':'نام','COUNTRY':'کشور','CARD NUMBER':'شماره کارت','COPY':'کاپی','BALANCE':'موجودی',
+    'USD':'دالر آمریکایی','HDC':'Hewad Coin','AFN':'افغانی','CARD CREATED:':'تاریخ ایجاد کارت:',
+    'DASHBOARD MENU':'منوی داشبورد','Convert':'تبدیل','Send Hewad':'ارسال هیواد',
+    'Deposit':'واریز','Staking':'استیکینگ','Withdraw':'برداشت','Binance UID':'شناسه بایننس',
+    'Gift':'هدیه','Mining':'استخراج','Ambassador':'سفیر','Wallet':'کیف پول',
+    'Withdrawal Stats':'آمار برداشت','Transactions':'تراکنش‌ها','Referral':'معرفی',
+    'AFN Wallet':'کیف پول افغانی','Home':'خانه','Swap':'تبدیل','Support':'پشتیبانی','Profile':'پروفایل'
+  });
+  Object.assign(ar, {
+    'HOME MENU':'القائمة الرئيسية','HOME':'الرئيسية','ADMIN CONTROL':'إدارة المدير',
+    'All administration tools, systems and processes':'جميع أدوات الإدارة والأنظمة والإجراءات',
+    'GOLD MEMBER CARD':'بطاقة العضوية الذهبية','ACTIVE':'نشط','IDENTIFICATION':'بيانات التعريف',
+    'NAME':'الاسم','COUNTRY':'الدولة','CARD NUMBER':'رقم البطاقة','COPY':'نسخ','BALANCE':'الرصيد',
+    'USD':'الدولار الأمريكي','HDC':'Hewad Coin','AFN':'الأفغاني','CARD CREATED:':'تاريخ إنشاء البطاقة:',
+    'DASHBOARD MENU':'قائمة لوحة التحكم','Convert':'تحويل','Send Hewad':'إرسال هيواد',
+    'Deposit':'إيداع','Staking':'التخزين','Withdraw':'سحب','Binance UID':'معرّف باينانس',
+    'Gift':'هدية','Mining':'التعدين','Ambassador':'السفير','Wallet':'المحفظة',
+    'Withdrawal Stats':'إحصائيات السحب','Transactions':'المعاملات','Referral':'الإحالة',
+    'AFN Wallet':'محفظة الأفغاني','Home':'الرئيسية','Swap':'تحويل','Support':'الدعم','Profile':'الملف الشخصي'
+  });
+
   var dictionaries = { ps: ps, fa: fa, ar: ar };
   var originalNodes = new WeakMap();
   var originalAttributes = new WeakMap();
