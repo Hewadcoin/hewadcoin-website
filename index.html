@@ -16,7 +16,7 @@
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261206-targeted-ui-fixes-2';
+  var release='20261207-separated-layout-send-page-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -451,7 +451,7 @@
                 ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261205-position-management-route-6'],
                 ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-visible-page-back-1'],
                 ['hewad-mining-production','hewad-mining-production.js'],
-                ['hewad-send-hewad','hewad-send-hewad.js'],
+                ['hewad-send-hewad','hewad-send-hewad.js?v=20261207-independent-send-page-1'],
                 ['hewad-gift-telegram-24h-claims-2','hewad-gift-telegram.js'],
                 ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
                 ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
@@ -467,7 +467,7 @@
                 ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
                 ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
                 ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
-                ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261206-rounded-pages-polish-1']
+                ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-separated-cards-header-fit-1']
               ];
               function loadFeatureAt(index){
                 if(index>=featureScripts.length){frame.style.visibility='visible';return;}

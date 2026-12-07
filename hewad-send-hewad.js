@@ -12,9 +12,9 @@ var round8=function(n){return Math.round((Number(n)+Number.EPSILON)*1e8)/1e8;};
 var style=document.createElement('style');
 style.id='hwc-send-hewad-style';
 style.textContent = `
-#hwcSendHewadModal{display:none;position:fixed;inset:0;z-index:100005;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.78);backdrop-filter:blur(7px);box-sizing:border-box;color:#f4f6f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#hwcSendHewadModal{display:none;position:fixed;inset:0;z-index:100005;align-items:stretch;justify-content:center;padding:0;background:#080a0e;backdrop-filter:none;box-sizing:border-box;color:#f4f6f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-y:auto;overscroll-behavior:contain}
 #hwcSendHewadModal.open{display:flex}#hwcSendHewadModal *{box-sizing:border-box}
-#hwcSendHewadModal .card{position:relative;width:min(100%,500px);max-height:94vh;overflow:auto;padding:21px;border:1px solid #665226;border-radius:20px;background:radial-gradient(ellipse at 50% -20%,#25231b 0,#15171b 55%);box-shadow:0 25px 90px #000c}
+#hwcSendHewadModal .card{position:relative;width:min(100%,720px);min-height:100%;max-height:none;overflow:visible;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:radial-gradient(ellipse at 50% -20%,#25231b 0,#15171b 55%);box-shadow:none}
 #hwcSendHewadModal .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 #hwcSendHewadModal .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;letter-spacing:1.4px}
 #hwcSendHewadModal .logo{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(145deg,#ffe58a,#c18a1c);color:#241a05;font-size:19px;font-weight:950}
@@ -70,13 +70,13 @@ style.textContent = `
 #hwcSendHewadModal .status.good{border-color:#286347;background:#10251b;color:#91e0b9}
 #hwcSendHewadModal .status.error{border-color:#78413a;background:#2b1b19;color:#ffc2ad}
 #hwcSendHewadModal .foot{margin:11px 2px 0;color:#737e8a;font-size:9px;line-height:1.5;text-align:center}
-@media(max-width:390px){#hwcSendHewadModal{padding:8px}#hwcSendHewadModal .card{padding:15px;border-radius:16px}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
+@media(max-width:390px){#hwcSendHewadModal{padding:0}#hwcSendHewadModal .card{padding:calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));border-radius:0}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
 `;
 document.head.appendChild(style);
 var root=document.createElement('div');
 root.id='hwcSendHewadModal';
 root.innerHTML = `
-<div class="card" role="dialog" aria-modal="true" aria-labelledby="hwcSendTitle">
+<main class="card" role="main" aria-labelledby="hwcSendTitle">
  <div class="head"><div class="brand"><span class="logo">H</span><span>HEWAD COIN</span></div><button type="button" class="close" id="hwcSendClose" aria-label="Close">×</button></div>
  <h2 id="hwcSendTitle">Send Hewad</h2><p class="sub">Send HDC securely to another verified HEWAD COIN member.</p>
  <section class="balance"><div class="eyebrow">YOUR AVAILABLE BALANCE</div><strong id="hwcSendBalance">— HDC</strong><small>Reserved and staked HDC are excluded.</small></section>
@@ -105,7 +105,7 @@ root.innerHTML = `
   <div class="status" id="hwcSendStatus">Connecting to your secure HEWAD COIN wallet…</div>
   <p class="foot">Transfers are processed securely on the server. The 1% fee is included in the amount entered. Recipients must have an active account, verified email and approved KYC.</p>
  </section>
-</div>`;
+</main>`;
 document.body.appendChild(root);
 
 function setStatus(message,type){var el=$('hwcSendStatus');el.textContent=message;el.className='status'+(type?' '+type:'');}
@@ -191,8 +191,9 @@ async function connect(){
  }catch(e){s.walletReady=false;s.senderAllowed=false;$('hwcSendBalance').textContent='Unavailable';setStatus(e&&e.message?e.message:'Could not connect to your wallet.','error');}
 }
 function lockInputs(lock){$('hwcSendRecipient').disabled=lock;$('hwcSendAmount').disabled=lock;$('hwcSendMax').disabled=lock;document.querySelectorAll('#hwcSendHewadModal .method').forEach(function(b){b.disabled=lock;});}
-function openModal(){root.classList.add('open');document.body.style.overflow='hidden';if(!s.walletReady)connect();setTimeout(function(){$('hwcSendRecipient').focus();},0);}
-function closeModal(){if(s.sending)return;root.classList.remove('open');document.body.style.overflow='';}
+function openModal(){root.classList.add('open');document.body.style.overflow='hidden';root.scrollTop=0;if(!s.walletReady)connect();setTimeout(function(){$('hwcSendRecipient').focus();},0);}
+window.openHwcSendHewadPage=openModal;
+function closeModal(){if(s.sending)return;root.classList.remove('open');document.body.style.overflow='';root.scrollTop=0;}
 async function send(){
  var id=$('hwcSendRecipient').value.trim(),v=amountValues();
  if(!s.walletReady||!s.senderAllowed){setStatus('Your wallet or account verification is not ready.','error');return;}

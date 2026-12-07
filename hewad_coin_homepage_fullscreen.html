@@ -906,6 +906,7 @@ restoreHwcSession();
  dash.querySelectorAll("[data-nav]").forEach(btn=>btn.addEventListener("click",()=>openTab(btn.dataset.nav)));
  dash.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>{
   const action=btn.dataset.action;
+  if(action==="Send Hewad"&&typeof window.openHwcSendHewadPage==="function"){window.openHwcSendHewadPage();return;}
   if(action==="Refresh"){window.location.reload();return;}
   if(action==="Social Media"){showNotice("Social Media section will be configured in the next development step.");return;}
   showNotice(action+" will be connected in the next development step.");
