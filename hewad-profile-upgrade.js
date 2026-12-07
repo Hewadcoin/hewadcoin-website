@@ -119,6 +119,7 @@
   let lastPage = 'home';
   let otpSent = false;
   let supportAiWasHidden = null;
+  let supportDescriptionOriginal = null;
   let supportPageObserver = null;
 
   function showDetail(title, body) {
@@ -139,7 +140,7 @@
   function row(label, value) {
     return '<div class="hwcp-row"><span>' + esc(label) + '</span><b>' + esc(value == null || value === '' ? '—' : value) + '</b></div>';
   }
-  function supportPage() {
+  function supportPage(restrictChoices) {
     const page = $('supportPage');
     const home = $('supportHome');
     const website = $('supportWebsiteView');
@@ -149,16 +150,31 @@
     home.hidden = false;
     if (website) website.hidden = true;
     const ai = page.querySelector('[data-support-action="ai"]');
-    if (ai) {
-      if (supportAiWasHidden === null) supportAiWasHidden = ai.hidden;
-      ai.hidden = true;
+    const description = page.querySelector('.support-page-heading p');
+    if (restrictChoices) {
+      if (ai) {
+        if (supportAiWasHidden === null) supportAiWasHidden = ai.hidden;
+        ai.hidden = true;
+      }
+      if (description) {
+        if (supportDescriptionOriginal === null) supportDescriptionOriginal = description.textContent;
+        description.textContent = 'Choose one of the three official ways to contact HEWAD COIN support.';
+      }
+    } else {
+      if (ai && supportAiWasHidden !== null) ai.hidden = supportAiWasHidden;
+      if (description && supportDescriptionOriginal !== null) description.textContent = supportDescriptionOriginal;
+      supportAiWasHidden = null;
+      supportDescriptionOriginal = null;
     }
-    if (!supportPageObserver) {
+    if (restrictChoices && !supportPageObserver) {
       supportPageObserver = new MutationObserver(() => {
         if (!page.classList.contains('active')) {
           const currentAi = page.querySelector('[data-support-action="ai"]');
           if (currentAi && supportAiWasHidden !== null) currentAi.hidden = supportAiWasHidden;
+          const currentDescription = page.querySelector('.support-page-heading p');
+          if (currentDescription && supportDescriptionOriginal !== null) currentDescription.textContent = supportDescriptionOriginal;
           supportAiWasHidden = null;
+          supportDescriptionOriginal = null;
           supportPageObserver.disconnect();
           supportPageObserver = null;
         }
@@ -167,8 +183,8 @@
     }
     return true;
   }
-  function goSupport(action) {
-    if (!supportPage()) return notice('Support page is not available.');
+  function goSupport(action, restrictChoices = true) {
+    if (!supportPage(restrictChoices)) return notice('Support page is not available.');
     const button = $('supportPage')?.querySelector('[data-support-action="' + action + '"]');
     if (button) button.click();
     else notice('This support channel is not configured yet.');
@@ -382,7 +398,7 @@
     if (event.target.closest && event.target.closest('[data-hwcp-support]')) {
       const action = event.target.closest('[data-hwcp-support]').dataset.hwcpSupport;
       backLanding();
-      goSupport(action);
+      goSupport(action, !target.hasAttribute('data-hwcp-support-full'));
       return;
     }
     if (event.target.closest && event.target.closest('[data-hwcp-privacy]')) { renderPrivacy(); return; }
