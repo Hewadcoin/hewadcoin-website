@@ -210,7 +210,7 @@
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Invited Users</div></div>' +
         '<div class="hwcp-card"><h3>Your Referral Details</h3>' + row('Inviter / Leader', leader) + row('Referral Code', d.referral_code || '—') + row('Total Invited Users', d.total_referrals || 0) + row('Active Referrals', d.active_referrals || 0) + row('Coins Received', fmtCoins(d.commission_paid) + ' HDC') + row('Pending Coins', fmtCoins(d.commission_pending) + ' HDC') + '</div>' +
         '<div class="hwcp-card"><h3>Your Invited Members (' + members.length + ')</h3>' +
-        (members.length ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>' + fmtCoins(m.stake_total) + ' HDC</b></div>').join('') : '<p class="hwcp-muted">No invited users yet.</p>') + '</div>';
+        (members.length ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>Stake: ' + fmtCoins(m.stake_total) + ' HDC<br><small class="hwcp-muted">Earned: ' + fmtCoins(m.commission_paid) + ' HDC</small></b></div>').join('') : '<p class="hwcp-muted">No invited users yet.</p>') + '</div>';
     } catch (error) {
       detail.innerHTML = '<div class="hwcp-card"><h3>Unable to load referrals</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p></div>';
     }
