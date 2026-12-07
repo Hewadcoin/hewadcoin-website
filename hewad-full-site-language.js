@@ -908,44 +908,6 @@
     'Commission settings saved.':'تم حفظ إعدادات العمولة.','Message sent to leader.':'تم إرسال الرسالة إلى القائد.',
     'HEWAD multi-level Referral module initialized.':'تم تشغيل وحدة الإحالة متعددة المستويات في HEWAD.'
   });
-  /* Extend common UI words so short dynamic labels and validation messages are translated too. */
-  Object.assign(wordMaps.ps, {
-    and:'او',or:'یا',to:'ته',for:'لپاره',with:'سره',from:'څخه',in:'کې',on:'پر',by:'له خوا',at:'په',is:'دی',are:'دي',
-    was:'و',were:'وو',be:'وي',has:'لري',have:'لري',will:'به',we:'موږ',it:'دا',can:'کولای شي',must:'باید',not:'نه',
-    a:'یو',an:'یو',of:'د',as:'په توګه',if:'که',when:'کله',after:'وروسته',before:'مخکې',more:'نور',each:'هر',
-    per:'په هر',other:'بل',only:'یوازې',enter:'ولیکئ',choose:'وټاکئ',select:'وټاکئ',write:'ولیکئ',start:'پیل',
-    conversation:'خبرې اترې',conversations:'خبرې اترې',chat:'چټ',inbox:'صندوق',history:'تاریخچه',replied:'ځواب ورکړل شوی',
-    username:'کارن نوم',attachment:'ضمیمه',attachments:'ضمیمې',image:'انځور',photo:'انځور',audio:'غږ',voice:'غږ',
-    microphone:'مایکروفون',access:'لاسرسی',temporarily:'لنډمهاله',later:'وروسته',valid:'سم',configured:'تنظیم شوی',
-    settings:'تنظیمات',fee:'فیس',exchange:'تبادله',rate:'نرخ',zero:'صفر',greater:'زیات',than:'څخه',insufficient:'ناکافي',
-    changed:'بدل شوی',permanently:'د تل لپاره',closed:'تړل شوی',reopen:'بیا پرانیستل',stop:'درول',remove:'لرې کول',
-    attach:'نښلول',delete:'ړنګول',saved:'ثبت شوی',sent:'لېږل شوی',recording:'ثبتول',browser:'براوزر',secure:'خوندي'
-  });
-  Object.assign(wordMaps.fa, {
-    and:'و',or:'یا',to:'به',for:'برای',with:'با',from:'از',in:'در',on:'روی',by:'توسط',at:'در',is:'است',are:'هستند',
-    was:'بود',were:'بودند',be:'باشد',has:'دارد',have:'دارند',will:'خواهد',we:'ما',it:'آن',can:'می‌تواند',must:'باید',not:'نیست',
-    a:'یک',an:'یک',of:'از',as:'به عنوان',if:'اگر',when:'هنگامی که',after:'پس از',before:'قبل از',more:'بیشتر',each:'هر',
-    per:'برای هر',other:'دیگر',only:'فقط',enter:'وارد کنید',choose:'انتخاب کنید',select:'انتخاب کنید',write:'بنویسید',start:'شروع',
-    conversation:'گفتگو',conversations:'گفتگوها',chat:'گفتگو',inbox:'صندوق',replied:'پاسخ داده شد',
-    username:'نام کاربری',attachment:'پیوست',attachments:'پیوست‌ها',image:'تصویر',photo:'عکس',audio:'صدا',voice:'صدا',
-    microphone:'میکروفون',access:'دسترسی',temporarily:'موقتاً',later:'بعداً',valid:'معتبر',configured:'تنظیم‌شده',
-    settings:'تنظیمات',fee:'کارمزد',exchange:'تبدیل',rate:'نرخ',zero:'صفر',greater:'بیشتر',than:'از',insufficient:'ناکافی',
-    changed:'تغییرکرده',permanently:'برای همیشه',closed:'بسته',reopen:'بازگشایی',stop:'توقف',remove:'حذف',
-    attach:'پیوست',delete:'حذف',saved:'ذخیره‌شده',sent:'ارسال‌شده',recording:'ضبط',browser:'مرورگر',secure:'امن'
-  });
-  Object.assign(wordMaps.ar, {
-    and:'و',or:'أو',to:'إلى',for:'لـ',with:'مع',from:'من',in:'في',on:'على',by:'بواسطة',at:'في',is:'هو',are:'هم',
-    was:'كان',were:'كانوا',be:'يكون',has:'لديه',have:'لديهم',will:'سوف',we:'نحن',it:'هو',can:'يمكن',must:'يجب',not:'ليس',
-    a:'',an:'',of:'من',as:'بصفة',if:'إذا',when:'عندما',after:'بعد',before:'قبل',more:'المزيد',each:'كل',
-    per:'لكل',other:'آخر',only:'فقط',enter:'أدخل',choose:'اختر',select:'حدد',write:'اكتب',start:'ابدأ',
-    conversation:'محادثة',conversations:'محادثات',chat:'دردشة',inbox:'صندوق',replied:'تم الرد',
-    username:'اسم المستخدم',attachment:'مرفق',attachments:'مرفقات',image:'صورة',photo:'صورة',audio:'صوت',voice:'صوت',
-    microphone:'ميكروفون',access:'وصول',temporarily:'مؤقتاً',later:'لاحقاً',valid:'صالح',configured:'مُعد',
-    settings:'إعدادات',fee:'رسوم',exchange:'تحويل',rate:'سعر',zero:'صفر',greater:'أكبر',than:'من',insufficient:'غير كافٍ',
-    changed:'متغير',permanently:'نهائياً',closed:'مغلق',reopen:'إعادة فتح',stop:'إيقاف',remove:'إزالة',
-    attach:'إرفاق',delete:'حذف',saved:'محفوظ',sent:'مرسل',recording:'تسجيل',browser:'متصفح',secure:'آمن'
-  });
-
   var wordMaps = {
     ps: {
       the:'د',your:'ستاسو',you:'تاسو',yourself:'ځان',my:'زما',our:'زموږ',this:'دا',that:'هغه',all:'ټول',total:'ټول',new:'نوی',old:'زوړ',
@@ -1051,6 +1013,45 @@
       no:'لا',found:'تم العثور',yet:'بعد',unable:'تعذر',load:'تحميل',loading:'جارٍ التحميل'
     }
   };
+
+  /* Extend common UI words so short dynamic labels and validation messages are translated too. */
+  Object.assign(wordMaps.ps, {
+    and:'او',or:'یا',to:'ته',for:'لپاره',with:'سره',from:'څخه',in:'کې',on:'پر',by:'له خوا',at:'په',is:'دی',are:'دي',
+    was:'و',were:'وو',be:'وي',has:'لري',have:'لري',will:'به',we:'موږ',it:'دا',can:'کولای شي',must:'باید',not:'نه',
+    a:'یو',an:'یو',of:'د',as:'په توګه',if:'که',when:'کله',after:'وروسته',before:'مخکې',more:'نور',each:'هر',
+    per:'په هر',other:'بل',only:'یوازې',enter:'ولیکئ',choose:'وټاکئ',select:'وټاکئ',write:'ولیکئ',start:'پیل',
+    conversation:'خبرې اترې',conversations:'خبرې اترې',chat:'چټ',inbox:'صندوق',history:'تاریخچه',replied:'ځواب ورکړل شوی',
+    username:'کارن نوم',attachment:'ضمیمه',attachments:'ضمیمې',image:'انځور',photo:'انځور',audio:'غږ',voice:'غږ',
+    microphone:'مایکروفون',access:'لاسرسی',temporarily:'لنډمهاله',later:'وروسته',valid:'سم',configured:'تنظیم شوی',
+    settings:'تنظیمات',fee:'فیس',exchange:'تبادله',rate:'نرخ',zero:'صفر',greater:'زیات',than:'څخه',insufficient:'ناکافي',
+    changed:'بدل شوی',permanently:'د تل لپاره',closed:'تړل شوی',reopen:'بیا پرانیستل',stop:'درول',remove:'لرې کول',
+    attach:'نښلول',delete:'ړنګول',saved:'ثبت شوی',sent:'لېږل شوی',recording:'ثبتول',browser:'براوزر',secure:'خوندي'
+  });
+  Object.assign(wordMaps.fa, {
+    and:'و',or:'یا',to:'به',for:'برای',with:'با',from:'از',in:'در',on:'روی',by:'توسط',at:'در',is:'است',are:'هستند',
+    was:'بود',were:'بودند',be:'باشد',has:'دارد',have:'دارند',will:'خواهد',we:'ما',it:'آن',can:'می‌تواند',must:'باید',not:'نیست',
+    a:'یک',an:'یک',of:'از',as:'به عنوان',if:'اگر',when:'هنگامی که',after:'پس از',before:'قبل از',more:'بیشتر',each:'هر',
+    per:'برای هر',other:'دیگر',only:'فقط',enter:'وارد کنید',choose:'انتخاب کنید',select:'انتخاب کنید',write:'بنویسید',start:'شروع',
+    conversation:'گفتگو',conversations:'گفتگوها',chat:'گفتگو',inbox:'صندوق',replied:'پاسخ داده شد',
+    username:'نام کاربری',attachment:'پیوست',attachments:'پیوست‌ها',image:'تصویر',photo:'عکس',audio:'صدا',voice:'صدا',
+    microphone:'میکروفون',access:'دسترسی',temporarily:'موقتاً',later:'بعداً',valid:'معتبر',configured:'تنظیم‌شده',
+    settings:'تنظیمات',fee:'کارمزد',exchange:'تبدیل',rate:'نرخ',zero:'صفر',greater:'بیشتر',than:'از',insufficient:'ناکافی',
+    changed:'تغییرکرده',permanently:'برای همیشه',closed:'بسته',reopen:'بازگشایی',stop:'توقف',remove:'حذف',
+    attach:'پیوست',delete:'حذف',saved:'ذخیره‌شده',sent:'ارسال‌شده',recording:'ضبط',browser:'مرورگر',secure:'امن'
+  });
+  Object.assign(wordMaps.ar, {
+    and:'و',or:'أو',to:'إلى',for:'لـ',with:'مع',from:'من',in:'في',on:'على',by:'بواسطة',at:'في',is:'هو',are:'هم',
+    was:'كان',were:'كانوا',be:'يكون',has:'لديه',have:'لديهم',will:'سوف',we:'نحن',it:'هو',can:'يمكن',must:'يجب',not:'ليس',
+    a:'',an:'',of:'من',as:'بصفة',if:'إذا',when:'عندما',after:'بعد',before:'قبل',more:'المزيد',each:'كل',
+    per:'لكل',other:'آخر',only:'فقط',enter:'أدخل',choose:'اختر',select:'حدد',write:'اكتب',start:'ابدأ',
+    conversation:'محادثة',conversations:'محادثات',chat:'دردشة',inbox:'صندوق',replied:'تم الرد',
+    username:'اسم المستخدم',attachment:'مرفق',attachments:'مرفقات',image:'صورة',photo:'صورة',audio:'صوت',voice:'صوت',
+    microphone:'ميكروفون',access:'وصول',temporarily:'مؤقتاً',later:'لاحقاً',valid:'صالح',configured:'مُعد',
+    settings:'إعدادات',fee:'رسوم',exchange:'تحويل',rate:'سعر',zero:'صفر',greater:'أكبر',than:'من',insufficient:'غير كافٍ',
+    changed:'متغير',permanently:'نهائياً',closed:'مغلق',reopen:'إعادة فتح',stop:'إيقاف',remove:'إزالة',
+    attach:'إرفاق',delete:'حذف',saved:'محفوظ',sent:'مرسل',recording:'تسجيل',browser:'متصفح',secure:'آمن'
+  });
+
 
   function translatePhrase(key, language) {
     var dict = dictionaries[language];
