@@ -260,25 +260,22 @@
     openKyc();
   },true);
 
-  const lockedActions=['Deposit','Withdraw','Mining','Gift','Gift Code','Wallet','AFN Wallet','Send Hewad','Staking','Convert'];
+  const lockedActions=['Deposit','Withdraw','Gift','Gift Code','AFN Wallet'];
   const locked=action=>!isApproved()&&lockedActions.includes(action);
   const originalOpen=window.openHwcModule;
   if(typeof originalOpen==='function')window.openHwcModule=async function(action){if(locked(action))return openKyc();return originalOpen.apply(this,arguments);};
 
   document.addEventListener('click',function(event){
     const target=event.target;
-    const nav=target.closest&&target.closest('[data-tab="wallet"]');
     const action=target.closest&&target.closest('[data-action]');
-    const walletAction=target.closest&&target.closest('#walletUsdtDeposit,#walletUsdtWithdraw,#walletSendHewad');
-    const cardCopy=target.closest&&target.closest('#copyCardNumber');
-    const cardNumber=target.closest&&target.closest('#memberCardNumber');
-    if((nav||walletAction||cardCopy||cardNumber||(action&&locked(action.dataset.action)))&&!isApproved()){
+    const walletAction=target.closest&&target.closest('#walletUsdtDeposit,#walletUsdtWithdraw');
+    if((walletAction||(action&&locked(action.dataset.action)))&&!isApproved()){
       const requestedAction=action&&String(action.dataset.action||'');
       if(requestedAction){
         try{window.sessionStorage.setItem('hwc_pending_kyc_action',JSON.stringify({action:requestedAction,createdAt:Date.now()}));}
         catch(storageError){console.warn('Could not retain the requested KYC destination:',storageError);}
       }else if(walletAction){
-        const walletMap={walletUsdtDeposit:'Deposit',walletUsdtWithdraw:'Withdraw',walletSendHewad:'Send Hewad'};
+        const walletMap={walletUsdtDeposit:'Deposit',walletUsdtWithdraw:'Withdraw'};
         const walletName=walletMap[walletAction.id];
         if(walletName){try{window.sessionStorage.setItem('hwc_pending_kyc_action',JSON.stringify({action:walletName,createdAt:Date.now()}));}catch(storageError){}}
       }
