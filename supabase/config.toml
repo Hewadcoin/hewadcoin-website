@@ -1,0 +1,5 @@
+[functions.hewad-account-deletion-request]
+verify_jwt = true
+
+[functions.hewad-account-deletion-worker]
+verify_jwt = false
