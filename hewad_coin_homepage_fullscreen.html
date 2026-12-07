@@ -27,7 +27,7 @@ body{min-height:100vh} button,input,select{font:inherit}
 .home-hit{position:absolute;left:8%;width:84%;height:6.15%;border:0;border-radius:999px;background:transparent;cursor:pointer;display:block;text-decoration:none;outline-offset:4px}
 .create-hit{top:68.77%} .login-hit{top:76.97%} .google-hit{top:84.87%}
 .home-hit:focus-visible{outline:3px solid #fff}
-.language-wrap{position:absolute;z-index:3;top:12px;right:12px}
+.language-wrap{position:fixed;z-index:10030;top:12px;right:12px}
 .language-select{height:34px;max-width:122px;padding:0 9px;border:1px solid #f3c541;border-radius:9px;background:rgba(10,8,4,.9);color:#ffe18a;font-size:12px;font-weight:700;box-shadow:0 2px 12px #0009}
 .auth-screen{position:relative;justify-content:center;align-items:center;min-height:100vh;padding:24px 16px;background-image:linear-gradient(180deg,rgba(0,0,0,.53),rgba(0,0,0,.78)),url("assets/auth-background.jpg");background-position:center center;background-size:cover;background-repeat:no-repeat}
 .auth-panel{width:min(100%,590px);padding:27px 27px 23px;border:1px solid rgba(255,204,55,.78);border-radius:22px;background:rgba(7,6,4,.86);box-shadow:0 12px 50px #000a,0 0 25px #ffb8002b;backdrop-filter:blur(5px)}
@@ -465,13 +465,14 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
 </style>
 </head>
 <body>
-<main id="home" class="screen active" aria-label="Hewad Coin home page">
- <div class="home-stage">
-  <div class="language-wrap">
+ <div class="language-wrap">
    <select class="language-select" id="languageSelect" aria-label="Choose language">
     <option value="en">English</option><option value="ps">پښتو</option><option value="fa">دری</option><option value="ar">العربية</option>
    </select>
   </div>
+<main id="home" class="screen active" aria-label="Hewad Coin home page">
+ <div class="home-stage">
+  
   <div class="home-content">
    <div class="home-logo" aria-hidden="true">H</div>
    <h1>HEWAD COIN</h1>
@@ -1141,7 +1142,7 @@ applyLanguage("en");
 <script src="hewad-convert-live.js?v=20261206-swap-navigation-release-1"></script>
 <script src="hewad-staking-navigation.js?v=20261206-close-overlays-route-1"></script>
 <script src="hewad-dashboard-language-button.js?v=20261207-language-globe-2"></script>
-<script src="hewad-full-site-language.js?v=20261207-fullsite-translation-3"></script>
+<script src="hewad-full-site-language.js?v=20261207-fullsite-translation-4"></script>
 <script src="hewad-change-password.js?v=20261204-profile-change-password-otp-1"></script>
 <script src="hewad-profile-upgrade.js?v=20261207-profile-approved-redesign-1"></script>
 <script src="hewad-kyc-four-step.js?v=20261207-kyc-gates-deposit-gift-withdraw-2"></script>
