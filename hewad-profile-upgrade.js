@@ -60,6 +60,8 @@
     #profilePage .hewad-profile-footer{margin:10px 0 0!important;font-size:8px!important}
     #hewadProfileExtraCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
     .hewad-profile-extra-card{display:flex;align-items:center;gap:8px;min-height:65px;padding:9px;border:1px solid #66532c;border-radius:13px;background:linear-gradient(145deg,#20232a,#12161c);color:#fff;text-align:left}
+    #hewadProfileExtraCards [data-hwcp-open="settings"]{background:linear-gradient(135deg,#762d31,#351a1d)!important;border:2px solid #2ba765!important;box-shadow:0 0 16px #22a45b22}
+    #hewadProfileExtraCards [data-hwcp-open="settings"] .hewad-profile-icon{background:#1b5738!important;color:#b8f5ce!important}
     .hewad-profile-extra-card .hewad-profile-icon{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:9px;background:#39301e;color:#f4d27c;font-size:16px}
     .hewad-profile-extra-card strong{display:block;font-size:10px}
     .hewad-profile-extra-card small{display:block;margin-top:3px;color:#b9bbc3;font-size:8px;line-height:1.3}
