@@ -482,8 +482,13 @@
       var text=String(label?(label.textContent||''):(tile.textContent||'')).replace(/\s+/g,' ').trim().toLowerCase();
       return text==='afn wallet';
     });
+    var afnWalletIcon = '<svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Afghanistan wallet emblem"><path d="M32 3 56 12v18c0 15-10 26-24 32C18 56 8 45 8 30V12z" fill="#17202b" stroke="#f2cf70" stroke-width="3"/><path d="M11 15 53 15v9H11z" fill="#17202b"/><path d="M10 24h44v10H10z" fill="#b8323c"/><path d="M10 34h44v10H10z" fill="#237a50"/><path d="M32 17v5m-9 10h18m-15 0v8m12-8v8m-19 2h26m-21 0v5m16-5v5" fill="none" stroke="#fff7df" stroke-width="2.2" stroke-linecap="round"/><path d="M25 32q7-12 14 0" fill="none" stroke="#fff7df" stroke-width="2.2"/><circle cx="32" cy="31" r="2" fill="#fff7df"/></svg>';
     if(matches.length){
-      matches.forEach(function(tile){tile.setAttribute('data-hwc-afn-manual-deposit-open','1');});
+      matches.forEach(function(tile){
+        tile.setAttribute('data-hwc-afn-manual-deposit-open','1');
+        var icon=tile.querySelector('.dash-tile-icon');
+        if(icon){icon.innerHTML=afnWalletIcon;icon.setAttribute('aria-label','Afghanistan wallet emblem');}
+      });
       return true;
     }
     var alreadyAdded=document.querySelector('#dashboard [data-hwc-afn-manual-deposit-open]');
@@ -492,7 +497,7 @@
     if(!grid)return false;
     var button=document.createElement('button');
     button.type='button';button.className='dash-tile';button.setAttribute('data-hwc-afn-manual-deposit-open','1');
-    button.innerHTML='<span class="dash-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Afghanistan wallet emblem"><defs><clipPath id="hwc-afn-shield"><path d="M32 4 55 13v17c0 14-9 24-23 30C18 54 9 44 9 30V13z"/></clipPath></defs><path d="M32 4 55 13v17c0 14-9 24-23 30C18 54 9 44 9 30V13z" fill="#17202b" stroke="#f2cf70" stroke-width="3"/><g clip-path="url(#hwc-afn-shield)"><path d="M7 8h50v16H7z" fill="#17202b"/><path d="M7 24h50v16H7z" fill="#b8323c"/><path d="M7 40h50v18H7z" fill="#237a50"/><path d="M32 17v5m-8 10h16m-14 0v8m12-8v8m-17 2h22m-18-2v5m14-5v5m-19 3h24" fill="none" stroke="#fff7df" stroke-width="2.2" stroke-linecap="round"/><path d="M25 32q7-12 14 0" fill="none" stroke="#fff7df" stroke-width="2.2"/></g><circle cx="32" cy="31" r="2" fill="#fff7df"/></svg></span><span class="dash-tile-name">AFN Wallet</span>';
+    button.innerHTML='<span class="dash-tile-icon" aria-hidden="true">'+afnWalletIcon+'</span><span class="dash-tile-name">AFN Wallet</span>';
     
     grid.appendChild(button);return true;
   }
