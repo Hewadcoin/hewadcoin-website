@@ -634,6 +634,27 @@ body{min-height:100vh}
       });
     }catch(error){console.error('HEWAD COIN live features could not initialize:',error);frame.style.visibility='visible';window.parent.__HWC_APP_READY__=true;}
   });
+  /* Do not wait for the iframe's full load event: external scripts or fonts
+     can delay it indefinitely on mobile networks. Reveal the real app as soon
+     as its own document body exists, while the remaining resources continue. */
+  var hwcRevealAttempts=0;
+  var hwcRevealTimer=window.setInterval(function(){
+    hwcRevealAttempts++;
+    try{
+      var doc=frame.contentDocument;
+      var href=doc&&doc.location?String(doc.location.href):'';
+      if(doc&&doc.body&&href.indexOf('hewad_coin_homepage_fullscreen.html')!==-1){
+        frame.style.visibility='visible';
+        window.__HWC_APP_READY__=true;
+        window.clearInterval(hwcRevealTimer);
+      }
+    }catch(error){}
+    if(hwcRevealAttempts>=200){
+      window.clearInterval(hwcRevealTimer);
+      frame.style.visibility='visible';
+      window.__HWC_APP_READY__=true;
+    }
+  },100);
   /* Register the load handler before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
 })();
