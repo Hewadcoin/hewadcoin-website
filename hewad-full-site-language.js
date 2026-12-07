@@ -350,14 +350,34 @@
     attributeNodes.forEach(function (node) {
       if (node && node.isConnected && node.nodeType === 1) translateAttributes(node, current);
     });
-    observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
   }
   observer = new MutationObserver(function (records) {
     records.forEach(function (record) {
       if (record.type === 'characterData') {
-        pendingTextNodes.add(record.target);
+        var changedText = record.target;
+        var rememberedText = originalNodes.get(changedText);
+        if (typeof rememberedText === 'string') {
+          var expectedText = current === 'en' ? rememberedText : (dictionaries[current] && dictionaries[current][normalize(rememberedText)]);
+          if (expectedText && record.oldValue === expectedText && changedText.nodeValue !== record.oldValue) {
+            originalNodes.set(changedText, changedText.nodeValue);
+          }
+        }
+        pendingTextNodes.add(changedText);
       } else if (record.type === 'attributes') {
-        pendingAttributes.add(record.target);
+        var changedElement = record.target;
+        var attrName = record.attributeName;
+        var attrStore = originalAttributes.get(changedElement) || {};
+        var previousAttr = record.oldValue;
+        var rememberedAttr = attrStore[attrName];
+        if (typeof rememberedAttr === 'string') {
+          var expectedAttr = current === 'en' ? rememberedAttr : (dictionaries[current] && dictionaries[current][normalize(rememberedAttr)]);
+          if (expectedAttr && previousAttr === expectedAttr && changedElement.getAttribute(attrName) !== previousAttr) {
+            attrStore[attrName] = changedElement.getAttribute(attrName);
+            originalAttributes.set(changedElement, attrStore);
+          }
+        }
+        pendingAttributes.add(changedElement);
       } else {
         record.addedNodes.forEach(function (node) {
           if (node.nodeType === 1 || node.nodeType === 3) pendingRoots.add(node);
