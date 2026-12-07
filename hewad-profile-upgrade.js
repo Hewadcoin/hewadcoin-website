@@ -114,8 +114,10 @@
 
   const detail = document.createElement('section');
   detail.id = 'hewadProfileDetail';
-  detail.hidden = true;
-  wrap.appendChild(detail);
+  detail.className = 'dash-subpage hwcp-profile-detail-page';
+  const profilePage = $('profilePage');
+  if (!profilePage || !profilePage.parentNode) return;
+  profilePage.insertAdjacentElement('afterend', detail);
   let lastPage = 'home';
   let otpSent = false;
   let supportAiWasHidden = null;
@@ -123,17 +125,17 @@
   let supportPageObserver = null;
 
   function showDetail(title, body) {
-    const sections = Array.from(wrap.children).filter(node => node !== detail);
-    sections.forEach(node => node.hidden = true);
-    detail.hidden = false;
+    document.querySelectorAll('#dashboard .dash-subpage').forEach(node => node.classList.remove('active'));
+    detail.classList.add('active');
     detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back aria-label="Back">‹</button><div class="hwcp-title">' + esc(title) + '</div></div>' + body;
     detail.scrollTop = 0;
     const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
   }
   function backLanding() {
-    detail.hidden = true;
+    detail.classList.remove('active');
     detail.innerHTML = '';
-    Array.from(wrap.children).forEach(node => { if (node !== detail) node.hidden = false; });
+    const profilePage = $('profilePage');
+    if (profilePage) profilePage.classList.add('active');
     otpSent = false;
     const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
   }
