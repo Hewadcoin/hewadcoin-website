@@ -2056,7 +2056,7 @@
       var key = tile.getAttribute('data-nav') === 'wallet' ? 'WALLET' : tileKeys[action];
       var original = label.getAttribute('data-hwc-original-language-label') || '';
       var translated = language === 'en' ? original : (key ? translatePhrase(key, language) : null);
-      if (translated) label.textContent = translated;
+      if (translated && label.textContent !== translated) label.textContent = translated;
     });
 
     var heading = document.querySelector('#dashboardMain .dash-section-title');
@@ -2066,7 +2066,7 @@
       }
       var headingSource = heading.getAttribute('data-hwc-original-language-label') || '';
       var headingText = language === 'en' ? headingSource : translatePhrase(headingSource, language);
-      if (headingText) heading.textContent = headingText;
+      if (headingText && heading.textContent !== headingText) heading.textContent = headingText;
     }
 
     var navKeys = {home:'Home',wallet:'Wallet',swap:'Swap',support:'Support',profile:'Profile'};
@@ -2079,7 +2079,7 @@
       }
       var source = label.getAttribute('data-hwc-original-language-label') || key;
       var text = language === 'en' ? source : translatePhrase(key, language);
-      if (text) label.textContent = text;
+      if (text && label.textContent !== text) label.textContent = text;
     });
   }
 
