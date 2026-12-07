@@ -1,0 +1,422 @@
+/* HEWAD COIN — Profile landing cards and dedicated Profile subpages.
+   Reuses the current auth, referral, Telegram-link, support and KYC services. */
+(function () {
+  'use strict';
+  if (window.__hewadProfileUpgradeV1) return;
+  window.__hewadProfileUpgradeV1 = true;
+
+  const db = window.hwcSupabase || (typeof hwcSupabase !== 'undefined' ? hwcSupabase : null);
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+  const notice = message => {
+    if (typeof window.showNotice === 'function') window.showNotice(message);
+    else alert(message);
+  };
+  const user = async () => {
+    if (!db) throw new Error('Secure database connection is unavailable.');
+    const result = await db.auth.getUser();
+    if (result.error) throw result.error;
+    if (!result.data.user) throw new Error('Please sign in again.');
+    return result.data.user;
+  };
+  const rpc = async (name, args) => {
+    const result = await db.rpc(name, args || {});
+    if (result.error) throw result.error;
+    return result.data;
+  };
+  const fmtDate = value => value ? new Date(value).toLocaleString() : '—';
+  const fmtCoins = value => Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 8 });
+
+  const style = document.createElement('style');
+  style.id = 'hewad-profile-upgrade-v1';
+  style.textContent = `
+    #profilePage{overflow-y:auto!important;overscroll-behavior:contain}
+    #profilePage .hewad-profile-wrap{max-width:560px;margin:0 auto;padding:8px 0 18px}
+    #profilePage .hewad-profile-heading{margin-bottom:10px}
+    #profilePage .hewad-profile-heading h2{font-size:19px;margin:3px 0}
+    #profilePage .hewad-profile-heading p{font-size:10px;margin:0}
+    #profilePage .hewad-profile-mark{width:38px;height:38px}
+    #profilePage .hewad-profile-hero{padding:12px!important;margin-bottom:10px!important}
+    #profilePage .profile-user{gap:3px!important}
+    #profilePage .profile-avatar-wrap{width:48px!important;height:48px!important}
+    #profilePage .profile-user h3{font-size:14px!important;margin:3px 0!important}
+    #profilePage .profile-user p{font-size:10px!important;margin:0!important}
+    #profilePage .profile-photo-actions{display:none!important}
+    #profilePage .hewad-balance-heading{margin:8px 0 5px!important;font-size:9px!important}
+    #profilePage .hewad-profile-balances{gap:6px!important}
+    #profilePage .hewad-profile-balances>div{padding:7px!important}
+    #profilePage .hewad-profile-balances small{font-size:8px!important}
+    #profilePage .hewad-profile-balances strong{font-size:12px!important}
+    #profilePage .hewad-profile-section-label{margin:9px 2px 7px!important;font-size:9px!important}
+    #profilePage .hewad-profile-list:first-of-type{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:0!important;background:transparent!important;border:0!important}
+    #profilePage .hewad-profile-list:first-of-type .hewad-profile-row{min-height:65px!important;padding:9px!important;border:1px solid #66532c!important;border-radius:13px!important;background:linear-gradient(145deg,#20232a,#12161c)!important;display:flex!important;gap:7px!important}
+    #profilePage .hewad-profile-list:first-of-type .hewad-profile-copy strong{font-size:10px!important}
+    #profilePage .hewad-profile-list:first-of-type .hewad-profile-copy small{font-size:8px!important;line-height:1.3!important}
+    #profilePage .hewad-profile-list:first-of-type .hewad-profile-icon{width:31px!important;height:31px!important;flex:0 0 31px!important;font-size:16px!important}
+    #profilePage .hewad-profile-list:first-of-type .hewad-profile-row>b{font-size:8px!important;max-width:58px;overflow-wrap:anywhere}
+    #profilePage .hewad-profile-list:not(:first-of-type),#profilePage .hewad-profile-section-label:not(:first-of-type){display:none!important}
+    #profilePage .hewad-profile-footer{margin:10px 0 0!important;font-size:8px!important}
+    #hewadProfileExtraCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+    .hewad-profile-extra-card{display:flex;align-items:center;gap:8px;min-height:65px;padding:9px;border:1px solid #66532c;border-radius:13px;background:linear-gradient(145deg,#20232a,#12161c);color:#fff;text-align:left}
+    .hewad-profile-extra-card .hewad-profile-icon{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:9px;background:#39301e;color:#f4d27c;font-size:16px}
+    .hewad-profile-extra-card strong{display:block;font-size:10px}
+    .hewad-profile-extra-card small{display:block;margin-top:3px;color:#b9bbc3;font-size:8px;line-height:1.3}
+    #hewadProfileDetail{max-width:560px;margin:0 auto;padding:4px 0 22px}
+    #hewadProfileDetail .hwcp-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+    #hewadProfileDetail .hwcp-back{width:38px;height:38px;border:1px solid #715b2c;border-radius:11px;background:#1b1d22;color:#f2d17e;font-size:21px}
+    #hewadProfileDetail .hwcp-title{font-size:17px;font-weight:900;color:#f2d17e}
+    #hewadProfileDetail .hwcp-card{margin:10px 0;padding:14px;border:1px solid #51452f;border-radius:15px;background:linear-gradient(145deg,#20232b,#12161c);color:#f5f5f5}
+    #hewadProfileDetail .hwcp-card h3{margin:0 0 9px;color:#f2d17e;font-size:13px}
+    #hewadProfileDetail .hwcp-muted{color:#b5bbc5;font-size:10px;line-height:1.6}
+    #hewadProfileDetail .hwcp-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #343840;font-size:11px}
+    #hewadProfileDetail .hwcp-row:last-child{border-bottom:0}
+    #hewadProfileDetail .hwcp-row b{color:#f3d78c;text-align:right;overflow-wrap:anywhere}
+    #hewadProfileDetail .hwcp-btn{width:100%;min-height:43px;margin:6px 0;padding:10px 12px;border:0;border-radius:11px;background:linear-gradient(135deg,#f0d17e,#bd8c2c);color:#241900;font-size:11px;font-weight:900}
+    #hewadProfileDetail .hwcp-btn.secondary{background:#303640;color:#f3e6c5;border:1px solid #505660}
+    #hewadProfileDetail .hwcp-btn.danger{background:#87363b;color:#fff}
+    #hewadProfileDetail input{width:100%;min-height:42px;margin:5px 0 10px;padding:10px;border:1px solid #555b66;border-radius:10px;background:#0d1015;color:#fff;font-size:12px}
+    #hewadProfileDetail .hwcp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    #hewadProfileDetail .hwcp-choice{display:flex;align-items:center;gap:9px;width:100%;padding:12px;margin:6px 0;border:1px solid #5a4b2d;border-radius:12px;background:#1b2028;color:#fff;text-align:left}
+    #hewadProfileDetail .hwcp-choice.active{border-color:#e1bd5f;background:#382e1b}
+    #hewadProfileDetail .hwcp-choice b{margin-left:auto;color:#f2d17e}
+    #hewadProfileDetail .hwcp-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#333;color:#f3d27c;font-size:9px}
+    #hewadProfileDetail .hwcp-status.good{background:#17452e;color:#9be1b5}
+    #hewadProfileDetail .hwcp-status.bad{background:#51272b;color:#ffb2b2}
+    @media(max-height:700px){#profilePage .hewad-profile-hero{padding:8px!important}#profilePage .profile-avatar-wrap{width:38px!important;height:38px!important}#profilePage .hewad-profile-list:first-of-type .hewad-profile-row,#hewadProfileExtraCards .hewad-profile-extra-card{min-height:56px!important;padding:7px!important}}
+    body.theme-light #hewadProfileDetail .hwcp-card,body.theme-light .hewad-profile-extra-card{background:linear-gradient(145deg,#fff,#f5f2e9)!important;color:#20232a!important;border-color:#d8c89d!important}
+    body.theme-light #hewadProfileDetail .hwcp-muted,body.theme-light .hewad-profile-extra-card small{color:#5d6570!important}
+    body.theme-light #hewadProfileDetail .hwcp-row{border-color:#e0e4ea!important}
+    body.theme-light #hewadProfileDetail .hwcp-choice{background:#fff;color:#20232a;border-color:#d8c89d}
+    body.theme-light #hewadProfileDetail .hwcp-choice.active{background:#fff4d7;border-color:#bb8a2d}
+  `;
+  document.head.appendChild(style);
+
+  const wrap = $('profilePage') && $('profilePage').querySelector('.hewad-profile-wrap');
+  if (!wrap) return;
+  const lists = wrap.querySelectorAll('.hewad-profile-list');
+  if (lists.length) {
+    const extra = document.createElement('div');
+    extra.id = 'hewadProfileExtraCards';
+    extra.innerHTML =
+      '<button type="button" class="hewad-profile-extra-card" data-hwcp-open="settings"><span class="hewad-profile-icon">⚙️</span><span><strong>Account Settings</strong><small>Password, email and phone support</small></span></button>' +
+      '<button type="button" class="hewad-profile-extra-card" data-hwcp-open="about"><span class="hewad-profile-icon">🏛️</span><span><strong>About</strong><small>About HEWAD COIN and privacy</small></span></button>' +
+      '<button type="button" class="hewad-profile-extra-card" data-hwcp-open="account"><span class="hewad-profile-icon">👤</span><span><strong>Account</strong><small>Logout or delete account</small></span></button>';
+    lists[0].insertAdjacentElement('afterend', extra);
+  }
+
+  const detail = document.createElement('section');
+  detail.id = 'hewadProfileDetail';
+  detail.hidden = true;
+  wrap.appendChild(detail);
+  let lastPage = 'home';
+  let otpSent = false;
+
+  function showDetail(title, body) {
+    const landing = wrap.querySelector(':scope > .hewad-profile-heading');
+    const sections = Array.from(wrap.children).filter(node => node !== detail);
+    sections.forEach(node => node.hidden = true);
+    detail.hidden = false;
+    detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back aria-label="Back">‹</button><div class="hwcp-title">' + esc(title) + '</div></div>' + body;
+    detail.scrollTop = 0;
+  }
+  function backLanding() {
+    detail.hidden = true;
+    detail.innerHTML = '';
+    Array.from(wrap.children).forEach(node => { if (node !== detail) node.hidden = false; });
+    otpSent = false;
+  }
+  function row(label, value) {
+    return '<div class="hwcp-row"><span>' + esc(label) + '</span><b>' + esc(value == null || value === '' ? '—' : value) + '</b></div>';
+  }
+  function supportPage() {
+    const page = $('supportPage');
+    const home = $('supportHome');
+    const website = $('supportWebsiteView');
+    if (!page || !home) return false;
+    document.querySelectorAll('#dashboard .dash-subpage').forEach(node => node.classList.remove('active'));
+    page.classList.add('active');
+    home.hidden = false;
+    if (website) website.hidden = true;
+    const ai = page.querySelector('[data-support-action="ai"]');
+    if (ai) ai.hidden = true;
+    return true;
+  }
+  function goSupport(action) {
+    if (!supportPage()) return notice('Support page is not available.');
+    const button = $('supportPage')?.querySelector('[data-support-action="' + action + '"]');
+    if (button) button.click();
+    else notice('This support channel is not configured yet.');
+  }
+
+  async function renderKyc() {
+    showDetail('KYC Verification', '<div class="hwcp-card"><div class="hwcp-muted">Loading your live verification status…</div></div>');
+    try {
+      const u = await user();
+      const [profileResult, applicationResult] = await Promise.all([
+        db.from('profiles').select('kyc_status,account_status').eq('id', u.id).maybeSingle(),
+        db.from('kyc_applications').select('status,rejection_reason,created_at').eq('user_id', u.id).order('created_at', { ascending:false }).limit(1).maybeSingle()
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (applicationResult.error) throw applicationResult.error;
+      const status = String(applicationResult.data?.status || profileResult.data?.kyc_status || 'not_verified').toLowerCase();
+      const approved = status === 'approved';
+      const label = approved ? 'Verified' : status === 'pending' ? 'Pending review' : status === 'rejected' ? 'Rejected' : 'Not verified';
+      const feature = approved ? '<span class="hwcp-status good">Available</span>' : '<span class="hwcp-status bad">KYC required</span>';
+      const button = approved ? '' : '<button type="button" class="hwcp-btn" data-hwcp-start-kyc>Start / Continue KYC Verification</button>';
+      detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">KYC Verification</div></div>' +
+        '<div class="hwcp-card"><h3>Identity Verification</h3>' + row('KYC Status', label) + row('Account Status', profileResult.data?.account_status || '—') + row('Last Submitted', fmtDate(applicationResult.data?.created_at)) +
+        (applicationResult.data?.rejection_reason ? row('Review Note', applicationResult.data.rejection_reason) : '') + '</div>' +
+        '<div class="hwcp-card"><h3>Feature Access</h3>' + row('Deposit', approved ? 'Available' : 'KYC required') + row('Gift', approved ? 'Available' : 'KYC required') + row('Withdraw', approved ? 'Available' : 'KYC required') + '</div>' + button;
+    } catch (error) {
+      detail.innerHTML = '<div class="hwcp-card"><h3>Unable to load KYC</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p><button class="hwcp-btn secondary" data-hwcp-reload-kyc>Try again</button></div>';
+    }
+  }
+
+  async function renderInvited() {
+    showDetail('Invited Users', '<div class="hwcp-card"><div class="hwcp-muted">Loading your referral records…</div></div>');
+    try {
+      const [u, d] = await Promise.all([user(), rpc('hwc_referral_member_dashboard', {})]);
+      const profileResult = await db.from('profiles').select('referred_by').eq('id', u.id).maybeSingle();
+      if (profileResult.error) throw profileResult.error;
+      let leader = 'No inviter recorded';
+      if (profileResult.data?.referred_by) {
+        const leaderResult = await db.from('profiles').select('first_name,last_name').eq('id', profileResult.data.referred_by).maybeSingle();
+        if (leaderResult.error) throw leaderResult.error;
+        leader = [leaderResult.data?.first_name, leaderResult.data?.last_name].filter(Boolean).join(' ') || 'Inviter';
+      }
+      const members = Array.isArray(d.members) ? d.members : [];
+      detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Invited Users</div></div>' +
+        '<div class="hwcp-card"><h3>Your Referral Details</h3>' + row('Inviter / Leader', leader) + row('Referral Code', d.referral_code || '—') + row('Total Invited Users', d.total_referrals || 0) + row('Active Referrals', d.active_referrals || 0) + row('Coins Received', fmtCoins(d.commission_paid) + ' HDC') + row('Pending Coins', fmtCoins(d.commission_pending) + ' HDC') + '</div>' +
+        '<div class="hwcp-card"><h3>Your Invited Members (' + members.length + ')</h3>' +
+        (members.length ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>' + fmtCoins(m.stake_total) + ' HDC</b></div>').join('') : '<p class="hwcp-muted">No invited users yet.</p>') + '</div>';
+    } catch (error) {
+      detail.innerHTML = '<div class="hwcp-card"><h3>Unable to load referrals</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p></div>';
+    }
+  }
+
+  async function renderTelegram() {
+    showDetail('Telegram Link', '<div class="hwcp-card"><div class="hwcp-muted">Checking Telegram connection…</div></div>');
+    try {
+      const status = await rpc('hwc_get_telegram_link_status', {});
+      if (status?.linked) {
+        detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Telegram Link</div></div>' +
+          '<div class="hwcp-card"><h3><span class="hwcp-status good">Linked</span></h3>' + row('Telegram Username', status.telegram_username || '—') + row('Linked At', fmtDate(status.linked_at)) + '</div>';
+        return;
+      }
+      detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Telegram Link</div></div>' +
+        '<div class="hwcp-card"><h3>Connect your Telegram account</h3><p class="hwcp-muted">Generate a short-lived code, copy it, then send it to the official bot. The code expires in 60 seconds.</p><div id="hwcpTelegramCode" class="hwcp-title" style="text-align:center;font-size:28px;letter-spacing:5px">••••</div><button class="hwcp-btn" data-hwcp-generate-telegram>Generate Code</button><button class="hwcp-btn secondary" data-hwcp-open-telegram>Open Telegram Bot</button></div>';
+    } catch (error) {
+      detail.innerHTML = '<div class="hwcp-card"><h3>Unable to check Telegram</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p></div>';
+    }
+  }
+
+  function applyTheme(selected) {
+    let effective = selected;
+    if (selected === 'system') {
+      effective = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    document.body.classList.toggle('theme-light', effective === 'light');
+    document.body.classList.toggle('theme-dark', effective !== 'light');
+    document.documentElement.setAttribute('data-hwc-theme', selected);
+    try { localStorage.setItem('hwc_theme', selected); } catch (_) {}
+    const label = $('themeLabel');
+    if (label) label.textContent = selected === 'system' ? 'System' : selected === 'light' ? 'White / Light' : 'Dark';
+    const head = $('hewadHeaderThemeToggle');
+    if (head) {
+      head.textContent = effective === 'light' ? '☀' : '☾';
+      head.setAttribute('aria-label', effective === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+    }
+  }
+  function renderTheme() {
+    const selected = (() => { try { return localStorage.getItem('hwc_theme') || 'dark'; } catch (_) { return 'dark'; } })();
+    showDetail('Theme', '<div class="hwcp-card"><h3>Choose your display theme</h3>' +
+      [['system','◐','System','Follow your device appearance'],['dark','☾','Dark','Dark interface'],['light','☀','White / Light','Light interface']].map(x =>
+        '<button class="hwcp-choice ' + (selected === x[0] ? 'active' : '') + '" data-hwcp-theme="' + x[0] + '"><span>' + x[1] + '</span><span><strong>' + x[2] + '</strong><small class="hwcp-muted" style="display:block">' + x[3] + '</small></span><b>' + (selected === x[0] ? '✓' : '') + '</b></button>'
+      ).join('') + '</div>');
+  }
+
+  function renderSettings() {
+    showDetail('Account Settings', '<div class="hwcp-card"><h3>Account Security</h3><button class="hwcp-btn" data-hwcp-password>🔒 Change Password</button><p class="hwcp-muted">The existing secure password-change process is used.</p></div>' +
+      '<div class="hwcp-card"><h3>Change Email</h3><p class="hwcp-muted">Choose one official support channel to request an email change.</p><button class="hwcp-btn secondary" data-hwcp-support="website">🌐 Website Support</button><button class="hwcp-btn secondary" data-hwcp-support="telegram">✈️ Telegram Support</button><button class="hwcp-btn secondary" data-hwcp-support="email">✉️ Email Support</button></div>' +
+      '<div class="hwcp-card"><h3>Change Phone Number</h3><p class="hwcp-muted">Choose one official support channel to request a phone-number change.</p><button class="hwcp-btn secondary" data-hwcp-support="website">🌐 Website Support</button><button class="hwcp-btn secondary" data-hwcp-support="telegram">✈️ Telegram Support</button><button class="hwcp-btn secondary" data-hwcp-support="email">✉️ Email Support</button></div>');
+  }
+  function renderAbout() {
+    showDetail('About HEWAD COIN', '<div class="hwcp-card"><h3>🏛️ HEWAD COIN</h3><p class="hwcp-muted">HEWAD COIN is a digital-asset member platform. Account services, deposits, withdrawals and rewards are subject to platform rules and verification requirements.</p></div>' +
+      '<div class="hwcp-card"><h3>🔐 Privacy Policy</h3><p class="hwcp-muted">Personal information is used to secure accounts, verify identity, process transactions and provide support. Financial records may be retained in anonymized form where required for accounting and audit purposes.</p><button class="hwcp-btn secondary" data-hwcp-privacy>Read Privacy Policy</button></div>' +
+      '<div class="hwcp-card"><h3>🆘 Support</h3><p class="hwcp-muted">Contact the official support team through the available support channels.</p><button class="hwcp-btn secondary" data-hwcp-support="website">Open Support</button></div>');
+  }
+  function renderPrivacy() {
+    showDetail('Privacy Policy', '<div class="hwcp-card"><h3>Information and account security</h3><p class="hwcp-muted">HEWAD COIN uses account and identity information to authenticate members, prevent fraud, review verification requests and provide requested services.</p><p class="hwcp-muted">Financial and transaction records may be retained in anonymized form for accounting, reconciliation, security and audit requirements. Personal profile details are not included in the retained deletion receipt.</p><p class="hwcp-muted">When a permanent deletion request completes, the account login and personal profile information are removed. The deletion history keeps only its reference ID and deletion date.</p></div>');
+  }
+
+  function renderAccount() {
+    showDetail('Account', '<div class="hwcp-card"><h3>Account actions</h3><p class="hwcp-muted">Sign out of this device or request permanent deletion of this account.</p><button class="hwcp-btn secondary" data-hwcp-logout>↪ Logout</button><button class="hwcp-btn danger" data-hwcp-delete>🗑️ Delete Account</button></div>');
+  }
+
+  async function renderDelete() {
+    otpSent = false;
+    let currentEmail = '';
+    try { currentEmail = String((await user()).email || ''); } catch (_) {}
+    showDetail('Delete Account', '<div class="hwcp-card"><h3>Permanent account deletion</h3><p class="hwcp-muted">Your request remains pending for 24 hours. After that, the account and personal information are permanently deleted. Anonymized financial records are retained. The deletion cannot be reversed.</p>' +
+      '<div id="hwcpDeleteStatus" class="hwcp-muted">Checking current request…</div>' +
+      '<label class="hwcp-muted" for="hwcpDeleteEmail">Verified account email</label><input id="hwcpDeleteEmail" type="email" autocomplete="email" value="' + esc(currentEmail) + '">' +
+      '<button class="hwcp-btn secondary" data-hwcp-send-otp>Send Email Verification Code</button>' +
+      '<div id="hwcpOtpFields" hidden><label class="hwcp-muted" for="hwcpDeleteOtp">Email verification code</label><input id="hwcpDeleteOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code from your email">' +
+      '<label class="hwcp-muted" for="hwcpDeletePassword">Current password</label><input id="hwcpDeletePassword" type="password" autocomplete="current-password" placeholder="Enter your current password">' +
+      '<label class="hwcp-muted"><input id="hwcpDeleteConfirm" type="checkbox" style="width:auto;min-height:auto;margin-right:7px"> I understand this account will be permanently deleted after 24 hours.</label>' +
+      '<button class="hwcp-btn danger" data-hwcp-confirm-delete>Confirm Permanent Deletion Request</button></div></div>');
+    try {
+      const status = await rpc('hwc_account_deletion_get_status', {});
+      const box = $('hwcpDeleteStatus');
+      if (status.status && status.status !== 'none') {
+        box.innerHTML = '<span class="hwcp-status">Request ' + esc(status.status) + '</span><p>Reference: <b>' + esc(status.request_reference) + '</b></p><p>Requested: ' + esc(fmtDate(status.requested_at)) + '</p><p>Scheduled: ' + esc(fmtDate(status.execute_after)) + '</p><p>Your request is already registered. No additional request is needed.</p>';
+        const send = detail.querySelector('[data-hwcp-send-otp]');
+        if (send) send.hidden = true;
+        const email = $('hwcpDeleteEmail'); if (email) email.hidden = true;
+      } else {
+        box.textContent = 'No deletion request is currently registered.';
+      }
+    } catch (error) {
+      const box = $('hwcpDeleteStatus'); if (box) box.textContent = error.message || 'Could not load request status.';
+    }
+  }
+
+  document.addEventListener('click', async function (event) {
+    const target = event.target.closest && event.target.closest('#profilePage #kycProfileRow,#profilePage #invitedByRow,#profilePage #telegramLink,#profilePage #themeToggle,[data-hwcp-open],[data-profile-action]');
+    if (!target) return;
+    if (target.id === 'kycProfileRow') {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      if (typeof window.openHwcKyc === 'function') window.openHwcKyc();
+      else notice('The secure KYC module is still loading. Please try again.');
+      return;
+    }
+    if (target.id === 'invitedByRow') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await renderInvited(); return; }
+    if (target.id === 'telegramLink') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await renderTelegram(); return; }
+    if (target.id === 'themeToggle') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderTheme(); return; }
+    if (target.hasAttribute('data-hwcp-open')) {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      const page = target.getAttribute('data-hwcp-open');
+      if (page === 'settings') renderSettings();
+      else if (page === 'about') renderAbout();
+      else if (page === 'account') renderAccount();
+      return;
+    }
+    const action = target.getAttribute('data-profile-action');
+    if (action === 'Change Password') {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      const old = wrap.querySelector('[data-profile-action="Change Password"]');
+      if (old) old.click();
+      return;
+    }
+    if (action === 'Change Email' || action === 'Change Phone Number') {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      renderSettings();
+      return;
+    }
+    if (action === 'About Us') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAbout(); return; }
+    if (action === 'Privacy Policy') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderPrivacy(); return; }
+    if (action === 'Logout') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAccount(); return; }
+    if (action === 'Delete Account') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderDelete(); return; }
+  }, true);
+
+  document.addEventListener('click', async function (event) {
+    const target = event.target.closest && event.target.closest('#hewadProfileDetail [data-hwcp-back]');
+    if (target) { event.preventDefault(); backLanding(); return; }
+    if (event.target.closest && event.target.closest('[data-hwcp-start-kyc]')) {
+      if (typeof window.openHwcKyc === 'function') window.openHwcKyc();
+      else notice('The secure KYC module is still loading.');
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-reload-kyc]')) { await renderKyc(); return; }
+    if (event.target.closest && event.target.closest('[data-hwcp-theme]')) {
+      const selected = event.target.closest('[data-hwcp-theme]').dataset.hwcpTheme;
+      applyTheme(selected); renderTheme(); return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-generate-telegram]')) {
+      try {
+        const result = await rpc('hwc_create_telegram_link_code', {});
+        const row = Array.isArray(result) ? result[0] : result;
+        const code = row?.link_code || '';
+        const codeBox = $('hwcpTelegramCode');
+        if (codeBox) codeBox.textContent = code || '—';
+        if (code) {
+          try { await navigator.clipboard.writeText(code); notice('Telegram code copied. It expires in 60 seconds.'); }
+          catch (_) { notice('Your Telegram code is ' + code + '. It expires in 60 seconds.'); }
+        }
+      } catch (error) { notice(error.message || 'Could not generate a Telegram code.'); }
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-open-telegram]')) {
+      window.open('https://t.me/Hewadcoinbot', '_blank', 'noopener,noreferrer'); return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-password]')) {
+      const old = wrap.querySelector('[data-profile-action="Change Password"]');
+      if (old) old.click(); else notice('Password-change module is unavailable.');
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-support]')) {
+      const action = event.target.closest('[data-hwcp-support]').dataset.hwcpSupport;
+      backLanding();
+      goSupport(action);
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-privacy]')) { renderPrivacy(); return; }
+    if (event.target.closest && event.target.closest('[data-hwcp-logout]')) {
+      if (!confirm('Sign out of your HEWAD COIN account?')) return;
+      try { await db.auth.signOut(); window.location.reload(); }
+      catch (error) { notice(error.message || 'Logout failed.'); }
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-delete]')) { await renderDelete(); return; }
+    if (event.target.closest && event.target.closest('[data-hwcp-send-otp]')) {
+      const email = String($('hwcpDeleteEmail')?.value || '').trim().toLowerCase();
+      if (!email) return notice('Enter your verified account email.');
+      const send = event.target.closest('[data-hwcp-send-otp]');
+      send.disabled = true;
+      try {
+        const result = await db.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+        if (result.error) throw result.error;
+        otpSent = true;
+        const fields = $('hwcpOtpFields'); if (fields) fields.hidden = false;
+        notice('A verification code has been sent to your email.');
+      } catch (error) { notice(error.message || 'Could not send the email code.'); }
+      finally { send.disabled = false; }
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-confirm-delete]')) {
+      const email = String($('hwcpDeleteEmail')?.value || '').trim().toLowerCase();
+      const otp = String($('hwcpDeleteOtp')?.value || '').trim();
+      const password = String($('hwcpDeletePassword')?.value || '');
+      const confirmed = $('hwcpDeleteConfirm')?.checked;
+      if (!otpSent || !otp) return notice('Send and enter the email verification code first.');
+      if (!password) return notice('Enter your current password.');
+      if (!confirmed) return notice('Please confirm that you understand permanent deletion.');
+      if (!confirm('Are you sure? Your account will be permanently deleted after the 24-hour waiting period.')) return;
+      const button = event.target.closest('[data-hwcp-confirm-delete]'); button.disabled = true;
+      try {
+        const result = await db.functions.invoke('hewad-account-deletion-request', { body: { email, otp, password } });
+        if (result.error) throw result.error;
+        const request = result.data?.request || {};
+        otpSent = false;
+        detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Deletion Request Registered</div></div>' +
+          '<div class="hwcp-card"><h3><span class="hwcp-status">24-hour waiting period</span></h3>' + row('Reference ID', request.request_reference || '—') + row('Request Time', fmtDate(request.requested_at)) + row('Scheduled Deletion', fmtDate(request.execute_after)) + '<p class="hwcp-muted">Your account remains scheduled for permanent deletion. The request cannot be reversed.</p></div>';
+      } catch (error) {
+        notice(error.message || result?.data?.error || 'The deletion request failed.');
+        button.disabled = false;
+      }
+      return;
+    }
+  }, true);
+
+  window.addEventListener('storage', event => {
+    if (event.key === 'hwc_theme' && event.newValue) applyTheme(event.newValue);
+  });
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+  if (mq && mq.addEventListener) mq.addEventListener('change', () => {
+    try { if (localStorage.getItem('hwc_theme') === 'system') applyTheme('system'); } catch (_) {}
+  });
+  const initialTheme = (() => { try { return localStorage.getItem('hwc_theme') || 'dark'; } catch (_) { return 'dark'; } })();
+  applyTheme(initialTheme);
+})();
