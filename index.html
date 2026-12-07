@@ -563,7 +563,7 @@ body{min-height:100vh}
           });
         });
       });
-    }catch(error){console.error('HEWAD COIN live features could not initialize:',error);frame.style.visibility='visible';window.__HWC_APP_READY__=true;}
+    }catch(error){console.error('HEWAD COIN live features could not initialize:',error);frame.style.visibility='visible';window.parent.__HWC_APP_READY__=true;}
   });
   /* Register the load handler before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
