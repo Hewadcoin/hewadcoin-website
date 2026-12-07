@@ -2034,6 +2034,16 @@
     'SOCIAL':'وسائل التواصل','REFERRAL':'الإحالة'
   });
 
+  Object.assign(ps, {
+    'BINANCE UID':'د بایننس UID','AFN WALLET':'د افغانیو والټ'
+  });
+  Object.assign(fa, {
+    'BINANCE UID':'شناسه بایننس','AFN WALLET':'کیف پول افغانی'
+  });
+  Object.assign(ar, {
+    'BINANCE UID':'معرّف باينانس','AFN WALLET':'محفظة الأفغاني'
+  });
+
   var dictionaries = { ps: ps, fa: fa, ar: ar };
 
   /* Translate dashboard controls by their stable action IDs as well as text.
@@ -2044,7 +2054,15 @@
       'Convert':'CONVERT','Send Hewad':'SEND','Deposit':'DEPOSIT',
       'Staking':'STAKING','Withdraw':'WITHDRAW','Gift':'GIFT',
       'Mining':'MINING','Ambassador':'AMBASSADOR','Withdrawal Stats':'STATS',
-      'Transactions':'TRANSACTIONS','Social Media':'SOCIAL','Referral':'REFERRAL'
+      'Transactions':'TRANSACTIONS','Social Media':'SOCIAL','Referral':'REFERRAL',
+      'Binance UID':'BINANCE UID','AFN Wallet':'AFN WALLET'
+    };
+    var labelKeys = {
+      'CONVERT':'CONVERT','SEND':'SEND','DEPOSIT':'DEPOSIT','STAKING':'STAKING',
+      'WITHDRAW':'WITHDRAW','GIFT':'GIFT','MINING':'MINING','AMBASSADOR':'AMBASSADOR',
+      'WALLET':'WALLET','STATS':'STATS','TRANSACTIONS':'TRANSACTIONS',
+      'SOCIAL':'SOCIAL','REFERRAL':'REFERRAL','BINANCE UID':'BINANCE UID',
+      'AFN WALLET':'AFN WALLET'
     };
     document.querySelectorAll('#dashboard .dash-tile').forEach(function (tile) {
       var label = tile.querySelector('.dash-tile-name');
@@ -2053,8 +2071,8 @@
         label.setAttribute('data-hwc-original-language-label', label.textContent.trim());
       }
       var action = tile.getAttribute('data-action') || '';
-      var key = tile.getAttribute('data-nav') === 'wallet' ? 'WALLET' : tileKeys[action];
       var original = label.getAttribute('data-hwc-original-language-label') || '';
+      var key = tile.getAttribute('data-nav') === 'wallet' ? 'WALLET' : (tileKeys[action] || labelKeys[original.toUpperCase()]);
       var translated = language === 'en' ? original : (key ? translatePhrase(key, language) : null);
       if (translated && label.textContent !== translated) label.textContent = translated;
     });
