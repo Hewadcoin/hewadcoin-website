@@ -642,15 +642,15 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
 
     <div class="hewad-profile-section-label">PERSONAL INFORMATION</div>
     <section class="profile-panel hewad-profile-list hewad-profile-card hewad-profile-cyan" aria-label="Personal information">
-     <div class="profile-row hewad-profile-row">
-      <span class="hewad-profile-icon">🛡️</span><span class="hewad-profile-copy"><strong>KYC Verification</strong></span><b id="profileKycStatus">Not Verified</b>
-     </div>
-     <div class="profile-row hewad-profile-row">
-      <span class="hewad-profile-icon">👥</span><span class="hewad-profile-copy"><strong>Invited User</strong></span><b id="invitedByName">Not Available</b>
-     </div>
-     <div class="profile-row hewad-profile-row">
-      <span class="hewad-profile-icon">➤</span><span class="hewad-profile-copy"><strong>Telegram Link</strong></span><b id="telegramStatus">Not Connected</b>
-     </div>
+     <button class="profile-row hewad-profile-row" type="button" id="kycProfileRow">
+      <span class="hewad-profile-icon">🛡️</span><span class="hewad-profile-copy"><strong>KYC Verification</strong></span><b id="profileKycStatus">Not Verified</b><span class="hewad-profile-arrow">›</span>
+     </button>
+     <button class="profile-row hewad-profile-row" type="button" id="invitedByRow">
+      <span class="hewad-profile-icon">👥</span><span class="hewad-profile-copy"><strong>Invited User</strong></span><b id="invitedByName">Not Available</b><span class="hewad-profile-arrow">›</span>
+     </button>
+     <button class="profile-row hewad-profile-row" type="button" id="telegramLink">
+      <span class="hewad-profile-icon">➤</span><span class="hewad-profile-copy"><strong>Telegram Link</strong></span><b id="telegramStatus">Not Connected</b><span class="hewad-profile-arrow">›</span>
+     </button>
      <button class="profile-row hewad-profile-row" type="button" id="themeToggle" aria-label="Toggle light and dark theme">
       <span class="hewad-profile-icon">☀️</span><span class="hewad-profile-copy"><strong>Theme</strong></span><b id="themeLabel">Light / Dark</b>
      </button>
