@@ -103,21 +103,6 @@
 
   const wrap = $('profilePage') && $('profilePage').querySelector('.hewad-profile-wrap');
   if (!wrap) return;
-  const lists = wrap.querySelectorAll('.hewad-profile-list');
-  if (lists.length) {
-    lists[0].classList.add('hwcp-primary-list');
-    Array.from(lists).slice(1).forEach(node => { node.hidden = true; });
-    const labels = wrap.querySelectorAll('.hewad-profile-section-label');
-    Array.from(labels).slice(1).forEach(node => { node.hidden = true; });
-    const extra = document.createElement('div');
-    extra.id = 'hewadProfileExtraCards';
-    extra.innerHTML =
-      '<button type="button" class="hewad-profile-extra-card" data-hwcp-open="settings"><span class="hewad-profile-icon">⚙️</span><span><strong>Account Settings</strong><small>Password, email and phone support</small></span></button>' +
-      '<button type="button" class="hewad-profile-extra-card" data-hwcp-open="about"><span class="hewad-profile-icon">🏛️</span><span><strong>About</strong><small>About HEWAD COIN and privacy</small></span></button>' +
-      '<button type="button" class="hewad-profile-extra-card" data-hwcp-open="account"><span class="hewad-profile-icon">👤</span><span><strong>Account</strong><small>Logout or delete account</small></span></button>';
-    lists[0].insertAdjacentElement('afterend', extra);
-  }
-
   const detail = document.createElement('section');
   detail.id = 'hewadProfileDetail';
   detail.className = 'dash-subpage hwcp-profile-detail-page';
@@ -295,6 +280,10 @@
       '<div class="hwcp-card"><h3>🔐 Privacy Policy</h3><p class="hwcp-muted">Personal information is used to secure accounts, verify identity, process transactions and provide support. Financial records may be retained in anonymized form where required for accounting and audit purposes.</p><button class="hwcp-btn secondary" data-hwcp-privacy>Read Privacy Policy</button></div>' +
       '<div class="hwcp-card"><h3>🆘 Support</h3><p class="hwcp-muted">Contact the official support team through the available support channels.</p><button class="hwcp-btn secondary" data-hwcp-support="website" data-hwcp-support-full="true">Open Support</button></div>');
   }
+  function renderTerms() {
+    showDetail('Terms & Conditions', '<div class="hwcp-card"><h3>HEWAD COIN Terms & Conditions</h3><p class="hwcp-muted">By using HEWAD COIN, you agree to use your account lawfully, keep your login credentials secure, and provide accurate account and verification information.</p><p class="hwcp-muted">Deposits, withdrawals, transfers, staking, mining, gifts and referral rewards are governed by the rules and conditions shown in their respective live service pages. Fees, eligibility requirements, limits and processing times may apply and can be updated by the platform.</p><p class="hwcp-muted">Staking outcomes depend on actual platform results and may include profit or loss. Returns are not fixed or guaranteed.</p><p class="hwcp-muted">The platform may restrict or suspend accounts for security, identity-verification, fraud-prevention or compliance reasons. You are responsible for activity carried out through your account.</p><p class="hwcp-muted">For assistance or questions about these terms, contact official HEWAD COIN support.</p></div>');
+  }
+
   function renderPrivacy() {
     showDetail('Privacy Policy', '<div class="hwcp-card"><h3>Information and account security</h3><p class="hwcp-muted">HEWAD COIN uses account and identity information to authenticate members, prevent fraud, review verification requests and provide requested services.</p><p class="hwcp-muted">Financial and transaction records may be retained in anonymized form for accounting, reconciliation, security and audit requirements. Personal profile details are not included in the retained deletion receipt.</p><p class="hwcp-muted">When a permanent deletion request completes, the account login and personal profile information are removed. The deletion history keeps only its reference ID and deletion date.</p></div>');
   }
@@ -357,12 +346,14 @@
       if (old) old.click();
       return;
     }
-    if (action === 'Change Email' || action === 'Change Phone Number') {
+    if (action === 'Change Email' || action === 'Change Phone Number' || action === 'Change Mobile Number' || action === 'Change Email Address') {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       renderSettings();
       return;
     }
-    if (action === 'About Us') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAbout(); return; }
+    if (action === 'About Us' || action === 'About Hewad Coin') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAbout(); return; }
+    if (action === 'Terms & Conditions') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderTerms(); return; }
+    if (action === 'Contact Us') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); goSupport('website', true); return; }
     if (action === 'Privacy Policy') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderPrivacy(); return; }
     if (action === 'Logout') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAccount(); return; }
     if (action === 'Delete Account') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderDelete(); return; }
