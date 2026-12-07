@@ -186,7 +186,7 @@
       const feature = approved ? '<span class="hwcp-status good">Available</span>' : '<span class="hwcp-status bad">KYC required</span>';
       const button = approved ? '' : '<button type="button" class="hwcp-btn" data-hwcp-start-kyc>Start / Continue KYC Verification</button>';
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">KYC Verification</div></div>' +
-        '<div class="hwcp-card"><h3>Identity Verification</h3>' + row('KYC Status', label) + row('Account Status', profileResult.data?.account_status || '—') + row('Last Submitted', fmtDate(applicationResult.data?.created_at)) +
+        '<div class="hwcp-card"><h3>Identity Verification ' + (approved ? '<span class="hwcp-status good">✓ Verified</span>' : '<span class="hwcp-status bad">' + esc(label) + '</span>') + '</h3>' + row('KYC Status', label) + row('Account Status', profileResult.data?.account_status || '—') + row('Last Submitted', fmtDate(applicationResult.data?.created_at)) +
         (applicationResult.data?.rejection_reason ? row('Review Note', applicationResult.data.rejection_reason) : '') + '</div>' +
         '<div class="hwcp-card"><h3>Feature Access</h3>' + row('Deposit', approved ? 'Available' : 'KYC required') + row('Gift', approved ? 'Available' : 'KYC required') + row('Withdraw', approved ? 'Available' : 'KYC required') + '</div>' + button;
     } catch (error) {
