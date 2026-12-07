@@ -49,7 +49,7 @@
   }
   function render() {
     var current = languages.find(function (item) { return item.value === select.value; }) || languages[2];
-    trigger.textContent = '文';
+    trigger.textContent = '🌐';
     trigger.title = 'Change language';
     trigger.setAttribute('aria-label', 'Change language');
     menu.innerHTML = '';
