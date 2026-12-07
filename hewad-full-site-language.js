@@ -886,7 +886,7 @@
         var changedText = record.target;
         var rememberedText = originalNodes.get(changedText);
         if (typeof rememberedText === 'string') {
-          var expectedText = current === 'en' ? rememberedText : (dictionaries[current] && dictionaries[current][normalize(rememberedText)]);
+          var expectedText = current === 'en' ? rememberedText : translatePhrase(normalize(rememberedText), current);
           if (expectedText && record.oldValue === expectedText && changedText.nodeValue !== record.oldValue) {
             originalNodes.set(changedText, changedText.nodeValue);
           }
@@ -899,7 +899,7 @@
         var previousAttr = record.oldValue;
         var rememberedAttr = attrStore[attrName];
         if (typeof rememberedAttr === 'string') {
-          var expectedAttr = current === 'en' ? rememberedAttr : (dictionaries[current] && dictionaries[current][normalize(rememberedAttr)]);
+          var expectedAttr = current === 'en' ? rememberedAttr : translatePhrase(normalize(rememberedAttr), current);
           if (expectedAttr && previousAttr === expectedAttr && changedElement.getAttribute(attrName) !== previousAttr) {
             attrStore[attrName] = changedElement.getAttribute(attrName);
             originalAttributes.set(changedElement, attrStore);
@@ -921,7 +921,7 @@
       }
     }
   });
-  observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'], subtree: true });
 
   var saved = 'en';
   try {
