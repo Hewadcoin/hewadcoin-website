@@ -2062,6 +2062,68 @@
     translateRoot(document.body, current);
     document.dispatchEvent(new CustomEvent('hewad-language-changed', { detail: { language: current } }));
   }
+
+  /* Shared globe picker: remains visible on home, login and signup screens.
+     The dashboard has its own matching header control and hides this one. */
+  (function mountGlobalLanguagePicker() {
+    if (!select || !select.parentElement || select.parentElement.querySelector('.hwc-global-language-picker')) return;
+    var style = document.createElement('style');
+    style.id = 'hwc-global-language-picker-style';
+    style.textContent = [
+      '.language-wrap{position:fixed!important;z-index:10030!important;top:12px!important;right:12px!important}',
+      '.language-select{display:none!important}',
+      '.hwc-global-language-picker{position:relative;display:inline-block}',
+      '.hwc-global-language-trigger{width:40px;height:40px;min-width:40px;border:1px solid #d6a93b;border-radius:12px;background:rgba(12,10,7,.94);color:#f5c743;font-size:21px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px #0008}',
+      '.hwc-global-language-menu{position:absolute;top:46px;right:0;z-index:10040;min-width:148px;padding:5px;border:1px solid #80601d;border-radius:12px;background:#17130b;box-shadow:0 12px 30px #0009;display:none}',
+      '.hwc-global-language-picker.open .hwc-global-language-menu{display:grid;gap:3px}',
+      '.hwc-global-language-option{display:block;width:100%;min-height:38px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#f7e7bd;text-align:start;font-size:13px;cursor:pointer}',
+      '.hwc-global-language-option:hover,.hwc-global-language-option[aria-selected="true"]{background:#493716;color:#ffe08a}',
+      'body.theme-light .hwc-global-language-trigger{background:#fff;color:#8b6819;border-color:#e3d4ac}',
+      'body.theme-light .hwc-global-language-menu{background:#fff;border-color:#d8c28b}',
+      'body.theme-light .hwc-global-language-option{color:#322817}',
+      'body.theme-light .hwc-global-language-option:hover,body.theme-light .hwc-global-language-option[aria-selected="true"]{background:#f5e9c8;color:#76530b}'
+    ].join('');
+    document.head.appendChild(style);
+    var wrap = document.createElement('div');
+    wrap.className = 'hwc-global-language-picker';
+    wrap.innerHTML = '<button type="button" class="hwc-global-language-trigger" aria-label="Change language" aria-haspopup="true" aria-expanded="false">🌐</button><div class="hwc-global-language-menu" role="menu"></div>';
+    select.parentElement.appendChild(wrap);
+    var trigger = wrap.querySelector('button');
+    var menu = wrap.querySelector('.hwc-global-language-menu');
+    var names = [{value:'ps',name:'پښتو'},{value:'fa',name:'دری'},{value:'en',name:'English'},{value:'ar',name:'العربية'}];
+    function render() {
+      menu.innerHTML = '';
+      names.forEach(function (item) {
+        var option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'hwc-global-language-option';
+        option.setAttribute('role','menuitemradio');
+        option.setAttribute('aria-selected',select.value === item.value ? 'true' : 'false');
+        option.textContent = item.name;
+        option.addEventListener('click',function(event){
+          event.preventDefault(); event.stopPropagation();
+          select.value = item.value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+          wrap.classList.remove('open');
+          trigger.setAttribute('aria-expanded','false');
+        });
+        menu.appendChild(option);
+      });
+    }
+    trigger.addEventListener('click',function(event){
+      event.stopPropagation();
+      var open = !wrap.classList.contains('open');
+      wrap.classList.toggle('open',open);
+      trigger.setAttribute('aria-expanded',open?'true':'false');
+    });
+    document.addEventListener('click',function(event){
+      if(!wrap.contains(event.target)){wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');}
+    });
+    select.addEventListener('change',render);
+    document.addEventListener('hewad-language-changed',render);
+    render();
+  })();
+
   window.setHewadLanguage = applySiteLanguage;
   window.applyLanguage = applySiteLanguage;
   if (select) {
