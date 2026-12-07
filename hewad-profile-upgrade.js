@@ -285,7 +285,7 @@
   function renderAbout() {
     showDetail('About HEWAD COIN', '<div class="hwcp-card"><h3>🏛️ HEWAD COIN</h3><p class="hwcp-muted">HEWAD COIN is a digital-asset member platform. Account services, deposits, withdrawals and rewards are subject to platform rules and verification requirements.</p></div>' +
       '<div class="hwcp-card"><h3>🔐 Privacy Policy</h3><p class="hwcp-muted">Personal information is used to secure accounts, verify identity, process transactions and provide support. Financial records may be retained in anonymized form where required for accounting and audit purposes.</p><button class="hwcp-btn secondary" data-hwcp-privacy>Read Privacy Policy</button></div>' +
-      '<div class="hwcp-card"><h3>🆘 Support</h3><p class="hwcp-muted">Contact the official support team through the available support channels.</p><button class="hwcp-btn secondary" data-hwcp-support="website">Open Support</button></div>');
+      '<div class="hwcp-card"><h3>🆘 Support</h3><p class="hwcp-muted">Contact the official support team through the available support channels.</p><button class="hwcp-btn secondary" data-hwcp-support="website" data-hwcp-support-full="true">Open Support</button></div>');
   }
   function renderPrivacy() {
     showDetail('Privacy Policy', '<div class="hwcp-card"><h3>Information and account security</h3><p class="hwcp-muted">HEWAD COIN uses account and identity information to authenticate members, prevent fraud, review verification requests and provide requested services.</p><p class="hwcp-muted">Financial and transaction records may be retained in anonymized form for accounting, reconciliation, security and audit requirements. Personal profile details are not included in the retained deletion receipt.</p><p class="hwcp-muted">When a permanent deletion request completes, the account login and personal profile information are removed. The deletion history keeps only its reference ID and deletion date.</p></div>');
@@ -395,10 +395,12 @@
       if (old) old.click(); else notice('Password-change module is unavailable.');
       return;
     }
-    if (event.target.closest && event.target.closest('[data-hwcp-support]')) {
-      const action = event.target.closest('[data-hwcp-support]').dataset.hwcpSupport;
+    const supportButton = event.target.closest && event.target.closest('[data-hwcp-support]');
+    if (supportButton) {
+      const action = supportButton.dataset.hwcpSupport;
+      const restrictChoices = !supportButton.hasAttribute('data-hwcp-support-full');
       backLanding();
-      goSupport(action, !target.hasAttribute('data-hwcp-support-full'));
+      goSupport(action, restrictChoices);
       return;
     }
     if (event.target.closest && event.target.closest('[data-hwcp-privacy]')) { renderPrivacy(); return; }
