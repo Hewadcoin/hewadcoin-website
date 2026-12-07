@@ -197,6 +197,6 @@ document.addEventListener('click',function(e){
  b=e.target.closest('[data-um-period]');if(b){statsPeriod=b.dataset.umPeriod;renderStats();return;}
  b=e.target.closest('[data-um-refresh]');if(b){loadStats();return;}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='hwcum-term'){var b=$('[data-um-search]');if(b)b.click();}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='hwcum-term'){var b=$('[data-um-search]');if(b)b.click();}if(e.key==='Enter'&&e.target&&e.target.id==='hwcum-deletion-term'){var b=$('[data-um-deletion-search]');if(b)b.click();}});
 window.openHwcUserManagementUpgrade=function(){tab='all';page=0;searchTerm='';searchType='name';statsData=null;load();};
 })();
