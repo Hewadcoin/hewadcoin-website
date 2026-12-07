@@ -9,14 +9,99 @@
 <meta http-equiv="Expires" content="0">
 <meta name="description" content="Official HEWAD COIN member platform">
 <title>HEWAD COIN</title>
-<style>html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#08090c}body{min-height:100vh}#hewad-app{position:fixed;inset:0;display:block;width:100%;height:100vh;height:100dvh;min-height:0;border:0;background:#08090c}</style>
+<style>
+html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#090906}
+body{min-height:100vh}
+#hewad-app{position:fixed;inset:0;display:block;width:100%;height:100vh;height:100dvh;min-height:0;border:0;background:#08090c;visibility:hidden}
+#hwc-splash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:28px 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(ellipse at 50% 44%,rgba(150,105,13,.23),transparent 37%),radial-gradient(ellipse at 50% 110%,rgba(52,32,12,.3),transparent 48%),linear-gradient(155deg,#11110b 0%,#090a09 52%,#17120d 100%);color:#f7e7b4;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;opacity:1;transition:opacity .65s ease,visibility .65s ease}
+#hwc-splash.hwc-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
+#hwc-splash:before{content:"";position:absolute;inset:12px;border:1px solid rgba(215,174,70,.13);border-radius:26px;pointer-events:none}
+#hwc-splash .hwc-splash-inner{position:relative;z-index:1;width:min(100%,430px);display:flex;flex-direction:column;align-items:center;text-align:center}
+#hwc-splash .hwc-brand{display:flex;align-items:center;gap:10px;margin-bottom:30px;color:#f4c84f;font-weight:950;font-size:clamp(18px,5vw,23px);letter-spacing:2.2px;text-shadow:0 2px 18px rgba(234,177,37,.2)}
+#hwc-splash .hwc-mini-mark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid #f7dc82;background:linear-gradient(145deg,#ffe99a,#c88c12 60%,#8e5b08);color:#211503;font-family:Georgia,serif;font-size:23px;box-shadow:0 0 18px #e8b43a55}
+#hwc-splash .hwc-welcome{font-size:10px;font-weight:800;letter-spacing:5px;color:#b9ad91;margin:0 0 10px 5px}
+#hwc-splash .hwc-title{font-size:clamp(29px,8vw,42px);line-height:1.08;letter-spacing:1.5px;font-weight:950;color:#f3c64a;text-shadow:0 3px 22px rgba(220,157,27,.18);margin:0}
+#hwc-splash .hwc-tagline{font-size:clamp(13px,3.8vw,17px);font-weight:650;letter-spacing:.5px;color:#f4df9a;margin:13px 0 27px}
+#hwc-splash .hwc-coin{width:clamp(150px,44vw,204px);height:auto;margin:0 0 22px;filter:drop-shadow(0 10px 26px rgba(221,157,24,.3))}
+#hwc-splash .hwc-loader{position:relative;width:166px;height:166px;display:grid;place-items:center;margin:2px 0 15px}
+#hwc-splash .hwc-loader svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#hwc-splash .hwc-ring-track{fill:none;stroke:rgba(218,181,91,.16);stroke-width:7}
+#hwc-splash .hwc-ring-progress{fill:none;stroke:url(#hwcGoldRing);stroke-width:7;stroke-linecap:round;stroke-dasharray:439.82;stroke-dashoffset:439.82;filter:drop-shadow(0 0 5px rgba(255,199,61,.6));transition:stroke-dashoffset .18s linear}
+#hwc-splash .hwc-percent{font-size:34px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#ffe18a;text-shadow:0 0 20px rgba(236,178,48,.24)}
+#hwc-splash .hwc-loading{margin:0;color:#eac75f;font-size:13px;font-weight:850;letter-spacing:2.5px}
+#hwc-splash .hwc-loading-sub{margin:7px 0 0;color:#8f8877;font-size:10px;letter-spacing:1.2px}
+@media(max-height:690px){#hwc-splash{padding-top:15px;padding-bottom:15px}#hwc-splash .hwc-brand{margin-bottom:15px}#hwc-splash .hwc-coin{width:125px;margin-bottom:10px}#hwc-splash .hwc-tagline{margin:8px 0 13px}#hwc-splash .hwc-loader{width:138px;height:138px;margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){#hwc-splash,#hwc-splash .hwc-ring-progress{transition:none}}
+</style>
 </head>
 <body>
+<div id="hwc-splash" role="status" aria-live="polite" aria-label="HEWAD COIN is loading">
+  <div class="hwc-splash-inner">
+    <div class="hwc-brand"><span class="hwc-mini-mark">H</span><span>HEWAD COIN</span></div>
+    <p class="hwc-welcome">WELCOME TO</p>
+    <h1 class="hwc-title">HEWAD COIN</h1>
+    <p class="hwc-tagline">Your Future. Your Digital Wealth.</p>
+    <svg class="hwc-coin" viewBox="0 0 240 240" role="img" aria-label="Golden Hewad Coin H emblem">
+      <defs>
+        <linearGradient id="hwcCoinGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset=".24" stop-color="#f7ce55"/><stop offset=".52" stop-color="#a96a09"/><stop offset=".76" stop-color="#ffdc70"/><stop offset="1" stop-color="#8a5207"/></linearGradient>
+        <radialGradient id="hwcCoinFace"><stop offset="0" stop-color="#5b3909"/><stop offset=".72" stop-color="#291b08"/><stop offset="1" stop-color="#100d08"/></radialGradient>
+        <linearGradient id="hwcHGold" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff5b7"/><stop offset=".3" stop-color="#f5c64a"/><stop offset=".62" stop-color="#b9770c"/><stop offset="1" stop-color="#ffe28a"/></linearGradient>
+      </defs>
+      <circle cx="120" cy="120" r="111" fill="#171006" stroke="#6d470b" stroke-width="5"/>
+      <circle cx="120" cy="120" r="104" fill="url(#hwcCoinGold)" stroke="#ffe9a0" stroke-width="2"/>
+      <circle cx="120" cy="120" r="94" fill="#4b2e08" stroke="#8e5c0d" stroke-width="3"/>
+      <circle cx="120" cy="120" r="85" fill="url(#hwcCoinFace)" stroke="#f2c34d" stroke-width="2"/>
+      <circle cx="120" cy="120" r="78" fill="none" stroke="#d89d27" stroke-width="1.5" stroke-dasharray="2 5"/>
+      <g fill="#ffe18a" stroke="#9b650d" stroke-width="1">
+        <circle cx="120" cy="23" r="3"/><circle cx="120" cy="217" r="3"/><circle cx="23" cy="120" r="3"/><circle cx="217" cy="120" r="3"/>
+        <circle cx="51" cy="51" r="2.8"/><circle cx="189" cy="51" r="2.8"/><circle cx="51" cy="189" r="2.8"/><circle cx="189" cy="189" r="2.8"/>
+      </g>
+      <text x="120" y="153" text-anchor="middle" font-family="Georgia,serif" font-size="112" font-weight="bold" fill="#6f4307" stroke="#5b3605" stroke-width="5" paint-order="stroke">H</text>
+      <text x="117" y="148" text-anchor="middle" font-family="Georgia,serif" font-size="112" font-weight="bold" fill="url(#hwcHGold)" stroke="#fff0a8" stroke-width="1.4" paint-order="stroke">H</text>
+      <path d="M70 72 Q120 42 170 72" fill="none" stroke="#fff0b0" stroke-opacity=".34" stroke-width="3" stroke-linecap="round"/>
+      <path d="M72 177 Q120 197 168 177" fill="none" stroke="#dca12c" stroke-opacity=".42" stroke-width="2" stroke-linecap="round"/>
+      <path d="M42 92l4 8 8 4-8 4-4 8-4-8-8-4 8-4zM198 92l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#f9d56b"/>
+    </svg>
+    <div class="hwc-loader">
+      <svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="hwcGoldRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a3"/><stop offset=".48" stop-color="#eab638"/><stop offset="1" stop-color="#a96c0c"/></linearGradient></defs><circle class="hwc-ring-track" cx="80" cy="80" r="70"/><circle id="hwc-loading-ring" class="hwc-ring-progress" cx="80" cy="80" r="70"/></svg>
+      <span id="hwc-loading-percent" class="hwc-percent">0%</span>
+    </div>
+    <p class="hwc-loading">HDC LOADING...</p>
+    <p class="hwc-loading-sub">SECURELY PREPARING YOUR EXPERIENCE</p>
+  </div>
+</div>
 <iframe id="hewad-app" title="HEWAD COIN" scrolling="yes"></iframe>
 <script>
 (function(){
+  var started=Date.now(),progress=0,done=false;
+  var ring=document.getElementById('hwc-loading-ring');
+  var label=document.getElementById('hwc-loading-percent');
+  var splash=document.getElementById('hwc-splash');
+  function paint(value){
+    progress=Math.max(progress,Math.min(100,value));
+    if(label)label.textContent=Math.floor(progress)+'%';
+    if(ring)ring.style.strokeDashoffset=String(439.82*(1-progress/100));
+  }
+  function finish(){
+    if(done)return;done=true;paint(100);
+    window.setTimeout(function(){if(splash)splash.classList.add('hwc-splash-hide');},520);
+  }
+  var timer=window.setInterval(function(){
+    if(window.__HWC_APP_READY__){window.clearInterval(timer);finish();return;}
+    if(Date.now()-started>60000){
+      window.clearInterval(timer);
+      var frame=document.getElementById('hewad-app');
+      if(frame)frame.style.visibility='visible';
+      finish();return;
+    }
+    if(progress<93)paint(progress+Math.max(.12,(93-progress)*.035));
+  },120);
+})();
+</script>
+<script>
+(function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261207-separated-layout-send-page-2';
+  var release='20261207-luxury-hdc-circular-loader-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -71,7 +156,6 @@
         },true);
       }
       /* Do not make the main app wait for optional enhancement scripts. */
-      frame.style.visibility='visible';
       /* Keep Pashto and Dari right-to-left after the language selector updates. */
       var languageSelect=doc.getElementById('languageSelect');
       if(languageSelect&&!languageSelect.dataset.hwcDirectionFix){
@@ -470,7 +554,7 @@
                 ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-separated-cards-header-fit-1']
               ];
               function loadFeatureAt(index){
-                if(index>=featureScripts.length){frame.style.visibility='visible';return;}
+                if(index>=featureScripts.length){frame.style.visibility='visible';window.parent.__HWC_APP_READY__=true;return;}
                 var entry=featureScripts[index];
                 loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);});
               }
@@ -479,7 +563,7 @@
           });
         });
       });
-    }catch(error){console.error('HEWAD COIN live features could not initialize:',error);}
+    }catch(error){console.error('HEWAD COIN live features could not initialize:',error);frame.style.visibility='visible';window.__HWC_APP_READY__=true;}
   });
   /* Register the load handler before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
