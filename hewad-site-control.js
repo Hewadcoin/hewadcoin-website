@@ -138,9 +138,33 @@ function installMemberGates(){
  style.textContent='[data-hwc-sc-coming="1"]{position:relative!important;opacity:.78!important;cursor:not-allowed!important}[data-hwc-sc-coming="1"]:after{content:"COMING SOON";display:inline-block;margin-inline-start:8px;padding:3px 7px;border-radius:20px;background:#49391b;color:#f2d27d;font-size:9px;font-weight:900;letter-spacing:.5px;vertical-align:middle}[data-hwc-sc-coming="1"]{pointer-events:auto!important}';
  document.head.appendChild(style);
  scanMemberControls();
- var observer=new MutationObserver(scheduleMemberScan);
- observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-action']});
- window.addEventListener('focus',scheduleMemberScan);
+ /* Only dashboard DOM changes can introduce dynamic feature tiles. Avoid
+    rescanning the entire document for unrelated modal, wallet, or language updates. */
+ var gateRoot=document.getElementById('dashboard')||document.body;
+ var observer=new MutationObserver(function(records){
+  var relevant=false;
+  for(var i=0;i<records.length&&!relevant;i++){
+   var record=records[i],target=record.target;
+   if(record.type==='attributes'){
+    relevant=record.attributeName==='data-action'&&target&&target.nodeType===1;
+    continue;
+   }
+   if(record.type!=='childList')continue;
+   if(target&&target.nodeType===1&&target.closest&&target.closest('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card')){
+    relevant=true;continue;
+   }
+   for(var n=0;n<record.addedNodes.length;n++){
+    var node=record.addedNodes[n];
+    if(node.nodeType!==1)continue;
+    if((node.matches&&node.matches('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card'))||
+       (node.querySelector&&node.querySelector('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card'))){
+     relevant=true;break;
+    }
+   }
+  }
+  if(relevant)scheduleMemberScan();
+ });
+ observer.observe(gateRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['data-action']});
  window.addEventListener('hewad-site-control-updated',function(){configCache=Object.create(null);scheduleMemberScan();});
  window.addEventListener('click',function(e){
   var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
@@ -245,8 +269,13 @@ function start(){
   if(uid&&uid===ownerCheckedId){if(window.__HWC_SITE_CONTROL_OWNER__)addEntry();return;}
   ownerCheckedId=null;if(uid)verifyOwnerAndAddEntry();else window.__HWC_SITE_CONTROL_OWNER__=false;
  });
- var obs=new MutationObserver(function(){if(window.__HWC_SITE_CONTROL_OWNER__)addEntry();});
- obs.observe(document.body,{childList:true,subtree:true});
+ var adminHome=$('adminHome');
+ var obs=new MutationObserver(function(){
+  if(!window.__HWC_SITE_CONTROL_OWNER__)return;
+  addEntry();
+ });
+ if(adminHome)obs.observe(adminHome,{childList:true,subtree:true});
+ else obs.observe(document.body,{childList:true,subtree:true});
  window.addEventListener('focus',function(){if(window.__HWC_SITE_CONTROL_OWNER__)addEntry();});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
