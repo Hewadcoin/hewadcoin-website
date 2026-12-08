@@ -191,11 +191,7 @@ body{min-height:100vh}
          Optional feature modules continue loading below without blocking the
          whole site behind the splash screen. */
       window.__HWC_LOADING_PROGRESS__=0.12;
-      /* Emergency fail-open: reveal the already-loaded member app immediately.
-         Core navigation and optional feature scripts continue initializing in
-         the background, so a delayed enhancement cannot trap members on splash. */
-      frame.style.visibility='visible';
-      window.__HWC_APP_READY__=true;
+      /* Keep the app hidden until its required navigation and UI scripts are ready. */
       /* Highest-priority Admin Position Management route. Capture on the iframe
          window so no document-level admin handler can swallow the mobile tap. */
       if(!doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE){
@@ -703,25 +699,6 @@ body{min-height:100vh}
       if(bootRetry)bootRetry.hidden=false;
     }
   });
-  /* Watch the iframe document independently of its full load event. Deferred
-     scripts can delay the load event; once the HTML document is interactive,
-     reveal the existing app instead of leaving members on the 11% splash. */
-  var hwcFrameWatchStarted=Date.now(),hwcFrameWatch=window.setInterval(function(){
-    try{
-      var inner=frame.contentDocument;
-      if(inner&&inner.body&&inner.readyState!=='loading'){
-        window.clearInterval(hwcFrameWatch);
-        frame.style.visibility='visible';
-        window.__HWC_LOADING_PROGRESS__=1;
-        window.__HWC_APP_READY__=true;
-      }else if(inner&&inner.body&&Date.now()-hwcFrameWatchStarted>8000){
-        window.clearInterval(hwcFrameWatch);
-        frame.style.visibility='visible';
-        window.__HWC_LOADING_PROGRESS__=1;
-        window.__HWC_APP_READY__=true;
-      }
-    }catch(watchError){console.warn('HEWAD COIN iframe startup watch:',watchError);}
-  },150);
   /* Register the load handler before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
 })();
