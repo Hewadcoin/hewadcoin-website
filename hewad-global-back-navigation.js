@@ -200,7 +200,7 @@
       if (node.closest('.dash-bottom-nav,.dash-nav,.hwc-mobile-nav,.hwc-stake-bottom')) return;
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.innerText || node.textContent || '').replace(/\s+/g,' ').trim().toLowerCase();
-      if (/^(?:[←‹↩↶]\s*)?(?:(?:back|return|go)\s+to\s+)?(?:back|home|dashboard|control panel)(?:\s+(?:home|page|screen))?$/.test(label) ||
+      if (/^(?:[←‹↩↶]\s*)?(?:(?:back|return|go)\s+to\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?$/.test(label) ||
           /^(?:[←‹↩↶]\s*)?back$/.test(label)) marked.add(node);
     });
     marked.forEach(function (node) {
