@@ -181,7 +181,7 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261208-boot-readiness-gate-2';
+  var release='20261208-loader-23-recovery-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -595,8 +595,8 @@ body{min-height:100vh}
         window.__HWC_LOADING_PROGRESS__=1;
         window.__HWC_APP_READY__=true;
       }
-      /* The embedded HTML and its synchronous scripts must finish first.
-         Then wait for every startup branch before revealing the application. */
+      /* The embedded HTML and synchronous scripts must finish first.
+         Then wait for core UI/navigation only; optional modules load afterward. */
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
         loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
           /* Only the scripts required to render and navigate the core app
