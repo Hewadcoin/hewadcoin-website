@@ -32,6 +32,12 @@ css.textContent += "\n/* Approved referral color and responsive member profile l
 "body.theme-dark .hwc-ref-page .ref-level-member-row{background:#171c24;border-color:#353e4b}"+
 "body.theme-dark .hwc-ref-page .ref-level-member-identity strong,body.theme-dark .hwc-ref-page .ref-profile-info-row strong{color:#f1f5f9}"+
 "body.theme-dark .hwc-ref-page .ref-profile-info-row{border-color:#353e4b}"+
+"body.theme-dark .admin-view.hwc-ref-page{background:#0b111b!important;color:#f1f5f9!important}"+
+"body.theme-dark .admin-view.hwc-ref-page .ref-head{background:linear-gradient(145deg,#1b2635,#101722)!important;border-color:#334155!important}"+
+"body.theme-dark .admin-view.hwc-ref-page .ref-head h2{color:#f1f5f9!important}"+
+"body.theme-dark .admin-view.hwc-ref-page .ref-card{background:#151d29!important;border-color:#334155!important;color:#f1f5f9!important}"+
+"body.theme-dark .admin-view.hwc-ref-page .ref-card h3,body.theme-dark .admin-view.hwc-ref-page .ref-profile-info-row span{color:#dbeafe!important}"+
+"body.theme-dark .admin-view.hwc-ref-page .ref-muted{color:#aeb8c6!important}"+
 "@media(max-width:640px){.hwc-ref-page .ref-level-member-row{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:12px}.hwc-ref-page .ref-level-member-identity{grid-column:1/-1}.hwc-ref-page .ref-level-member-row .ref-kyc-badge{grid-column:1;justify-self:start}.hwc-ref-page .ref-level-member-row button{grid-column:2;grid-row:2;min-height:38px!important;padding:8px 10px!important}.hwc-ref-page .ref-profile-info{grid-template-columns:1fr}.hwc-ref-page .ref-profile-hero{align-items:flex-start;gap:12px}.hwc-ref-page .ref-profile-avatar{width:70px;height:70px;flex-basis:70px}.hwc-ref-page .ref-invite-actions{grid-template-columns:1fr}.hwc-ref-page .ref-center-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}";
 
 document.head.appendChild(css);
