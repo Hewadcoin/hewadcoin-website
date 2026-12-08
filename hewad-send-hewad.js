@@ -12,13 +12,13 @@ var round8=function(n){return Math.round((Number(n)+Number.EPSILON)*1e8)/1e8;};
 var style=document.createElement('style');
 style.id='hwc-send-hewad-style';
 style.textContent = `
-#hwcSendHewadModal{display:none;position:fixed;inset:0;z-index:100005;align-items:stretch;justify-content:center;padding:0;background:#080a0e;backdrop-filter:none;box-sizing:border-box;color:#f4f6f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-y:auto;overscroll-behavior:contain}
-#hwcSendHewadModal.open{display:flex}#hwcSendHewadModal *{box-sizing:border-box}
-#hwcSendHewadModal .card{position:relative;width:min(100%,720px);min-height:100%;max-height:none;overflow:visible;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:radial-gradient(ellipse at 50% -20%,#25231b 0,#15171b 55%);box-shadow:none}
+#hwcSendHewadModal{display:none;position:relative;inset:auto;z-index:1;width:100%;max-width:100%;min-height:calc(100dvh - 150px);margin:0;padding:0;background:transparent;box-sizing:border-box;color:#f4f6f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:visible;overscroll-behavior:contain}
+#hwcSendHewadModal.open{display:block}#hwcSendHewadModal *{box-sizing:border-box}
+#hwcSendHewadModal .card{position:relative;width:min(100%,720px);min-height:0;max-height:none;overflow:visible;margin:0 auto;padding:18px 16px 24px;border:1px solid #403821;border-radius:18px;background:radial-gradient(ellipse at 50% -20%,#25231b 0,#15171b 55%);box-shadow:0 12px 36px #0005}
 #hwcSendHewadModal .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 #hwcSendHewadModal .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;letter-spacing:1.4px}
 #hwcSendHewadModal .logo{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(145deg,#ffe58a,#c18a1c);color:#241a05;font-size:19px;font-weight:950}
-#hwcSendHewadModal .close{width:34px;height:34px;border:1px solid #393b40;border-radius:10px;background:#202228;color:#d7d9de;font-size:21px;cursor:pointer}
+#hwcSendHewadModal .close{display:none!important;width:34px;height:34px;border:1px solid #393b40;border-radius:10px;background:#202228;color:#d7d9de;font-size:21px;cursor:pointer}
 #hwcSendHewadModal h2{margin:0 0 5px;font-size:25px;letter-spacing:-.7px}
 #hwcSendHewadModal .sub{margin:0 0 16px;color:#9da4af;font-size:12px}
 #hwcSendHewadModal .balance{padding:15px 17px;border:1px solid #4d492f;border-radius:15px;background:linear-gradient(120deg,#292415,#171b19);margin-bottom:15px}
@@ -70,7 +70,7 @@ style.textContent = `
 #hwcSendHewadModal .status.good{border-color:#286347;background:#10251b;color:#91e0b9}
 #hwcSendHewadModal .status.error{border-color:#78413a;background:#2b1b19;color:#ffc2ad}
 #hwcSendHewadModal .foot{margin:11px 2px 0;color:#737e8a;font-size:9px;line-height:1.5;text-align:center}
-@media(max-width:390px){#hwcSendHewadModal{padding:0}#hwcSendHewadModal .card{padding:calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));border-radius:0}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
+@media(max-width:390px){#hwcSendHewadModal{padding:0}#hwcSendHewadModal .card{padding:16px 14px 22px;border-radius:16px}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
 `;
 document.head.appendChild(style);
 var root=document.createElement('div');
@@ -106,7 +106,11 @@ root.innerHTML = `
   <p class="foot">Transfers are processed securely on the server. The 1% fee is included in the amount entered. Recipients must have an active account, verified email and approved KYC.</p>
  </section>
 </main>`;
-document.body.appendChild(root);
+var appHost=document.querySelector('#dashboard .dash-shell')||document.getElementById('dashboard');
+if(!appHost){console.error('Send Hewad: dashboard page host unavailable.');return;}
+root.classList.add('dash-subpage');
+root.innerHTML='<button type="button" id="hwcSendBackHome" data-hwc-page="home" hidden aria-hidden="true">Home</button>'+root.innerHTML;
+appHost.appendChild(root);
 
 function setStatus(message,type){var el=$('hwcSendStatus');el.textContent=message;el.className='status'+(type?' '+type:'');}
 function amountValues(){var a=round8($('hwcSendAmount').value);if(!Number.isFinite(a)||a<=0)a=0;var f=round8(a*.01);return{amount:a,fee:f,net:round8(a-f)};}
@@ -191,9 +195,10 @@ async function connect(){
  }catch(e){s.walletReady=false;s.senderAllowed=false;$('hwcSendBalance').textContent='Unavailable';setStatus(e&&e.message?e.message:'Could not connect to your wallet.','error');}
 }
 function lockInputs(lock){$('hwcSendRecipient').disabled=lock;$('hwcSendAmount').disabled=lock;$('hwcSendMax').disabled=lock;document.querySelectorAll('#hwcSendHewadModal .method').forEach(function(b){b.disabled=lock;});}
-function openModal(){root.classList.add('open');document.body.style.overflow='hidden';root.scrollTop=0;if(!s.walletReady)connect();setTimeout(function(){$('hwcSendRecipient').focus();},0);}
+function showDashboardHome(){root.classList.remove('open','active');root.hidden=true;document.querySelectorAll('#dashboard .dash-subpage').forEach(function(page){if(page!==root){page.classList.remove('active');page.hidden=true;}});var home=document.getElementById('dashboardMain');if(home){home.hidden=false;home.classList.add('active');}var card=document.getElementById('memberCard');if(card)card.hidden=false;window.scrollTo(0,0);}
+function openModal(){document.querySelectorAll('#dashboard .dash-subpage').forEach(function(page){page.classList.remove('active');page.hidden=true;});root.hidden=false;root.classList.add('open','active');var card=document.getElementById('memberCard');if(card)card.hidden=true;window.scrollTo(0,0);if(!s.walletReady)connect();setTimeout(function(){$('hwcSendRecipient').focus();},0);}
 window.openHwcSendHewadPage=openModal;
-function closeModal(){if(s.sending)return;root.classList.remove('open');document.body.style.overflow='';root.scrollTop=0;}
+function closeModal(){if(s.sending)return;showDashboardHome();}
 async function send(){
  var id=$('hwcSendRecipient').value.trim(),v=amountValues();
  if(!s.walletReady||!s.senderAllowed){setStatus('Your wallet or account verification is not ready.','error');return;}
@@ -225,6 +230,7 @@ document.addEventListener('click',function(e){
  if(!b)return;e.preventDefault();e.stopImmediatePropagation();openModal();
 },true);
 root.addEventListener('click',function(e){if(e.target===root)closeModal();});
+$('hwcSendBackHome').addEventListener('click',closeModal);
 $('hwcSendClose').addEventListener('click',closeModal);
 $('hwcSendRecipient').addEventListener('input',scheduleLookup);
 $('hwcSendAmount').addEventListener('input',function(){s.requestId=null;update();});
