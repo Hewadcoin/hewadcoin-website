@@ -62,7 +62,7 @@
         win.HEWAD_BSC_DEPOSIT_ADDRESS_STATUS='ready';
       }
       if(!pending)return;
-      if(typeof win.loadHwcProfile==='function')await win.loadHwcProfile(user);
+      if(typeof win.loadHwcProfile==='function')await win.loadHwcProfile(user,{force:true});
       var stillPending=readPending();
       if(!stillPending||stillPending.action!==pending.action)return;
       var overlay=doc.getElementById('kycScreen');

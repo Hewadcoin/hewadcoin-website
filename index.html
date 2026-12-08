@@ -169,7 +169,6 @@ body{min-height:100vh}
     if(window.__HWC_APP_READY__===true){window.clearInterval(timer);finish();return;}
     var measured=Number(window.__HWC_LOADING_PROGRESS__||0)*96;
     if(measured>progress)paint(measured);
-    else if(progress<8)paint(progress+.18);
     if(Date.now()-started>90000&&!retryShown&&!window.__HWC_APP_BOOT_ERROR__){
       retryShown=true;
       if(status){status.textContent='The connection is taking longer than expected. The site is still preparing.';status.style.display='block';}
@@ -181,7 +180,7 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261208-loader-23-recovery-1';
+  var release='20261208-performance-bootstrap-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -573,7 +572,7 @@ body{min-height:100vh}
         }
         if(doc.getElementById(id)){if(next)next();return;}
         var script=doc.createElement('script'),finished=false,watchdog=0;
-        script.id=id;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+        script.id=id;script.async=false;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
         function finish(error){
           if(finished)return;finished=true;
           if(watchdog)window.clearTimeout(watchdog);
@@ -598,7 +597,7 @@ body{min-height:100vh}
       /* The embedded HTML and synchronous scripts must finish first.
          Then wait for core UI/navigation only; optional modules load afterward. */
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
-        loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
+        loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){
           /* Only the scripts required to render and navigate the core app
              may hold the splash screen. Optional feature bundles must never
              keep the entire site hidden while loading in the background. */
@@ -655,7 +654,7 @@ body{min-height:100vh}
               ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261205-um-upgrade-2'],
               ['hewad-admin-management','hewad-admin-management.js?v=20261206-referral-permission-1'],
               ['hewad-referral-management','hewad-referral-system.js?v=20261206-referral-ui-loader-1'],
-              ['hewad-site-control-center','hewad-site-control.js?v=20261208-afn-mutation-loop-2'],
+              ['hewad-site-control-center','hewad-site-control.js?release=20261208-dom-scan-1'],
               ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
               ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
               ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-visible-page-back-1'],
@@ -671,7 +670,7 @@ body{min-height:100vh}
               ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
               ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
               ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
-              ['hewad-kyc-action-router','hewad-kyc-action-router.js'],
+              ['hewad-kyc-action-router','hewad-kyc-action-router.js?release=20261208-profile-dedupe-1'],
               ['hewad-leaderboard','hewad-leaderboard.js'],
               ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
               ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
@@ -679,12 +678,14 @@ body{min-height:100vh}
               ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
               ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
             ];
-            function loadFeatureAt(index){
-              if(index>=featureScripts.length)return;
-              var entry=featureScripts[index];
-              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);},false);
+            /* Fetch optional bundles in parallel but keep their execution
+               order stable for modules that depend on earlier globals. */
+            function loadFeatureAt(){
+              featureScripts.forEach(function(entry){
+                loadScript(entry[0],entry[1],function(){},false);
+              });
             }
-            loadFeatureAt(0);
+            loadFeatureAt();
           },true);
         },true);
       },true);

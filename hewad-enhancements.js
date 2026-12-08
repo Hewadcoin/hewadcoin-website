@@ -17,9 +17,78 @@ function renderWalletEmpty(){var v=$('walletPage');if(!v||window.__HWC_MAIN_WALL
 function renderSupportEmpty(){var v=$('supportPage');if(!v)return;v.innerHTML='<section class="dash-subpage-card" style="text-align:center;padding:42px 18px"><div style="font-size:42px;margin-bottom:12px">🛟</div><h2>SUPPORT</h2><p class="muted">The support center is being prepared. You will be able to contact us here soon.</p></section>'}
 function setTab(tab){var ids={dashboard:'dashboardMain',wallet:'walletPage',support:'supportPage',profile:'profilePage',control:'adminPanel'};if(tab==='control'&&!isAdmin)return;Object.keys(ids).forEach(function(k){if($(ids[k]))$(ids[k]).classList.toggle('active',k===tab)});document.querySelectorAll('#dashboard [data-tab]').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});if($('memberCard')){$('memberCard').hidden=tab!=='dashboard';$('memberCard').style.setProperty('display',tab==='dashboard'?'block':'none','important');}window.scrollTo(0,0);if(tab==='wallet'){renderWalletEmpty();loadWallet();}if(tab==='support')loadSupport();if(tab==='control')showAdmin('adminHome')}
 function showAdmin(id){if(!isAdmin)return;['adminHome','adminUsers','adminKyc','adminKycList','adminNotifications'].forEach(function(x){if($(x))$(x).hidden=x!==id})}
-async function loadWallet(){if(!user())return;var w=await db.from('wallets').select('balance_hwc,balance_usd,balance_afn').eq('user_id',user().id).maybeSingle();if(w.error){console.error(w.error);return}wallet=w.data||{balance_hwc:0,balance_usd:0,balance_afn:0};if(!window.__HWC_MAIN_WALLET__){put('walletHwcBalance',num(wallet.balance_hwc,4)+' HDC');put('walletUsdBalance','$'+num(wallet.balance_usd,2));put('walletAfnBalance',num(wallet.balance_afn)+' AFN')}put('hwcBalance',num(wallet.balance_hwc,4)+' HWC');put('usdBalance','$'+num(wallet.balance_usd,2));put('afnBalance',num(wallet.balance_afn)+' AFN');}
+function renderWalletBalances(){
+ if(!wallet)return;
+ if(!window.__HWC_MAIN_WALLET__){
+  put('walletHwcBalance',num(wallet.balance_hwc,4)+' HDC');
+  put('walletUsdBalance','$'+num(wallet.balance_usd,2));
+  put('walletAfnBalance',num(wallet.balance_afn)+' AFN');
+ }
+ put('hwcBalance',num(wallet.balance_hwc,4)+' HDC');
+ put('usdBalance','$'+num(wallet.balance_usd,2));
+ put('afnBalance',num(wallet.balance_afn)+' AFN');
+}
+async function loadWallet(knownWallet){
+ if(knownWallet){wallet=knownWallet;renderWalletBalances();return wallet;}
+ if(!user())return;
+ var w=await db.from('wallets').select('balance_hwc,balance_usd,balance_afn').eq('user_id',user().id).maybeSingle();
+ if(w.error){console.error(w.error);return;}
+ wallet=w.data||{balance_hwc:0,balance_usd:0,balance_afn:0};
+ renderWalletBalances();
+ return wallet;
+}
 function hideProfileWalletTiles(){var ids=['profileAfn','profileUsd','profileHwc'],els=ids.map(function(id){return $(id)}).filter(Boolean);if(els.length!==3)return;var node=els[0];while(node){if(els.every(function(el){return node.contains(el)})&&!['profileAvatar','profileMemberName','profileEmail'].some(function(id){return node.contains($(id))})){node.hidden=true;node.style.setProperty('display','none','important');return;}node=node.parentElement;}}
-async function loadHwcProfileLive(u){if(!u)return;var rs=await Promise.all([db.from('profiles').select('id,first_name,last_name,mobile_number,referral_code,referred_by,account_status,email_verified,card_number,country,kyc_status,created_at,avatar_url').eq('id',u.id).maybeSingle(),db.from('wallets').select('balance_hwc,balance_usd,balance_afn').eq('user_id',u.id).maybeSingle(),db.from('user_roles').select('role').eq('user_id',u.id),db.rpc('get_my_inviter'),db.from('kyc_applications').select('status').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1).maybeSingle()]);if(rs[0].error)console.error('Profile:',rs[0].error);profile=rs[0].data||{};window.__HWC_USER=u;var latestKyc=rs[4]&&!rs[4].error&&rs[4].data?rs[4].data.status:null;window.HEWAD_KYC_STATUS=String(latestKyc||profile.kyc_status||'not_verified').toLowerCase();wallet=rs[1].data||{balance_hwc:0,balance_usd:0,balance_afn:0};isAdmin=(rs[2].data||[]).some(function(x){return x.role==='admin'});window.HEWAD_USER_ROLE=isAdmin?'admin':'member';if(isAdmin)window.dispatchEvent(new Event('hewad-admin-authorized'));var name=[profile.first_name,profile.last_name].filter(Boolean).join(' ')||u.email||'MEMBER';put('memberName',name.toUpperCase());put('profileMemberName',name);put('profileDisplayName',name);put('profileEmail',u.email||'');put('memberCountry',profile.country||'Afghanistan');put('memberCardNumber',profile.card_number||'PENDING KYC');put('cardKycStatus',profile.kyc_status==='approved'?'KYC VERIFIED':profile.kyc_status==='pending'?'KYC PENDING':profile.kyc_status==='rejected'?'KYC REJECTED':'KYC NOT VERIFIED');put('profileKycStatus',profile.kyc_status||'not_verified');put('cardCreatedDate',profile.created_at?new Date(profile.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase():'—');hideProfileWalletTiles();put('invitedByName',rs[3].data&&rs[3].data[0]?rs[3].data[0].inviter_name||'Not Available':'Not Available');if(profile.avatar_url&&$('profileAvatar')){$('profileAvatar').src=profile.avatar_url;$('profileAvatar').hidden=false;$('profileAvatarFallback').hidden=true}document.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=!isAdmin});await loadWallet()}
+var profileLoadPromise=null,profileLoadUserId=null,profileLoadedUserId=null,profileLoadedAt=0;
+async function loadHwcProfileLive(u,options){
+ if(!u)return;
+ var force=!!(options&&options.force);
+ if(profileLoadPromise&&profileLoadUserId===u.id)return profileLoadPromise;
+ if(!force&&profileLoadedUserId===u.id&&Date.now()-profileLoadedAt<12000)return profile;
+ profileLoadUserId=u.id;
+ var task=(async function(){
+  var rs=await Promise.all([
+   db.from('profiles').select('id,first_name,last_name,mobile_number,referral_code,referred_by,account_status,email_verified,card_number,country,kyc_country,kyc_status,created_at,card_created_at,avatar_url').eq('id',u.id).maybeSingle(),
+   db.from('wallets').select('balance_hwc,balance_usd,balance_afn').eq('user_id',u.id).maybeSingle(),
+   db.from('user_roles').select('role').eq('user_id',u.id),
+   db.rpc('get_my_inviter'),
+   db.from('kyc_applications').select('status').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1).maybeSingle()
+  ]);
+  if(rs[0].error)console.error('Profile:',rs[0].error);
+  profile=rs[0].data||{};
+  window.__HWC_PROFILE__=profile;
+  window.__HWC_USER=u;
+  var latestKyc=rs[4]&&!rs[4].error&&rs[4].data?rs[4].data.status:null;
+  window.HEWAD_KYC_STATUS=String(latestKyc||profile.kyc_status||'not_verified').toLowerCase();
+  window.HEWAD_ACCOUNT_STATUS=String(profile.account_status||'pending').trim().toLowerCase();
+  wallet=rs[1].data||{balance_hwc:0,balance_usd:0,balance_afn:0};
+  isAdmin=(rs[2].data||[]).some(function(x){return x.role==='admin'});
+  window.HEWAD_USER_ROLE=isAdmin?'admin':'member';
+  if(isAdmin)window.dispatchEvent(new Event('hewad-admin-authorized'));
+  var name=[profile.first_name,profile.last_name].filter(Boolean).join(' ')||u.email||'MEMBER';
+  put('memberName',name.toUpperCase());
+  put('profileMemberName',name);
+  put('profileDisplayName',name);
+  put('profileEmail',u.email||'');
+  put('memberCountry',window.HEWAD_KYC_STATUS==='approved'?(profile.kyc_country||profile.country||'Afghanistan'):(profile.country||'Afghanistan'));
+  put('memberCardNumber',profile.card_number||'PENDING KYC');
+  put('cardKycStatus',profile.kyc_status==='approved'?'KYC VERIFIED':profile.kyc_status==='pending'?'KYC PENDING':profile.kyc_status==='rejected'?'KYC REJECTED':'KYC NOT VERIFIED');
+  put('profileKycStatus',profile.kyc_status||'not_verified');
+  var cardDate=profile.card_created_at||profile.created_at;
+  put('cardCreatedDate',cardDate?new Date(cardDate).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase():'—');
+  hideProfileWalletTiles();
+  put('invitedByName',rs[3].data&&rs[3].data[0]?rs[3].data[0].inviter_name||'Not Available':'Not Available');
+  if(profile.avatar_url&&$('profileAvatar')){$('profileAvatar').src=profile.avatar_url;$('profileAvatar').hidden=false;$('profileAvatarFallback').hidden=true;}
+  document.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=!isAdmin;});
+  /* The wallet row was already fetched above; render it instead of issuing a second query. */
+  await loadWallet(wallet);
+  profileLoadedUserId=u.id;
+  profileLoadedAt=Date.now();
+  return profile;
+ })();
+ profileLoadPromise=task;
+ try{return await task;}
+ finally{if(profileLoadPromise===task){profileLoadPromise=null;profileLoadUserId=null;}}
+}
 loadHwcProfile=loadHwcProfileLive;
 async function showReferral(){
   if(!profile)await loadHwcProfileLive(user());
@@ -53,7 +122,7 @@ async function refreshNotificationBadge(){
  var count=Number(result.count||0);badge.hidden=count<1;badge.textContent=count>99?'99+':String(count);button.setAttribute('aria-label',count?'Notifications, '+count+' unread':'Notifications');
 }
 async function showNotifications(){var current=user();if(!current||!current.id){say('Please log in to view notifications.');return}var r=await db.from('notifications').select('id,title,body,is_read,created_at').eq('user_id',current.id).order('created_at',{ascending:false}).limit(30);if(r.error){say(r.error.message);return}openModal('NOTIFICATIONS',(r.data||[]).length?r.data.map(function(n){return '<div class="live-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><span class="muted">'+new Date(n.created_at).toLocaleString()+'</span></div><span class="pill">'+(n.is_read?'Read':'New')+'</span></div>'}).join(''):'<p class="muted">No notifications yet.</p>');var ids=(r.data||[]).filter(function(n){return !n.is_read}).map(function(n){return n.id});if(ids.length){var marked=await db.from('notifications').update({is_read:true}).in('id',ids);if(marked.error)say(marked.error.message);}await refreshNotificationBadge();}
-async function submitKyc(e){e.preventDefault();e.stopImmediatePropagation();if(!user()){say('Please log in first.');return}var f=e.currentTarget;if(!f.reportValidity())return;if(profile&&profile.kyc_status==='approved'){say('Your KYC is already approved.');$('kycScreen').hidden=true;return}var files={front:$('kycFront').files[0],back:$('kycBack').files[0],selfie:$('kycSelfie').files[0]};if(Object.keys(files).some(function(k){return !files[k]})){say('Please select all three identity documents.');return}var b=f.querySelector('button[type="submit"]'),paths=[];b.disabled=true;try{for(var k of Object.keys(files)){var file=files[k];if(file.size>10485760)throw new Error('Each document must be smaller than 10 MB.');if(['image/jpeg','image/png','image/webp','application/pdf'].indexOf(file.type)<0)throw new Error('Only JPG, PNG, WEBP or PDF files are allowed.');var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=user().id+'/'+crypto.randomUUID()+'-'+k+'.'+ext,up=await db.storage.from('kyc-documents').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;paths.push(path)}var q=await db.from('kyc_applications').insert({user_id:user().id,first_name:$('kycFirst').value.trim(),last_name:$('kycLast').value.trim(),country:$('kycCountry').value,province:$('kycProvince').value,national_id_number:$('kycIdNumber').value.trim(),date_of_birth:$('kycDob').value,front_document_path:paths[0],back_document_path:paths[1],selfie_document_path:paths[2]});if(q.error)throw q.error;$('kycScreen').hidden=true;say('KYC request submitted. It is waiting for administrator review.');await loadHwcProfileLive(user())}catch(err){if(paths.length)await db.storage.from('kyc-documents').remove(paths);say(err.message||'KYC upload failed.')}finally{b.disabled=false}}
+async function submitKyc(e){e.preventDefault();e.stopImmediatePropagation();if(!user()){say('Please log in first.');return}var f=e.currentTarget;if(!f.reportValidity())return;if(profile&&profile.kyc_status==='approved'){say('Your KYC is already approved.');$('kycScreen').hidden=true;return}var files={front:$('kycFront').files[0],back:$('kycBack').files[0],selfie:$('kycSelfie').files[0]};if(Object.keys(files).some(function(k){return !files[k]})){say('Please select all three identity documents.');return}var b=f.querySelector('button[type="submit"]'),paths=[];b.disabled=true;try{for(var k of Object.keys(files)){var file=files[k];if(file.size>10485760)throw new Error('Each document must be smaller than 10 MB.');if(['image/jpeg','image/png','image/webp','application/pdf'].indexOf(file.type)<0)throw new Error('Only JPG, PNG, WEBP or PDF files are allowed.');var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=user().id+'/'+crypto.randomUUID()+'-'+k+'.'+ext,up=await db.storage.from('kyc-documents').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;paths.push(path)}var q=await db.from('kyc_applications').insert({user_id:user().id,first_name:$('kycFirst').value.trim(),last_name:$('kycLast').value.trim(),country:$('kycCountry').value,province:$('kycProvince').value,national_id_number:$('kycIdNumber').value.trim(),date_of_birth:$('kycDob').value,front_document_path:paths[0],back_document_path:paths[1],selfie_document_path:paths[2]});if(q.error)throw q.error;$('kycScreen').hidden=true;say('KYC request submitted. It is waiting for administrator review.');await loadHwcProfileLive(user(),{force:true})}catch(err){if(paths.length)await db.storage.from('kyc-documents').remove(paths);say(err.message||'KYC upload failed.')}finally{b.disabled=false}}
 async function adminUsers(){
   showAdmin('adminUsers');
   var view=$('adminUsers');
@@ -132,7 +201,18 @@ function bindReferralExperience(){
     }).catch(function(err){console.warn('Could not load default referral code:',err)});
   }else{validate()}
 }
-bindReferralExperience();bind();db.auth.onAuthStateChange(function(event,session){if(session&&session.user)setTimeout(function(){loadHwcProfileLive(session.user);refreshNotificationBadge().catch(console.warn)},0);else if(event==='SIGNED_OUT'){profile=null;wallet=null;isAdmin=false;refreshNotificationBadge().catch(console.warn)}});if(user()){loadHwcProfileLive(user()).catch(console.error);refreshNotificationBadge().catch(console.warn)}
+bindReferralExperience();bind();db.auth.onAuthStateChange(function(event,session){
+ if(session&&session.user){
+  /* Token refreshes do not change profile data; avoid a full dashboard refetch. */
+  if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='USER_UPDATED'){
+   setTimeout(function(){loadHwcProfileLive(session.user);refreshNotificationBadge().catch(console.warn)},0);
+  }
+ }else if(event==='SIGNED_OUT'){
+  profile=null;wallet=null;isAdmin=false;profileLoadedUserId=null;profileLoadedAt=0;window.__HWC_PROFILE__=null;
+  refreshNotificationBadge().catch(console.warn);
+ }
+});
+if(user()){loadHwcProfileLive(user()).catch(console.error);refreshNotificationBadge().catch(console.warn)}
 /* Live signup field validation: password policy, confirmation and email feedback. */
 function bindSignupValidation(){
   var ref=$('referral');

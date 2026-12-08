@@ -371,7 +371,7 @@ document.addEventListener('click',async e=>{
    if(!data)throw new Error('The review could not be confirmed.');
    notify(review.dataset.kycReview==='approved'?'KYC approved. The member card is now activated.':'KYC rejected. The reason was sent to the member.');
    await loadKyc(window.currentAdminKycCategory||'requests');
-   if(window.__HWC_USER)await window.loadHwcProfile(window.__HWC_USER);
+   if(window.__HWC_USER)await window.loadHwcProfile(window.__HWC_USER,{force:true});
   }catch(err){console.error('HEWAD admin KYC review:',err);notify(err.message||'KYC review failed.');review.disabled=false;}
  }
 });
