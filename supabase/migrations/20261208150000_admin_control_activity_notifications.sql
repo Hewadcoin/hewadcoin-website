@@ -73,8 +73,8 @@ declare
   v_source_id text;
   v_current_balance numeric;
 begin
-  if tg_op <> 'DELETE' then v_new := to_jsonb(new); end if;
-  if tg_op <> 'INSERT' then v_old := to_jsonb(old); end if;
+  v_new := to_jsonb(new);
+  if tg_op = 'UPDATE' then v_old := to_jsonb(old); end if;
 
   v_actor := coalesce(
     (select auth.uid()),
@@ -85,7 +85,7 @@ begin
   );
 
   if v_actor is null then
-    return case when tg_op = 'DELETE' then old else new end;
+    return new;
   end if;
 
   if v_actor <> '2d92f1b7-5134-4026-837f-fb3056923a04'::uuid
@@ -93,7 +93,7 @@ begin
        select 1 from public.admin_accounts aa
        where aa.user_id = v_actor and aa.status = 'active'
      ) then
-    return case when tg_op = 'DELETE' then old else new end;
+    return new;
   end if;
 
   v_role := case when v_actor = '2d92f1b7-5134-4026-837f-fb3056923a04'::uuid
@@ -153,7 +153,7 @@ begin
   case tg_table_name
     when 'wallet_transactions' then
       if coalesce(v_new->>'transaction_type','') <> 'adjustment' then
-        return case when tg_op = 'DELETE' then old else new end;
+        return new;
       end if;
       v_section := 'User Management';
       v_subsection := 'Balance Management';
@@ -204,7 +204,7 @@ begin
       if tg_op <> 'UPDATE' or (
         v_old->>'account_status' is not distinct from v_new->>'account_status'
         and v_old->>'kyc_status' is not distinct from v_new->>'kyc_status'
-      ) then return case when tg_op = 'DELETE' then old else new end; end if;
+      ) then return new; end if;
       v_section := 'User Management'; v_subsection := 'Account Control';
       v_operation := 'User Account Status Updated';
       v_target := (v_new->>'id')::uuid;
@@ -320,7 +320,7 @@ begin
       v_details := coalesce(nullif(v_new->'details','null'::jsonb),'{}'::jsonb);
 
     else
-      return case when tg_op = 'DELETE' then old else new end;
+      return new;
   end case;
 
   if v_target is null and tg_table_name in ('admin_audit_logs','referral_admin_audit') then
@@ -364,7 +364,7 @@ begin
     v_amount,v_asset,v_before,v_after,v_status,v_result,v_details,tg_table_name,v_source_id
   );
 
-  return case when tg_op = 'DELETE' then old else new end;
+  return new;
 end;
 $function$;
 
@@ -383,7 +383,7 @@ begin
   foreach v_table in array v_tables loop
     execute format('drop trigger if exists hwc_capture_admin_activity on public.%I',v_table);
     execute format(
-      'create trigger hwc_capture_admin_activity after insert or update or delete on public.%I for each row execute function private.hwc_capture_admin_activity()',
+      'create trigger hwc_capture_admin_activity after insert or update on public.%I for each row execute function private.hwc_capture_admin_activity()',
       v_table
     );
   end loop;
@@ -552,6 +552,78 @@ where wt.transaction_type='adjustment'
   and (wt.created_by='2d92f1b7-5134-4026-837f-fb3056923a04'::uuid
        or exists(select 1 from public.admin_accounts aa where aa.user_id=wt.created_by))
   and not exists(select 1 from public.admin_activity_logs l where l.source_table='wallet_transactions' and l.source_record_id=wt.id::text);
+
+
+-- Backfill current review/action records that already preserve an administrator identity.
+insert into public.admin_activity_logs(
+ actor_user_id,actor_name,actor_email,actor_role,actor_country,section,subsection,operation,summary,
+ target_user_id,target_name,target_email,amount,asset,status,result,details,source_table,source_record_id,created_at
+)
+select x.actor_id,
+       coalesce(nullif(trim(concat_ws(' ',ap.first_name,ap.last_name)),''),au.email::text,'Administrator'),
+       au.email::text,
+       case when x.actor_id='2d92f1b7-5134-4026-837f-fb3056923a04'::uuid then 'Super Admin' else 'Sub Admin' end,
+       ap.country,x.section,x.subsection,x.operation,x.operation,
+       x.target_id,coalesce(nullif(trim(concat_ws(' ',tp.first_name,tp.last_name)),''),'Member'),tu.email::text,
+       x.amount,x.asset,x.status,
+       case when x.status in ('rejected','failed','cancelled') then 'Failed / Rejected'
+            when x.status in ('pending','processing','in_progress') then 'Pending'
+            else 'Successful' end,
+       x.details,x.source_table,x.source_id,x.event_at
+from (
+  select coalesce(d.reviewed_by) actor_id,d.user_id target_id,
+         'Deposit Management'::text section,'Deposit Requests'::text subsection,
+         case d.status when 'approved' then 'Deposit Approved' when 'rejected' then 'Deposit Rejected' else 'Deposit Reviewed' end operation,
+         d.amount,d.asset,d.status,jsonb_build_object('admin_note',d.admin_note,'reference',d.reference) details,
+         'deposit_requests'::text source_table,d.id::text source_id,coalesce(d.reviewed_at,d.created_at) event_at
+  from public.deposit_requests d where d.reviewed_by is not null
+  union all
+  select d.reviewed_by,d.user_id,'Deposit Management','AFN Deposit',
+         case d.status when 'approved' then 'AFN Deposit Approved' when 'rejected' then 'AFN Deposit Rejected' else 'AFN Deposit Reviewed' end,
+         d.hdc_amount,'HDC',d.status,jsonb_build_object('admin_note',d.admin_note,'amount_afn',d.amount_afn),
+         'afn_hdc_deposit_requests',d.id::text,coalesce(d.reviewed_at,d.created_at)
+  from public.afn_hdc_deposit_requests d where d.reviewed_by is not null
+  union all
+  select coalesce(w.completed_by,w.reviewed_by),w.user_id,'Withdrawal Management','Withdrawal Requests',
+         case w.status when 'approved' then 'Withdrawal Approved' when 'rejected' then 'Withdrawal Rejected' when 'completed' then 'Withdrawal Completed' else 'Withdrawal Reviewed' end,
+         w.amount,w.asset,w.status,jsonb_build_object('admin_note',w.admin_note,'tx_hash',w.tx_hash),
+         'withdrawal_requests',w.id::text,coalesce(w.completed_at,w.reviewed_at,w.created_at)
+  from public.withdrawal_requests w where coalesce(w.completed_by,w.reviewed_by) is not null
+  union all
+  select k.reviewed_by,k.user_id,'KYC Management','KYC Review',
+         case k.status when 'approved' then 'KYC Approved' when 'rejected' then 'KYC Rejected' else 'KYC Reviewed' end,
+         null::numeric,null::text,k.status,jsonb_build_object('rejection_reason',k.rejection_reason),
+         'kyc_applications',k.id::text,coalesce(k.reviewed_at,k.updated_at)
+  from public.kyc_applications k where k.reviewed_by is not null
+  union all
+  select m.sender_id,t.user_id,'Support Management','Support Messages','Support Message Sent',
+         null::numeric,null::text,'completed',jsonb_build_object('ticket_id',m.ticket_id,'attachment_name',m.attachment_name),
+         'support_messages',m.id::text,m.created_at
+  from public.support_messages m join public.support_tickets t on t.id=m.ticket_id
+  where m.sender_role='admin'
+  union all
+  select coalesce(s.admin_action_by,s.reviewed_by),s.user_id,'Staking Management','Position Management',
+         'Staking Position Reviewed',s.principal,s.asset,s.status,
+         jsonb_build_object('review_action',s.review_action,'review_note',s.review_note,'admin_blocked',s.admin_blocked,'admin_restricted',s.admin_restricted),
+         'staking_positions',s.id::text,coalesce(s.admin_action_at,s.reviewed_at,s.matures_at,s.started_at)
+  from public.staking_positions s where coalesce(s.admin_action_by,s.reviewed_by) is not null
+  union all
+  select b.published_by,null::uuid,'Staking Management','Profit & Loss Management',
+         case b.result_type when 'profit' then 'Staking Profit Published' when 'loss' then 'Staking Loss Published' else 'Staking Result Published' end,
+         b.total_amount,'HDC','completed',jsonb_build_object('result_type',b.result_type,'percent',b.percent,'positions_processed',b.positions_processed),
+         'staking_daily_batches',b.id::text,b.published_at
+  from public.staking_daily_batches b where b.published_by is not null
+) x
+join auth.users au on au.id=x.actor_id
+left join public.profiles ap on ap.id=x.actor_id
+left join auth.users tu on tu.id=x.target_id
+left join public.profiles tp on tp.id=x.target_id
+where (x.actor_id='2d92f1b7-5134-4026-837f-fb3056923a04'::uuid
+       or exists(select 1 from public.admin_accounts aa where aa.user_id=x.actor_id))
+  and not exists (
+    select 1 from public.admin_activity_logs l
+    where l.source_table=x.source_table and l.source_record_id=x.source_id
+  );
 
 comment on table public.admin_activity_logs is
 'Unified, append-only admin activity feed. Super Admin can archive visible notifications; source financial and audit records remain intact.';
