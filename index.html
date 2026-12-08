@@ -598,7 +598,6 @@ body{min-height:100vh}
       /* The embedded HTML and synchronous scripts must finish first.
          Then wait for core UI/navigation only; optional modules load afterward. */
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
-        loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){
           /* Only the scripts required to render and navigate the core app
              may hold the splash screen. Optional feature bundles must never
              keep the entire site hidden while loading in the background. */
@@ -608,6 +607,9 @@ body{min-height:100vh}
             if(corePending===0){
               window.__HWC_LOADING_PROGRESS__=1;
               completeStartup();
+              /* Enhancements are optional: start them only after the core app
+                 is visible so they can never hold the splash screen at 11%. */
+              loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){},false);
             }
           }
 
@@ -688,7 +690,6 @@ body{min-height:100vh}
             }
             loadFeatureAt();
           },true);
-        },true);
       },true);
     }catch(error){
       console.error('HEWAD COIN live features could not initialize:',error);
