@@ -230,7 +230,16 @@
 
   async function refreshBalances() {
     try {
-      var user = await getUser();
+      if (!db || !db.auth || typeof db.auth.getSession !== 'function') {
+        throw new Error('Secure wallet connection is not ready. Please refresh.');
+      }
+      /* The wallet module is also loaded on the public login screen. A missing
+         session there is normal: do not call getUser() or emit a console error. */
+      var sessionResult = await db.auth.getSession();
+      if (sessionResult.error) throw sessionResult.error;
+      var session = sessionResult.data && sessionResult.data.session;
+      if (!session || !session.user) return;
+      var user = session.user;
       var result = await db.from('wallets').select('balance_hwc,balance_usd,balance_afn').eq('user_id', user.id).maybeSingle();
       if (result.error) throw result.error;
       var w = result.data || {};
