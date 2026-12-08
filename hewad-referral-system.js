@@ -38,24 +38,22 @@ function backMember(){
 }
 async function loadMemberDashboard(){
  var root=memberPage();
- root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends and track your referral network.</p></div><button class="ref-back" type="button" data-ref-member-back>← Home</button></div><div class="ref-loading">Loading your referral information…</div>';
+ root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends and track your referral network.</p></div></div><div class="ref-loading">Loading your referral information…</div>';
  try{
   var d=await rpc('hwc_referral_member_dashboard',{});
   var code=d.referral_code||'';
   var link=window.parent.location.origin+window.parent.location.pathname+'?ref='+encodeURIComponent(code);
-  var members=d.members||[],levels=d.levels||[];memberDashboardCache=d;
+  var levels=d.levels||[];memberDashboardCache=d;
   root.innerHTML=
    '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends, grow your network and follow your HDC rewards.</p></div><button class="ref-back" type="button" data-ref-member-back>← Home</button></div>'+
+   '<div class="ref-section-label">YOUR INVITATION LINK</div>'+
+   '<div class="ref-card"><h3>🔗 Share your personal link</h3><p class="ref-link-caption">Invite new members using your unique referral link.</p><p class="ref-muted">Your Referral Code: <strong style="color:#f2d17e">'+esc(code||'—')+'</strong></p><div class="ref-link-row"><input id="hwcMemberReferralLink" readonly value="'+esc(link)+'" aria-label="Your referral link"><button class="ref-btn" type="button" data-ref-copy>Copy Link</button></div></div>'+
    '<div class="ref-stats">'+
     '<div class="ref-stat"><small>👥 Total Referrals</small><b>'+num(d.total_referrals,0)+'</b></div>'+
     '<div class="ref-stat"><small>🟢 Active Referrals</small><b>'+num(d.active_referrals,0)+'</b></div>'+
     '<div class="ref-stat"><small>💰 Commission Paid</small><b>'+hdc(d.commission_paid)+'</b></div>'+
     '<div class="ref-stat"><small>⌛ Pending Commission</small><b>'+hdc(d.commission_pending)+'</b></div>'+
    '</div>'+
-   '<div class="ref-section-label">YOUR INVITATION LINK</div>'+
-   '<div class="ref-card"><h3>🔗 Share your personal link</h3><p class="ref-link-caption">Invite new members using your unique referral link.</p><p class="ref-muted">Your Referral Code: <strong style="color:#f2d17e">'+esc(code||'—')+'</strong></p><div class="ref-link-row"><input id="hwcMemberReferralLink" readonly value="'+esc(link)+'" aria-label="Your referral link"><button class="ref-btn" type="button" data-ref-copy>Copy Link</button></div></div>'+
-   '<div class="ref-section-label">YOUR NETWORK TREE</div>'+
-   '<div class="ref-card"><h3>🌐 HEWAD COIN NETWORK</h3><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#f5d989,#bd8c2c);color:#241900;font-size:27px;font-weight:900">H</div><strong>HEWAD COIN</strong><div style="color:#9aa4b2">↓</div><div style="padding:12px 30px;border-radius:12px;background:#194d78;color:#fff;text-align:center"><b>'+esc(code||'—')+'</b><div style="font-size:10px;opacity:.8">NETWORK LEADER</div></div><div style="color:#9aa4b2">↓</div></div><div class="ref-network-six">'+[1,2,3,4,5,6].map(function(n){var direct=members.filter(function(m){return Number(m.level)===1;})[n-1];return '<div class="ref-network-node"><small>MEMBER '+String(n).padStart(2,'0')+'</small><b>'+esc(direct?direct.referral_code||((direct.first_name||'')+' '+(direct.last_name||'')):'—')+'</b></div>';}).join('')+'</div></div>'+
    '<div class="ref-section-label">COMMISSION LEVELS</div>'+
    '<div class="ref-member-level-list">'+
     (levels.slice().sort(function(a,b){return Number(a.level)-Number(b.level);}).map(function(x){return '<div class="ref-member-level-row"><div class="ref-member-level-title"><strong>Level '+num(x.level,0)+'</strong><b>'+num(x.percent,2)+'%</b></div><div class="ref-member-level-values"><span>Paid: <strong>'+hdc(x.paid)+'</strong></span><span>Pending: <strong>'+hdc(x.pending)+'</strong></span></div><button class="ref-btn secondary" type="button" data-ref-member-level="'+num(x.level,0)+'">VIEW</button></div>';}).join('')||'<div class="ref-empty">No commission levels configured.</div>')+
