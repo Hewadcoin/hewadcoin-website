@@ -162,7 +162,6 @@
   profilePage.insertAdjacentElement('afterend', detail);
   let lastPage = 'home';
   let otpSent = false;
-  let pendingPhoneChange = '';
   let telegramExpiryTimer = null;
   let supportAiWasHidden = null;
   let supportDescriptionOriginal = null;
@@ -235,6 +234,12 @@
     const button = $('supportPage')?.querySelector('[data-support-action="' + action + '"]');
     if (button) button.click();
     else notice('This support channel is not configured yet.');
+  }
+  function renderChangeSupport(requestType) {
+    if (!supportPage(true)) return notice('Support page is not available.');
+    const description = $('supportPage')?.querySelector('.support-page-heading p');
+    const label = requestType === 'mobile' ? 'mobile number' : 'email address';
+    if (description) description.textContent = 'Choose Email, Telegram, or Website Support to request a change to your ' + label + '.';
   }
 
   async function renderKyc() {
@@ -332,8 +337,7 @@
   }
 
   async function renderSettings() {
-    showDetail('Account Settings', '<div class="hwcp-card"><div class="hwcp-muted">Loading your secure account settings…</div></div>');
-    pendingPhoneChange = '';
+    showDetail('Account Settings', '<div class="hwcp-card"><div class="hwcp-muted">Loading your account settings…</div></div>');
     try {
       const u = await user();
       const result = await db.from('profiles').select('first_name,last_name,mobile_number').eq('id', u.id).maybeSingle();
@@ -344,8 +348,8 @@
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back aria-label="Back">‹</button><div class="hwcp-title">Account Settings</div></div>' +
         '<div class="hwcp-card"><h3>Personal Account</h3>' + row('Full Name', fullName) + row('Account Email', u.email || '—') + row('Mobile Number', currentPhone) + row('Account ID', u.id) + '</div>' +
         '<div class="hwcp-card"><h3>Account Security</h3><p class="hwcp-muted">Change your password through the secure email-verification process.</p><button class="hwcp-btn" data-hwcp-password>🔒 Change Password</button><div class="hwcp-row"><span>Email verification</span><b>' + (u.email_confirmed_at ? 'Verified' : 'Not verified') + '</b></div><div class="hwcp-row"><span>Phone verification</span><b>' + (u.phone_confirmed_at ? 'Verified' : 'Not verified') + '</b></div></div>' +
-        '<div class="hwcp-card"><h3>Change Email Address</h3><p class="hwcp-muted">Enter your new email. Supabase will send a confirmation message; the change is not complete until you confirm it.</p><label class="hwcp-muted" for="hwcpNewEmail">New email address</label><input id="hwcpNewEmail" type="email" autocomplete="email" placeholder="name@example.com"><button class="hwcp-btn" data-hwcp-update-email>Send Email Change Confirmation</button></div>' +
-        '<div class="hwcp-card"><h3>Change Mobile Number</h3><p class="hwcp-muted">Use an international number with country code, for example +937XXXXXXXX. A verification code is required before the profile number is updated.</p><label class="hwcp-muted" for="hwcpNewPhone">New mobile number</label><input id="hwcpNewPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+937XXXXXXXX"><button class="hwcp-btn" data-hwcp-request-phone>Send Phone Verification Code</button><div id="hwcpPhoneOtpWrap" hidden><label class="hwcp-muted" for="hwcpPhoneOtp">SMS verification code</label><input id="hwcpPhoneOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter SMS code"><button class="hwcp-btn secondary" data-hwcp-verify-phone>Verify and Save Mobile Number</button></div></div>';
+        '<div class="hwcp-card"><h3>Change Email Address</h3><p class="hwcp-muted">To request an email address change, choose one of the official support channels.</p><button class="hwcp-btn" data-hwcp-change-request="email">✉️ Request Email Change</button></div>' +
+        '<div class="hwcp-card"><h3>Change Mobile Number</h3><p class="hwcp-muted">To request a mobile number change, choose one of the official support channels.</p><button class="hwcp-btn" data-hwcp-change-request="mobile">📱 Request Mobile Number Change</button></div>';
     } catch (error) {
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">Account Settings</div></div><div class="hwcp-card"><h3>Unable to load account settings</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p><button class="hwcp-btn secondary" data-hwcp-reload-settings>Try again</button></div>';
     }
@@ -407,7 +411,7 @@
       return;
     }
     if (target.id === 'invitedByRow') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await renderInvited(); return; }
-    if (target.id === 'telegramLink') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await renderTelegram(); return; }
+    if (target.id === 'telegramLink') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); if (typeof window.openHwcTelegram === 'function') await window.openHwcTelegram(); else await renderTelegram(); return; }
     if (target.id === 'themeToggle') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderTheme(); return; }
     if (target.hasAttribute('data-hwcp-open')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
@@ -424,9 +428,14 @@
       if (old) old.click();
       return;
     }
-    if (action === 'Change Email' || action === 'Change Phone Number' || action === 'Change Mobile Number' || action === 'Change Email Address') {
+    if (action === 'Change Email' || action === 'Change Email Address') {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      renderSettings();
+      renderChangeSupport('email');
+      return;
+    }
+    if (action === 'Change Phone Number' || action === 'Change Mobile Number') {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      renderChangeSupport('mobile');
       return;
     }
     if (action === 'About Us' || action === 'About Hewad Coin') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAbout(); return; }
@@ -447,49 +456,9 @@
     }
     if (event.target.closest && event.target.closest('[data-hwcp-reload-kyc]')) { await renderKyc(); return; }
     if (event.target.closest && event.target.closest('[data-hwcp-reload-settings]')) { await renderSettings(); return; }
-    if (event.target.closest && event.target.closest('[data-hwcp-update-email]')) {
-      const email = String($('hwcpNewEmail')?.value || '').trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return notice('Enter a valid new email address.');
-      const button = event.target.closest('[data-hwcp-update-email]'); button.disabled = true;
-      try {
-        const result = await db.auth.updateUser({ email });
-        if (result.error) throw result.error;
-        notice('A confirmation message was sent. Open it to complete the email change.');
-        const input = $('hwcpNewEmail'); if (input) input.value = '';
-      } catch (error) { notice(error.message || 'The email change could not be started.'); }
-      finally { button.disabled = false; }
-      return;
-    }
-    if (event.target.closest && event.target.closest('[data-hwcp-request-phone]')) {
-      const phone = String($('hwcpNewPhone')?.value || '').trim().replace(/[\s()-]/g, '');
-      if (!/^\+[1-9]\d{7,14}$/.test(phone)) return notice('Enter a valid international number, including the + country code.');
-      const button = event.target.closest('[data-hwcp-request-phone]'); button.disabled = true;
-      try {
-        const result = await db.auth.updateUser({ phone });
-        if (result.error) throw result.error;
-        pendingPhoneChange = phone;
-        const wrap = $('hwcpPhoneOtpWrap'); if (wrap) wrap.hidden = false;
-        notice('An SMS verification code was sent to the new number.');
-      } catch (error) { notice(error.message || 'Phone verification could not be started. Check that SMS phone authentication is enabled.'); }
-      finally { button.disabled = false; }
-      return;
-    }
-    if (event.target.closest && event.target.closest('[data-hwcp-verify-phone]')) {
-      const token = String($('hwcpPhoneOtp')?.value || '').trim();
-      if (!pendingPhoneChange) return notice('Request a phone verification code first.');
-      if (!/^\d{6}$/.test(token)) return notice('Enter the six-digit SMS verification code.');
-      const button = event.target.closest('[data-hwcp-verify-phone]'); button.disabled = true;
-      try {
-        const verified = await db.auth.verifyOtp({ phone: pendingPhoneChange, token, type: 'phone_change' });
-        if (verified.error) throw verified.error;
-        const current = await user();
-        const saved = await db.from('profiles').update({ mobile_number: pendingPhoneChange }).eq('id', current.id);
-        if (saved.error) throw saved.error;
-        pendingPhoneChange = '';
-        notice('Your mobile number has been verified and updated.');
-        await renderSettings();
-      } catch (error) { notice(error.message || 'The phone number could not be verified and saved.'); }
-      finally { button.disabled = false; }
+    if (event.target.closest && event.target.closest('[data-hwcp-change-request]')) {
+      const requestType = event.target.closest('[data-hwcp-change-request]').dataset.hwcpChangeRequest;
+      renderChangeSupport(requestType);
       return;
     }
     if (event.target.closest && event.target.closest('[data-hwcp-refresh-telegram]')) { await renderTelegram(); return; }
