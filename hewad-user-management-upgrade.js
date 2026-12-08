@@ -75,7 +75,7 @@ async function profile(id){
  box.innerHTML='<div class="hwcum-empty">Loading user profile and financial history…</div>';
  try{
   var d=await rpc('hwc_um_user_profile',{p_user_id:id}),p=d.profile||{},w=d.wallet||{},s=d.staking||{};
-  var isBlocked=p.account_status==='suspended';
+  var isBlocked=p.account_status==='suspended',isRestricted=p.account_status==='restricted';
   box.innerHTML='<div class="hwcum-card"><div class="hwcum-section-title">USER INFORMATION</div><div class="hwcum-grid">'+
    field('First Name',p.first_name)+field('Last Name',p.last_name)+field('Full Name',p.full_name)+field('Email Address',p.email)+field('User ID',p.id)+field('Country',p.country)+field('Province',p.province)+field('Mobile Number',p.mobile_number)+field('Card Number',p.card_number)+field('Tazkira Number',p.national_id_number)+field('Registration Date',date(p.registration_date))+field('KYC Status',p.kyc_status)+field('Account Status',p.account_status)+field('Email Verified',p.email_verified?'Yes':'No')+
    '</div><div class="hwcum-section-title">WALLET AND FINANCIAL INFORMATION</div><div class="hwcum-grid">'+
@@ -88,21 +88,26 @@ async function profile(id){
    '<div class="hwcum-section-title">RECENT WITHDRAWALS</div>'+records(d.withdrawals,'asset')+
    '<div class="hwcum-section-title">TRANSACTION HISTORY</div>'+records(d.transactions,'type')+
    '<div class="hwcum-section-title">ADMINISTRATIVE ACTION HISTORY</div>'+records(d.admin_actions,'action')+
-   '<div class="hwcum-section-title">ACCOUNT CONTROL</div>'+(isBlocked?'<button class="hwcum-btn good" data-um-unblock="'+esc(id)+'">Unblock Account</button>':'<button class="hwcum-btn danger" data-um-block="'+esc(id)+'">Block Account</button>')+
+   '<div class="hwcum-section-title">ACCOUNT CONTROL</div>'+(isBlocked?'<button class="hwcum-btn good" data-um-unblock="'+esc(id)+'">Unblock Account</button>':(isRestricted?'<button class="hwcum-btn good" data-um-unrestrict="'+esc(id)+'">Remove Restriction</button><button class="hwcum-btn danger" data-um-block="'+esc(id)+'">Block Account</button>':'<button class="hwcum-btn danger" data-um-block="'+esc(id)+'">Block Account</button><button class="hwcum-btn secondary" data-um-restrict="'+esc(id)+'">Restrict Account</button>'))+
    '<button type="button" class="hwcum-user-card" style="width:100%;text-align:left;color:#fff;cursor:pointer" data-um-user-positions="'+esc(id)+'"><div class="hwcum-section-title">🔐 STAKING POSITION CONTROL</div><div class="hwcum-muted">Click to view all staking positions belonging to this user. Each position has its own separate controls.</div><div class="hwcum-actions"><span class="hwcum-btn secondary">View All Positions ›</span></div></button>'+
    '<div class="hwcum-actions"><button class="hwcum-btn secondary" data-um-back>Back to search results</button></div></div>';
  }catch(e){box.innerHTML='<div class="hwcum-empty">Could not load profile: '+esc(e.message)+'</div><button class="hwcum-btn secondary" data-um-back>Back</button>';}
 }
 async function statusAction(id,action){
- if(action==='block'){
-  var reason=prompt('Enter the reason for blocking this account:');
-  if(!reason||!reason.trim())return notice('A blocking reason is required.');
-  if(!confirm('Block this user account? The user will be moved to Blocked Users. Financial and staking records will remain unchanged.'))return;
- }else if(!confirm('Unblock this user account and restore login access?'))return;
+ var reason='';
+ if(action==='block'||action==='restrict'){
+  reason=prompt(action==='block'?'Enter the reason for blocking this account:':'Enter the reason for restricting this account:');
+  if(!reason||!reason.trim())return notice('A reason is required.');
+ }
+ var labels={block:'Block this user account?',unblock:'Unblock this user account?',restrict:'Restrict this account? The user can still sign in, but active-account features will be unavailable.',unrestrict:'Remove the restriction and restore the previous account status?'};
+ if(!confirm(labels[action]||'Confirm account action?'))return;
  try{
-  await rpc('hwc_um_set_user_status',{p_user_id:id,p_action:action,p_reason:action==='block'?reason.trim():null});
-  notice(action==='block'?'User account blocked and moved to Blocked Users.':'User account unblocked.');
-  if(action==='block'){tab='blocked';page=0;searchTerm='';load();}else{tab='blocked';loadBlocked();}
+  var result=await rpc('hwc_um_set_user_status',{p_user_id:id,p_action:action,p_reason:reason?reason.trim():null});
+  notice(action==='block'?'User account blocked.':action==='unblock'?'User account unblocked.':action==='restrict'?'User account restricted.':'Account restriction removed.');
+  if(action==='block'){tab='blocked';page=0;searchTerm='';load();}
+  else if(action==='unblock'&&tab==='blocked'){loadBlocked();}
+  else if(selectedUser===id){profile(id);}
+  else{runSearch(tab==='blocked');}
  }catch(e){notice(e.message||'Account action failed.');}
 }
 async function loadUserPositions(id){
@@ -193,6 +198,8 @@ document.addEventListener('click',function(e){
  b=e.target.closest('[data-um-back]');if(b){runSearch(tab==='blocked');return;}
  b=e.target.closest('[data-um-block]');if(b){statusAction(b.dataset.umBlock,'block');return;}
  b=e.target.closest('[data-um-unblock]');if(b){statusAction(b.dataset.umUnblock,'unblock');return;}
+ b=e.target.closest('[data-um-restrict]');if(b){statusAction(b.dataset.umRestrict,'restrict');return;}
+ b=e.target.closest('[data-um-unrestrict]');if(b){statusAction(b.dataset.umUnrestrict,'unrestrict');return;}
  b=e.target.closest('[data-um-user-positions]');if(b){loadUserPositions(b.dataset.umUserPositions);return;}
  b=e.target.closest('[data-um-return-profile]');if(b){profile(b.dataset.umReturnProfile);return;}
  b=e.target.closest('[data-um-user-position-action]');if(b){var parts=b.dataset.umUserPositionAction.split('|');userPositionAction(parts[1],parts[0]);return;}
