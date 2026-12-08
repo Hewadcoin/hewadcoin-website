@@ -500,5 +500,25 @@
   });
   observer.observe(document.documentElement, { attributes:true, attributeFilter:['lang','dir'] });
   applyLanguage();
-  getCurrentUser().then((user) => { activeUser = user; }).catch(() => {});
+  getCurrentUser().then((user) => {
+    activeUser = user;
+    if (activeUser) load(true);
+  }).catch(() => {});
+  try {
+    if (typeof hwcSupabase !== 'undefined' && hwcSupabase) {
+      hwcSupabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+          activeUser = session && session.user ? session.user : null;
+          if (activeUser) load(true);
+        } else if (event === 'SIGNED_OUT') {
+          activeUser = null;
+          rows = [];
+          updateStats();
+          render();
+        }
+      });
+    }
+  } catch (error) {
+    console.warn('HEWAD notification auth listener:', error);
+  }
 })();
