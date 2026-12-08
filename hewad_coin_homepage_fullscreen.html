@@ -992,10 +992,12 @@ restoreHwcSession();
  dash.querySelectorAll("[data-nav]").forEach(btn=>btn.addEventListener("click",()=>openTab(btn.dataset.nav)));
  dash.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>{
   const action=btn.dataset.action;
-  if(action==="Send Hewad"&&typeof window.openHwcSendHewadPage==="function"){window.openHwcSendHewadPage();return;}
   if(action==="Refresh"){window.location.reload();return;}
-  if(action==="Social Media"){showNotice("Social Media section will be configured in the next development step.");return;}
-  showNotice(action+" will be connected in the next development step.");
+  /* Production modules below own the real actions for these dashboard services.
+     Do not intercept them with the old placeholder notice. */
+  if(["Convert","Send Hewad","Deposit","Staking","Withdraw","Gift","Mining","Referral","Transactions","Withdrawal Stats"].includes(action))return;
+  if(action==="Social Media"){showNotice("Social Media links are not configured yet.");return;}
+  showNotice(action+" is not available yet. Please contact support.");
  }));
 
  // Admin Control navigation. Access visibility is supplied by the authenticated server session.
@@ -1152,6 +1154,12 @@ applyLanguage("en");
 <script src="hewad-kyc-integration.js?v=20261205-kyc-restore-1"></script>
 <script src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
 <script src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
+<script src="hewad-send-hewad.js?v=20261208-dashboard-actions-1"></script>
+<script src="hewad-bsc-deposit.js?v=20261208-dashboard-actions-1"></script>
+<script src="hewad-withdraw-production.js?v=20261208-dashboard-actions-1"></script>
+<script src="hewad-mining-production.js?v=20261208-dashboard-actions-1"></script>
+<script src="hewad-gift-telegram.js?v=20261208-dashboard-actions-1"></script>
+<script src="hewad-staking-production.js?v=20261208-dashboard-actions-1"></script>
 <script id="hewad-fixed-main-nav-viewport-20261206-v3">
 /* Keep the existing navigation node and its click handlers; only detach it from scrolling ancestors. */
 (function(){
