@@ -26,11 +26,11 @@
     #dashboard .hwc-notification-stat{min-width:0;padding:12px 10px;border:1px solid #35302a;border-radius:13px;background:linear-gradient(145deg,#1b1a17,#111216);display:flex;flex-direction:column;gap:5px}
     #dashboard .hwc-notification-stat span{font-size:9px;letter-spacing:1px;color:#aaa18e;font-weight:850}
     #dashboard .hwc-notification-stat strong{font-size:20px;color:#f5d77e;font-weight:950}
-    #dashboard .hwc-notification-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:0 0 16px}
-    #dashboard .hwc-notification-search{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:43px;padding:0 12px;border:1px solid #37332b;border-radius:11px;background:#141519;color:#c9a13c}
+    #dashboard .hwc-notification-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:0 0 16px}
+    #dashboard .hwc-notification-search{display:flex;align-items:center;gap:9px;min-height:43px;padding:0 12px;border:1px solid #37332b;border-radius:11px;background:#141519;color:#c9a13c}
     #dashboard .hwc-notification-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f5f2e9;font:inherit;font-size:13px}
-    #dashboard .hwc-notification-toolbar select{min-width:0;max-width:100%;padding:10px;border:1px solid #5b4820;border-radius:10px;background:#17150f;color:#f3d77f;font-size:11px}
-    #dashboard .hwc-notification-mark-all,#dashboard .hwc-notification-load-more{border:1px solid #98721e;border-radius:10px;background:#29200e;color:#f4d477;padding:9px 11px;font-size:11px;font-weight:850}
+    #dashboard .hwc-notification-toolbar select{width:100%;min-width:0;max-width:100%;padding:10px;border:1px solid #5b4820;border-radius:10px;background:#17150f;color:#f3d77f;font-size:11px}
+    #dashboard .hwc-notification-load-more{border:1px solid #98721e;border-radius:10px;background:#29200e;color:#f4d477;padding:9px 11px;font-size:11px;font-weight:850}
     #dashboard .hwc-notification-day{margin:18px 2px 9px;color:#c9a13c;font-size:10px;font-weight:950;letter-spacing:1.5px}
     #dashboard .hwc-notification-card{position:relative;margin:0 0 11px;padding:14px;border:1px solid #3a352a;border-left:4px solid #d6b64f;border-radius:15px;background:linear-gradient(145deg,#1b1b1d,#111216 78%);color:#f4f2eb;box-shadow:0 6px 18px #0004}
     #dashboard .hwc-notification-card.is-deposit{border-left-color:#27b56c}
@@ -77,7 +77,7 @@
     body.theme-light #dashboard .is-withdrawal .hwc-notification-amount{background:#fff1f1}
     body.theme-light #dashboard .hwc-notifications-heading p{color:#68707b}
     body.theme-light #dashboard .hwc-notification-kind-icon{background:#f5f0e2}
-    @media(max-width:420px){#dashboard .hwc-notification-toolbar{grid-template-columns:minmax(0,1fr)}#dashboard .hwc-notification-toolbar select,#dashboard .hwc-notification-mark-all{width:100%}#dashboard .hwc-notification-stats{gap:6px}#dashboard .hwc-notification-stat{padding:10px 7px}#dashboard .hwc-notification-stat span{font-size:8px}#dashboard .hwc-notification-stat strong{font-size:18px}}
+    @media(max-width:420px){#dashboard .hwc-notification-toolbar{grid-template-columns:minmax(0,1fr)}#dashboard .hwc-notification-toolbar select{width:100%}#dashboard .hwc-notification-stats{gap:6px}#dashboard .hwc-notification-stat{padding:10px 7px}#dashboard .hwc-notification-stat span{font-size:8px}#dashboard .hwc-notification-stat strong{font-size:18px}}
     html[dir="rtl"] #dashboard .hwc-notification-card{text-align:right}
     html[dir="rtl"] #dashboard .hwc-notification-card{border-left:1px solid #3a352a;border-right:4px solid #d6b64f}
     html[dir="rtl"] #dashboard .hwc-notification-card.is-deposit{border-right-color:#27b56c}
@@ -100,7 +100,6 @@
       pageDesc:'Stay informed about your account activity and important updates.',
       total:'TOTAL', unread:'UNREAD', read:'READ', search:'Search notifications',
       all:'All Notifications', deposits:'Deposits', withdrawals:'Withdrawals',
-      other:'Other Notifications', markAll:'Mark All as Read', loading:'Loading your notifications...',
       loadMore:'Load More Notifications', noItems:'No notifications yet',
       noItemsDesc:'New account updates and important activities will appear here.',
       caughtUp:'You’re All Caught Up', caughtUpDesc:'You have read all your notifications.',
@@ -111,7 +110,6 @@
       date:'Date', time:'Time', amount:'CREDITED AMOUNT', withdrawnAmount:'WITHDRAWN AMOUNT', withdrawn:'Amount processed for withdrawal',
       credited:'Successfully credited to your wallet',
       deleted:'Notification deleted.', updated:'Notification marked as read.',
-      markAllDone:'All notifications marked as read.',
       failedAction:'This action could not be completed. Please try again.',
       depositApproved:'Your deposit has been successfully approved.',
       withdrawalUpdate:'Your withdrawal status has been updated.',
@@ -124,7 +122,6 @@
       pageDesc:'د خپل حساب فعالیتونه او مهم تازه معلومات دلته وګورئ.',
       total:'ټولې', unread:'نه لوستل شوې', read:'لوستل شوې', search:'خبرتیاوې ولټوئ',
       all:'ټولې خبرتیاوې', deposits:'ډیپازېټونه', withdrawals:'ویډراوې', other:'نورې خبرتیاوې',
-      markAll:'ټولې لوستل شوې نښه کړئ', loading:'ستاسو خبرتیاوې لوډ کېږي...',
       loadMore:'نورې خبرتیاوې ښکاره کړئ', noItems:'تر اوسه خبرتیا نشته',
       noItemsDesc:'د حساب نوي معلومات او مهم فعالیتونه به دلته ښکاره شي.',
       caughtUp:'ټولې خبرتیاوې مو لوستې دي', caughtUpDesc:'اوس د لوستلو لپاره نوې خبرتیا نه لرئ.',
@@ -134,7 +131,6 @@
       statusUnread:'نه لوستل شوې', success:'بریالۍ', date:'نېټه', time:'وخت',
       amount:'کریډیټ شوې اندازه', withdrawnAmount:'د ویډرا اندازه', withdrawn:'د ویډرا لپاره پروسس شوې اندازه', credited:'ستاسو والټ ته په بریالیتوب اضافه شوه',
       deleted:'خبرتیا حذف شوه.', updated:'خبرتیا لوستل شوې نښه شوه.',
-      markAllDone:'ټولې خبرتیاوې لوستل شوې نښه شوې.',
       failedAction:'دا کړنه بشپړه نه شوه. بیا هڅه وکړئ.',
       depositApproved:'ستاسو ډیپازېټ په بریالیتوب تایید شو.',
       withdrawalUpdate:'ستاسو د ویډرا حالت تازه شو.',
@@ -147,7 +143,6 @@
       pageDesc:'فعالیت حساب و به‌روزرسانی‌های مهم خود را اینجا دنبال کنید.',
       total:'مجموع', unread:'خوانده‌نشده', read:'خوانده‌شده', search:'جستجوی اعلان‌ها',
       all:'همه اعلان‌ها', deposits:'واریزها', withdrawals:'برداشت‌ها', other:'سایر اعلان‌ها',
-      markAll:'همه را خوانده‌شده علامت بزن', loading:'اعلان‌های شما در حال بارگذاری است...',
       loadMore:'نمایش اعلان‌های بیشتر', noItems:'هنوز اعلانی وجود ندارد',
       noItemsDesc:'به‌روزرسانی‌های حساب و فعالیت‌های مهم در اینجا نمایش داده می‌شود.',
       caughtUp:'همه اعلان‌ها را خوانده‌اید', caughtUpDesc:'اعلان خوانده‌نشده‌ای باقی نمانده است.',
@@ -158,7 +153,6 @@
       date:'تاریخ', time:'زمان', amount:'مقدار واریزشده', withdrawnAmount:'مقدار برداشت‌شده', withdrawn:'مبلغ برای برداشت پردازش شد',
       credited:'با موفقیت به کیف پول شما اضافه شد',
       deleted:'اعلان حذف شد.', updated:'اعلان خوانده‌شده علامت‌گذاری شد.',
-      markAllDone:'همه اعلان‌ها خوانده‌شده علامت‌گذاری شدند.',
       failedAction:'این عملیات انجام نشد. دوباره تلاش کنید.',
       depositApproved:'واریز شما با موفقیت تأیید شد.',
       withdrawalUpdate:'وضعیت برداشت شما به‌روزرسانی شد.',
@@ -171,7 +165,6 @@
       pageDesc:'تابع نشاط حسابك والتحديثات المهمة هنا.',
       total:'الإجمالي', unread:'غير مقروء', read:'مقروء', search:'البحث في الإشعارات',
       all:'كل الإشعارات', deposits:'الإيداعات', withdrawals:'السحوبات', other:'إشعارات أخرى',
-      markAll:'تحديد الكل كمقروء', loading:'جارٍ تحميل إشعاراتك...',
       loadMore:'تحميل المزيد من الإشعارات', noItems:'لا توجد إشعارات بعد',
       noItemsDesc:'ستظهر هنا تحديثات الحساب والأنشطة المهمة.',
       caughtUp:'لقد قرأت جميع الإشعارات', caughtUpDesc:'لا توجد إشعارات جديدة غير مقروءة.',
@@ -181,7 +174,6 @@
       statusUnread:'غير مقروء', success:'ناجح', date:'التاريخ', time:'الوقت',
       amount:'المبلغ المضاف', withdrawnAmount:'مبلغ السحب', withdrawn:'تمت معالجة المبلغ للسحب', credited:'تمت إضافته بنجاح إلى محفظتك',
       deleted:'تم حذف الإشعار.', updated:'تم تحديد الإشعار كمقروء.',
-      markAllDone:'تم تحديد جميع الإشعارات كمقروءة.',
       failedAction:'تعذر إكمال هذا الإجراء. حاول مرة أخرى.',
       depositApproved:'تمت الموافقة على إيداعك بنجاح.',
       withdrawalUpdate:'تم تحديث حالة السحب الخاصة بك.',
@@ -299,10 +291,12 @@
     if (diff === 1) return t('yesterday');
     return formatDate(value).day;
   }
-  function icon(kind) {
+  function icon(kind, row) {
     if (kind === 'deposit') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/><path d="M4 19h16"/></svg>';
     if (kind === 'withdrawal') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/><path d="M4 5h16"/></svg>';
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="M12 8v4m0 3h.01"/></svg>';
+    const detail = String((row && row.title || '') + ' ' + (row && row.body || '')).toLowerCase();
+    if (detail.includes('staking') || detail.includes('yearly plan')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 7.5 4.3v9.8L12 21.2l-7.5-4.3V7.1L12 2.8Z"/><path d="M8 12h8m-6-3 2-2 2 2m-4 6 2 2 2-2"/></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>';
   }
   function getCurrentUser() {
     try {
@@ -319,19 +313,27 @@
     return Promise.resolve(null);
   }
   function updateStats() {
-    const unread = rows.filter((row) => !isRead(row)).length;
-    $('hwcNotificationsTotal').textContent = String(rows.length);
+    const visibleRows = rows.filter((row) => !isSuppressedNotification(row));
+    const unread = visibleRows.filter((row) => !isRead(row)).length;
+    $('hwcNotificationsTotal').textContent = String(visibleRows.length);
     $('hwcNotificationsUnread').textContent = String(unread);
-    $('hwcNotificationsRead').textContent = String(rows.length - unread);
+    $('hwcNotificationsRead').textContent = String(visibleRows.length - unread);
     const badge = $('hwcNotificationCount');
     badge.textContent = unread > 99 ? '99+' : String(unread);
     badge.hidden = unread < 1;
     badge.setAttribute('aria-label', unread + ' ' + t('unread'));
   }
+  function isSuppressedNotification(row) {
+    const title = String(row.title || '').trim().toLowerCase();
+    const body = String(row.body || '');
+    if (title !== 'balance deducted from your account') return false;
+    return /152441327(?:\\.0+)?\\.?\\s*HDC/i.test(body) || /15245657(?:\\.0+)?\\.?\\s*HDC/i.test(body);
+  }
   function filteredRows() {
     const query = ($('hwcNotificationSearch')?.value || '').trim().toLowerCase();
     const filter = $('hwcNotificationFilter')?.value || 'all';
     return rows.filter((row) => {
+      if (isSuppressedNotification(row)) return false;
       const kind = category(row);
       if (filter !== 'all' && kind !== filter) return false;
       if (!query) return true;
@@ -376,7 +378,7 @@
       const id = esc(row.id);
       const day = showDay ? '<div class="hwc-notification-day">' + esc(heading) + '</div>' : '';
       return day + '<article class="hwc-notification-card is-' + kind + (read ? ' is-read' : ' is-unread') + '">' +
-        '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind) + '</span><span class="hwc-notification-type">' + esc(typeLabel) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
+        '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind, row) + '</span><span class="hwc-notification-type">' + esc(typeLabel) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
         '<h3>' + esc(title) + '</h3><p class="hwc-notification-body">' + esc(body) + '</p>' +
         (amount ? '<div class="hwc-notification-amount"><span>' + esc(t(kind === 'withdrawal' ? 'withdrawnAmount' : 'amount')) + '</span><strong>' + esc(amount) + '</strong><small>' + esc(t(kind === 'withdrawal' ? 'withdrawn' : 'credited')) + '</small></div>' : '') +
         '<div class="hwc-notification-meta"><span>' + esc(date.day) + '</span><span>' + esc(date.time) + '</span></div>' +
@@ -442,29 +444,6 @@
       toast(t('failedAction'));
     }
   }
-  async function markAllRead() {
-    if (!activeUser) return;
-    const pending = rows.filter((row) => !isRead(row));
-    if (!pending.length) return;
-    try {
-      for (const row of pending) {
-        const patch = readPatch(row);
-        if (!patch) continue;
-        const { error } = await hwcSupabase.from('notifications').update(patch)
-          .eq('id', row.id).eq('user_id', activeUser.id);
-        if (error) throw error;
-        row.is_read = true;
-        if ('read' in row) row.read = true;
-        if ('read_at' in row) row.read_at = new Date().toISOString();
-        if ('status' in row) row.status = 'read';
-      }
-      toast(t('markAllDone'));
-      updateStats(); render();
-    } catch (error) {
-      console.error('HEWAD mark all notifications read:', error);
-      toast(t('failedAction'));
-    }
-  }
   function openPage() {
     document.querySelectorAll('#dashboard .dash-subpage').forEach((node) => node.classList.remove('active'));
     page.classList.add('active');
@@ -490,7 +469,6 @@
   $('hwcNotificationsBack')?.addEventListener('click', closePage);
   $('hwcNotificationSearch')?.addEventListener('input', render);
   $('hwcNotificationFilter')?.addEventListener('change', render);
-  $('hwcMarkAllNotificationsRead')?.addEventListener('click', markAllRead);
   $('hwcNotificationsLoadMore')?.addEventListener('click', () => load(false));
   list.addEventListener('click', (event) => {
     const button = event.target.closest('[data-notification-action]');
