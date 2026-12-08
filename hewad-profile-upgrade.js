@@ -163,6 +163,7 @@
   let lastPage = 'home';
   let otpSent = false;
   let telegramExpiryTimer = null;
+  let profileTelegramLoadPromise = null;
   let supportAiWasHidden = null;
   let supportDescriptionOriginal = null;
   let supportPageObserver = null;
@@ -240,6 +241,30 @@
     const description = $('supportPage')?.querySelector('.support-page-heading p');
     const label = requestType === 'mobile' ? 'mobile number' : 'email address';
     if (description) description.textContent = 'Choose Email, Telegram, or Website Support to request a change to your ' + label + '.';
+  }
+  async function openProfileTelegram() {
+    if (typeof window.openHwcTelegram === 'function') return window.openHwcTelegram();
+    if (!profileTelegramLoadPromise) {
+      profileTelegramLoadPromise = new Promise((resolve, reject) => {
+        const existing = Array.from(document.scripts).find(script => (script.src || '').includes('hewad-gift-telegram.js'));
+        if (existing) {
+          if (typeof window.openHwcTelegram === 'function') return resolve();
+          existing.addEventListener('load', resolve, { once: true });
+          existing.addEventListener('error', reject, { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'hewad-gift-telegram.js?v=20261208-profile-telegram-placement-1';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.appendChild(script);
+      }).finally(() => { profileTelegramLoadPromise = null; });
+    }
+    try {
+      await profileTelegramLoadPromise;
+      if (typeof window.openHwcTelegram === 'function') return window.openHwcTelegram();
+    } catch (_) {}
+    return renderTelegram();
   }
 
   async function renderKyc() {
@@ -411,7 +436,7 @@
       return;
     }
     if (target.id === 'invitedByRow') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await renderInvited(); return; }
-    if (target.id === 'telegramLink') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); if (typeof window.openHwcTelegram === 'function') await window.openHwcTelegram(); else await renderTelegram(); return; }
+    if (target.id === 'telegramLink') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); await openProfileTelegram(); return; }
     if (target.id === 'themeToggle') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderTheme(); return; }
     if (target.hasAttribute('data-hwcp-open')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
