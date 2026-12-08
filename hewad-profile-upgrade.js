@@ -233,6 +233,8 @@
       const status = String(applicationResult.data?.status || profileResult.data?.kyc_status || 'not_verified').toLowerCase();
       const approved = status === 'approved';
       const label = approved ? 'Verified' : status === 'pending' ? 'Pending review' : status === 'rejected' ? 'Rejected' : 'Not verified';
+      const profileKycBadge = $('profileKycStatus');
+      if (profileKycBadge) profileKycBadge.textContent = label;
       const feature = approved ? '<span class="hwcp-status good">Available</span>' : '<span class="hwcp-status bad">KYC required</span>';
       const button = approved ? '' : '<button type="button" class="hwcp-btn" data-hwcp-start-kyc>Start / Continue KYC Verification</button>';
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">KYC Verification</div></div>' +
@@ -257,6 +259,8 @@
         leader = [leaderResult.data?.first_name, leaderResult.data?.last_name].filter(Boolean).join(' ') || 'Inviter';
       }
       const members = Array.isArray(d.members) ? d.members : [];
+      const invitedByBadge = $('invitedByName');
+      if (invitedByBadge) invitedByBadge.textContent = leader;
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Invited Users</div></div>' +
         '<div class="hwcp-card"><h3>Your Referral Details</h3>' + row('Inviter / Leader', leader) + row('Referral Code', d.referral_code || '—') + row('Total Invited Users', d.total_referrals || 0) + row('Active Referrals', d.active_referrals || 0) + row('Coins Received', fmtCoins(d.commission_paid) + ' HDC') + row('Pending Coins', fmtCoins(d.commission_pending) + ' HDC') + '</div>' +
         '<div class="hwcp-card"><h3>Your Invited Members (' + members.length + ')</h3>' +
@@ -271,6 +275,8 @@
     showDetail('Telegram Link', '<div class="hwcp-card"><div class="hwcp-muted">Checking Telegram connection…</div></div>');
     try {
       const status = await rpc('hwc_get_telegram_link_status', {});
+      const telegramBadge = $('telegramStatus');
+      if (telegramBadge) telegramBadge.textContent = status?.linked ? 'Connected' : 'Not Connected';
       if (status?.linked) {
         detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Telegram Link</div></div>' +
           '<div class="hwcp-card"><h3><span class="hwcp-status good">✓ Connected</span></h3>' + row('Telegram Username', status.telegram_username || '—') + row('Linked At', fmtDate(status.linked_at)) + '<p class="hwcp-muted">Your Telegram account is connected to this HEWAD COIN account.</p><button class="hwcp-btn secondary" data-hwcp-refresh-telegram>Refresh Connection Status</button></div>';
