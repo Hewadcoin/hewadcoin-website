@@ -598,7 +598,7 @@ body{min-height:100vh}
       /* The embedded HTML and synchronous scripts must finish first.
          Then wait for core UI/navigation only; optional modules load afterward. */
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
-        loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
+        loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){
           /* Only the scripts required to render and navigate the core app
              may hold the splash screen. Optional feature bundles must never
              keep the entire site hidden while loading in the background. */
@@ -655,7 +655,7 @@ body{min-height:100vh}
               ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261205-um-upgrade-2'],
               ['hewad-admin-management','hewad-admin-management.js?v=20261206-referral-permission-1'],
               ['hewad-referral-management','hewad-referral-system.js?v=20261206-referral-ui-loader-1'],
-              ['hewad-site-control-center','hewad-site-control.js?v=20261208-afn-mutation-loop-2'],
+              ['hewad-site-control-center','hewad-site-control.js?release=20261208-dom-scan-1'],
               ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
               ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
               ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-visible-page-back-1'],
