@@ -723,14 +723,13 @@ body.theme-light #adminPanel .support-admin-heading p{color:#687181}
      <div class="hwc-notification-stat"><span data-hwc-n-i18n="read">READ</span><strong id="hwcNotificationsRead">—</strong></div>
     </div>
     <div class="hwc-notification-toolbar">
-     <label class="hwc-notification-search"><span class="hwc-sr-only" data-hwc-n-i18n="search">Search notifications</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="hwcNotificationSearch" type="search" placeholder="Search notifications" data-hwc-n-placeholder="search"></label>
      <select id="hwcNotificationFilter" aria-label="Filter notifications">
       <option value="all" data-hwc-n-i18n="all">All Notifications</option>
       <option value="deposit" data-hwc-n-i18n="deposits">Deposits</option>
       <option value="withdrawal" data-hwc-n-i18n="withdrawals">Withdrawals</option>
       <option value="other" data-hwc-n-i18n="other">Other Notifications</option>
      </select>
-     <button type="button" id="hwcMarkAllNotificationsRead" class="hwc-notification-mark-all" data-hwc-n-i18n="markAll">Mark All as Read</button>
+     <label class="hwc-notification-search"><span class="hwc-sr-only" data-hwc-n-i18n="search">Search notifications</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="hwcNotificationSearch" type="search" placeholder="Search notifications" data-hwc-n-placeholder="search"></label>
     </div>
     <div id="hwcNotificationsList" class="hwc-notifications-list" aria-live="polite"><div class="hwc-notification-loading" data-hwc-n-i18n="loading">Loading your notifications...</div></div>
     <button type="button" id="hwcNotificationsLoadMore" class="hwc-notification-load-more" hidden data-hwc-n-i18n="loadMore">Load More Notifications</button>
