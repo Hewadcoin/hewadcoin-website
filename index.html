@@ -36,6 +36,9 @@ body{min-height:100vh}
 #hwc-splash .hwc-loading-sub{margin:6px 0 0;color:#b6a06c;font-size:9px;letter-spacing:1px}
 @media(max-height:690px){#hwc-splash{padding-top:8px;padding-bottom:8px}#hwc-splash .hwc-splash-inner{transform:none}#hwc-splash .hwc-coin{width:clamp(64px,15vh,88px)}#hwc-splash .hwc-title{font-size:clamp(18px,4.8vw,25px)}#hwc-splash .hwc-tagline{font-size:11px;line-height:1.3}#hwc-splash .hwc-loader{width:62px;height:62px;transform:none}}
 @media(prefers-reduced-motion:reduce){#hwc-splash,#hwc-splash .hwc-ring-progress{transition:none}}
+#hwc-loading-error{display:none;margin:12px auto 0;max-width:340px;color:#ffd98a;font-size:11px;line-height:1.5;text-align:center}
+#hwc-retry-load{display:none;margin:12px auto 0;padding:10px 18px;border:1px solid #d5a83d;border-radius:999px;background:#211907;color:#ffe6a1;font-size:11px;font-weight:850;letter-spacing:1px}
+#hwc-retry-load:not([hidden]){display:inline-flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -74,6 +77,8 @@ body{min-height:100vh}
     </div></div>
     <p class="hwc-loading" style="display:none">HDC LOADING...</p>
     <p class="hwc-loading-sub" style="display:none">SECURELY PREPARING YOUR EXPERIENCE</p>
+    <p id="hwc-loading-error" role="alert"></p>
+    <button id="hwc-retry-load" type="button" hidden>RETRY LOADING</button>
   </div>
 </div>
 <iframe id="hewad-app" title="HEWAD COIN" scrolling="yes"></iframe>
@@ -141,35 +146,42 @@ body{min-height:100vh}
   resize();resume();
 })();
 (function(){
-  var started=Date.now(),progress=0,done=false;
+  var started=Date.now(),progress=0,done=false,retryShown=false;
+  window.__HWC_APP_READY__=false;
+  window.__HWC_LOADING_PROGRESS__=0;
   var ring=document.getElementById('hwc-loading-ring');
   var label=document.getElementById('hwc-loading-percent');
   var splash=document.getElementById('hwc-splash');
+  var status=document.getElementById('hwc-loading-error');
+  var retry=document.getElementById('hwc-retry-load');
   function paint(value){
-    progress=Math.max(progress,Math.min(100,value));
+    progress=Math.max(progress,Math.min(99,value));
     if(label)label.textContent=Math.floor(progress)+'%';
     if(ring)ring.style.strokeDashoffset=String(439.82*(1-progress/100));
   }
   function finish(){
-    if(done)return;done=true;paint(100);
+    if(done||window.__HWC_APP_READY__!==true)return;
+    done=true;paint(100);
     window.setTimeout(function(){if(splash)splash.classList.add('hwc-splash-hide');},520);
   }
+  if(retry)retry.addEventListener('click',function(){window.location.reload();});
   var timer=window.setInterval(function(){
-    if(window.__HWC_APP_READY__){window.clearInterval(timer);finish();return;}
-    if(Date.now()-started>60000){
-      window.clearInterval(timer);
-      var frame=document.getElementById('hewad-app');
-      if(frame)frame.style.visibility='visible';
-      finish();return;
+    if(window.__HWC_APP_READY__===true){window.clearInterval(timer);finish();return;}
+    var measured=Number(window.__HWC_LOADING_PROGRESS__||0)*96;
+    if(measured>progress)paint(measured);
+    else if(progress<8)paint(progress+.18);
+    if(Date.now()-started>90000&&!retryShown&&!window.__HWC_APP_BOOT_ERROR__){
+      retryShown=true;
+      if(status){status.textContent='The connection is taking longer than expected. The site is still preparing.';status.style.display='block';}
+      if(retry)retry.hidden=false;
     }
-    if(progress<93)paint(progress+Math.max(.12,(93-progress)*.035));
   },120);
 })();
 </script>
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261208-dashboard-actions-1';
+  var release='20261208-boot-readiness-gate-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -179,8 +191,7 @@ body{min-height:100vh}
       /* Show the usable core app as soon as its document has loaded.
          Optional feature modules continue loading below without blocking the
          whole site behind the splash screen. */
-      frame.style.visibility='visible';
-      window.parent.__HWC_APP_READY__=true;
+      window.__HWC_LOADING_PROGRESS__=0.12;
       /* Highest-priority Admin Position Management route. Capture on the iframe
          window so no document-level admin handler can swallow the mobile tap. */
       if(!doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE){
@@ -542,11 +553,18 @@ body{min-height:100vh}
           doc.body.appendChild(giftScript);
         }
       },true);
-      function loadScript(id,src,next){
-        /* The embedded app already loads several core modules from its own
-           HTML. Do not inject the same file a second time from this shell.
-           A duplicate execution was registering duplicate admin listeners
-           and observers on every dashboard session. */
+      var criticalBootFailures=[];
+      function showBootError(message){
+        window.__HWC_APP_BOOT_ERROR__=true;
+        console.error('HEWAD COIN startup did not complete:',message);
+        var status=document.getElementById('hwc-loading-error');
+        var retry=document.getElementById('hwc-retry-load');
+        if(status){status.textContent='Some required components could not load. Check your internet connection and try again.';status.style.display='block';}
+        if(retry)retry.hidden=false;
+      }
+      function loadScript(id,src,next,critical){
+        /* Avoid executing modules twice: the embedded page already loads some
+           core scripts before its load event fires. */
         var targetFile=String(src||'').split('?')[0].split('/').pop();
         var existingScripts=doc.querySelectorAll('script[src]');
         for(var si=0;si<existingScripts.length;si++){
@@ -554,18 +572,41 @@ body{min-height:100vh}
           if(existingFile&&existingFile===targetFile){if(next)next();return;}
         }
         if(doc.getElementById(id)){if(next)next();return;}
-        var script=doc.createElement('script'),finished=false;
+        var script=doc.createElement('script'),finished=false,watchdog=0;
         script.id=id;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
-        function finish(){if(finished)return;finished=true;if(next)next();}
-        script.onload=finish;
-        script.onerror=function(){console.error('Could not load '+src);finish();};
-        /* A stalled optional asset must not block every later feature forever. */
-        window.setTimeout(finish,5000);
+        function finish(error){
+          if(finished)return;finished=true;
+          if(watchdog)window.clearTimeout(watchdog);
+          if(error&&critical)criticalBootFailures.push(src+' ('+error+')');
+          if(next)next();
+        }
+        script.onload=function(){finish();};
+        script.onerror=function(){console.error('Could not load '+src);finish('network error');};
+        /* Do not silently treat a timed-out required module as ready. */
+        watchdog=window.setTimeout(function(){console.error('Timed out loading '+src);finish('timeout');},12000);
         doc.body.appendChild(script);
       }
-      /* Core foundations are loaded first; optional signup/phone assets run off the critical path. */
+      function completeStartup(){
+        if(criticalBootFailures.length){
+          showBootError(criticalBootFailures.slice(0,5).join(', '));
+          return;
+        }
+        frame.style.visibility='visible';
+        window.__HWC_LOADING_PROGRESS__=1;
+        window.__HWC_APP_READY__=true;
+      }
+      /* The embedded HTML and its synchronous scripts must finish first.
+         Then wait for every startup branch before revealing the application. */
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
         loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
+          var pendingBranches=3;
+          function branchDone(){
+            pendingBranches--;
+            if(pendingBranches===0)completeStartup();
+          }
+
+          /* Branch 1: shared UI fixes. Phone metadata is optional; the UI
+             itself is required for the member experience. */
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
             loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
               try{
@@ -579,83 +620,73 @@ body{min-height:100vh}
                   doc.defaultView.__HWC_PHONE_COUNTRIES=all;
                 }
               }catch(e){console.warn('Phone country metadata setup:',e);}
-            });
-            loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
-              loadScript('hewad-signup-final','hewad-signup-final.js',function(){
-                loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
-                  loadScript('hewad-compact-menus','preview/hewad-compact-menus.js',function(){
-                    loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js');
-                  });
-                });
-              });
-            });
+              branchDone();
+            },false);
+          },true);
 
-            /* Initialize the main navigation immediately after its prerequisites. */
-            loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
-              var featureScripts=[
-                ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
-                ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
-                ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
-                ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261205-um-upgrade-2'],
-                ['hewad-admin-management','hewad-admin-management.js?v=20261206-referral-permission-1'],
-                ['hewad-referral-management','hewad-referral-system.js?v=20261206-referral-ui-loader-1'],
-                ['hewad-site-control-center','hewad-site-control.js?v=20261208-afn-mutation-loop-2'],
-                ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
-                ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
-                ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-visible-page-back-1'],
-                ['hewad-mining-production','hewad-mining-production.js'],
-                ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261208-internal-dashboard-page-2'],
-                ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261208-internal-dashboard-page-2'],
-                ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
-                ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
-                ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3'],
-                ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
-                ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
-                ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261203-wallet-return-3'],
-                ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
-                ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
-                ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
-                ['hewad-kyc-action-router','hewad-kyc-action-router.js'],
-                ['hewad-leaderboard','hewad-leaderboard.js'],
-                ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
-                ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
-                ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
-                ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
-                ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
-              ];
-              function loadFeatureAt(index){
-                if(index>=featureScripts.length){frame.style.visibility='visible';window.parent.__HWC_APP_READY__=true;return;}
-                var entry=featureScripts[index];
-                loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);});
-              }
-              loadFeatureAt(0);
-            });
-          });
-        });
-      });
-    }catch(error){console.error('HEWAD COIN live features could not initialize:',error);frame.style.visibility='visible';window.parent.__HWC_APP_READY__=true;}
-  });
-  /* Do not wait for the iframe's full load event: external scripts or fonts
-     can delay it indefinitely on mobile networks. Reveal the real app as soon
-     as its own document body exists, while the remaining resources continue. */
-  var hwcRevealAttempts=0;
-  var hwcRevealTimer=window.setInterval(function(){
-    hwcRevealAttempts++;
-    try{
-      var doc=frame.contentDocument;
-      var href=doc&&doc.location?String(doc.location.href):'';
-      if(doc&&doc.body&&href.indexOf('hewad_coin_homepage_fullscreen.html')!==-1){
-        frame.style.visibility='visible';
-        window.__HWC_APP_READY__=true;
-        window.clearInterval(hwcRevealTimer);
-      }
-    }catch(error){}
-    if(hwcRevealAttempts>=200){
-      window.clearInterval(hwcRevealTimer);
-      frame.style.visibility='visible';
-      window.__HWC_APP_READY__=true;
+          /* Branch 2: signup, recovery and phone input enhancements. */
+          loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
+            loadScript('hewad-signup-final','hewad-signup-final.js',function(){
+              loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
+                loadScript('hewad-compact-menus','preview/hewad-compact-menus.js',function(){
+                  loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js',branchDone,true);
+                },true);
+              },true);
+            },true);
+          },true);
+
+          /* Branch 3: dashboard navigation and every dashboard feature module. */
+          loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
+            var featureScripts=[
+              ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
+              ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
+              ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
+              ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261205-um-upgrade-2'],
+              ['hewad-admin-management','hewad-admin-management.js?v=20261206-referral-permission-1'],
+              ['hewad-referral-management','hewad-referral-system.js?v=20261206-referral-ui-loader-1'],
+              ['hewad-site-control-center','hewad-site-control.js?v=20261208-afn-mutation-loop-2'],
+              ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
+              ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
+              ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-visible-page-back-1'],
+              ['hewad-mining-production','hewad-mining-production.js'],
+              ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261208-internal-dashboard-page-2'],
+              ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261208-internal-dashboard-page-2'],
+              ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
+              ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
+              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3'],
+              ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
+              ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
+              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261203-wallet-return-3'],
+              ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
+              ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
+              ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
+              ['hewad-kyc-action-router','hewad-kyc-action-router.js'],
+              ['hewad-leaderboard','hewad-leaderboard.js'],
+              ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
+              ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
+              ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
+              ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
+              ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
+            ];
+            function loadFeatureAt(index){
+              window.__HWC_LOADING_PROGRESS__=0.2+(index/featureScripts.length)*0.72;
+              if(index>=featureScripts.length){branchDone();return;}
+              var entry=featureScripts[index];
+              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);},true);
+            }
+            loadFeatureAt(0);
+          },true);
+        },true);
+      },true);
+    }catch(error){
+      console.error('HEWAD COIN live features could not initialize:',error);
+      window.__HWC_APP_BOOT_ERROR__=true;
+      var bootStatus=document.getElementById('hwc-loading-error');
+      var bootRetry=document.getElementById('hwc-retry-load');
+      if(bootStatus){bootStatus.textContent='The site could not finish preparing. Check your connection and retry.';bootStatus.style.display='block';}
+      if(bootRetry)bootRetry.hidden=false;
     }
-  },100);
+  });
   /* Register the load handler before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
 })();
