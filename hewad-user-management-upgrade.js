@@ -88,8 +88,8 @@ async function profile(id){
    '<div class="hwcum-section-title">RECENT WITHDRAWALS</div>'+records(d.withdrawals,'asset')+
    '<div class="hwcum-section-title">TRANSACTION HISTORY</div>'+records(d.transactions,'type')+
    '<div class="hwcum-section-title">ADMINISTRATIVE ACTION HISTORY</div>'+records(d.admin_actions,'action')+
-   '<div class="hwcum-section-title">ACCOUNT CONTROL</div>'+(isBlocked?'<div class="hwcum-empty">This account is blocked. Use the Blocked Users section to restore it.</div>':'<button class="hwcum-btn danger" data-um-block="'+esc(id)+'">Block User</button>')+
-   '<div class="hwcum-section-title">POSITION MANAGEMENT</div><button class="hwcum-btn secondary" data-um-user-positions="'+esc(id)+'">View Position Management</button>'+
+   '<div class="hwcum-section-title">ACCOUNT CONTROL</div>'+(isBlocked?'<button class="hwcum-btn good" data-um-unblock="'+esc(id)+'">Unblock Account</button>':'<button class="hwcum-btn danger" data-um-block="'+esc(id)+'">Block Account</button>')+
+   '<button type="button" class="hwcum-user-card" style="width:100%;text-align:left;color:#fff;cursor:pointer" data-um-user-positions="'+esc(id)+'"><div class="hwcum-section-title">🔐 STAKING POSITION CONTROL</div><div class="hwcum-muted">Click to view all staking positions belonging to this user. Each position has its own separate controls.</div><div class="hwcum-actions"><span class="hwcum-btn secondary">View All Positions ›</span></div></button>'+
    '<div class="hwcum-actions"><button class="hwcum-btn secondary" data-um-back>Back to search results</button></div></div>';
  }catch(e){box.innerHTML='<div class="hwcum-empty">Could not load profile: '+esc(e.message)+'</div><button class="hwcum-btn secondary" data-um-back>Back</button>';}
 }
