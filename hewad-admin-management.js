@@ -3,14 +3,24 @@
 'use strict';
 var db=window.hwcSupabase || (typeof hwcSupabase !== 'undefined' ? hwcSupabase : null), doc=document, ownerId='2d92f1b7-5134-4026-837f-fb3056923a04';
 if(!db){console.error('Admin Management: Supabase client unavailable.');return;}
+/* Keep every existing permission key intact. Grouping is presentation-only. */
 var perms=[
- ['dashboard','Dashboard'],['all_users','All Users'],['user_management','User Management'],
- ['balance_management','Balance Management'],['deposit_management','Deposit Management'],
- ['withdraw_management','Withdraw Management'],['send_hdc','Send HDC'],
- ['staking_management','Staking Management'],['position_management','Position Management'],
- ['mining_management','Mining Management'],['gift_management','Gift Management'],
- ['referral_management','Referral Management'],['kyc_management','KYC Management'],
- ['transaction_history','Transaction History'],['admin_list','Admin List'],['settings','Settings']
+ ['dashboard','Dashboard','General','Access the admin dashboard and overview.'],
+ ['all_users','All Users','Users','Search and view the member directory.'],
+ ['user_management','User Management','Users','View member profiles and manage permitted account controls.'],
+ ['kyc_management','KYC Management','Users','Review identity-verification submissions and status.'],
+ ['balance_management','Balance Management','Finance','View and manage member balances through approved controls.'],
+ ['deposit_management','Deposit Management','Finance','Review and manage deposit requests and reports.'],
+ ['withdraw_management','Withdraw Management','Finance','Review and manage withdrawal requests and reports.'],
+ ['send_hdc','Send HDC','Finance','Access authorized HDC transfer operations.'],
+ ['transaction_history','Transaction History','Finance','View permitted transaction and financial history.'],
+ ['staking_management','Staking Management','Platform','Access staking administration and reports.'],
+ ['position_management','Position Management','Platform','Manage staking positions using existing position controls.'],
+ ['mining_management','Mining Management','Platform','Access mining administration and reports.'],
+ ['gift_management','Gift Management','Platform','Manage gift codes and reward settings.'],
+ ['referral_management','Referral Management','Platform','Access referral members, levels and commission reports.'],
+ ['admin_list','Admin List','Administration','View the administrator directory.'],
+ ['settings','Settings','Administration','Access currently delegated administrative settings.']
 ];
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var note=function(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);};
@@ -44,9 +54,15 @@ css.textContent=`
 #hwcAdminManagement .hm-field{display:flex;justify-content:space-between;gap:10px;padding:8px;background:#101217;border:1px solid #2b2e35;border-radius:8px;font-size:10px}
 #hwcAdminManagement .hm-field span{color:#aeb0b8}
 #hwcAdminManagement .hm-field b{text-align:right;overflow-wrap:anywhere}
-#hwcAdminManagement .hm-perms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-#hwcAdminManagement .hm-perm{display:flex;align-items:center;gap:7px;padding:9px;border:1px solid #383a40;border-radius:8px;background:#101217;font-size:10px}
-#hwcAdminManagement .hm-perm input{width:auto;margin:0;accent-color:#d8ad3e}
+#hwcAdminManagement .hm-perms{display:grid;grid-template-columns:1fr;gap:11px;margin:12px 0}
+#hwcAdminManagement .hm-perm-group{padding:10px;border:1px solid #3d3b34;border-radius:11px;background:#111319}
+#hwcAdminManagement .hm-perm-group h4{margin:0 0 8px;color:#e8c66e;font-size:11px;letter-spacing:.5px}
+#hwcAdminManagement .hm-perm-group-grid{display:grid;grid-template-columns:1fr;gap:7px}
+#hwcAdminManagement .hm-perm{display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid #383a40;border-radius:8px;background:#17191f;font-size:10px;line-height:1.35}
+#hwcAdminManagement .hm-perm input{width:auto;margin:2px 0 0;accent-color:#d8ad3e;flex:0 0 auto}
+#hwcAdminManagement .hm-perm-copy{display:block;min-width:0}
+#hwcAdminManagement .hm-perm-copy b{display:block;color:#f3f0e8;font-size:10px}
+#hwcAdminManagement .hm-perm-copy small{display:block;color:#aeb0b8;font-size:9px;line-height:1.4;margin-top:3px}
 #hwcAdminManagement .hm-empty{padding:18px;text-align:center;color:#aaa;font-size:11px}
 @media(min-width:620px){#hwcAdminManagement .hm-grid{grid-template-columns:1fr 1fr}#hwcAdminManagement .hm-fields{grid-template-columns:1fr 1fr}#hwcAdminManagement .hm-perms{grid-template-columns:repeat(3,1fr)}}
 `;
@@ -57,7 +73,18 @@ function back(){return '<button class="hm-back" data-hm="home">‹ Control Panel
 function shell(title,sub,body){var h=host();h.innerHTML=back()+'<div class="hm-hero"><div class="hm-kicker">HEWAD COIN · OWNER AUTHORITY</div><h2>'+esc(title)+'</h2><div class="hm-muted">'+esc(sub||'')+'</div></div>'+body;show('hwcAdminManagement');return h;}
 function profile(u){var items=[['First Name',u.first_name],['Last Name',u.last_name],['Email',u.email],['Referral Code',u.referral_code],['Card Number',u.card_number],['Identity Verification',u.identity_verification],['Account Verification',u.account_verification?'Verified':'Not verified'],['KYC Status',u.kyc_status],['Active Positions',u.active_positions],['Total Staked HDC',Number(u.total_staked_hdc||0).toLocaleString()+' HDC'],['Referral Earnings',Number(u.referral_earnings||0).toLocaleString()+' HDC'],['Account Status',u.account_status]];
 return '<div class="hm-fields">'+items.map(function(x){return '<div class="hm-field"><span>'+esc(x[0])+'</span><b>'+esc(x[1]==null||x[1]===''?'—':x[1])+'</b></div>';}).join('')+'</div>';}
-function permissionChecks(selected){selected=selected||[];return '<div class="hm-perms">'+perms.map(function(p){return '<label class="hm-perm"><input type="checkbox" value="'+p[0]+'" '+(selected.indexOf(p[0])>=0?'checked':'')+'> '+esc(p[1])+'</label>';}).join('')+'</div><p class="hm-muted">Admin Control, administrator creation and deletion are permanently reserved for the Super Admin and cannot be delegated.</p>';}
+function permissionChecks(selected){
+ selected=selected||[];
+ var groups=['General','Users','Finance','Platform','Administration'];
+ var html=groups.map(function(group){
+  var entries=perms.filter(function(p){return p[2]===group;});
+  if(!entries.length)return '';
+  return '<section class="hm-perm-group"><h4>'+esc(group)+'</h4><div class="hm-perm-group-grid">'+entries.map(function(p){
+   return '<label class="hm-perm"><input type="checkbox" value="'+p[0]+'" '+(selected.indexOf(p[0])>=0?'checked':'')+'><span class="hm-perm-copy"><b>'+esc(p[1])+'</b><small>'+esc(p[3])+'</small></span></label>';
+  }).join('')+'</div></section>';
+ }).join('');
+ return '<div class="hm-perms">'+html+'</div><p class="hm-muted">All 16 existing permission keys are preserved. This grouped layout does not remove or silently grant any permission. Admin Control, administrator creation and deletion remain reserved for the Super Admin.</p>';
+}
 function selectedPermissions(root){return Array.from(root.querySelectorAll('.hm-perms input:checked')).map(function(x){return x.value;});}
 async function rpc(name,args){var r=await db.rpc(name,args||{});if(r.error)throw r.error;return r.data;}
 async function init(userOverride){
