@@ -187,11 +187,12 @@ body{min-height:100vh}
     try{
       var doc=frame.contentDocument;
       if(!doc||!doc.body)return;
-      /* Show the usable core app as soon as its document has loaded.
-         Optional feature modules continue loading below without blocking the
-         whole site behind the splash screen. */
-      window.__HWC_LOADING_PROGRESS__=0.12;
-      /* Keep the app hidden until its required navigation and UI scripts are ready. */
+      /* The iframe load event fires after the embedded document and its own
+         synchronous/deferred scripts have completed. Reveal the real app now;
+         optional parent-level enhancements must never keep users on the splash. */
+      frame.style.visibility='visible';
+      window.__HWC_LOADING_PROGRESS__=1;
+      window.__HWC_APP_READY__=true;
       /* Highest-priority Admin Position Management route. Capture on the iframe
          window so no document-level admin handler can swallow the mobile tap. */
       if(!doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE){
