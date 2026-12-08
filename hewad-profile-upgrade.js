@@ -160,6 +160,7 @@
     const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
   }
   function backLanding() {
+    if (telegramExpiryTimer) { clearInterval(telegramExpiryTimer); telegramExpiryTimer = null; }
     detail.classList.remove('active');
     detail.innerHTML = '';
     const profilePage = $('profilePage');
