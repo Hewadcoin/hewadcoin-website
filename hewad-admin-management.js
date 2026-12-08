@@ -120,9 +120,10 @@ async function init(userOverride){
   owner=user.id===ownerId && String(user.email||'').toLowerCase()==='hewadcoin@gmail.com';
   window.HEWAD_IS_SUPER_ADMIN=owner;
   myPermissions=owner?perms.map(function(p){return p[0];}):(await rpc('admin_mgmt_my_permissions'))||[];
-  canList=owner||myPermissions.length>0;
+  var isActiveAdmin=owner||!!(await rpc('admin_activity_is_admin'));
+  canList=isActiveAdmin;
   ready=true;
-  window.HEWAD_USER_ROLE=(owner||myPermissions.length>0)?'admin':'member';
+  window.HEWAD_USER_ROLE=isActiveAdmin?'admin':'member';
   doc.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=window.HEWAD_USER_ROLE!=='admin';});
   if(window.HEWAD_USER_ROLE==='admin')window.dispatchEvent(new CustomEvent('hewad-admin-authorized'));
   window.dispatchEvent(new CustomEvent('hewad-admin-state-changed'));
