@@ -181,7 +181,7 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261208-loader-23-recovery-1';
+  var release='20261208-performance-bootstrap-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -573,7 +573,7 @@ body{min-height:100vh}
         }
         if(doc.getElementById(id)){if(next)next();return;}
         var script=doc.createElement('script'),finished=false,watchdog=0;
-        script.id=id;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+        script.id=id;script.async=false;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
         function finish(error){
           if(finished)return;finished=true;
           if(watchdog)window.clearTimeout(watchdog);
@@ -679,12 +679,14 @@ body{min-height:100vh}
               ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
               ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
             ];
-            function loadFeatureAt(index){
-              if(index>=featureScripts.length)return;
-              var entry=featureScripts[index];
-              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);},false);
+            /* Fetch optional bundles in parallel but keep their execution
+               order stable for modules that depend on earlier globals. */
+            function loadFeatureAt(){
+              featureScripts.forEach(function(entry){
+                loadScript(entry[0],entry[1],function(){},false);
+              });
             }
-            loadFeatureAt(0);
+            loadFeatureAt();
           },true);
         },true);
       },true);
