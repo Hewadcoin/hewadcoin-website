@@ -181,7 +181,7 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261208-boot-readiness-gate-2';
+  var release='20261208-loader-23-recovery-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -595,19 +595,27 @@ body{min-height:100vh}
         window.__HWC_LOADING_PROGRESS__=1;
         window.__HWC_APP_READY__=true;
       }
-      /* The embedded HTML and its synchronous scripts must finish first.
-         Then wait for every startup branch before revealing the application. */
+      /* The embedded HTML and synchronous scripts must finish first.
+         Then wait for core UI/navigation only; optional modules load afterward. */
       loadScript('hewad-convert-live','hewad-convert-live.js',function(){
         loadScript('hewad-live-enhancements','hewad-enhancements.js',function(){
-          var pendingBranches=3;
-          function branchDone(){
-            pendingBranches--;
-            if(pendingBranches===0)completeStartup();
+          /* Only the scripts required to render and navigate the core app
+             may hold the splash screen. Optional feature bundles must never
+             keep the entire site hidden while loading in the background. */
+          var corePending=2;
+          function coreDone(){
+            corePending--;
+            if(corePending===0){
+              window.__HWC_LOADING_PROGRESS__=1;
+              completeStartup();
+            }
           }
 
-          /* Branch 1: shared UI fixes. Phone metadata is optional; the UI
-             itself is required for the member experience. */
+          /* Core UI foundation. Phone metadata is optional and runs after
+             the UI foundation has completed. */
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
+            window.__HWC_LOADING_PROGRESS__=0.55;
+            coreDone();
             loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
               try{
                 var lib=doc.defaultView.libphonenumber;
@@ -620,23 +628,26 @@ body{min-height:100vh}
                   doc.defaultView.__HWC_PHONE_COUNTRIES=all;
                 }
               }catch(e){console.warn('Phone country metadata setup:',e);}
-              branchDone();
             },false);
           },true);
 
-          /* Branch 2: signup, recovery and phone input enhancements. */
+          /* Signup/recovery enhancements are non-blocking. The core login
+             and account screens are already present in the embedded page. */
           loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
             loadScript('hewad-signup-final','hewad-signup-final.js',function(){
               loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
                 loadScript('hewad-compact-menus','preview/hewad-compact-menus.js',function(){
-                  loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js',branchDone,true);
-                },true);
-              },true);
-            },true);
-          },true);
+                  loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js',function(){},false);
+                },false);
+              },false);
+            },false);
+          },false);
 
-          /* Branch 3: dashboard navigation and every dashboard feature module. */
+          /* Main navigation is core. Additional dashboard/admin bundles
+             retain their original order, but load after the app is visible. */
           loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
+            window.__HWC_LOADING_PROGRESS__=0.85;
+            coreDone();
             var featureScripts=[
               ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
               ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
@@ -669,10 +680,9 @@ body{min-height:100vh}
               ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
             ];
             function loadFeatureAt(index){
-              window.__HWC_LOADING_PROGRESS__=0.2+(index/featureScripts.length)*0.72;
-              if(index>=featureScripts.length){branchDone();return;}
+              if(index>=featureScripts.length)return;
               var entry=featureScripts[index];
-              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);},true);
+              loadScript(entry[0],entry[1],function(){loadFeatureAt(index+1);},false);
             }
             loadFeatureAt(0);
           },true);
