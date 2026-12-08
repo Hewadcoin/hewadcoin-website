@@ -240,9 +240,17 @@
           /^(?:[←‹↩↶]\s*)?back$/.test(label)) marked.add(node);
     });
     marked.forEach(function (node) {
-      node.classList.add('hwc-native-back-hidden');
-      node.setAttribute('aria-hidden','true');
-      node.setAttribute('tabindex','-1');
+      /* Avoid writing unchanged attributes: this script observes class and
+         aria-hidden mutations, so redundant writes can retrigger the observer. */
+      if (!node.classList.contains('hwc-native-back-hidden')) {
+        node.classList.add('hwc-native-back-hidden');
+      }
+      if (node.getAttribute('aria-hidden') !== 'true') {
+        node.setAttribute('aria-hidden','true');
+      }
+      if (node.getAttribute('tabindex') !== '-1') {
+        node.setAttribute('tabindex','-1');
+      }
     });
   }
   if (!doc.getElementById('hwc-native-back-hidden-style')) {
