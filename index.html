@@ -536,7 +536,7 @@ body{min-height:100vh}
         if(typeof openGift==='function')Promise.resolve(openGift()).catch(function(err){console.error('Gift failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Gift could not open. Please refresh and try again.');});
         else {
           var giftScript=doc.createElement('script');
-          giftScript.src='hewad-gift-telegram.js?v=20261127-gift-management-classic-7';
+          giftScript.src='hewad-gift-telegram.js?v=20261208-profile-telegram-placement-1';
           giftScript.onload=function(){var fn=doc.defaultView.openHwcGiftPage;if(typeof fn==='function')Promise.resolve(fn()).catch(function(err){console.error('Gift failed to open:',err);});else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Gift could not initialize.');};
           giftScript.onerror=function(){if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Gift module failed to load. Please refresh.');};
           doc.body.appendChild(giftScript);
