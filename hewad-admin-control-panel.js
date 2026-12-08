@@ -59,7 +59,7 @@ async function selectBalanceMember(id){
 }
 async function confirmBalanceAdjustment(id){
  var amountRaw=$('hwcBalAmount').value.trim(),amount=Number(amountRaw),note=$('hwcBalNote').value.trim(),asset=$('hwcBalAsset').value,direction=$('hwcBalDirection').value;
- if(!amountRaw||!Number.isFinite(amount)||amount<=0||!/^\\d+(?:\\.\\d{1,8})?$/.test(amountRaw)||!note)return say('Enter a valid amount (up to 8 decimal places) and a reason / audit note.');
+ if(!amountRaw||!Number.isFinite(amount)||amount<=0||!/^\d+(?:\.\d{1,8})?$/.test(amountRaw)||!note)return say('Enter a valid amount (up to 8 decimal places) and a reason / audit note.');
  var member=balanceMemberCache[id]||{},name=[member.first_name,member.last_name].filter(Boolean).join(' ')||'this member';
  if(!confirm('Confirm '+(direction==='add'?'ADD':'CUT BACK')+' '+fmt(amount,asset==='HDC'?8:2)+' '+asset+' '+(direction==='add'?'to ':'from ')+name+'?'))return;
  var button=document.querySelector('[data-hwc-bal-confirm="'+id+'"]');
