@@ -371,7 +371,7 @@
         '<div class="hwc-notification-meta"><span>' + esc(date.day) + '</span><span>' + esc(date.time) + '</span></div>' +
         '<div class="hwc-notification-actions">' +
         (!read ? '<button type="button" data-notification-action="read" data-notification-id="' + id + '">' + esc(t('markRead')) + '</button>' : '') +
-        '<button type="button" class="hwc-notification-delete" data-notification-action="delete" data-notification-id="' + id + '">' + esc(t('delete')) + '</button></div></article>';
+        '</div></article>';
     }).join('');
     list.innerHTML = html;
     $('hwcNotificationsLoadMore').hidden = !hasMore || !!$('hwcNotificationSearch').value || $('hwcNotificationFilter').value !== 'all';
@@ -423,12 +423,6 @@
         if ('read_at' in row) row.read_at = new Date().toISOString();
         if ('status' in row) row.status = 'read';
         toast(t('updated'));
-      } else {
-        const { error } = await hwcSupabase.from('notifications').delete()
-          .eq('id', row.id).eq('user_id', activeUser.id);
-        if (error) throw error;
-        rows = rows.filter((item) => String(item.id) !== String(id));
-        toast(t('deleted'));
       }
       updateStats();
       render();
