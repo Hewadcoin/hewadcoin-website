@@ -306,7 +306,9 @@
      system Back handler can invoke their existing, page-specific actions. */
   function hideRedundantControls() {
     var candidates = doc.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"]');
-    var markedSelector = '.dash-back-home,.hwc-page-home-button,.hwc-admin-back,.hwc-pm-back,' +
+    var markedSelector = '#hwcStakeBack,#hd-back,#hwcWithdrawBack,#hwcSupportHomeBack,' +
+      '#websiteSupportBack,#hwcNotificationsBack,#hwcSendBackHome,' +
+      '.dash-back-home,.hwc-page-home-button,.hwc-admin-back,.hwc-pm-back,' +
       '.afnw-back,.hwc-wallet-back,.support-back,[data-back],[data-back-home],' +
       '[data-hwc-home-return],[data-wd-back],[data-wd-back-home],[data-wd-back-list],' +
       '[data-ref-member-back],[data-ref-admin-home],[data-admin-kyc-back],' +
@@ -318,7 +320,7 @@
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.value || node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var marked = node.matches(markedSelector);
-      var isReturn = /^(?:[←‹↩↶]\s*)?(?:(?:go\s+)?back(?:\s+to)?\s+|return(?:\s+to)?\s+|previous\s+)?(?:home|dashboard|wallet|login|signup|previous(?:\s+page|\s+screen)?)$/i.test(label);
+      var isReturn = /^(?:[←‹↩↶]\s*)?(?:back|go\s+back|return|previous(?:\s+page|\s+screen)?|(?:go\s+)?back\s+to\s+(?:home|dashboard|wallet|login|signup)|return\s+to\s+(?:home|dashboard|wallet|login|signup)|home(?:\s+(?:page|screen))?|dashboard(?:\s+(?:page|screen))?)$/i.test(label);
       if (!marked && !isReturn) return;
       node.setAttribute('data-hwc-system-back-hidden', '1');
       node.hidden = true;
