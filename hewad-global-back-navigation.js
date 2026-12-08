@@ -237,6 +237,11 @@
   }
 
   function restoreSignature(expected) {
+    if (signature() === expected) {
+      lastSignature = expected;
+      suppress = false;
+      return;
+    }
     suppress = true;
     goBackInApp(expected);
     window.setTimeout(function () {
