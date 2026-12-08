@@ -105,7 +105,7 @@
     var containers = doc.querySelectorAll(
       '#modulePage.active,.dash-subpage.active,#adminPanel.active .admin-view'
     );
-    var returnLabel = /^(?:[←‹↩↶]\\s*)?(?:(?:back|return|go)(?:\\s+to)?\\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\\s+(?:home|page|screen))?$/;
+    var returnLabel = /^(?:[←‹↩↶]\s*)?(?:(?:back|return|go)(?:\s+to)?\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?$/;
     for (var c = containers.length - 1; c >= 0; c--) {
       var controls = containers[c].querySelectorAll('button,a,[role="button"]');
       for (var k = controls.length - 1; k >= 0; k--) {
@@ -113,7 +113,7 @@
         if (!usable(candidate) ||
             candidate.closest('.dash-bottom-nav,.dash-nav,.hwc-mobile-nav,.hwc-stake-bottom')) continue;
         var text = String(candidate.getAttribute('aria-label') || candidate.getAttribute('title') ||
-          candidate.innerText || candidate.textContent || '').replace(/\\s+/g,' ').trim().toLowerCase();
+          candidate.innerText || candidate.textContent || '').replace(/\s+/g,' ').trim().toLowerCase();
         if (returnLabel.test(text)) return candidate;
       }
     }
@@ -216,7 +216,7 @@
       if (node.closest('.dash-bottom-nav,.dash-nav,.hwc-mobile-nav,.hwc-stake-bottom')) return;
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.innerText || node.textContent || '').replace(/\s+/g,' ').trim().toLowerCase();
-      if (/^(?:[←‹↩↶]\\s*)?(?:(?:back|return|go)(?:\\s+to)?\\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\\s+(?:home|page|screen))?$/.test(label) ||
+      if (/^(?:[←‹↩↶]\s*)?(?:(?:back|return|go)(?:\s+to)?\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?$/.test(label) ||
           /^(?:[←‹↩↶]\s*)?back$/.test(label)) marked.add(node);
     });
     marked.forEach(function (node) {
