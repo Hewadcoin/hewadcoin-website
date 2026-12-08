@@ -90,10 +90,30 @@
       '#hwcAdminDepositPage .hdm-back', '#walletPage [data-hwc-wallet-back]', '#walletPage .hwc-wallet-back'
     ];
     function usable(node) { return !!(node && node.isConnected && !node.disabled); }
+    function belongsToActivePage(node) {
+      if (!node || !node.isConnected ||
+          node.closest('.dash-bottom-nav,.dash-nav,.hwc-mobile-nav,.hwc-stake-bottom')) return false;
+      var hosts = doc.querySelectorAll(
+        '#modulePage.active,.dash-subpage.active,#hwcAfnWallet.afnw-open,' +
+        '#hwcAfnManualDeposit.afnw-open,#hwcAdminDepositPage,#hwcWalletHome,' +
+        '#hwcWalletHdcPage,#hwcWalletHistoryPage,#hwcPositionManagementView'
+      );
+      for (var h = hosts.length - 1; h >= 0; h--) {
+        var host = hosts[h];
+        if (host.contains(node) && (visible(host) || host.classList.contains('active') ||
+            host.classList.contains('afnw-open'))) return true;
+      }
+      var adminPanel = doc.getElementById('adminPanel');
+      if (adminPanel && visible(adminPanel)) {
+        var adminView = node.closest('#adminPanel .admin-view');
+        if (adminView && visible(adminView)) return true;
+      }
+      return false;
+    }
     for (var i = 0; i < selectors.length; i++) {
       var list = doc.querySelectorAll(selectors[i]);
       for (var j = list.length - 1; j >= 0; j--) {
-        if (usable(list[j])) return list[j];
+        if (usable(list[j]) && belongsToActivePage(list[j])) return list[j];
       }
     }
     var active = doc.querySelector('#modulePage.active,.dash-subpage.active');
