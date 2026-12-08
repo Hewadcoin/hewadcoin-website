@@ -634,7 +634,7 @@ body.theme-light #adminPanel .support-admin-heading p{color:#687181}
  <div class="dash-shell">
   <header class="dash-top">
    <div class="dash-brand"><span class="dash-brand-mark">H</span><span>HEWAD COIN</span></div>
-   <div class="dash-top-actions"><button type="button" aria-label="Notifications">🔔</button><button type="button" id="hwcThemeButton" aria-label="Switch to light mode" title="Switch to light mode">☀</button><button type="button" aria-label="Menu">☰</button><button type="button" id="hwcLogout" aria-label="Log out" title="Log out">↪</button></div>
+   <div class="dash-top-actions"><button type="button" id="hwcNotificationsButton" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="hwcNotificationCount" hidden></span></button><button type="button" id="hwcThemeButton" aria-label="Switch to light mode" title="Switch to light mode">☀</button><button type="button" aria-label="Menu">☰</button><button type="button" id="hwcLogout" aria-label="Log out" title="Log out">↪</button></div>
   </header>
 
   <section class="hwc-card" id="memberCard" aria-label="Hewad Coin member card">
@@ -711,6 +711,30 @@ body.theme-light #adminPanel .support-admin-heading p{color:#687181}
     </div>
    </div>
   </section>
+  <section id="notificationsPage" class="dash-subpage hwc-notifications-page" aria-label="Notification Center">
+    <button class="dash-back-home" type="button" id="hwcNotificationsBack" data-hwc-n-i18n="backHome">← Home</button>
+    <div class="hwc-notifications-heading">
+     <div><span class="hwc-notifications-kicker">HEWAD COIN</span><h2 data-hwc-n-i18n="pageTitle">NOTIFICATION CENTER</h2><p data-hwc-n-i18n="pageDesc">Stay informed about your account activity and important updates.</p></div>
+     <span class="hwc-notifications-heading-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+    </div>
+    <div class="hwc-notification-stats">
+     <div class="hwc-notification-stat"><span data-hwc-n-i18n="total">TOTAL</span><strong id="hwcNotificationsTotal">—</strong></div>
+     <div class="hwc-notification-stat"><span data-hwc-n-i18n="unread">UNREAD</span><strong id="hwcNotificationsUnread">—</strong></div>
+     <div class="hwc-notification-stat"><span data-hwc-n-i18n="read">READ</span><strong id="hwcNotificationsRead">—</strong></div>
+    </div>
+    <div class="hwc-notification-toolbar">
+     <label class="hwc-notification-search"><span class="hwc-sr-only" data-hwc-n-i18n="search">Search notifications</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="hwcNotificationSearch" type="search" placeholder="Search notifications" data-hwc-n-placeholder="search"></label>
+     <select id="hwcNotificationFilter" aria-label="Filter notifications">
+      <option value="all" data-hwc-n-i18n="all">All Notifications</option>
+      <option value="deposit" data-hwc-n-i18n="deposits">Deposits</option>
+      <option value="withdrawal" data-hwc-n-i18n="withdrawals">Withdrawals</option>
+      <option value="other" data-hwc-n-i18n="other">Other Notifications</option>
+     </select>
+     <button type="button" id="hwcMarkAllNotificationsRead" class="hwc-notification-mark-all" data-hwc-n-i18n="markAll">Mark All as Read</button>
+    </div>
+    <div id="hwcNotificationsList" class="hwc-notifications-list" aria-live="polite"><div class="hwc-notification-loading" data-hwc-n-i18n="loading">Loading your notifications...</div></div>
+    <button type="button" id="hwcNotificationsLoadMore" class="hwc-notification-load-more" hidden data-hwc-n-i18n="loadMore">Load More Notifications</button>
+   </section>
   <section id="profilePage" class="dash-subpage profile-page">
    <div class="hewad-profile-wrap">
     <div class="hewad-profile-heading">
@@ -1246,6 +1270,7 @@ applyLanguage("en");
 <script defer src="hewad-mining-production.js?v=20261208-dashboard-actions-1"></script>
 <script defer src="hewad-gift-telegram.js?v=20261208-dashboard-actions-1"></script>
 <script defer src="hewad-staking-production.js?v=20261208-dashboard-actions-1"></script>
+<script defer src="hewad-notification-center.js?v=20261208-notification-center-1"></script>
 <script id="hewad-fixed-main-nav-viewport-20261206-v3">
 /* Keep the existing navigation node and its click handlers; only detach it from scrolling ancestors. */
 (function(){
