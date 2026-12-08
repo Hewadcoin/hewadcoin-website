@@ -5,6 +5,9 @@ on:
     workflows: ["Deploy HEWAD COIN website to GitHub Pages"]
     types: [completed]
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * *"
@@ -13,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: production-quality-checks
+  group: production-quality-checks-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 
 jobs:
@@ -22,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout latest production source
+      - name: Checkout source under test
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -38,15 +41,28 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run production smoke tests (desktop and mobile)
+      - name: Start local preview server for pull request checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory . > /tmp/hewad-preview.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/hewad-preview.log
+          exit 1
+
+      - name: Run smoke tests (desktop and mobile)
         env:
-          SITE_URL: https://hewadcoin.github.io/hewadcoin-website/
+          SITE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173/' || 'https://hewadcoin.github.io/hewadcoin-website/' }}
         run: node .github/scripts/production-smoke.mjs
 
       - name: Configure Chrome for Lighthouse
+        if: github.event_name != 'pull_request'
         run: echo "CHROME_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
 
       - name: Collect mobile Lighthouse reports
+        if: github.event_name != 'pull_request'
         run: npx lhci autorun --config=.lighthouserc.json
 
       - name: Upload smoke and Lighthouse reports
