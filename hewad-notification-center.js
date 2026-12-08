@@ -10,6 +10,80 @@
   if (!page || !openButton || !list) return;
   window.__HWC_NOTIFICATION_CENTER__ = true;
 
+  const style = document.createElement('style');
+  style.id = 'hwc-notification-center-styles';
+  style.textContent = `
+    #dashboard .dash-top-actions #hwcNotificationsButton{position:relative}
+    #dashboard #hwcNotificationCount{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border:2px solid #111216;border-radius:20px;background:#d8a62c;color:#17120a;font-size:9px;font-weight:950;line-height:13px;text-align:center}
+    #dashboard #hwcNotificationCount[hidden]{display:none!important}
+    #dashboard .hwc-notifications-page{padding:12px 0 110px!important}
+    #dashboard .hwc-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 0 18px}
+    #dashboard .hwc-notifications-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#c9a13c}
+    #dashboard .hwc-notifications-heading h2{margin:5px 0 7px!important;font-size:22px!important;letter-spacing:.5px}
+    #dashboard .hwc-notifications-heading p{margin:0;color:#aeb2bc;font-size:12px;line-height:1.5}
+    #dashboard .hwc-notifications-heading-mark{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:1px solid #b58b2b;border-radius:16px;background:linear-gradient(145deg,#34270e,#15130f);color:#f0ca61}
+    #dashboard .hwc-notification-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}
+    #dashboard .hwc-notification-stat{min-width:0;padding:12px 10px;border:1px solid #35302a;border-radius:13px;background:linear-gradient(145deg,#1b1a17,#111216);display:flex;flex-direction:column;gap:5px}
+    #dashboard .hwc-notification-stat span{font-size:9px;letter-spacing:1px;color:#aaa18e;font-weight:850}
+    #dashboard .hwc-notification-stat strong{font-size:20px;color:#f5d77e;font-weight:950}
+    #dashboard .hwc-notification-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:0 0 16px}
+    #dashboard .hwc-notification-search{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:43px;padding:0 12px;border:1px solid #37332b;border-radius:11px;background:#141519;color:#c9a13c}
+    #dashboard .hwc-notification-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f5f2e9;font:inherit;font-size:13px}
+    #dashboard .hwc-notification-toolbar select{min-width:0;max-width:100%;padding:10px;border:1px solid #5b4820;border-radius:10px;background:#17150f;color:#f3d77f;font-size:11px}
+    #dashboard .hwc-notification-mark-all,#dashboard .hwc-notification-load-more{border:1px solid #98721e;border-radius:10px;background:#29200e;color:#f4d477;padding:9px 11px;font-size:11px;font-weight:850}
+    #dashboard .hwc-notification-day{margin:18px 2px 9px;color:#c9a13c;font-size:10px;font-weight:950;letter-spacing:1.5px}
+    #dashboard .hwc-notification-card{position:relative;margin:0 0 11px;padding:14px;border:1px solid #3a352a;border-left:4px solid #d6b64f;border-radius:15px;background:linear-gradient(145deg,#1b1b1d,#111216 78%);color:#f4f2eb;box-shadow:0 6px 18px #0004}
+    #dashboard .hwc-notification-card.is-deposit{border-left-color:#27b56c}
+    #dashboard .hwc-notification-card.is-withdrawal{border-left-color:#e05258}
+    #dashboard .hwc-notification-card.is-other{border-left-color:#d6b64f}
+    #dashboard .hwc-notification-card.is-unread{box-shadow:0 6px 18px #0005,inset 0 0 0 1px #ffffff08}
+    #dashboard .hwc-notification-card-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    #dashboard .hwc-notification-kind-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#29251b;color:#e5c76e}
+    #dashboard .hwc-notification-kind-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #dashboard .is-deposit .hwc-notification-kind-icon{background:#123522;color:#55d58d}
+    #dashboard .is-withdrawal .hwc-notification-kind-icon{background:#3a1c20;color:#ff777d}
+    #dashboard .hwc-notification-type{min-width:0;flex:1;color:#b9b2a2;font-size:9px;font-weight:900;letter-spacing:1px;text-transform:uppercase;overflow-wrap:anywhere}
+    #dashboard .hwc-notification-status{font-size:9px;font-weight:900;letter-spacing:.5px;color:#c9c2b2}
+    #dashboard .is-unread .hwc-notification-status{color:#f1d36e}
+    #dashboard .is-deposit .hwc-notification-status{color:#56d58e}
+    #dashboard .is-withdrawal .hwc-notification-status{color:#ff777d}
+    #dashboard .hwc-notification-card h3{margin:0 0 7px;color:#fff;font-size:14px;font-weight:900;line-height:1.4}
+    #dashboard .hwc-notification-body{margin:0;color:#c7c4bc;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    #dashboard .hwc-notification-amount{display:flex;flex-direction:column;gap:4px;margin:12px 0 2px;padding:12px;border:1px solid #256744;border-radius:11px;background:#10291d}
+    #dashboard .hwc-notification-amount span{font-size:9px;letter-spacing:1px;color:#9ac9aa;font-weight:850}
+    #dashboard .hwc-notification-amount strong{font-size:clamp(18px,5vw,23px);line-height:1.2;color:#52d58b;font-weight:950;overflow-wrap:anywhere}
+    #dashboard .hwc-notification-amount small{font-size:10px;color:#a8d8b7}
+    #dashboard .is-withdrawal .hwc-notification-amount{border-color:#713238;background:#30191d}
+    #dashboard .is-withdrawal .hwc-notification-amount span,#dashboard .is-withdrawal .hwc-notification-amount small{color:#e4a4a7}
+    #dashboard .is-withdrawal .hwc-notification-amount strong{color:#ff777d}
+    #dashboard .hwc-notification-meta{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff14;color:#9e9b93;font-size:10px}
+    #dashboard .hwc-notification-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+    #dashboard .hwc-notification-actions button,#dashboard .hwc-notification-empty button{border:1px solid #655225;border-radius:8px;background:#211b0f;color:#e9cd78;padding:7px 10px;font-size:10px;font-weight:850}
+    #dashboard .hwc-notification-actions .hwc-notification-delete{border-color:#633238;background:#29171a;color:#f08b90}
+    #dashboard .hwc-notification-loading,#dashboard .hwc-notification-empty{padding:28px 16px;border:1px dashed #655225;border-radius:14px;text-align:center;color:#c9c3b2}
+    #dashboard .hwc-notification-empty strong{display:block;color:#f1d47a;font-size:14px}
+    #dashboard .hwc-notification-empty p{font-size:12px;line-height:1.6}
+    #dashboard .hwc-notification-load-more{display:block;width:100%;margin:12px 0}
+    #dashboard .hwc-notification-load-more[hidden]{display:none!important}
+    #dashboard .hwc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    body.theme-light #dashboard .hwc-notification-stat,body.theme-light #dashboard .hwc-notification-card{background:#fff;color:#20232a;border-color:#e3e5e9}
+    body.theme-light #dashboard .hwc-notification-stat span,body.theme-light #dashboard .hwc-notification-body{color:#68707b}
+    body.theme-light #dashboard .hwc-notification-stat strong,body.theme-light #dashboard .hwc-notification-card h3{color:#20232a}
+    body.theme-light #dashboard .hwc-notification-search{background:#fff;border-color:#e0e2e6;color:#94701a}
+    body.theme-light #dashboard .hwc-notification-search input{color:#20232a}
+    body.theme-light #dashboard .hwc-notification-toolbar select{background:#fff;color:#795c16;border-color:#e0d2ac}
+    body.theme-light #dashboard .hwc-notification-meta{border-color:#e8e8e8;color:#737782}
+    body.theme-light #dashboard .hwc-notification-amount{background:#effaf3}
+    body.theme-light #dashboard .is-withdrawal .hwc-notification-amount{background:#fff1f1}
+    body.theme-light #dashboard .hwc-notifications-heading p{color:#68707b}
+    body.theme-light #dashboard .hwc-notification-kind-icon{background:#f5f0e2}
+    @media(max-width:420px){#dashboard .hwc-notification-toolbar{grid-template-columns:minmax(0,1fr)}#dashboard .hwc-notification-toolbar select,#dashboard .hwc-notification-mark-all{width:100%}#dashboard .hwc-notification-stats{gap:6px}#dashboard .hwc-notification-stat{padding:10px 7px}#dashboard .hwc-notification-stat span{font-size:8px}#dashboard .hwc-notification-stat strong{font-size:18px}}
+    html[dir="rtl"] #dashboard .hwc-notification-card{text-align:right}
+    html[dir="rtl"] #dashboard .hwc-notification-card{border-left:1px solid #3a352a;border-right:4px solid #d6b64f}
+    html[dir="rtl"] #dashboard .hwc-notification-card.is-deposit{border-right-color:#27b56c}
+    html[dir="rtl"] #dashboard .hwc-notification-card.is-withdrawal{border-right-color:#e05258}
+  `;
+  document.head.appendChild(style);
   const $ = (id) => document.getElementById(id);
   const pageSize = 40;
   let rows = [];
@@ -34,7 +108,7 @@
       error:'Notifications could not be loaded. Please try again.',
       retry:'Retry', markRead:'Mark as Read', delete:'Delete',
       statusRead:'READ', statusUnread:'UNREAD', success:'SUCCESS',
-      date:'Date', time:'Time', amount:'CREDITED AMOUNT',
+      date:'Date', time:'Time', amount:'CREDITED AMOUNT', withdrawnAmount:'WITHDRAWN AMOUNT', withdrawn:'Amount processed for withdrawal',
       credited:'Successfully credited to your wallet',
       deleted:'Notification deleted.', updated:'Notification marked as read.',
       markAllDone:'All notifications marked as read.',
@@ -58,7 +132,7 @@
       error:'خبرتیاوې نه لوډېږي. بیا هڅه وکړئ.', retry:'بیا هڅه',
       markRead:'لوستل شوې نښه کړئ', delete:'حذف', statusRead:'لوستل شوې',
       statusUnread:'نه لوستل شوې', success:'بریالۍ', date:'نېټه', time:'وخت',
-      amount:'کریډیټ شوې اندازه', credited:'ستاسو والټ ته په بریالیتوب اضافه شوه',
+      amount:'کریډیټ شوې اندازه', withdrawnAmount:'د ویډرا اندازه', withdrawn:'د ویډرا لپاره پروسس شوې اندازه', credited:'ستاسو والټ ته په بریالیتوب اضافه شوه',
       deleted:'خبرتیا حذف شوه.', updated:'خبرتیا لوستل شوې نښه شوه.',
       markAllDone:'ټولې خبرتیاوې لوستل شوې نښه شوې.',
       failedAction:'دا کړنه بشپړه نه شوه. بیا هڅه وکړئ.',
@@ -81,7 +155,7 @@
       error:'بارگذاری اعلان‌ها ممکن نیست. دوباره تلاش کنید.', retry:'تلاش دوباره',
       markRead:'علامت‌گذاری به‌عنوان خوانده‌شده', delete:'حذف',
       statusRead:'خوانده‌شده', statusUnread:'خوانده‌نشده', success:'موفق',
-      date:'تاریخ', time:'زمان', amount:'مقدار واریزشده',
+      date:'تاریخ', time:'زمان', amount:'مقدار واریزشده', withdrawnAmount:'مقدار برداشت‌شده', withdrawn:'مبلغ برای برداشت پردازش شد',
       credited:'با موفقیت به کیف پول شما اضافه شد',
       deleted:'اعلان حذف شد.', updated:'اعلان خوانده‌شده علامت‌گذاری شد.',
       markAllDone:'همه اعلان‌ها خوانده‌شده علامت‌گذاری شدند.',
@@ -105,7 +179,7 @@
       error:'تعذر تحميل الإشعارات. حاول مرة أخرى.', retry:'إعادة المحاولة',
       markRead:'تحديد كمقروء', delete:'حذف', statusRead:'مقروء',
       statusUnread:'غير مقروء', success:'ناجح', date:'التاريخ', time:'الوقت',
-      amount:'المبلغ المضاف', credited:'تمت إضافته بنجاح إلى محفظتك',
+      amount:'المبلغ المضاف', withdrawnAmount:'مبلغ السحب', withdrawn:'تمت معالجة المبلغ للسحب', credited:'تمت إضافته بنجاح إلى محفظتك',
       deleted:'تم حذف الإشعار.', updated:'تم تحديد الإشعار كمقروء.',
       markAllDone:'تم تحديد جميع الإشعارات كمقروءة.',
       failedAction:'تعذر إكمال هذا الإجراء. حاول مرة أخرى.',
@@ -284,7 +358,7 @@
       const heading = dayHeading(row.created_at || row.inserted_at || row.timestamp);
       const title = translatedTitle(row.title, kind);
       const body = translatedBody(row.body, kind);
-      const amount = kind === 'deposit' ? amountFrom(row) : '';
+      const amount = kind === 'other' ? '' : amountFrom(row);
       const showDay = heading !== previousDay;
       previousDay = heading;
       const status = read ? t('statusRead') : t('statusUnread');
@@ -293,7 +367,7 @@
       return day + '<article class="hwc-notification-card is-' + kind + (read ? ' is-read' : ' is-unread') + '">' +
         '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind) + '</span><span class="hwc-notification-type">' + esc(String(row.notification_type || kind).replace(/[_-]+/g,' ')) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
         '<h3>' + esc(title) + '</h3><p class="hwc-notification-body">' + esc(body) + '</p>' +
-        (amount ? '<div class="hwc-notification-amount"><span>' + esc(t('amount')) + '</span><strong>' + esc(amount) + '</strong><small>' + esc(t('credited')) + '</small></div>' : '') +
+        (amount ? '<div class="hwc-notification-amount"><span>' + esc(t(kind === 'withdrawal' ? 'withdrawnAmount' : 'amount')) + '</span><strong>' + esc(amount) + '</strong><small>' + esc(t(kind === 'withdrawal' ? 'withdrawn' : 'credited')) + '</small></div>' : '') +
         '<div class="hwc-notification-meta"><span>' + esc(date.day) + '</span><span>' + esc(date.time) + '</span></div>' +
         '<div class="hwc-notification-actions">' +
         (!read ? '<button type="button" data-notification-action="read" data-notification-id="' + id + '">' + esc(t('markRead')) + '</button>' : '') +
