@@ -77,7 +77,7 @@
        action endpoints so the single native Back handler can preserve each
        module's established close/return behavior. */
     var selectors = [
-      '#hwcStakeBack', '#hd-back', '#hwcWithdrawBack', '#hwcSupportHomeBack', '#websiteSupportBack', '.support-back',
+      '#hwcStakeBack', '#hd-back', '#hwcWithdrawBack', '#hwcSendBackHome', '#hwcSendClose', '#hwcFeatureModal .hwc-feature-close', '#hwcSupportHomeBack', '#websiteSupportBack', '.support-back',
       '#hwcAfnWallet .afnw-back', '#hwcAfnManualDeposit [data-afnw]',
       '[data-ref-member-back]', '[data-ref-admin-home]',
       '#hwcGlobalBackLegacy', '[data-hwc-staking-back]',
@@ -218,7 +218,7 @@
       if (node && node.parentNode) node.parentNode.removeChild(node);
     });
     var selectors = [
-      '#hwcStakeBack','#hd-back','#hwcWithdrawBack','.afnw-back','.hwc-wallet-back','#hwcSupportHomeBack','#websiteSupportBack','.support-back',
+      '#hwcStakeBack','#hd-back','#hwcWithdrawBack','#hwcSendBackHome','#hwcSendClose','#hwcFeatureModal .hwc-feature-close','.afnw-back','.hwc-wallet-back','#hwcSupportHomeBack','#websiteSupportBack','.support-back',
       '[data-wd-back]','[data-wd-back-home]','[data-wd-back-list]',
       '[data-hwc-page="home"]','[data-admin-home]','[data-admin-kyc-back]',
       '[data-hwc-admin-back]','[data-hwc-staking-back]','.dash-back-home',
@@ -381,7 +381,7 @@
   /* If an app-local legacy back control is used, synchronize the same history stack. */
   doc.addEventListener('click', function (event) {
     var node = event.target && event.target.closest ? event.target.closest(
-      '#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,.support-back,#hwcSupportHomeBack,#websiteSupportBack,[data-wd-back],' +
+      '#hwcStakeBack,#hd-back,#hwcWithdrawBack,#hwcSendBackHome,#hwcSendClose,#hwcFeatureModal .hwc-feature-close,.afnw-back,.hwc-wallet-back,.support-back,#hwcSupportHomeBack,#websiteSupportBack,[data-wd-back],' +
       '[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],' +
       '[data-admin-home],[data-hwc-staking-back],.dash-back-home,' +
       '[data-ref-member-back],[data-ref-admin-home],[data-admin-kyc-back],[data-hwc-admin-back],' +
