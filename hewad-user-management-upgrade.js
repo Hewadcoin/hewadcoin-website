@@ -29,8 +29,8 @@ function shell(body){
 async function rpc(name,args){var q=await db.rpc(name,args);if(q.error)throw q.error;return q.data;}
 function load(){
  styles();
- if(tab==='home'){shell('');return;}
  if(!allowed()){shell('<div class="hwcum-empty">Administrator access required.</div>');return;}
+ if(tab==='home'){shell('');return;}
  if(tab==='all')return loadAllUsers();
  if(tab==='blocked')return loadBlocked();
  if(tab==='control')return loadControl();
