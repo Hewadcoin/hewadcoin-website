@@ -115,6 +115,22 @@
     body.theme-light #hewadProfileDetail .hwcp-row{border-color:#e0e4ea!important}
     body.theme-light #hewadProfileDetail .hwcp-choice{background:#fff;color:#20232a;border-color:#d8c89d}
     body.theme-light #hewadProfileDetail .hwcp-choice.active{background:#fff4d7;border-color:#bb8a2d}
+    /* Approved premium treatment for every Profile inner page. */
+    #hewadProfileDetail .hwcp-card{position:relative;overflow:hidden;border:1px solid rgba(215,173,75,.42);background:linear-gradient(145deg,rgba(39,48,61,.92),rgba(12,16,22,.96));box-shadow:0 14px 32px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.11);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:hwcpProfileCardIn .32s ease both}
+    #hewadProfileDetail .hwcp-card:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(245,218,145,.6),transparent);pointer-events:none}
+    #hewadProfileDetail .hwcp-card>*{position:relative;z-index:1}
+    #hewadProfileDetail .hwcp-row{transition:background .18s ease,padding .18s ease}
+    #hewadProfileDetail .hwcp-row:hover{background:rgba(220,185,100,.055);padding-inline:6px}
+    #hewadProfileDetail .hwcp-btn{box-shadow:0 7px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.25);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+    #hewadProfileDetail .hwcp-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 10px 22px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.3)}
+    #hewadProfileDetail .hwcp-btn:active:not(:disabled){transform:translateY(0) scale(.99)}
+    #hewadProfileDetail .hwcp-btn:disabled{opacity:.58;cursor:wait}
+    #hewadProfileDetail .hwcp-choice{box-shadow:0 7px 18px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.06);transition:transform .18s ease,border-color .18s ease}
+    #hewadProfileDetail .hwcp-choice:hover{transform:translateY(-1px);border-color:#d8b65c}
+    @keyframes hwcpProfileCardIn{from{opacity:0;transform:translateY(8px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+    body.theme-light #hewadProfileDetail .hwcp-card{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,242,230,.96));box-shadow:0 12px 26px rgba(35,40,48,.10),inset 0 1px #fff}
+    body.theme-light #hewadProfileDetail .hwcp-card:before{background:linear-gradient(90deg,transparent,rgba(183,138,45,.55),transparent)}
+    @media(prefers-reduced-motion:reduce){#hewadProfileDetail .hwcp-card,#hewadProfileDetail .hwcp-row,#hewadProfileDetail .hwcp-btn,#hewadProfileDetail .hwcp-choice{animation:none!important;transition:none!important}}
   `;
   document.head.appendChild(style);
 
