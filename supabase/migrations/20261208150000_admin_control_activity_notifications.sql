@@ -571,7 +571,7 @@ select x.actor_id,
             else 'Successful' end,
        x.details,x.source_table,x.source_id,x.event_at
 from (
-  select coalesce(d.reviewed_by) actor_id,d.user_id target_id,
+  select d.reviewed_by actor_id,d.user_id target_id,
          'Deposit Management'::text section,'Deposit Requests'::text subsection,
          case d.status when 'approved' then 'Deposit Approved' when 'rejected' then 'Deposit Rejected' else 'Deposit Reviewed' end operation,
          d.amount,d.asset,d.status,jsonb_build_object('admin_note',d.admin_note,'reference',d.reference) details,
