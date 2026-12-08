@@ -189,14 +189,23 @@ body{min-height:100vh}
     var doc;
     try{doc=frame.contentDocument;}catch(accessError){return;}
     if(!doc||!doc.body)return;
+    /* Start before the iframe's full load, but wait for DOMContentLoaded so
+       the embedded document's deferred core scripts have executed. If this
+       listener was attached late, the iframe load event below is the fallback. */
+    if(doc.readyState!=='complete'&&!doc.__HWC_CORE_DOM_READY__){
+      if(!doc.__HWC_WAITING_FOR_CORE_DOM_READY__){
+        doc.__HWC_WAITING_FOR_CORE_DOM_READY__=true;
+        doc.addEventListener('DOMContentLoaded',function(){
+          doc.__HWC_CORE_DOM_READY__=true;
+          initializeHwcFrame();
+        },{once:true});
+      }
+      return;
+    }
     hwcFrameInitialized=true;
     try{
-      /* The iframe load event fires after the embedded document and its own
-         synchronous/deferred scripts have completed. Reveal the real app now;
-         optional parent-level enhancements must never keep users on the splash. */
-      frame.style.visibility='visible';
-      window.__HWC_LOADING_PROGRESS__=1;
-      window.__HWC_APP_READY__=true;
+      /* Keep the splash visible until completeStartup confirms required core
+         navigation/UI scripts have loaded successfully. */
       /* Highest-priority Admin Position Management route. Capture on the iframe
          window so no document-level admin handler can swallow the mobile tap. */
       if(!doc.defaultView.__HWC_ADMIN_STAKING_WINDOW_ROUTE){
