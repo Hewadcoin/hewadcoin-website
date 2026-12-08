@@ -205,6 +205,7 @@ function activityMoney(amount,asset){
  var n=Number(amount),sign=n>0?'+':n<0?'−':'';
  return sign+Math.abs(n).toLocaleString(undefined,{maximumFractionDigits:8})+' '+(asset||'');
 }
+function activityTargetLabel(row){return row.target_name||(row.section==='Staking Management'&&row.subsection==='Profit & Loss Management'?'All Members':'—');}
 function activityValuePairs(value){
  if(!value||typeof value!=='object'||!Object.keys(value).length)return '<div class="hm-muted">No additional values recorded.</div>';
  return '<div class="hm-fields">'+Object.keys(value).map(function(k){
@@ -220,7 +221,7 @@ function activityDetails(row){
   [['Admin Name',row.actor_name],['Admin Email',row.actor_email],['Admin Role',row.actor_role],['Admin Country',row.actor_country]].map(function(x){return '<div class="hm-field"><span>'+esc(x[0])+'</span><b>'+esc(x[1]||'—')+'</b></div>';}).join('')+
   '</div></section>'+
   '<section class="hm-activity-detail-section"><h4>TARGET USER</h4><div class="hm-fields">'+
-  [['User Name',row.target_name],['User Email',row.target_email]].map(function(x){return '<div class="hm-field"><span>'+esc(x[0])+'</span><b>'+esc(x[1]||'—')+'</b></div>';}).join('')+
+  [['User Name',activityTargetLabel(row)],['User Email',row.target_email]].map(function(x){return '<div class="hm-field"><span>'+esc(x[0])+'</span><b>'+esc(x[1]||'—')+'</b></div>';}).join('')+
   '</div></section>'+
   '<section class="hm-activity-detail-section"><h4>OPERATION PROCESS</h4><div class="hm-activity-path">'+(path||'<div class="hm-muted">Operation path unavailable.</div>')+'</div></section>'+
   '<section class="hm-activity-detail-section"><h4>TRANSACTION DETAILS</h4>'+amount+
@@ -236,7 +237,7 @@ function renderActivityRows(){
  var box=doc.getElementById('hmActivityRows');if(!box)return;
  if(!activityRows.length){box.innerHTML='<div class="hm-empty">No administrator activities found.</div>';return;}
  box.innerHTML=activityRows.map(function(r){
-  var status=String(r.status||'completed').toLowerCase(),tag=status==='completed'?'success':(status==='pending'?'pending':'danger');
+  var status=String(r.status||'completed').toLowerCase(),tag=['completed','approved','active','restored','success'].indexOf(status)>=0?'success':(['pending','processing','in_progress'].indexOf(status)>=0?'pending':'danger');
   var when=r.created_at?new Date(r.created_at).toLocaleString():'—';
   var select=owner?'<label class="hm-activity-select"><input type="checkbox" data-hm-activity-select="'+esc(r.id)+'" '+(activitySelected[r.id]?'checked':'')+'><span>Select</span></label>':'';
   var amount=r.amount===null||r.amount===undefined?'':'<div class="hm-activity-card-amount">'+esc(activityMoney(r.amount,r.asset))+'</div>';
@@ -244,7 +245,7 @@ function renderActivityRows(){
    '<div class="hm-row"><strong>'+esc(r.operation||'Administrative Activity')+'</strong><span class="hm-activity-status '+tag+'">'+esc(status.toUpperCase())+'</span></div>'+
    '<div class="hm-activity-meta"><b>'+esc(r.actor_name||'Administrator')+'</b><span>'+esc(r.actor_email||'')+'</span></div>'+
    '<div class="hm-muted">'+esc(when)+'</div>'+
-   '<div class="hm-activity-target">Target User: <b>'+esc(r.target_name||r.target_email||'—')+'</b></div>'+
+   '<div class="hm-activity-target">Target User: <b>'+esc(r.target_name||r.target_email||activityTargetLabel(r))+'</b></div>'+
    '<div class="hm-activity-route">'+esc([r.section,r.subsection,r.operation].filter(Boolean).join('  →  '))+'</div>'+
    amount+
    '<div class="hm-row hm-activity-actions">'+select+'<button type="button" class="hm-btn alt" data-hm-activity-view="'+esc(r.id)+'">VIEW DETAILS</button></div>'+
