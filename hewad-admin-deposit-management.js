@@ -178,37 +178,32 @@
   }
 
   async function getAuthenticatedUser() {
-    if (!db || !db.auth) throw new Error('Authentication client unavailable.');
-    if (typeof db.auth.getUser === 'function') {
-      try {
-        var result = await db.auth.getUser();
-        if (result && !result.error && result.data && result.data.user) return result.data.user;
-      } catch (error) {
-        console.warn('Deposit Management getUser check failed; trying session fallback.', error);
-      }
-    }
+    if (!db || !db.auth) return null;
+    /* getSession reads the current client session without making an unauthenticated
+       permission RPC. The auth-state listener below retries when session restore finishes. */
     if (typeof db.auth.getSession === 'function') {
       var sessionResult = await db.auth.getSession();
       if (sessionResult && !sessionResult.error && sessionResult.data && sessionResult.data.session) {
         return sessionResult.data.session.user || null;
       }
     }
-    // The main admin panel already holds the authenticated app user. Use it only
-    // as a fallback; checkAccess still validates the immutable owner ID + email
-    // or the database permission RPC before granting access.
     // The main app declares hwcCurrentUser with top-level let, so it is not a window property.
     var appUser = (typeof hwcCurrentUser !== 'undefined' && hwcCurrentUser) || window.hwcCurrentUser;
-    if (appUser && appUser.id) return appUser;
-    return null;
+    return appUser && appUser.id ? appUser : null;
   }
 
   async function checkAccess() {
-    // Authorization is decided by the database using the signed-in JWT.
-    // Do not gate the RPC on client-side getUser/getSession: those can briefly
-    // return null during session restoration even while the admin panel is active.
-    // admin_mgmt_has_permission checks the immutable owner identity and delegated
-    // permissions server-side, so this does not grant access to ordinary members.
+    // Do not call the permission RPC until a signed-in session is available.
+    // The auth-state listener below retries this check after session restoration.
     try {
+      var authenticatedUser = await getAuthenticatedUser();
+      if (!authenticatedUser || !authenticatedUser.id) {
+        state.allowed = false;
+        var entry = $('hwcAdminDepositEntry');
+        if (entry) entry.remove();
+        return;
+      }
+      // The database remains the authority for owner identity and delegated permissions.
       var result = await db.rpc('admin_mgmt_has_permission', { p_permission: 'deposit_management' });
       if (result.error) throw result.error;
       state.allowed = result.data === true;
