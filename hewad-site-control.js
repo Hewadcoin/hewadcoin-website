@@ -33,7 +33,7 @@ var featureAliases={
  'kyc verification':['site.profile.kyc'],'telegram bot':['site.profile.telegram'],
  'support tickets':['site.support.tickets'],'transaction history':['site.wallet.history'],register:['site.registration'],'sign up':['site.registration'],'create account':['site.registration'],login:['site.login'],'sign in':['site.login'],notifications:['site.notifications'],settings:['site.settings']
 };
-var configCache=Object.create(null),gateBusy=Object.create(null),registrationPending=Object.create(null),registeredFeatures=Object.create(null),ownerCheckPromise=null,ownerCheckedId=null,scanQueued=false;
+var configCache=Object.create(null),gateBusy=Object.create(null),configBatchQueue=Object.create(null),configBatchScheduled=false,configGeneration=0,registrationPending=Object.create(null),registeredFeatures=Object.create(null),ownerCheckPromise=null,ownerCheckedId=null,scanQueued=false;
 function autoDashboardKey(value){
  var slug=String(value||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,70).replace(/\.+$/g,'');
  return slug?'dashboard.auto.'+slug:null;
@@ -75,12 +75,39 @@ function featureKeys(el){
  }
  return null;
 }
+function flushFeatureConfigBatch(){
+ configBatchScheduled=false;
+ var keys=Object.keys(configBatchQueue);
+ if(!keys.length)return;
+ var waiting=configBatchQueue;
+ configBatchQueue=Object.create(null);
+ var generation=configGeneration;
+ db.rpc('hwc_site_feature_configs',{p_feature_keys:keys}).then(function(r){
+  if(r.error)throw r.error;
+  var data=r.data||{};
+  keys.forEach(function(key){
+   var value=data[key]||{status:'off'};
+   if(generation===configGeneration)configCache[key]=value;
+   waiting[key](value);
+  });
+ }).catch(function(err){
+  console.warn('Site Control batch state unavailable',err);
+  keys.forEach(function(key){waiting[key]({status:'on'});});
+ }).finally(function(){
+  keys.forEach(function(key){delete gateBusy[key];});
+  if(generation!==configGeneration)scheduleMemberScan();
+ });
+}
 function getFeatureConfig(key){
  if(configCache[key])return Promise.resolve(configCache[key]);
  if(gateBusy[key])return gateBusy[key];
- gateBusy[key]=db.rpc('hwc_site_feature_config',{p_feature_key:key}).then(function(r){
-  if(r.error)throw r.error;configCache[key]=r.data||{status:'off'};return configCache[key];
- }).catch(function(err){console.warn('Site Control state unavailable for '+key,err);return {status:'on'};}).finally(function(){delete gateBusy[key];});
+ var resolveGate;
+ gateBusy[key]=new Promise(function(resolve){resolveGate=resolve;});
+ configBatchQueue[key]=resolveGate;
+ if(!configBatchScheduled){
+  configBatchScheduled=true;
+  Promise.resolve().then(flushFeatureConfigBatch);
+ }
  return gateBusy[key];
 }
 function applyTile(el,status,config){
@@ -165,7 +192,7 @@ function installMemberGates(){
   if(relevant)scheduleMemberScan();
  });
  observer.observe(gateRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['data-action']});
- window.addEventListener('hewad-site-control-updated',function(){configCache=Object.create(null);scheduleMemberScan();});
+ window.addEventListener('hewad-site-control-updated',function(){configGeneration++;configCache=Object.create(null);scheduleMemberScan();});
  window.addEventListener('click',function(e){
   var node=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);
   var el=node&&node.closest?node.closest('button,a,[role="button"],.dash-tile,.menu-item,.dashboard-item,.dash-card,.menu-card'):null;
