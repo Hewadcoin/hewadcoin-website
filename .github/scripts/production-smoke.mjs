@@ -60,16 +60,8 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the real app markup, not a transient iframe navigation. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
-    /* The form markup exists before its inline authentication handlers are attached. */
-    try {
-      await frame.locator('html[data-hwc-auth-ui-ready="true"]').waitFor({ state: 'attached', timeout: 20000 });
-    } catch (error) {
-      console.error('AUTH UI BOOT DIAGNOSTICS: ' + JSON.stringify({
-        viewport: viewport.name, pageErrors, failedFirstPartyScripts,
-        frameUrl: page.frames().map(item => item.url())
-      }, null, 2));
-      throw error;
-    }
+    /* Verify real login/signup navigation directly instead of relying on a
+       private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
       'loginForm',
       'loginEmail',
