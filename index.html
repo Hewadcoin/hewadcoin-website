@@ -169,7 +169,6 @@ body{min-height:100vh}
     if(window.__HWC_APP_READY__===true){window.clearInterval(timer);finish();return;}
     var measured=Number(window.__HWC_LOADING_PROGRESS__||0)*96;
     if(measured>progress)paint(measured);
-    else if(progress<8)paint(progress+.18);
     if(Date.now()-started>90000&&!retryShown&&!window.__HWC_APP_BOOT_ERROR__){
       retryShown=true;
       if(status){status.textContent='The connection is taking longer than expected. The site is still preparing.';status.style.display='block';}
