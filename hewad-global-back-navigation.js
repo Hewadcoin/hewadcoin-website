@@ -77,7 +77,7 @@
        action endpoints so the single native Back handler can preserve each
        module's established close/return behavior. */
     var selectors = [
-      '#hwcStakeBack', '#hd-back', '#hwcWithdrawBack',
+      '#hwcStakeBack', '#hd-back', '#hwcWithdrawBack', '#hwcSupportHomeBack', '#websiteSupportBack', '.support-back',
       '#hwcAfnWallet .afnw-back', '#hwcAfnManualDeposit [data-afnw]',
       '[data-ref-member-back]', '[data-ref-admin-home]',
       '#hwcGlobalBackLegacy', '[data-hwc-staking-back]',
@@ -105,7 +105,7 @@
     var containers = doc.querySelectorAll(
       '#modulePage.active,.dash-subpage.active,#adminPanel.active .admin-view'
     );
-    var returnLabel = /^(?:[←‹↩↶]\s*)?(?:(?:back|return|go)(?:\s+to)?\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?$/;
+    var returnLabel = /^(?:[←‹↩↶]\s*)?(?:(?:back|return)(?:\s+to)?\s+.+|go\s+back|(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?)$/;
     for (var c = containers.length - 1; c >= 0; c--) {
       var controls = containers[c].querySelectorAll('button,a,[role="button"]');
       for (var k = controls.length - 1; k >= 0; k--) {
@@ -198,7 +198,7 @@
       if (node && node.parentNode) node.parentNode.removeChild(node);
     });
     var selectors = [
-      '#hwcStakeBack','#hd-back','#hwcWithdrawBack','.afnw-back','.hwc-wallet-back',
+      '#hwcStakeBack','#hd-back','#hwcWithdrawBack','.afnw-back','.hwc-wallet-back','#hwcSupportHomeBack','#websiteSupportBack','.support-back',
       '[data-wd-back]','[data-wd-back-home]','[data-wd-back-list]',
       '[data-hwc-page="home"]','[data-admin-home]','[data-admin-kyc-back]',
       '[data-hwc-admin-back]','[data-hwc-staking-back]','.dash-back-home',
@@ -212,11 +212,11 @@
     });
     /* Catch page-specific Back/Return buttons that do not expose a common
        data attribute, while excluding the persistent app navigation. */
-    doc.querySelectorAll('button,a,[role="button"]').forEach(function (node) {
+    doc.querySelectorAll('#dashboard button,#dashboard a,#dashboard [role="button"]').forEach(function (node) {
       if (node.closest('.dash-bottom-nav,.dash-nav,.hwc-mobile-nav,.hwc-stake-bottom')) return;
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.innerText || node.textContent || '').replace(/\s+/g,' ').trim().toLowerCase();
-      if (/^(?:[←‹↩↶]\s*)?(?:(?:back|return|go)(?:\s+to)?\s+)?(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?$/.test(label) ||
+      if (/^(?:[←‹↩↶]\s*)?(?:(?:back|return)(?:\s+to)?\s+.+|go\s+back|(?:back|home|dashboard|control panel|بېرته|شاته|کور|ډشبورډ|بازگشت|خانه|داشبورد)(?:\s+(?:home|page|screen))?)$/.test(label) ||
           /^(?:[←‹↩↶]\s*)?back$/.test(label)) marked.add(node);
     });
     marked.forEach(function (node) {
@@ -346,14 +346,14 @@
   doc.addEventListener('click', function (event) {
     var target = event.target && event.target.closest ? event.target.closest('button,a,[role="button"],[data-tab],[data-nav],[data-action],[data-hwc-page],[data-hwc-wallet-action],[data-admin-open]') : null;
     if (!target || target === backButton || target.matches('[data-hwc-global-back]') || target.closest('#hwcGlobalBackButton')) return;
-    if (target.matches('#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,[data-wd-back],[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],[data-admin-home],[data-hwc-staking-back],.dash-back-home,[data-ref-member-back],[data-ref-admin-home],[data-admin-kyc-back],[data-hwc-admin-back],[data-hwc-wallet-back],[data-deposit-action="back"],.hdm-back')) return;
+    if (target.matches('#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,.support-back,#hwcSupportHomeBack,#websiteSupportBack,[data-wd-back],[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],[data-admin-home],[data-hwc-staking-back],.dash-back-home,[data-ref-member-back],[data-ref-admin-home],[data-admin-kyc-back],[data-hwc-admin-back],[data-hwc-wallet-back],[data-deposit-action="back"],.hdm-back')) return;
     lastNavigationElement = target;
   }, true);
 
   /* If an app-local legacy back control is used, synchronize the same history stack. */
   doc.addEventListener('click', function (event) {
     var node = event.target && event.target.closest ? event.target.closest(
-      '#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,[data-wd-back],' +
+      '#hwcStakeBack,#hd-back,#hwcWithdrawBack,.afnw-back,.hwc-wallet-back,.support-back,#hwcSupportHomeBack,#websiteSupportBack,[data-wd-back],' +
       '[data-wd-back-home],[data-wd-back-list],[data-hwc-page="home"],' +
       '[data-admin-home],[data-hwc-staking-back],.dash-back-home,' +
       '[data-ref-member-back],[data-ref-admin-home],[data-admin-kyc-back],[data-hwc-admin-back],' +
