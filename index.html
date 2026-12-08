@@ -170,7 +170,7 @@ body{min-height:100vh}
     var measured=Number(window.__HWC_LOADING_PROGRESS__||0)*96;
     if(measured>progress)paint(measured);
     else if(progress<8)paint(progress+.18);
-    if(Date.now()-started>90000&&!retryShown){
+    if(Date.now()-started>90000&&!retryShown&&!window.__HWC_APP_BOOT_ERROR__){
       retryShown=true;
       if(status){status.textContent='The connection is taking longer than expected. The site is still preparing.';status.style.display='block';}
       if(retry)retry.hidden=false;
@@ -555,6 +555,7 @@ body{min-height:100vh}
       },true);
       var criticalBootFailures=[];
       function showBootError(message){
+        window.__HWC_APP_BOOT_ERROR__=true;
         console.error('HEWAD COIN startup did not complete:',message);
         var status=document.getElementById('hwc-loading-error');
         var retry=document.getElementById('hwc-retry-load');
@@ -677,7 +678,14 @@ body{min-height:100vh}
           },true);
         },true);
       },true);
-    }catch(error){console.error('HEWAD COIN live features could not initialize:',error);showBootError(error&&error.message||'Startup error');}
+    }catch(error){
+      console.error('HEWAD COIN live features could not initialize:',error);
+      window.__HWC_APP_BOOT_ERROR__=true;
+      var bootStatus=document.getElementById('hwc-loading-error');
+      var bootRetry=document.getElementById('hwc-retry-load');
+      if(bootStatus){bootStatus.textContent='The site could not finish preparing. Check your connection and retry.';bootStatus.style.display='block';}
+      if(bootRetry)bootRetry.hidden=false;
+    }
   });
   /* Register the load handler before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
