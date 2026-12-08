@@ -116,7 +116,7 @@
       depositApproved:'Your deposit has been successfully approved.',
       withdrawalUpdate:'Your withdrawal status has been updated.',
       balanceDeducted:'An amount has been deducted from your account.',
-      balanceAdded:'An amount has been added to your account.',
+      balanceAdded:'An amount has been added to your account.', stakingUpdate:'Staking update', kycUpdate:'KYC update', referralUpdate:'Referral update', securityUpdate:'Security update',
       today:'Today', yesterday:'Yesterday'
     },
     ps: {
@@ -139,7 +139,7 @@
       depositApproved:'ستاسو ډیپازېټ په بریالیتوب تایید شو.',
       withdrawalUpdate:'ستاسو د ویډرا حالت تازه شو.',
       balanceDeducted:'ستاسو له حساب څخه یوه اندازه کمه شوې ده.',
-      balanceAdded:'ستاسو حساب ته یوه اندازه اضافه شوې ده.',
+      balanceAdded:'ستاسو حساب ته یوه اندازه اضافه شوې ده.', stakingUpdate:'د سټېکینګ تازه معلومات', kycUpdate:'د KYC تازه معلومات', referralUpdate:'د ریفرل تازه معلومات', securityUpdate:'د امنیت تازه معلومات',
       today:'نن', yesterday:'پرون'
     },
     fa: {
@@ -163,7 +163,7 @@
       depositApproved:'واریز شما با موفقیت تأیید شد.',
       withdrawalUpdate:'وضعیت برداشت شما به‌روزرسانی شد.',
       balanceDeducted:'مقداری از موجودی حساب شما کسر شده است.',
-      balanceAdded:'مقداری به موجودی حساب شما اضافه شده است.',
+      balanceAdded:'مقداری به موجودی حساب شما اضافه شده است.', stakingUpdate:'به‌روزرسانی استیکینگ', kycUpdate:'به‌روزرسانی KYC', referralUpdate:'به‌روزرسانی معرفی', securityUpdate:'به‌روزرسانی امنیتی',
       today:'امروز', yesterday:'دیروز'
     },
     ar: {
@@ -186,7 +186,7 @@
       depositApproved:'تمت الموافقة على إيداعك بنجاح.',
       withdrawalUpdate:'تم تحديث حالة السحب الخاصة بك.',
       balanceDeducted:'تم خصم مبلغ من رصيد حسابك.',
-      balanceAdded:'تمت إضافة مبلغ إلى رصيد حسابك.',
+      balanceAdded:'تمت إضافة مبلغ إلى رصيد حسابك.', stakingUpdate:'تحديث التخزين', kycUpdate:'تحديث التحقق KYC', referralUpdate:'تحديث الإحالة', securityUpdate:'تحديث أمني',
       today:'اليوم', yesterday:'أمس'
     }
   };
@@ -215,6 +215,8 @@
     page.querySelectorAll('[data-hwc-n-placeholder]').forEach((el) => {
       el.placeholder = t(el.getAttribute('data-hwc-n-placeholder'));
     });
+    openButton.setAttribute('aria-label', t('pageTitle'));
+    openButton.setAttribute('title', t('pageTitle'));
     page.querySelector('#hwcNotificationFilter')?.setAttribute('aria-label', t('all'));
     page.querySelector('#hwcNotificationSearch')?.setAttribute('aria-label', t('search'));
     render();
@@ -247,6 +249,10 @@
     if (lower.includes('withdraw')) return t('withdrawalUpdate');
     if (lower.includes('balance deducted')) return t('balanceDeducted');
     if (lower.includes('balance added')) return t('balanceAdded');
+    if (lower.includes('staking')) return t('stakingUpdate');
+    if (lower.includes('kyc')) return t('kycUpdate');
+    if (lower.includes('referral')) return t('referralUpdate');
+    if (lower.includes('security')) return t('securityUpdate');
     if (kind === 'deposit') return t('depositApproved');
     if (kind === 'withdrawal') return t('withdrawalUpdate');
     return source;
@@ -260,6 +266,10 @@
     if (lower.includes('withdraw')) return t('withdrawalUpdate');
     if (lower.includes('was deducted from your balance') || lower.includes('deducted from your account')) return t('balanceDeducted');
     if (lower.includes('was added to your balance') || lower.includes('added to your account')) return t('balanceAdded');
+    if (lower.includes('staking')) return t('stakingUpdate');
+    if (lower.includes('kyc')) return t('kycUpdate');
+    if (lower.includes('referral')) return t('referralUpdate');
+    if (lower.includes('security')) return t('securityUpdate');
     if (kind === 'deposit') return t('depositApproved');
     if (kind === 'withdrawal') return t('withdrawalUpdate');
     return source;
@@ -356,8 +366,9 @@
       const read = isRead(row);
       const date = formatDate(row.created_at || row.inserted_at || row.timestamp);
       const heading = dayHeading(row.created_at || row.inserted_at || row.timestamp);
-      const title = translatedTitle(row.title, kind);
+      const title = translatedTitle(row.title || row.notification_type, kind);
       const body = translatedBody(row.body, kind);
+      const typeLabel = kind === 'deposit' ? t('deposits') : kind === 'withdrawal' ? t('withdrawals') : t('other');
       const amount = kind === 'other' ? '' : amountFrom(row);
       const showDay = heading !== previousDay;
       previousDay = heading;
@@ -365,7 +376,7 @@
       const id = esc(row.id);
       const day = showDay ? '<div class="hwc-notification-day">' + esc(heading) + '</div>' : '';
       return day + '<article class="hwc-notification-card is-' + kind + (read ? ' is-read' : ' is-unread') + '">' +
-        '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind) + '</span><span class="hwc-notification-type">' + esc(String(row.notification_type || kind).replace(/[_-]+/g,' ')) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
+        '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind) + '</span><span class="hwc-notification-type">' + esc(typeLabel) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
         '<h3>' + esc(title) + '</h3><p class="hwc-notification-body">' + esc(body) + '</p>' +
         (amount ? '<div class="hwc-notification-amount"><span>' + esc(t(kind === 'withdrawal' ? 'withdrawnAmount' : 'amount')) + '</span><strong>' + esc(amount) + '</strong><small>' + esc(t(kind === 'withdrawal' ? 'withdrawn' : 'credited')) + '</small></div>' : '') +
         '<div class="hwc-notification-meta"><span>' + esc(date.day) + '</span><span>' + esc(date.time) + '</span></div>' +
