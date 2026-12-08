@@ -8,7 +8,7 @@ if(!db&&window.supabase&&typeof window.supabase.createClient==='function'){
 if(!db||!db.auth||!db.rpc){console.error('HEWAD Gift/Telegram: Supabase client unavailable.');return;}
 var BOT='https://t.me/HewadCoin_bot';
 var css=document.createElement('style');
-css.textContent='.hwc-feature-modal{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.hwc-feature-card{width:min(100%,460px);background:linear-gradient(155deg,#171a20,#0b0d11);border:1px solid #51452c;border-radius:22px;padding:22px;color:#f5f1e6;box-shadow:0 24px 80px #000a}.hwc-feature-close{float:right;border:0;background:#292c33;color:#fff;border-radius:10px;padding:7px 11px}.hwc-feature-title{text-align:center;color:#e8bd4a;font-size:24px;font-weight:900;letter-spacing:2px;margin:12px 0 5px}.hwc-feature-sub{text-align:center;color:#aeb2bc;font-size:12px;margin-bottom:22px}.hwc-feature-card label{display:block;font-size:12px;color:#c9cbd1;margin:12px 0 6px}.hwc-feature-card input{box-sizing:border-box;width:100%;padding:14px;border-radius:12px;background:#090b0f;border:1px solid #484b53;color:white;font-size:16px;letter-spacing:1px}.hwc-feature-primary{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#b98727,#f0d17a);color:#17130a;font-weight:900;margin-top:12px}.hwc-feature-help{border-top:1px solid #33353b;margin-top:22px;padding-top:16px;color:#c8cbd2;font-size:12px;line-height:1.8}.hwc-feature-help b{color:#e9c76d}.hwc-feature-note{font-size:12px;color:#d8c58e;line-height:1.6;margin-top:12px}.hwc-feature-code{font-size:26px;letter-spacing:8px;text-align:center;color:#f1d17a;font-weight:900;padding:18px;border:1px dashed #79602b;border-radius:14px;margin:15px 0}.hwc-profile-telegram-card{margin:16px 0;padding:15px;border:1px solid #594829;border-radius:15px;background:linear-gradient(135deg,#1a1c21,#111318);color:#f5f1e6}.hwc-profile-telegram-card button{border:0;border-radius:9px;padding:10px 12px;margin:6px 6px 0 0;background:#d9b44d;color:#17130a;font-weight:800}.hwc-profile-telegram-card .secondary{background:#30343c;color:#fff}';
+css.textContent='.hwc-feature-modal{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.hwc-feature-card{width:min(100%,460px);background:linear-gradient(155deg,#171a20,#0b0d11);border:1px solid #51452c;border-radius:22px;padding:22px;color:#f5f1e6;box-shadow:0 24px 80px #000a}.hwc-feature-close{float:right;border:0;background:#292c33;color:#fff;border-radius:10px;padding:7px 11px}.hwc-feature-title{text-align:center;color:#e8bd4a;font-size:24px;font-weight:900;letter-spacing:2px;margin:12px 0 5px}.hwc-feature-sub{text-align:center;color:#aeb2bc;font-size:12px;margin-bottom:22px}.hwc-feature-card label{display:block;font-size:12px;color:#c9cbd1;margin:12px 0 6px}.hwc-feature-card input{box-sizing:border-box;width:100%;padding:14px;border-radius:12px;background:#090b0f;border:1px solid #484b53;color:white;font-size:16px;letter-spacing:1px}.hwc-feature-primary{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#b98727,#f0d17a);color:#17130a;font-weight:900;margin-top:12px}.hwc-feature-help{border-top:1px solid #33353b;margin-top:22px;padding-top:16px;color:#c8cbd2;font-size:12px;line-height:1.8}.hwc-feature-help b{color:#e9c76d}.hwc-feature-note{font-size:12px;color:#d8c58e;line-height:1.6;margin-top:12px}.hwc-feature-code{font-size:26px;letter-spacing:8px;text-align:center;color:#f1d17a;font-weight:900;padding:18px;border:1px dashed #79602b;border-radius:14px;margin:15px 0}';
 css.textContent += '.hwc-gift-success{text-align:center;padding:12px 0 4px;animation:hwcGiftPop .45s ease-out}.hwc-gift-success .gift-trophy{font-size:64px;line-height:1.2;margin:8px 0 12px;filter:drop-shadow(0 5px 14px #e8bd4a55)}.hwc-gift-success h2{color:#f3cf70;font-size:25px;margin:8px 0}.hwc-gift-success .gift-congrats{color:#f4e7c4;font-size:15px;line-height:1.8;margin:8px auto 16px}.hwc-gift-success .gift-amount{font-size:28px;font-weight:900;color:#f8d77e;padding:16px 10px;border:1px dashed #9b7837;border-radius:15px;background:linear-gradient(135deg,#3b2d16,#17150f);margin:14px 0}.hwc-gift-success .gift-rank{padding:13px;border-radius:13px;background:#ffffff0b;border:1px solid #62502d;color:#f2d58a;font-weight:800;line-height:1.7;margin:12px 0}.hwc-gift-success .gift-wallet{font-size:13px;color:#b9e8c2;line-height:1.7;margin:12px 0}.hwc-gift-done{width:100%;border:0;border-radius:12px;padding:15px;background:linear-gradient(100deg,#b98727,#f0d17a);color:#17130a;font-weight:900;margin-top:12px}@keyframes hwcGiftPop{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}.hwc-feature-page{position:relative!important;inset:auto!important;z-index:1!important;display:none!important;width:100%!important;min-height:calc(100dvh - 150px)!important;padding:0!important;background:transparent!important;overflow:visible!important;overscroll-behavior:auto!important}.hwc-feature-page.active{display:block!important}.hwc-feature-page .hwc-feature-card{position:relative;box-sizing:border-box;width:min(100%,560px);max-width:560px;min-height:0;margin:0 auto;border:1px solid #51452c;border-radius:18px;box-shadow:0 12px 36px #0005;padding:22px;background:linear-gradient(155deg,#171a20,#0b0d11);display:flex;flex-direction:column;justify-content:center;align-items:center}.hwc-feature-page .hwc-feature-card>*{width:100%;max-width:560px;box-sizing:border-box}.hwc-feature-page .hwc-feature-close{display:none!important}.hwc-feature-page .hwc-feature-title{font-size:clamp(25px,6vw,34px);margin-top:12px}.hwc-feature-page .hwc-feature-sub{font-size:14px;margin-bottom:22px}.hwc-feature-page .hwc-feature-card label{font-size:14px}.hwc-feature-page .hwc-feature-card input{padding:16px;font-size:18px}.hwc-feature-page .hwc-feature-primary{padding:16px;font-size:16px}.hwc-feature-page .hwc-feature-help{font-size:14px;line-height:1.9;margin-top:22px}.hwc-feature-page .hwc-feature-note{font-size:14px}';
 css.textContent += '.hwc-gift-brand{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;margin:12px auto 6px}.hwc-gift-brand-orb{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;filter:drop-shadow(0 0 18px rgba(232,189,74,.3))}.hwc-gift-brand-orb svg{display:block;width:100%;height:100%}.hwc-feature-page .hwc-gift-brand-orb{width:116px;height:116px}.hwc-feature-page .hwc-gift-brand .hwc-feature-title{margin:0;font-size:clamp(25px,6vw,34px)}';
 document.head.appendChild(css);
@@ -59,23 +59,13 @@ gen.addEventListener('click',async function(){gen.disabled=true;gen.textContent=
 copy.addEventListener('click',async function(){try{await navigator.clipboard.writeText(code);copy.textContent='COPIED ✓';}catch(e){copy.textContent='Copy unavailable — select the code above';}});
 }catch(e){state.textContent=e.message||'Could not check Telegram link status.';}
 }
+window.openHwcTelegram=openTelegram;
 function bindTiles(){
 document.querySelectorAll('[data-action]').forEach(function(tile){
 var action=(tile.getAttribute('data-action')||'').trim().toLowerCase();
 if(action.indexOf('gift')!==-1&&!tile.dataset.hwcGiftBound){tile.dataset.hwcGiftBound='1';tile.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openGift();},false);}
 if(action==='telegram bot'&&!tile.dataset.hwcTelegramBound){tile.dataset.hwcTelegramBound='1';tile.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openTelegram();},false);}
 });
-}
-function injectProfileCard(){
-var candidates=[].slice.call(document.querySelectorAll('#profilePage,#profileSection,#profile,.profile-section,.profile-card,.profile-page,.profile-content,.profile-container,[data-page="Profile"],[data-page="profile"],.profile-view'));
-if(!candidates.length){
-candidates=[].slice.call(document.querySelectorAll('#dashboard section,#dashboard .dash-subpage,#dashboard .page-content')).filter(function(el){return el.offsetParent!==null&&/profile/i.test((el.innerText||'').slice(0,500));});
-}
-var host=candidates.find(function(el){return el&&el.offsetParent!==null;});
-if(!host||host.querySelector('.hwc-profile-telegram-card'))return;
-var card=document.createElement('div');card.className='hwc-profile-telegram-card';
-card.innerHTML='<strong>🤖 Telegram Bot</strong><p style="font-size:12px;color:#b9bbc2;margin:7px 0">Connect your HEWAD COIN account to the official Telegram Bot.</p><button type="button" data-hwc-open-telegram>Telegram Bot</button>';
-card.querySelector('button').addEventListener('click',openTelegram);host.appendChild(card);
 }
 document.addEventListener('click',function(e){
 var node=e.target, tile=node&&node.closest?node.closest('[data-action*="gift" i]'):null;
@@ -87,21 +77,8 @@ if(candidates&&!insideAdmin&&/^(?:gift|daily gift)$/i.test(label))tile=candidate
 }
 if(tile){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openGift();}
 },true);
-document.addEventListener('click',function(e){
-var node=e.target;
-for(var depth=0;node&&depth<6;depth++,node=node.parentElement){
-var label=(node.innerText||node.textContent||'').replace(/\s+/g,' ').trim();
-if(/^Link Telegram(?:\s|$)/i.test(label)&&/Not Linked/i.test(label)){
-e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openTelegram();return;
-}
-}
-},true);
-document.addEventListener('click',function(e){
-var tile=e.target.closest('[data-action]');
-if(tile&&(tile.getAttribute('data-action')||'').toLowerCase()==='profile'){setTimeout(injectProfileCard,250);setTimeout(injectProfileCard,900);}
-},true);
 var giftScanQueued=false;
-function scheduleGiftScan(){if(giftScanQueued)return;giftScanQueued=true;var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,16);};raf(function(){giftScanQueued=false;bindTiles();var profile=document.getElementById('profilePage');if(profile&&profile.classList.contains('active'))injectProfileCard();});}
+function scheduleGiftScan(){if(giftScanQueued)return;giftScanQueued=true;var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,16);};raf(function(){giftScanQueued=false;bindTiles();});}
 /* Watch only the dashboard, coalesce bursts of mutations, and avoid scanning
    profile content while the member is on another page. */
 var giftRoot=document.getElementById('dashboard')||document.getElementById('dashboardMain')||document.body;
