@@ -60,6 +60,8 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the real app markup, not a transient iframe navigation. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
+    /* The parent intentionally keeps the iframe hidden until core startup finishes. */
+    await page.locator('#hewad-app').waitFor({ state: 'visible', timeout: 60000 });
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
