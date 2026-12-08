@@ -463,6 +463,92 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
  #dashboard .dash-subpage{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
+
+<style id="hwc-admin-control-polish">
+/* Admin Control only — visual layer; existing IDs, actions and authorization stay intact. */
+#adminPanel{--ac-gold:#e8bd58;--ac-gold-soft:#fff0bd;--ac-border:rgba(214,174,82,.28);--ac-muted:#aeb5c2;--ac-surface:#151a22;--ac-surface-2:#1b222d;--ac-green:#45cb8b;--ac-red:#ef7d83;--ac-blue:#7db7f4;padding:clamp(10px,2.4vw,22px)!important;overflow-x:hidden}
+#adminPanel [hidden]{display:none!important}
+#adminPanel .admin-heading{position:relative;gap:14px;padding:15px;margin:0 0 17px;border:1px solid var(--ac-border);border-radius:20px;background:radial-gradient(circle at 92% 0,rgba(232,189,88,.17),transparent 42%),linear-gradient(145deg,#202a37,#11161e);box-shadow:0 12px 28px rgba(0,0,0,.22)}
+#adminPanel .admin-brand-mark{width:52px;height:52px;flex-basis:52px;border-radius:16px;box-shadow:0 0 22px rgba(232,189,88,.18)}
+#adminPanel .admin-brand-name{font-size:10px;letter-spacing:2.2px;color:var(--ac-gold)}
+#adminPanel .admin-heading h2{margin:5px 0 4px!important;font-size:22px!important;letter-spacing:.2px}
+#adminPanel .admin-heading p{font-size:11px;color:var(--ac-muted)}
+#adminPanel .admin-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0}
+#adminPanel .admin-menu-card{min-height:104px;padding:14px 12px;gap:10px;border:1px solid var(--ac-border);border-radius:16px;background:linear-gradient(145deg,#1c2632,#121821)!important;color:#f7f8fb!important;box-shadow:0 7px 18px rgba(0,0,0,.2);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#adminPanel .admin-menu-card:focus-visible,#adminPanel .admin-status-card:focus-visible,#adminPanel .support-admin-choice:focus-visible{outline:2px solid var(--ac-gold);outline-offset:3px}
+#adminPanel .admin-menu-card:active,#adminPanel .admin-status-card:active{transform:scale(.985)}
+#adminPanel .admin-menu-card:nth-child(1){border-color:rgba(91,166,235,.35)}
+#adminPanel .admin-menu-card:nth-child(2){border-color:rgba(232,189,88,.38)}
+#adminPanel .admin-menu-card:nth-child(3){border-color:rgba(151,132,235,.35)}
+#adminPanel .admin-menu-card:nth-child(4){border-color:rgba(69,203,139,.32)}
+#adminPanel .admin-menu-icon{width:40px;height:40px;flex-basis:40px;border-radius:13px;font-size:21px;background:rgba(232,189,88,.12);border-color:rgba(232,189,88,.24);color:var(--ac-gold-soft)}
+#adminPanel .admin-menu-copy{gap:5px}
+#adminPanel .admin-menu-copy strong{font-size:12px;line-height:1.25}
+#adminPanel .admin-menu-copy small{font-size:10px;line-height:1.35;color:#b4bdca!important}
+#adminPanel .admin-chevron{font-size:22px;color:var(--ac-gold);flex:0 0 auto}
+#adminPanel .admin-notification-dot{top:9px;right:9px;width:8px;height:8px;box-shadow:0 0 0 3px rgba(239,125,131,.15)}
+#adminPanel .admin-access-note{display:flex;align-items:center;gap:9px;margin:14px 0 0;padding:11px 13px;border:1px solid rgba(69,203,139,.2);border-radius:12px;background:rgba(69,203,139,.06);color:#b9c9c4;font-size:10px;line-height:1.45}
+#adminPanel .admin-access-indicator{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--ac-green);box-shadow:0 0 0 4px rgba(69,203,139,.12)}
+#adminPanel .admin-view>h2{margin:5px 0 6px;color:var(--ac-gold-soft);font-size:20px;letter-spacing:.15px}
+#adminPanel .admin-description{margin:0 0 14px;color:var(--ac-muted);font-size:11px;line-height:1.5}
+#adminPanel .admin-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:9px 12px;border:1px solid var(--ac-border);border-radius:10px;background:rgba(232,189,88,.07);color:var(--ac-gold-soft);font-size:11px}
+#adminPanel .admin-search-box{margin:14px 0;padding:14px;border:1px solid var(--ac-border);border-radius:15px;background:linear-gradient(145deg,#1a222d,#121821)}
+#adminPanel .admin-search-box label{color:#e8d7ad;font-size:11px;font-weight:750}
+#adminPanel .admin-search-box select,#adminPanel .admin-search-box input{min-height:43px;padding:10px 12px;border:1px solid #394656;border-radius:10px;background:#0d131b;color:#f5f7fb;font-size:12px}
+#adminPanel .admin-search-box input::placeholder{color:#7f8b9b}
+#adminPanel .admin-search-box select:focus,#adminPanel .admin-search-box input:focus{outline:2px solid rgba(232,189,88,.25);border-color:var(--ac-gold)}
+#adminPanel .admin-search-line{gap:8px;margin-top:9px}
+#adminPanel .admin-search-line button{min-height:42px;padding:0 17px;border:1px solid #f3d58a;border-radius:10px;background:linear-gradient(145deg,#f6d77e,#d5a63d);color:#201704;font-size:11px;font-weight:900}
+#adminPanel .admin-list-heading{margin:18px 2px 9px;color:#f4f1e8;font-size:12px}
+#adminPanel .admin-list-heading span{color:var(--ac-muted);font-size:10px}
+#adminPanel .admin-empty{min-height:155px;margin-top:10px;padding:22px 16px;border:1px dashed #465264;border-radius:15px;background:linear-gradient(145deg,#171e28,#111720);color:#eef1f6}
+#adminPanel .admin-empty>span{margin-bottom:8px;color:var(--ac-gold);font-size:27px}
+#adminPanel .admin-empty strong{font-size:12px}
+#adminPanel .admin-empty p{margin-top:6px;color:var(--ac-muted);font-size:10px;line-height:1.5}
+#adminPanel .admin-pagination{margin-top:12px;color:var(--ac-muted);font-size:10px}
+#adminPanel .admin-pagination button{border:1px solid #3b4655;border-radius:9px;background:#1a222d;color:#d6dce5;font-size:10px}
+#adminPanel .admin-status-list{gap:10px;margin-top:14px}
+#adminPanel .admin-status-card{min-height:76px;padding:12px;border:1px solid var(--ac-border);border-radius:14px;background:linear-gradient(145deg,#1b2430,#121821)!important;color:#f4f6fa!important;box-shadow:0 7px 17px rgba(0,0,0,.18)}
+#adminPanel .admin-status-card strong{font-size:12px}
+#adminPanel .admin-status-card small{font-size:10px;color:#b4bdca!important}
+#adminPanel .admin-status-icon{width:39px;height:39px;flex-basis:39px;font-size:19px}
+#adminPanel .admin-status-icon.pending{background:rgba(232,189,88,.14);color:#f1ca70}
+#adminPanel .admin-status-icon.approved{background:rgba(69,203,139,.13);color:var(--ac-green)}
+#adminPanel .admin-status-icon.rejected{background:rgba(239,125,131,.13);color:var(--ac-red)}
+#adminPanel .support-admin-heading{margin:0 0 14px;padding:14px;border:1px solid var(--ac-border);border-radius:15px;background:linear-gradient(145deg,#1c2632,#121821)}
+#adminPanel .support-admin-heading .support-page-kicker{color:var(--ac-gold);font-size:9px;letter-spacing:1.6px}
+#adminPanel .support-admin-heading h2{margin:5px 0;color:var(--ac-gold-soft);font-size:20px}
+#adminPanel .support-admin-heading p{margin:0;color:var(--ac-muted);font-size:10px;line-height:1.5}
+#adminPanel .support-admin-home{display:grid;gap:10px}
+#adminPanel .support-admin-choice{width:100%;min-width:0;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--ac-border);border-radius:14px;background:linear-gradient(145deg,#1b2430,#121821);color:#f4f6fa;text-align:left}
+#adminPanel .support-option-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:rgba(232,189,88,.12);font-size:19px}
+#adminPanel .support-admin-choice>span:last-child{display:grid;gap:5px;min-width:0}
+#adminPanel .support-admin-choice strong{font-size:12px}
+#adminPanel .support-admin-choice small{color:#b4bdca;font-size:10px;line-height:1.45}
+#adminPanel .support-admin-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#adminPanel .support-admin-layout input,#adminPanel .support-admin-layout select,#adminPanel .support-admin-layout textarea{max-width:100%;border:1px solid #3b4655;border-radius:10px;background:#0d131b;color:#f5f7fb}
+#adminPanel .support-admin-layout button{border-radius:10px}
+body.theme-light #adminPanel{--ac-border:rgba(160,119,29,.25);--ac-muted:#687181}
+body.theme-light #adminPanel .admin-heading{background:radial-gradient(circle at 92% 0,rgba(232,189,88,.2),transparent 42%),linear-gradient(145deg,#fffdf7,#f2f4f8);box-shadow:0 8px 22px rgba(29,39,48,.07)}
+body.theme-light #adminPanel .admin-heading h2,body.theme-light #adminPanel .admin-view>h2,body.theme-light #adminPanel .support-admin-heading h2{color:#785510}
+body.theme-light #adminPanel .admin-menu-card,body.theme-light #adminPanel .admin-status-card,body.theme-light #adminPanel .support-admin-choice{background:linear-gradient(145deg,#fff,#f7f8fb)!important;color:#202733!important;box-shadow:0 5px 14px rgba(29,39,48,.06)}
+body.theme-light #adminPanel .admin-menu-copy small,body.theme-light #adminPanel .admin-status-card small,body.theme-light #adminPanel .support-admin-choice small{color:#687181!important}
+body.theme-light #adminPanel .admin-access-note{background:#f0faf5;color:#496457}
+body.theme-light #adminPanel .admin-search-box{background:#fff}
+body.theme-light #adminPanel .admin-search-box label{color:#596273}
+body.theme-light #adminPanel .admin-search-box select,body.theme-light #adminPanel .admin-search-box input{background:#fff;color:#202733;border-color:#d9dee6}
+body.theme-light #adminPanel .admin-list-heading{color:#202733}
+body.theme-light #adminPanel .admin-empty{background:linear-gradient(145deg,#fff,#f7f8fb);border-color:#d8dee7;color:#202733}
+body.theme-light #adminPanel .admin-empty p{color:#687181}
+body.theme-light #adminPanel .admin-pagination{color:#687181}
+body.theme-light #adminPanel .admin-pagination button{background:#fff;color:#596273;border-color:#d9dee6}
+body.theme-light #adminPanel .support-admin-heading{background:linear-gradient(145deg,#fffdf7,#f4f6fa)}
+body.theme-light #adminPanel .support-admin-heading p{color:#687181}
+@media(max-width:390px){#adminPanel{padding:8px!important}#adminPanel .admin-menu{gap:8px}#adminPanel .admin-menu-card{min-height:96px;padding:11px 9px;gap:8px}#adminPanel .admin-menu-icon{width:35px;height:35px;flex-basis:35px;font-size:18px}#adminPanel .admin-menu-copy strong{font-size:11px}#adminPanel .admin-menu-copy small{font-size:9px}#adminPanel .admin-chevron{font-size:19px}}
+@media(min-width:720px){#adminPanel .admin-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#adminPanel .admin-status-list{grid-template-columns:repeat(3,minmax(0,1fr))}#adminPanel .admin-status-card{min-height:108px;align-items:flex-start;flex-direction:column}#adminPanel .admin-status-card>span:nth-child(2){gap:4px}}
+@media(prefers-reduced-motion:reduce){#adminPanel .admin-menu-card{transition:none}}
+</style>
+
 </head>
 <body>
  <div class="language-wrap">
@@ -702,7 +788,7 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
    <div id="adminHome" class="admin-view">
     <div class="admin-heading">
      <div class="admin-brand-mark">H</div>
-     <div><div class="admin-brand-name">HEWAD COIN</div><h2>Control Panel</h2><p>Manage your platform</p></div>
+     <div><div class="admin-brand-name">HEWAD COIN</div><h2>Control Panel</h2><p>Secure controls for authorized administrators</p></div>
     </div>
     <div class="admin-menu">
      <button class="admin-menu-card" type="button" data-admin-open="users"><span class="admin-menu-icon">♙</span><span class="admin-menu-copy"><strong>User Management</strong><small>کاروونکي اداره کول</small></span><span class="admin-chevron">›</span></button>
@@ -710,12 +796,12 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
      <button class="admin-menu-card" type="button" data-admin-open="notifications"><span class="admin-menu-icon">♧</span><span class="admin-menu-copy"><strong>Notifications</strong><small>ټولې خبرتیاوې</small></span><span class="admin-chevron">›</span><span class="admin-notification-dot" id="adminNotificationDot" hidden></span></button>
       <button class="admin-menu-card" type="button" data-admin-open="support"><span class="admin-menu-icon">🎧</span><span class="admin-menu-copy"><strong data-support-i18n="support">Support</strong><small>Website and Telegram support</small></span><span class="admin-chevron">›</span></button>
     </div>
-    <div class="admin-future-space">More management tools can be added here.</div>
+    <div class="admin-access-note"><span class="admin-access-indicator"></span><span>Admin access verified · Existing platform systems remain protected</span></div>
    </div>
 
    <div id="adminUsers" class="admin-view" hidden>
     <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
-    <h2>User Management</h2><p class="admin-description">Search and manage platform users.</p>
+    <h2>User Management</h2><p class="admin-description">Find members and review account details.</p>
     <div class="admin-search-box">
      <label for="adminUserSearchType">Search by</label>
      <select id="adminUserSearchType"><option value="referral">Referral Code</option><option value="card">Card Number</option><option value="email">Email Address</option></select>
@@ -728,7 +814,7 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
 
    <div id="adminKyc" class="admin-view" hidden>
     <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
-    <h2>KYC Status</h2><p class="admin-description">Review and manage all KYC applications by status.</p>
+    <h2>KYC Status</h2><p class="admin-description">Review identity applications by status.</p>
     <div class="admin-status-list">
      <button class="admin-status-card" type="button" data-kyc-category="requests"><span class="admin-status-icon pending">◷</span><span><strong>KYC Requests</strong><small>نوې او د تایید په انتظار غوښتنې</small></span><span class="admin-chevron">›</span></button>
      <button class="admin-status-card" type="button" data-kyc-category="approved"><span class="admin-status-icon approved">✓</span><span><strong>KYC Approved</strong><small>تایید شوي KYC غوښتنلیکونه</small></span><span class="admin-chevron">›</span></button>
@@ -739,22 +825,22 @@ body.theme-light .profile-page .hewad-profile-copy strong{color:var(--profile-te
    <div id="adminKycList" class="admin-view" hidden>
     <button class="admin-back" type="button" data-admin-kyc-back>‹ KYC Status</button>
     <h2 id="adminKycListTitle">KYC Requests</h2>
-    <div class="admin-empty"><span>▣</span><strong id="adminKycEmptyTitle">No KYC applications</strong><p>KYC application records will appear here after the secure backend is connected.</p></div>
+    <div class="admin-empty"><span>▣</span><strong id="adminKycEmptyTitle">No KYC applications</strong><p>Applications in this category will appear here.</p></div>
    </div>
 
    <div id="adminNotifications" class="admin-view" hidden>
     <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
-    <h2>Notifications</h2><p class="admin-description">All platform notifications in one place.</p>
-    <div class="admin-empty"><span>♧</span><strong>No notifications yet</strong><p>New KYC requests, KYC status updates, withdrawal requests and other system alerts will appear here after notifications are connected.</p></div>
+    <h2>Notifications</h2><p class="admin-description">Important platform and member alerts.</p>
+    <div class="admin-empty"><span>♧</span><strong>No notifications yet</strong><p>New system alerts will appear here.</p></div>
    </div>
 
    <div id="adminSupportHome" class="admin-view" hidden>
     <button class="admin-back" type="button" data-admin-home>‹ Control Panel</button>
-    <div class="support-admin-heading"><span class="support-page-kicker">HEWAD COIN · CONTROL CENTER</span><h2 data-support-i18n="support">Support</h2><p>Manage Website Support messages and Telegram contact details.</p></div>
+    <div class="support-admin-heading"><span class="support-page-kicker">HEWAD COIN · CONTROL CENTER</span><h2 data-support-i18n="support">Support</h2><p>Manage member support and contact channels.</p></div>
     <div class="support-admin-home">
-     <button class="support-admin-choice" type="button" data-support-admin-open="telegram"><span class="support-option-icon">✈️</span><span><strong data-support-i18n="telegramTitle">Telegram Support</strong><small>Choose a username or phone number for members to contact.</small></span></button>
-     <button class="support-admin-choice" type="button" data-support-admin-open="website"><span class="support-option-icon">🌐</span><span><strong data-support-i18n="websiteTitle">Website Support</strong><small>View member conversations by date and reply with text, photos or voice.</small></span></button>
-     <button class="support-admin-choice" type="button" data-support-admin-open="email"><span class="support-option-icon">📧</span><span><strong data-support-i18n="supportEmail">Email Support</strong><small>Set the official email address members can contact.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="telegram"><span class="support-option-icon">✈️</span><span><strong data-support-i18n="telegramTitle">Telegram Support</strong><small>Set the member contact username or phone.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="website"><span class="support-option-icon">🌐</span><span><strong data-support-i18n="websiteTitle">Website Support</strong><small>Review member messages and send replies.</small></span></button>
+     <button class="support-admin-choice" type="button" data-support-admin-open="email"><span class="support-option-icon">📧</span><span><strong data-support-i18n="supportEmail">Email Support</strong><small>Set the official support email address.</small></span></button>
     </div>
    </div>
 
