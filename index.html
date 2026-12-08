@@ -180,13 +180,17 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261208-user-management-syntax-recovery-1';
+  var release='20261208-iframe-early-ready-2';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
-  frame.addEventListener('load',function(){
+  var hwcFrameInitialized=false;
+  function initializeHwcFrame(){
+    if(hwcFrameInitialized)return;
+    var doc;
+    try{doc=frame.contentDocument;}catch(accessError){return;}
+    if(!doc||!doc.body)return;
+    hwcFrameInitialized=true;
     try{
-      var doc=frame.contentDocument;
-      if(!doc||!doc.body)return;
       /* The iframe load event fires after the embedded document and its own
          synchronous/deferred scripts have completed. Reveal the real app now;
          optional parent-level enhancements must never keep users on the splash. */
@@ -700,8 +704,15 @@ body{min-height:100vh}
       if(bootStatus){bootStatus.textContent='The site could not finish preparing. Check your connection and retry.';bootStatus.style.display='block';}
       if(bootRetry)bootRetry.hidden=false;
     }
-  });
-  /* Register the load handler before the iframe's only navigation. */
+  }
+  /* Initialize as soon as the iframe has a usable document body. Do not wait
+     for every external/deferred asset; keep load as a final fallback. */
+  frame.addEventListener('load',initializeHwcFrame);
+  var hwcFrameProbe=window.setInterval(function(){
+    if(hwcFrameInitialized){window.clearInterval(hwcFrameProbe);return;}
+    initializeHwcFrame();
+  },50);
+  /* Register readiness detection before the iframe's only navigation. */
   frame.src='hewad_coin_homepage_fullscreen.html?hwc_release='+release+(params?'&'+params:'')+hash;
 })();
 </script>
