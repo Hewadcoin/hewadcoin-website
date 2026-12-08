@@ -327,7 +327,7 @@
     const title = String(row.title || '').trim().toLowerCase();
     const body = String(row.body || '');
     if (title !== 'balance deducted from your account') return false;
-    return /152441327(?:\\.0+)?\\s*HDC/i.test(body) || /15245657(?:\\.0+)?\\s*HDC/i.test(body);
+    return /152441327(?:\\.0+)?\\.?\\s*HDC/i.test(body) || /15245657(?:\\.0+)?\\.?\\s*HDC/i.test(body);
   }
   function filteredRows() {
     const query = ($('hwcNotificationSearch')?.value || '').trim().toLowerCase();
@@ -378,7 +378,7 @@
       const id = esc(row.id);
       const day = showDay ? '<div class="hwc-notification-day">' + esc(heading) + '</div>' : '';
       return day + '<article class="hwc-notification-card is-' + kind + (read ? ' is-read' : ' is-unread') + '">' +
-        '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind) + '</span><span class="hwc-notification-type">' + esc(typeLabel) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
+        '<div class="hwc-notification-card-top"><span class="hwc-notification-kind-icon">' + icon(kind, row) + '</span><span class="hwc-notification-type">' + esc(typeLabel) + '</span><span class="hwc-notification-status">' + esc(status) + '</span></div>' +
         '<h3>' + esc(title) + '</h3><p class="hwc-notification-body">' + esc(body) + '</p>' +
         (amount ? '<div class="hwc-notification-amount"><span>' + esc(t(kind === 'withdrawal' ? 'withdrawnAmount' : 'amount')) + '</span><strong>' + esc(amount) + '</strong><small>' + esc(t(kind === 'withdrawal' ? 'withdrawn' : 'credited')) + '</small></div>' : '') +
         '<div class="hwc-notification-meta"><span>' + esc(date.day) + '</span><span>' + esc(date.time) + '</span></div>' +
