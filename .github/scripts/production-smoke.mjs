@@ -31,6 +31,15 @@ try {
     });
     const page = await context.newPage();
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
+    page.on('console', message => {
+      if (message.type() === 'error') pageErrors.push({ viewport: viewport.name, message: 'console: ' + message.text() });
+    });
+    page.on('requestfailed', request => {
+      const url = request.url();
+      if (/supabase|jsdelivr|unpkg/i.test(url)) {
+        pageErrors.push({ viewport: viewport.name, message: 'request failed: ' + url + ' — ' + (request.failure()?.errorText || 'unknown') });
+      }
+    });
     page.on('response', response => {
       const url = response.url();
       if (url.startsWith(new URL(siteUrl).origin) && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) {
@@ -46,7 +55,22 @@ try {
     /* Wait for the real app markup, not a transient iframe navigation. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
     /* The form markup exists before its inline authentication handlers are attached. */
-    await frame.locator('html[data-hwc-auth-ui-ready="true"]').waitFor({ state: 'attached', timeout: 60000 });
+    try {
+      await frame.locator('html[data-hwc-auth-ui-ready="true"]').waitFor({ state: 'attached', timeout: 60000 });
+    } catch (error) {
+      const diagnostics = await frame.locator('html').evaluate(el => ({
+        readyState: document.readyState,
+        authUiReady: el.getAttribute('data-hwc-auth-ui-ready'),
+        supabaseGlobal: typeof window.supabase,
+        supabaseCreateClient: typeof window.supabase?.createClient,
+        supabaseResources: performance.getEntriesByType('resource')
+          .map(item => item.name).filter(url => /supabase|jsdelivr|unpkg/i.test(url))
+      })).catch(() => ({ frameDocument: 'unavailable' }));
+      console.error('AUTH UI BOOT DIAGNOSTICS: ' + JSON.stringify({
+        viewport: viewport.name, diagnostics, pageErrors, failedFirstPartyScripts
+      }, null, 2));
+      throw error;
+    }
     const requiredIds = [
       'loginForm',
       'loginEmail',
