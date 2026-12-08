@@ -426,7 +426,7 @@
     if (event.target.closest && event.target.closest('[data-hwcp-reload-settings]')) { await renderSettings(); return; }
     if (event.target.closest && event.target.closest('[data-hwcp-update-email]')) {
       const email = String($('hwcpNewEmail')?.value || '').trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return notice('Enter a valid new email address.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return notice('Enter a valid new email address.');
       const button = event.target.closest('[data-hwcp-update-email]'); button.disabled = true;
       try {
         const result = await db.auth.updateUser({ email });
@@ -438,8 +438,8 @@
       return;
     }
     if (event.target.closest && event.target.closest('[data-hwcp-request-phone]')) {
-      const phone = String($('hwcpNewPhone')?.value || '').trim().replace(/[\\s()-]/g, '');
-      if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) return notice('Enter a valid international number, including the + country code.');
+      const phone = String($('hwcpNewPhone')?.value || '').trim().replace(/[\s()-]/g, '');
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) return notice('Enter a valid international number, including the + country code.');
       const button = event.target.closest('[data-hwcp-request-phone]'); button.disabled = true;
       try {
         const result = await db.auth.updateUser({ phone });
@@ -454,7 +454,7 @@
     if (event.target.closest && event.target.closest('[data-hwcp-verify-phone]')) {
       const token = String($('hwcpPhoneOtp')?.value || '').trim();
       if (!pendingPhoneChange) return notice('Request a phone verification code first.');
-      if (!/^\\d{6}$/.test(token)) return notice('Enter the six-digit SMS verification code.');
+      if (!/^\d{6}$/.test(token)) return notice('Enter the six-digit SMS verification code.');
       const button = event.target.closest('[data-hwcp-verify-phone]'); button.disabled = true;
       try {
         const verified = await db.auth.verifyOtp({ phone: pendingPhoneChange, token, type: 'phone_change' });
