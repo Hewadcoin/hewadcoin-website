@@ -32,9 +32,8 @@ try {
     const page = await context.newPage();
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
     page.on('console', message => {
-      const value = message.text();
-      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh/i.test(value)) {
-        pageErrors.push({ viewport: viewport.name, message: 'console: ' + value });
+      if (message.type() === 'error') {
+        pageErrors.push({ viewport: viewport.name, message: 'console: ' + message.text() });
       }
     });
     page.on('requestfailed', request => {
@@ -45,11 +44,15 @@ try {
     });
     page.on('response', response => {
       const url = response.url();
-      if (url.startsWith(new URL(siteUrl).origin) && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) {
+      const sameOrigin = url.startsWith(new URL(siteUrl).origin);
+      if (sameOrigin && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) {
         failedFirstPartyScripts.push({ viewport: viewport.name, status: response.status(), url });
       }
+      if (sameOrigin && response.status() >= 400 && !/\.js(?:$|\?)/i.test(url)) {
+        pageErrors.push({ viewport: viewport.name, message: 'first-party resource HTTP ' + response.status() + ': ' + url });
+      }
       if (/supabase|jsdelivr|unpkg/i.test(url) && response.status() >= 400) {
-        pageErrors.push({ viewport: viewport.name, message: 'third-party script HTTP ' + response.status() + ': ' + url });
+        pageErrors.push({ viewport: viewport.name, message: 'third-party resource HTTP ' + response.status() + ': ' + url });
       }
     });
 
@@ -60,6 +63,14 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the real app markup, not a transient iframe navigation. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
+    /* A mounted iframe is not proof that users can see the app. Require the
+       parent readiness handshake and the actual splash dismissal. */
+    await page.waitForFunction(() => {
+      const splash = document.getElementById('hwc-splash');
+      return window.__HWC_APP_READY__ === true &&
+        (!splash || splash.classList.contains('hwc-splash-hide'));
+    }, null, { timeout: 60000 });
+    const splashHidden = await page.locator('#hwc-splash').evaluate(el => el.classList.contains('hwc-splash-hide'));
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
@@ -82,6 +93,8 @@ try {
       homepageStatus: response.status(),
       iframeUrl: await page.locator('#hewad-app').getAttribute('src'),
       requiredElements: present,
+      splashHidden,
+      appReady: true,
     });
     for (const [id, exists] of Object.entries(present)) {
       if (!exists) failures.push(`Missing required app element #${id} at ${viewport.name} viewport`);
@@ -105,6 +118,7 @@ try {
     languageSelectorPresent: report.viewports.every(v => v.requiredElements.languageSelect),
     dashboardWalletAdminAndSupportMountsPresent: report.viewports.every(v =>
       v.requiredElements.dashboard && v.requiredElements.walletPage && v.requiredElements.adminPanel && v.requiredElements.supportPage),
+    splashDismissedAndAppReady: report.viewports.every(v => v.splashHidden && v.appReady),
   };
 
   if (pageErrors.length) failures.push(...pageErrors.map(e => `Uncaught browser error (${e.viewport}): ${e.message}`));
