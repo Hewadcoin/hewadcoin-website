@@ -236,7 +236,7 @@ begin
       v_details := jsonb_build_object('ticket_id',v_new->>'ticket_id','attachment_name',v_new->>'attachment_name');
 
     when 'notifications' then
-      if tg_op <> 'INSERT' or coalesce(v_new->>'notification_type','') = 'referral_admin_message' then return new; end if;
+      if tg_op <> 'INSERT' or coalesce(v_new->>'notification_type','') in ('referral_admin_message','balance_adjustment','deposit','withdrawal','staking_position_status','staking_profit','staking_loss') then return new; end if;
       v_section := 'User Management'; v_subsection := 'Notifications';
       v_operation := 'User Notification Sent';
       v_details := jsonb_build_object('title',v_new->>'title','notification_type',v_new->>'notification_type');
@@ -255,6 +255,12 @@ begin
         when v_old->>'admin_restricted' is distinct from v_new->>'admin_restricted'
           then case v_new->>'admin_restricted' when 'true' then 'Staking Position Restricted' else 'Staking Position Restriction Removed' end
         when v_old->>'principal' is distinct from v_new->>'principal' then 'Staking Amount Updated'
+        when v_new->>'review_action'='block' then 'Staking Position Blocked'
+        when v_new->>'review_action'='unblock' then 'Staking Position Unblocked'
+        when v_new->>'review_action'='hold' then 'Staking Position Put On Hold'
+        when v_new->>'review_action'='resume' then 'Staking Position Resumed'
+        when v_new->>'review_action'='delete' then 'Staking Position Deleted'
+        when v_new->>'review_action'='reset' then 'Staking Position Reset'
         else 'Staking Position Reviewed' end;
       v_before := jsonb_build_object('principal',v_old->>'principal','status',v_old->>'status');
       v_after := jsonb_build_object('principal',v_new->>'principal','status',v_new->>'status');
@@ -476,6 +482,10 @@ begin
    where archived_at is null
      and (coalesce(p_all,false) or id=any(coalesce(p_ids,array[]::bigint[])));
   get diagnostics v_count = row_count;
+  insert into public.admin_audit_logs(actor_user_id,action,details)
+  values((select auth.uid()),
+    case when coalesce(p_all,false) then 'activity_notifications_archived_all' else 'activity_notifications_archived_selected' end,
+    jsonb_build_object('archived_count',v_count,'activity_ids',case when coalesce(p_all,false) then null else to_jsonb(coalesce(p_ids,array[]::bigint[])) end));
   return v_count;
 end;
 $function$;
