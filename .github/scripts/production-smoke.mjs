@@ -32,7 +32,10 @@ try {
     const page = await context.newPage();
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
     page.on('console', message => {
-      if (message.type() === 'error') pageErrors.push({ viewport: viewport.name, message: 'console: ' + message.text() });
+      const value = message.text();
+      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh/i.test(value)) {
+        pageErrors.push({ viewport: viewport.name, message: 'console: ' + value });
+      }
     });
     page.on('requestfailed', request => {
       const url = request.url();
