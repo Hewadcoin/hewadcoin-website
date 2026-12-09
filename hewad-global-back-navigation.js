@@ -88,6 +88,9 @@
   function isDashboard(sig) { return String(sig).indexOf('dashboard|') === 0; }
   function isAuth(sig) { return /^(home|signup|login|reset)$/.test(String(sig)); }
   function hasOverlay(sig) { return String(sig).indexOf('overlay:') >= 0; }
+  function isStandaloneFeature(sig) {
+    return /(?:^|\\|)(?:hwcFeatureModal|hwcSendHewadModal)(?:\\||$)/.test(String(sig || ''));
+  }
 
   function clickFirst(selectors, root) {
     root = root || doc;
@@ -286,6 +289,13 @@
       currentIndex = 0;
       routeStates = Object.create(null);
       writeState(next, 0, true);
+      return;
+    }
+
+    /* Closing Send Hewad or Gift through an in-page control must consume its
+       dedicated history entry too; otherwise the next Android Back reopens it. */
+    if (isStandaloneFeature(previous) && !isStandaloneFeature(next) && currentIndex > 0) {
+      try { host.history.back(); } catch (_) {}
       return;
     }
 
