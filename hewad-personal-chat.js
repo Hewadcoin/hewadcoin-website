@@ -70,13 +70,13 @@ async function getRows(mode){
   db.from('hwc_personal_messages').select('id,conversation_id,sender_id,message,created_at,read_at,attachment_path,attachment_mime_type').in('conversation_id',ids).order('created_at',{ascending:false}).limit(1000),
   profiles(otherIds)
  ]);
- if(mr.error)throw mr.error;const last={},unread={};
- (mr.data||[]).forEach(m=>{if(!last[m.conversation_id])last[m.conversation_id]=m;if(m.sender_id!==u.id&&!m.read_at)unread[m.conversation_id]=(unread[m.conversation_id]||0)+1;});
+ if(mr.error)throw mr.error;const last={},unread={},memberMessage={};
+ (mr.data||[]).forEach(m=>{if(!last[m.conversation_id])last[m.conversation_id]=m;const conv=cs.find(x=>x.id===m.conversation_id);if(conv&&m.sender_id===conv.member_id)memberMessage[m.conversation_id]=true;if(m.sender_id!==u.id&&!m.read_at)unread[m.conversation_id]=(unread[m.conversation_id]||0)+1;});
  return cs.map(c=>{
   const oid=mode==='admin'?c.member_id:otherId(c,u.id),p=pm[oid];
   const name=c.conversation_type==='admin'&&mode!=='admin'?'HEWAD COIN Admin':([p?.first_name,p?.last_name].filter(Boolean).join(' ')||(c.conversation_type==='leader'?'Leader':'Member'));
-  const m=last[c.id];return {...c,other_id:oid,name,avatar_url:p?.avatar_url||'',preview:m?(m.message||(m.attachment_mime_type?.startsWith('image/')?'Photo':'Attachment')):'Start your conversation',last_at:m?.created_at||c.updated_at,unread_count:unread[c.id]||0};
- }).sort((a,b)=>new Date(b.last_at||0)-new Date(a.last_at||0));
+  const m=last[c.id];return {...c,other_id:oid,name,avatar_url:p?.avatar_url||'',preview:m?(m.message||(m.attachment_mime_type?.startsWith('image/')?'Photo':'Attachment')):'Start your conversation',last_at:m?.created_at||c.updated_at,unread_count:unread[c.id]||0,has_member_message:!!memberMessage[c.id]};
+ }).filter(row=>mode!=='admin'||row.has_member_message).sort((a,b)=>new Date(b.last_at||0)-new Date(a.last_at||0));
 }
 async function avatar(row,mode){
  if(row.conversation_type==='admin'&&mode!=='admin')return '<span class="hwc-pc-avatar" style="background:linear-gradient(145deg,#b78c2e,#604616);border-color:#e7c86f">H</span>';
