@@ -346,23 +346,23 @@
       }
       const leaderName = hasLeader
         ? [leaderData.first_name, leaderData.last_name].filter(Boolean).join(' ') || 'Leader'
-        : 'No inviter recorded';
+        : 'Leader';
       const avatar = avatarUrl
         ? '<img src="' + esc(avatarUrl) + '" alt="Leader profile photo" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #75d7a7;box-shadow:0 5px 18px #061b12">'
         : '<div aria-label="Leader profile photo" style="width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#28644d;border:3px solid #75d7a7;color:#eafff2;font-size:30px;font-weight:900">' + esc((leaderName.charAt(0) || 'L').toUpperCase()) + '</div>';
       const leaderCard = '<section class="hwcp-leader-card" style="margin:10px 0;padding:17px;border:1px solid #287b58;border-radius:19px;background:radial-gradient(circle at 95% 5%,#286b4d 0,transparent 42%),linear-gradient(145deg,#123c2d,#0c241c);color:#f4fff8;box-shadow:0 12px 28px #0004">' +
         '<div style="font-size:10px;font-weight:900;letter-spacing:1.6px;color:#a9e8c3;margin-bottom:13px">LEADER PROFILE</div>' +
         '<div style="display:flex;align-items:center;gap:14px;margin-bottom:15px">' + avatar +
-          '<div style="min-width:0"><div style="font-size:17px;font-weight:900;color:#fff;overflow-wrap:anywhere">' + esc(hasLeader ? (leaderData.first_name || 'Leader') : 'No inviter recorded') + '</div>' +
-          (hasLeader ? '<div style="font-size:13px;color:#c6ead4;margin-top:4px">' + esc(leaderData.last_name || '') + '</div>' : '<div style="font-size:11px;color:#b9d8c6;margin-top:4px">Your leader has not been assigned.</div>') +
-          '</div></div>' +
+          '<div style="min-width:0"><div style="font-size:17px;font-weight:900;color:#fff;overflow-wrap:anywhere">' + esc(hasLeader ? (leaderData.first_name || '—') : '—') + '</div>' +
+          '<div style="font-size:13px;color:#c6ead4;margin-top:4px">' + esc(hasLeader ? (leaderData.last_name || '—') : '—') + '</div></div></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
+          '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">REFERRAL CODE</small><b style="display:block;margin-top:5px;color:#fff;font-size:12px;overflow-wrap:anywhere">' + esc(hasLeader ? (leaderData.referral_code || '—') : '—') + '</b></div>' +
+          '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">INVITED MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + (hasLeader ? fmtCoins(leaderData.total_invited_members) : '—') + '</b></div>' +
+          '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">ACTIVE MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + (hasLeader ? fmtCoins(leaderData.active_members) : '—') + '</b></div>' +
+        '</div>' +
         (hasLeader
-          ? '<div class="hwcp-leader-stats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
-            '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">REFERRAL CODE</small><b style="display:block;margin-top:5px;color:#fff;font-size:12px;overflow-wrap:anywhere">' + esc(leaderData.referral_code || '—') + '</b></div>' +
-            '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">INVITED MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + fmtCoins(leaderData.total_invited_members) + '</b></div>' +
-            '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">ACTIVE MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + fmtCoins(leaderData.active_members) + '</b></div>' +
-          '</div><button type="button" class="hwcp-btn" data-hwcp-contact-leader="' + esc(leaderData.user_id) + '" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818">CONTACT LEADER</button>'
-          : '<div style="padding:12px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37;color:#c6ead4;font-size:11px">Contact Leader is unavailable because no inviter is recorded.</div>') +
+          ? '<button type="button" class="hwcp-btn" data-hwcp-contact-leader="' + esc(leaderData.user_id) + '" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818">CONTACT LEADER</button>'
+          : '<button type="button" class="hwcp-btn" disabled aria-disabled="true" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818;opacity:.55">CONTACT LEADER</button>') +
         '</section>';
       const memberRows = members.length
         ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>Stake: ' + fmtCoins(m.stake_total) + ' HDC<br><small class="hwcp-muted">Earned: ' + fmtCoins(m.commission_paid) + ' HDC</small></b></div>').join('')
