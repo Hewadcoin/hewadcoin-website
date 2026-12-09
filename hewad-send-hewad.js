@@ -70,7 +70,7 @@ style.textContent = `
 #hwcSendHewadModal .status.good{border-color:#286347;background:#10251b;color:#91e0b9}
 #hwcSendHewadModal .status.error{border-color:#78413a;background:#2b1b19;color:#ffc2ad}
 #hwcSendHewadModal .foot{margin:11px 2px 0;color:#737e8a;font-size:9px;line-height:1.5;text-align:center}
-@media(max-width:390px){#hwcSendHewadModal{padding:0}#hwcSendHewadModal .card{padding:16px 14px 22px;border-radius:16px}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
+@media(max-width:390px){#hwcSendHewadModal{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#hwcSendHewadModal .card{min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));border-radius:0}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
 `;
 document.head.appendChild(style);
 var root=document.createElement('div');
