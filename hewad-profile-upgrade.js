@@ -294,24 +294,57 @@
   }
 
   async function renderInvited() {
-    showDetail('Invited Users', '<div class="hwcp-card"><div class="hwcp-muted">Loading your referral records…</div></div>');
+    showDetail('Invited Users', '<div class="hwcp-card"><div class="hwcp-muted">Loading your leader and referral records…</div></div>');
     try {
-      const [u, d] = await Promise.all([user(), rpc('hwc_referral_member_dashboard', {})]);
-      const profileResult = await db.from('profiles').select('referred_by').eq('id', u.id).maybeSingle();
-      if (profileResult.error) throw profileResult.error;
-      let leader = 'No inviter recorded';
-      if (profileResult.data?.referred_by) {
-        const leaderResult = await db.from('profiles').select('first_name,last_name').eq('id', profileResult.data.referred_by).maybeSingle();
-        if (leaderResult.error) throw leaderResult.error;
-        leader = [leaderResult.data?.first_name, leaderResult.data?.last_name].filter(Boolean).join(' ') || 'Inviter';
-      }
+      const [u, d, leaderData] = await Promise.all([
+        user(),
+        rpc('hwc_referral_member_dashboard', {}),
+        rpc('hwc_member_leader_profile', {})
+      ]);
       const members = Array.isArray(d.members) ? d.members : [];
       const invitedByBadge = $('invitedByName');
-      if (invitedByBadge) invitedByBadge.textContent = leader;
+      const hasLeader = !!(leaderData && leaderData.has_leader && leaderData.user_id);
+      if (invitedByBadge) {
+        invitedByBadge.textContent = hasLeader
+          ? [leaderData.first_name, leaderData.last_name].filter(Boolean).join(' ') || 'Leader'
+          : 'No inviter recorded';
+      }
+      let avatarUrl = '';
+      if (hasLeader && leaderData.avatar_url) {
+        const stored = String(leaderData.avatar_url);
+        if (/^https?:\/\//i.test(stored)) avatarUrl = stored;
+        else {
+          const signed = await db.storage.from('profile-photos').createSignedUrl(stored, 300);
+          if (!signed.error && signed.data && signed.data.signedUrl) avatarUrl = signed.data.signedUrl;
+        }
+      }
+      const leaderName = hasLeader
+        ? [leaderData.first_name, leaderData.last_name].filter(Boolean).join(' ') || 'Leader'
+        : 'No inviter recorded';
+      const avatar = avatarUrl
+        ? '<img src="' + esc(avatarUrl) + '" alt="Leader profile photo" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #75d7a7;box-shadow:0 5px 18px #061b12">'
+        : '<div aria-label="Leader profile photo" style="width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#28644d;border:3px solid #75d7a7;color:#eafff2;font-size:30px;font-weight:900">' + esc((leaderName.charAt(0) || 'L').toUpperCase()) + '</div>';
+      const leaderCard = '<section class="hwcp-leader-card" style="margin:10px 0;padding:17px;border:1px solid #287b58;border-radius:19px;background:radial-gradient(circle at 95% 5%,#286b4d 0,transparent 42%),linear-gradient(145deg,#123c2d,#0c241c);color:#f4fff8;box-shadow:0 12px 28px #0004">' +
+        '<div style="font-size:10px;font-weight:900;letter-spacing:1.6px;color:#a9e8c3;margin-bottom:13px">LEADER PROFILE</div>' +
+        '<div style="display:flex;align-items:center;gap:14px;margin-bottom:15px">' + avatar +
+          '<div style="min-width:0"><div style="font-size:17px;font-weight:900;color:#fff;overflow-wrap:anywhere">' + esc(hasLeader ? (leaderData.first_name || 'Leader') : 'No inviter recorded') + '</div>' +
+          (hasLeader ? '<div style="font-size:13px;color:#c6ead4;margin-top:4px">' + esc(leaderData.last_name || '') + '</div>' : '<div style="font-size:11px;color:#b9d8c6;margin-top:4px">Your leader has not been assigned.</div>') +
+          '</div></div>' +
+        (hasLeader
+          ? '<div class="hwcp-leader-stats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
+            '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">REFERRAL CODE</small><b style="display:block;margin-top:5px;color:#fff;font-size:12px;overflow-wrap:anywhere">' + esc(leaderData.referral_code || '—') + '</b></div>' +
+            '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">INVITED MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + fmtCoins(leaderData.total_invited_members) + '</b></div>' +
+            '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">ACTIVE MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + fmtCoins(leaderData.active_members) + '</b></div>' +
+          '</div><button type="button" class="hwcp-btn" data-hwcp-contact-leader="' + esc(leaderData.user_id) + '" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818">CONTACT LEADER</button>'
+          : '<div style="padding:12px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37;color:#c6ead4;font-size:11px">Contact Leader is unavailable because no inviter is recorded.</div>') +
+        '</section>';
+      const memberRows = members.length
+        ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>Stake: ' + fmtCoins(m.stake_total) + ' HDC<br><small class="hwcp-muted">Earned: ' + fmtCoins(m.commission_paid) + ' HDC</small></b></div>').join('')
+        : '<p class="hwcp-muted">No invited users yet.</p>';
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Invited Users</div></div>' +
-        '<div class="hwcp-card"><h3>Your Referral Details</h3>' + row('Inviter / Leader', leader) + row('Referral Code', d.referral_code || '—') + row('Total Invited Users', d.total_referrals || 0) + row('Active Referrals', d.active_referrals || 0) + row('Coins Received', fmtCoins(d.commission_paid) + ' HDC') + row('Pending Coins', fmtCoins(d.commission_pending) + ' HDC') + '</div>' +
-        '<div class="hwcp-card"><h3>Your Invited Members (' + members.length + ')</h3>' +
-        (members.length ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>Stake: ' + fmtCoins(m.stake_total) + ' HDC<br><small class="hwcp-muted">Earned: ' + fmtCoins(m.commission_paid) + ' HDC</small></b></div>').join('') : '<p class="hwcp-muted">No invited users yet.</p>') + '</div>';
+        leaderCard +
+        '<div class="hwcp-card" style="border-color:#315e91;background:linear-gradient(145deg,#172f4b,#101d31)"><h3 style="color:#a9ceff">Your Invited Members (' + members.length + ')</h3>' +
+        memberRows + '</div>';
     } catch (error) {
       detail.innerHTML = '<div class="hwcp-card"><h3>Unable to load referrals</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p></div>';
     }
@@ -469,6 +502,20 @@
     if (action === 'Privacy Policy') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderPrivacy(); return; }
     if (action === 'Logout') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderAccount(); return; }
     if (action === 'Delete Account') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); renderDelete(); return; }
+  }, true);
+
+  document.addEventListener('click', async function (event) {
+    const contact = event.target.closest && event.target.closest('#hewadProfileDetail [data-hwcp-contact-leader]');
+    if (!contact) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const leaderId = contact.getAttribute('data-hwcp-contact-leader');
+    if (typeof window.openHwcPersonalChat !== 'function') {
+      notice('Personal Chat is still loading. Please try again.');
+      return;
+    }
+    await window.openHwcPersonalChat('leader', leaderId);
   }, true);
 
   document.addEventListener('click', async function (event) {
