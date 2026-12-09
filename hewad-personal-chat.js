@@ -45,7 +45,8 @@ function refreshPersonalChatVisibility(){
  const button=document.querySelector('#supportHome [data-hwc-personal-chat]');
  if(button)button.hidden=false;
 }
-async function getUser(){const r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please sign in.');me=r.data.user;return me;}
+async function requireMemberKyc(){const u=me||await getUser();const r=await db.from('profiles').select('kyc_status').eq('id',u.id).maybeSingle();if(r.error)throw r.error;if(r.data?.kyc_status!=='approved')throw new Error('KYC approval is required to use Personal Chat.');}
+ async function getUser(){const r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please sign in.');me=r.data.user;return me;}
 async function ensureConversation(type,leaderId){
  const u=me||await getUser();
  let q=db.from('hwc_personal_conversations').select('id,conversation_type,member_id,leader_id,updated_at').eq('conversation_type',type).eq('member_id',u.id);
@@ -108,7 +109,7 @@ async function loadMemberList(){
 function threadHtml(c,mode){
  const n=c.name||(c.conversation_type==='admin'?'HEWAD COIN Admin':'Leader');
  const a=c.conversation_type==='admin'&&mode!=='admin'?'<span class="hwc-pc-avatar" style="background:linear-gradient(145deg,#b78c2e,#604616);border-color:#e7c86f">H</span>':'<span class="hwc-pc-avatar">'+esc(initials(n))+'</span>';
- return '<div class="hwc-pc-thread-head"><button type="button" data-hwc-pc-back aria-label="Back to conversations">‹</button>'+a+'<div class="hwc-pc-title"><strong>'+esc(n)+'</strong><small>'+ (c.conversation_type==='leader'?'Leader conversation':'Private conversation with Admin')+'</small></div></div><div class="hwc-pc-messages" id="hwcPcMessages"></div><form class="hwc-pc-composer" data-hwc-pc-send data-mode="'+mode+'" data-conversation="'+esc(c.id)+'"><label for="hwcPcFile">＋</label><input id="hwcPcFile" data-hwc-pc-file type="file" accept="image/jpeg,image/png,image/webp" hidden><input type="text" data-hwc-pc-message maxlength="5000" placeholder="Write a message…" autocomplete="off"><button type="submit">➤</button></form>';
+ return '<div class="hwc-pc-thread-head"><button type="button" data-hwc-pc-back aria-label="Back to conversations">‹</button>'+a+'<div class="hwc-pc-title"><strong>'+esc(n)+'</strong><small>'+ (c.conversation_type==='leader'?'Leader conversation':'Private conversation with Admin')+'</small></div></div><div class="hwc-pc-messages" id="hwcPcMessages"></div><form class="hwc-pc-composer" data-hwc-pc-send data-mode="'+mode+'" data-conversation="'+esc(c.id)+'"><label for="hwcPcFile">＋</label><input id="hwcPcFile" data-hwc-pc-file type="file" accept="image/jpeg,image/png,image/webp,audio/*" hidden><input type="text" data-hwc-pc-message maxlength="5000" placeholder="Write a message…" autocomplete="off"><button type="submit">➤</button></form>';
 }
 async function renderMessages(rows){
  const box=$('hwcPcMessages');box.replaceChildren();if(!rows.length){const e=document.createElement('div');e.className='hwc-pc-empty';e.textContent='Start the conversation by sending a message.';box.appendChild(e);return;}
@@ -116,7 +117,7 @@ async function renderMessages(rows){
  for(const m of rows){const d=new Date(m.created_at).toLocaleDateString();if(day!==d){const tag=document.createElement('div');tag.className='hwc-pc-empty';tag.textContent=d;box.appendChild(tag);day=d;}
   const bubble=document.createElement('div');bubble.className='hwc-pc-bubble '+(m.sender_id===me.id?'mine':'theirs');
   if(m.message){const txt=document.createElement('div');txt.textContent=m.message;bubble.appendChild(txt);}
-  if(m.attachment_path){const url=await signed('support-attachments',m.attachment_path);if(url&&m.attachment_mime_type?.startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt=m.attachment_name||'Shared image';bubble.appendChild(img);}}
+  if(m.attachment_path){const url=await signed('support-attachments',m.attachment_path);if(url&&m.attachment_mime_type?.startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt=m.attachment_name||'Shared image';bubble.appendChild(img);}else if(url&&m.attachment_mime_type?.startsWith('audio/')){const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=url;audio.style.maxWidth='100%';bubble.appendChild(audio);}}
   const t=document.createElement('time');t.textContent=time(m.created_at)+(m.sender_id===me.id?(m.read_at?' ✓✓':' ✓'):'');bubble.appendChild(t);box.appendChild(bubble);
  }
  box.scrollTop=box.scrollHeight;
@@ -159,7 +160,7 @@ async function openAdminChat(id){
 async function upload(file,cid){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Choose a JPG, PNG or WEBP image.');
  if(!file.size||file.size>5242880)throw new Error('Image must be 5 MB or smaller.');
- const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+ const ext=(file.name.split('.').pop()||(audioType?'webm':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
  const path='personal-chat/'+cid+'/'+me.id+'/'+crypto.randomUUID()+'.'+ext;
  const r=await db.storage.from('support-attachments').upload(path,file,{contentType:file.type,upsert:false});if(r.error)throw r.error;return path;
 }
@@ -169,7 +170,7 @@ async function send(form){
  sending=true;const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
  try{
   let path=null;if(file)path=await upload(file,form.dataset.conversation);
-  const r=await db.from('hwc_personal_messages').insert({conversation_id:form.dataset.conversation,sender_id:me.id,message:message||(file?'Photo attachment':null),attachment_path:path,attachment_mime_type:file?.type||null,attachment_name:file?.name||null,attachment_size_bytes:file?.size||null});
+  const r=await db.from('hwc_personal_messages').insert({conversation_id:form.dataset.conversation,sender_id:me.id,message:message||(file?(file.type.startsWith('audio/')?'Voice message':'Photo attachment'):null),attachment_path:path,attachment_mime_type:file?.type||null,attachment_name:file?.name||null,attachment_size_bytes:file?.size||null});
   if(r.error)throw r.error;input.value='';fileInput.value='';await refresh();
  }catch(e){note(e.message||'Message could not be sent.');}
  finally{sending=false;if(btn)btn.disabled=false;}
