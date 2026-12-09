@@ -89,7 +89,7 @@
   function isAuth(sig) { return /^(home|signup|login|reset)$/.test(String(sig)); }
   function hasOverlay(sig) { return String(sig).indexOf('overlay:') >= 0; }
   function isStandaloneFeature(sig) {
-    return /(?:^|\\|)(?:hwcFeatureModal|hwcSendHewadModal)(?:\\||$)/.test(String(sig || ''));
+    return /(?:^|\|)(?:hwcFeatureModal|hwcSendHewadModal)(?:\||$)/.test(String(sig || ''));
   }
 
   function clickFirst(selectors, root) {
