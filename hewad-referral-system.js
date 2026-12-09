@@ -86,6 +86,7 @@ function showMemberPage(){
  var root=memberPage(),dash=$('dashboard');
  if(dash)dash.querySelectorAll('.dash-subpage').forEach(function(x){x.classList.remove('active');});
  root.classList.add('active');
+ try{window.parent.history.pushState({hwcReferralPage:'center'},'',window.parent.location.href);}catch(_e){}
  var card=$('memberCard');if(card)card.hidden=true;
  dash&&dash.querySelectorAll('.dash-nav-btn').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='dashboard');});
  loadMemberDashboard();
@@ -125,7 +126,7 @@ async function loadMemberDashboard(){
 async function renderMemberLevelDetails(level){
  currentReferralDetailLevel=Number(level);
  var root=memberPage();
- root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div><button class="ref-back" type="button" data-ref-level-back>‹ Referral Center</button></div><div class="ref-loading">Loading level members…</div>';
+ root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div></div><div class="ref-loading">Loading level members…</div>';
  var data=await rpc('hwc_referral_member_level_details',{p_level:Number(level)});
  currentReferralMembers=data.members||[];
  var rows=currentReferralMembers.map(function(m){
@@ -134,7 +135,7 @@ async function renderMemberLevelDetails(level){
   return '<button class="ref-level-member-row" type="button" data-ref-member-profile="'+esc(m.user_id)+'"><span class="ref-level-member-avatar">'+avatar+'</span><span class="ref-level-member-identity"><strong>'+esc(m.first_name||'')+' '+esc(m.last_name||'')+'</strong><small>Referral ID: '+esc(m.referral_code||'—')+'</small></span><span class="ref-level-member-stake">'+hdc(m.total_staked_hdc)+'</span><span class="ref-level-member-chevron">›</span></button>';
  }).join('');
  root.innerHTML=
-  '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div><button class="ref-back" type="button" data-ref-level-back>‹ Referral Center</button></div>'+
+  '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div></div>'+
   '<div class="ref-stats ref-level-summary">'+
    '<div class="ref-stat"><small>Total Invited</small><b>'+num(data.total_accounts,0)+'</b></div>'+
    '<div class="ref-stat"><small>Active</small><b>'+num(data.active_accounts,0)+'</b></div>'+
@@ -146,7 +147,7 @@ async function renderMemberLevelDetails(level){
 }
 async function renderMemberProfile(id){
  var root=memberPage();
- root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div><button class="ref-back" type="button" data-ref-profile-back>‹ LEVEL '+Number(currentReferralDetailLevel||1)+' DETAILS</button></div><div class="ref-loading">Loading member profile…</div>';
+ root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div></div><div class="ref-loading">Loading member profile…</div>';
  var d=(currentReferralMembers||[]).find(function(m){return String(m.user_id)===String(id);});
  if(!d)throw new Error('This member is not part of your selected referral level.');
  var verified=['approved','verified'].indexOf(String(d.kyc_status||'').toLowerCase())>=0;
@@ -164,7 +165,7 @@ async function renderMemberProfile(id){
   ['Invited Members',num(d.invited_members,0)],['Active Invited Members',num(d.active_invited_members,0)]
  ];
  root.innerHTML=
-  '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div><button class="ref-back" type="button" data-ref-profile-back>‹ LEVEL '+Number(currentReferralDetailLevel||1)+' DETAILS</button></div>'+
+  '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div></div>'+
   '<div class="ref-card ref-profile-hero"><div class="ref-profile-avatar">'+avatar+'</div><div class="ref-profile-heading"><h3>'+esc((first+' '+last).trim()||'Member')+'</h3><div class="ref-profile-badges"><span class="ref-status-badge '+(active?'active':'inactive')+'">'+(active?'ACTIVE':'INACTIVE')+'</span><span class="ref-kyc-badge '+(verified?'verified':'not-verified')+'">'+(verified?'✓ KYC APPROVED':'✕ KYC NOT VERIFIED')+'</span></div></div></div>'+
   '<div class="ref-card"><h3>MEMBER INFORMATION</h3><div class="ref-profile-info">'+fields.map(function(x){return '<div class="ref-profile-info-row"><span>'+esc(x[0])+'</span><strong>'+esc(x[1]==null||x[1]===''?'—':String(x[1]))+'</strong></div>';}).join('')+'</div></div>';
 }
@@ -351,10 +352,8 @@ document.addEventListener('click',function(e){
  if(t.matches('.admin-nav-btn')){if(adminRoot){adminRoot.hidden=true;adminRoot.style.display='none';}return;}
  if(t.matches('[data-admin-open="referral"]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showAdminHome();return;}
  if(t.hasAttribute('data-ref-copy')){var inp=$('hwcMemberReferralLink');if(inp){inp.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(function(){say('Referral link copied.');}).catch(function(){document.execCommand('copy');say('Referral link copied.');});else{document.execCommand('copy');say('Referral link copied.');}}return;}if(t.hasAttribute('data-ref-share')){var shareInput=$('hwcMemberReferralLink'),shareUrl=shareInput?shareInput.value:'';if(shareUrl&&navigator.share){navigator.share({title:'HEWAD COIN Referral Link',text:'Join HEWAD COIN using my referral link:',url:shareUrl}).catch(function(err){if(err&&err.name!=='AbortError')say('Unable to share the referral link.');});}else if(shareUrl&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(shareUrl).then(function(){say('Referral link copied. Sharing is not available on this device.');}).catch(function(){say('Unable to share the referral link.');});}return;}
- if(t.hasAttribute('data-ref-member-level')){renderMemberLevelDetails(Number(t.getAttribute('data-ref-member-level'))).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
- if(t.hasAttribute('data-ref-member-profile')){renderMemberProfile(t.getAttribute('data-ref-member-profile')).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
- if(t.hasAttribute('data-ref-level-back')){loadMemberDashboard();return;}
- if(t.hasAttribute('data-ref-profile-back')){renderMemberLevelDetails(currentReferralDetailLevel||1).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
+ if(t.hasAttribute('data-ref-member-level')){var selectedLevel=Number(t.getAttribute('data-ref-member-level'));try{window.parent.history.pushState({hwcReferralPage:'level',level:selectedLevel},'',window.parent.location.href);}catch(_e){}renderMemberLevelDetails(selectedLevel).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
+ if(t.hasAttribute('data-ref-member-profile')){var selectedMember=t.getAttribute('data-ref-member-profile');try{window.parent.history.pushState({hwcReferralPage:'profile',level:currentReferralDetailLevel,memberId:selectedMember},'',window.parent.location.href);}catch(_e){}renderMemberProfile(selectedMember).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
  if(adminRoot&&adminRoot.contains(t)){
   if(t.hasAttribute('data-ref-admin-home')){adminRoot.hidden=true;adminRoot.style.display='none';var h=$('adminHome');if(h){h.hidden=false;h.style.display='block';}return;}
   if(t.hasAttribute('data-ref-admin-menu')){showAdminHome();return;}
@@ -374,6 +373,14 @@ document.addEventListener('click',function(e){
   if(t.hasAttribute('data-ref-refresh-stats')){renderStats(adminRoot);return;}
  }
 },true);
+window.parent.addEventListener('popstate',function(e){
+ if(!memberRoot||!memberRoot.classList.contains('active'))return;
+ var state=e.state||{};
+ if(state.hwcReferralPage==='profile'&&state.memberId){currentReferralDetailLevel=Number(state.level||currentReferralDetailLevel||1);renderMemberProfile(state.memberId).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});}
+ else if(state.hwcReferralPage==='level'&&state.level){renderMemberLevelDetails(Number(state.level)).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});}
+ else if(state.hwcReferralPage==='center'){loadMemberDashboard();}
+ else{backMember();}
+});
 document.addEventListener('change',function(e){
  if(e.target&&(/^hwcRefOn\d+$/.test(e.target.id)||e.target.id==='hwcRefNewEnabled')){var stateLabel=e.target.parentNode&&e.target.parentNode.querySelector('[data-ref-level-state]');if(stateLabel)stateLabel.textContent=e.target.checked?'ON':'OFF';}
  if(e.target&&e.target.id==='hwcRefStatsPeriod'){
