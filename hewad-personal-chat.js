@@ -127,7 +127,7 @@ async function openThread(c,mode){
  if(read.error)console.warn('Personal Chat read receipt:',read.error.message);
 }
 async function openMemberInbox(){
- try{me=await getUser();selected=null;profileReturn=null;returnTo='list';showMemberView();await loadMemberList();startRealtime();}catch(e){note(e.message||'Personal Chat could not open.');}
+ try{me=await getUser();selected=null;context='member';profileReturn=null;returnTo='list';showMemberView();await loadMemberList();startRealtime();}catch(e){note(e.message||'Personal Chat could not open.');}
 }
 async function openMemberChat(id){
  const rows=await getRows('member'),c=rows.find(x=>x.id===id);if(!c)throw new Error('Conversation is not available.');
