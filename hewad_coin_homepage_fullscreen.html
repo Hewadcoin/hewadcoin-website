@@ -746,12 +746,13 @@ body.theme-light #adminPanel .support-admin-heading p{color:#687181}
       <span class="hewad-profile-eyebrow">MEMBER PROFILE</span>
       <h3 id="profileDisplayName">User Name</h3><p id="profileEmail">user@email.com</p>
       <span class="hewad-profile-status-badge" id="profileAccountStatus" data-status="loading">CHECKING STATUS</span>
-      <div class="profile-photo-actions"><label class="profile-action-btn hewad-photo-primary" for="profilePhotoInput">＋ Change Photo</label><input id="profilePhotoInput" type="file" accept="image/*" hidden><button type="button" class="profile-action-btn" id="removeProfilePhoto">Remove Photo</button></div>
+      
      </div>
     </section>
 
     <div class="hewad-profile-section-label">PERSONAL INFORMATION</div>
     <section class="profile-panel hewad-profile-list hewad-profile-card hewad-profile-green" aria-label="Personal information">
+     <button class="profile-row hewad-profile-row" type="button" data-hwcp-open="profile"><span class="hewad-profile-icon">👤</span><span class="hewad-profile-copy"><strong>PROFILE</strong><small>Manage your account information and personal settings.</small></span><span class="hewad-profile-arrow">›</span></button>
      <button class="profile-row hewad-profile-row" type="button" id="kycProfileRow">
       <span class="hewad-profile-icon">🛡️</span><span class="hewad-profile-copy"><strong>KYC Verification</strong></span><b id="profileKycStatus">Not Verified</b><span class="hewad-profile-arrow">›</span>
      </button>
@@ -1254,7 +1255,7 @@ applyLanguage("en");
 <script defer src="hewad-dashboard-language-button.js?v=20261207-language-stability-4"></script>
 <script defer src="hewad-full-site-language.js?v=20261207-language-stability-11"></script>
 <script defer src="hewad-change-password.js?v=20261204-profile-change-password-otp-1"></script>
-<script defer src="hewad-profile-upgrade.js?v=20261209-leader-network-rows-2"></script>
+<script defer src="hewad-profile-upgrade.js?v=20261209-member-profile-page-1"></script>
 <script defer src="hewad-kyc-four-step.js?v=20261207-kyc-gates-deposit-gift-withdraw-2"></script>
  <script defer src="hewad-ai-web-assistant.js?v=20261205-restore-ai-support-1"></script>
  <script defer src="hewad-support-system.js?v=20261209-four-support-options-1"></script>
