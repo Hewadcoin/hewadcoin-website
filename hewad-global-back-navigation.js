@@ -320,6 +320,8 @@
       '[data-hwc-admin-back],[data-hwc-wallet-back],[data-deposit-action="back"],' +
       '[data-hwc-staking-back],[data-hwc-page="home"]';
     Array.prototype.forEach.call(candidates, function (node) {
+      /* Prevent our own hide mutations from being re-applied by MutationObserver. */
+      if (node.hasAttribute('data-hwc-system-back-hidden')) return;
       if (node.closest('.dash-bottom-nav,.dash-top,.dash-nav,.dash-tile,.hwc-mobile-nav,.hwc-stake-bottom')) return;
       if (node.hasAttribute('data-tab') || node.hasAttribute('data-nav') || node.hasAttribute('data-hwc-nav-action')) return;
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
