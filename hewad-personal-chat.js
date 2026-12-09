@@ -20,7 +20,7 @@ function ensureViews(){
  const hub=$('supportHome')?.querySelector('.support-hub');
  if(hub&&!hub.querySelector('[data-hwc-personal-chat]')){
   const b=document.createElement('button');b.type='button';b.className='support-option hwc-pc-entry';b.setAttribute('data-hwc-personal-chat','1');
-  b.hidden=true;
+  b.hidden=false;
   b.innerHTML='<span class="support-option-icon">💬</span><span class="support-option-copy"><strong>Personal Chat</strong><small>Private conversations with Admin.</small></span><span class="support-option-arrow">›</span>';hub.appendChild(b);
  }
  const support=$('supportPage');
@@ -41,18 +41,9 @@ function ensureViews(){
   panel.appendChild(v);
  }
 }
-async function refreshPersonalChatVisibility(){
+function refreshPersonalChatVisibility(){
  const button=document.querySelector('#supportHome [data-hwc-personal-chat]');
- if(!button)return;
- button.hidden=true;
- try{
-  const auth=await db.auth.getUser();
-  const user=auth.data?.user;
-  if(auth.error||!user)return;
-  const r=await db.from('ambassador_accounts').select('enabled,blocked').eq('user_id',user.id).maybeSingle();
-  if(r.error)throw r.error;
-  button.hidden=!(r.data&&r.data.enabled===true&&r.data.blocked===false);
- }catch(e){console.warn('Personal Chat eligibility check:',e.message||e);}
+ if(button)button.hidden=false;
 }
 async function getUser(){const r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please sign in.');me=r.data.user;return me;}
 async function ensureConversation(type,leaderId){
