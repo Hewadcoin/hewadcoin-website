@@ -192,6 +192,9 @@
     const profilePage = $('profilePage'); if (profilePage) profilePage.scrollTop = 0;
   }
   function backLanding() {
+    const photoControls = $('profilePhotoControlsHost') && $('profilePhotoControlsHost').querySelector('.profile-photo-actions');
+    const photoHost = $('profilePhotoControlsHost');
+    if (photoControls && photoHost && photoControls.parentNode !== photoHost) { photoControls.style.display = ''; photoHost.appendChild(photoControls); }
     if (telegramExpiryTimer) { clearInterval(telegramExpiryTimer); telegramExpiryTimer = null; }
     detail.classList.remove('active');
     detail.innerHTML = '';
@@ -417,8 +420,11 @@
       const p=r.data||{}, a=$('profileAvatar');
       const photo=a&&!a.hidden&&a.getAttribute('src')?'<img src="'+esc(a.getAttribute('src'))+'" alt="Profile photo" style="width:100%;height:100%;object-fit:cover">':'<span style="font-size:64px">👤</span>';
       detail.innerHTML='<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">MY PROFILE</div></div>'+
-       '<div class="hwcp-card" style="text-align:center;padding:18px"><div id="hwcpMemberPhotoPreview" style="width:150px;height:150px;margin:0 auto 12px;border:3px solid #20a568;border-radius:50%;display:grid;place-items:center;overflow:hidden">'+photo+'</div><label class="hwcp-btn" for="hwcpMemberPhotoInput">＋ Change Photo</label><input id="hwcpMemberPhotoInput" type="file" accept="image/*" hidden><button class="hwcp-btn secondary" type="button" data-hwcp-remove-photo>Remove Photo</button></div>'+
+       '<div class="hwcp-card" style="text-align:center;padding:18px"><div id="hwcpMemberPhotoPreview" style="width:150px;height:150px;margin:0 auto 12px;border:3px solid #20a568;border-radius:50%;display:grid;place-items:center;overflow:hidden">'+photo+'</div><div id="hwcpPhotoControlsMount"></div></div>'+
        '<div class="hwcp-card"><h3>PERSONAL INFORMATION</h3>'+row('FIRST NAME',p.first_name||'—')+row('LAST NAME',p.last_name||'—')+row('EMAIL ADDRESS',u.email||'—')+row('MOBILE NUMBER',p.mobile_number||'Add your mobile number')+'<button class="hwcp-btn" type="button" data-hwcp-edit-profile>CHANGE</button></div>';
+      const photoControls = $('profilePhotoControlsHost') && $('profilePhotoControlsHost').querySelector('.profile-photo-actions');
+      const photoMount = $('hwcpPhotoControlsMount');
+      if (photoControls && photoMount) { photoControls.style.display = ''; photoMount.appendChild(photoControls); }
     } catch(e){detail.innerHTML='<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">MY PROFILE</div></div><div class="hwcp-card"><h3>Unable to load profile</h3><p class="hwcp-muted">'+esc(e.message||e)+'</p></div>';}
   }
   function renderEditMemberProfile(v) {
@@ -583,16 +589,14 @@
     await window.openHwcPersonalChat('leader', leaderId);
   }, true);
 
-  document.addEventListener('change',function(event){
-    if(!event.target||event.target.id!=='hwcpMemberPhotoInput')return;
-    const f=event.target.files&&event.target.files[0];if(!f)return;
-    if(!f.type.startsWith('image/')){notice('Please select an image file.');return;}
-    if(f.size>5*1024*1024){notice('Please choose an image smaller than 5 MB.');return;}
-    const url=URL.createObjectURL(f);
-    if($('hwcpMemberPhotoPreview'))$('hwcpMemberPhotoPreview').innerHTML='<img src="'+url+'" alt="Selected photo" style="width:100%;height:100%;object-fit:cover">';
-    const a=$('profileAvatar');if(a){a.src=url;a.hidden=false;}if($('profileAvatarFallback'))$('profileAvatarFallback').hidden=true;
-    notice('Photo preview updated. Permanent photo upload is not connected yet.');
-  },true);
+  function syncMemberPhotoPreview() {
+    const preview = $('hwcpMemberPhotoPreview'), avatar = $('profileAvatar');
+    if (!preview) return;
+    if (avatar && !avatar.hidden && avatar.getAttribute('src')) preview.innerHTML = '<img src="' + esc(avatar.getAttribute('src')) + '" alt="Profile photo" style="width:100%;height:100%;object-fit:cover">';
+    else preview.innerHTML = '<span style="font-size:64px">👤</span>';
+  }
+  $('profilePhotoInput')?.addEventListener('change', syncMemberPhotoPreview);
+  $('removeProfilePhoto')?.addEventListener('click', syncMemberPhotoPreview);
 
   document.addEventListener('click', async function (event) {
     const target = event.target.closest && event.target.closest('#hewadProfileDetail [data-hwcp-back]');
@@ -609,13 +613,6 @@
         const r=await db.from('profiles').update(payload).eq('id',u.id);if(r.error)throw r.error;
         notice('Profile information saved successfully.');await renderMemberProfile();
       } catch(e){notice(e.message||'Could not save profile.');b.disabled=false;} return;
-    }
-    if (event.target.closest && event.target.closest('[data-hwcp-remove-photo]')) {
-      const a=$('profileAvatar');if(a){a.removeAttribute('src');a.hidden=true;}
-      if($('profileAvatarFallback'))$('profileAvatarFallback').hidden=false;
-      if($('hwcpMemberPhotoPreview'))$('hwcpMemberPhotoPreview').innerHTML='<span style="font-size:64px">👤</span>';
-      if($('hwcpMemberPhotoInput'))$('hwcpMemberPhotoInput').value='';
-      notice('Photo removed from preview. Permanent photo storage is not connected yet.');return;
     }
     if (event.target.closest && event.target.closest('[data-hwcp-start-kyc]')) {
       if (typeof window.openHwcKyc === 'function') window.openHwcKyc();
