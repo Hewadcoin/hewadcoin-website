@@ -185,8 +185,14 @@
     var gift = doc.getElementById('hwcFeatureModal');
     if (gift && (visible(gift) || gift.classList.contains('active'))) {
       if (clickFirst(['[data-hwc-page="home"]','.hwc-feature-close'], gift)) return;
-      gift.hidden = true;
-      gift.classList.remove('active','open');
+      /* The Gift success view replaces its original page controls. Keep system
+         Back reliable even after redemption has replaced that original markup. */
+      gift.remove();
+      var giftHome = doc.getElementById('dashboardMain');
+      if (giftHome) { giftHome.hidden = false; giftHome.classList.add('active'); }
+      var giftCard = doc.getElementById('memberCard');
+      if (giftCard) giftCard.hidden = false;
+      return;
     }
 
     var send = doc.getElementById('hwcSendHewadModal');
