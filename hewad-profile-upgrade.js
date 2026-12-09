@@ -40,7 +40,7 @@
     #profilePage .hewad-profile-mark{width:38px;height:38px}
     #profilePage .hewad-profile-hero{padding:12px!important;margin-bottom:10px!important}
     #profilePage .profile-user{gap:3px!important}
-    #profilePage .profile-avatar-wrap{width:48px!important;height:48px!important}
+    #profilePage .profile-avatar-wrap{width:150px!important;height:150px!important;flex:0 0 150px!important;border:3px solid #20a568!important;border-radius:50%!important;overflow:hidden!important} #profilePage .profile-avatar-wrap img{width:100%;height:100%;object-fit:cover} #profilePage .profile-photo-actions{display:none!important}
     #profilePage .profile-user h3{font-size:14px!important;margin:3px 0!important}
     #profilePage .profile-user p{font-size:10px!important;margin:0!important}
     #profilePage .profile-photo-actions{display:flex!important;gap:4px!important;margin-top:5px!important;flex-wrap:wrap!important}#profilePage .profile-action-btn{min-height:25px!important;padding:4px 7px!important;font-size:8px!important}
@@ -92,7 +92,7 @@
     #hewadProfileDetail .hwcp-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#333;color:#f3d27c;font-size:9px}
     #hewadProfileDetail .hwcp-status.good{background:#17452e;color:#9be1b5}
     #hewadProfileDetail .hwcp-status.bad{background:#51272b;color:#ffb2b2}
-    @media(max-height:700px){#profilePage .hewad-profile-hero{padding:8px!important}#profilePage .profile-avatar-wrap{width:38px!important;height:38px!important}#profilePage .hwcp-primary-list .hewad-profile-row,#hewadProfileExtraCards .hewad-profile-extra-card{min-height:56px!important;padding:7px!important}}
+    @media(max-height:700px){#profilePage .hewad-profile-hero{padding:8px!important}#profilePage .profile-avatar-wrap{width:150px!important;height:150px!important}#profilePage .hwcp-primary-list .hewad-profile-row,#hewadProfileExtraCards .hewad-profile-extra-card{min-height:56px!important;padding:7px!important}}
     #profilePage .hewad-profile-card{--hewad-profile-accent:#2998e8;border:1.5px solid var(--hewad-profile-accent)!important;border-radius:16px!important;padding:9px!important;background:#11151b!important;color:#f5f7fa!important}
     #profilePage .hewad-profile-blue{--hewad-profile-accent:#2998e8}
     #profilePage .hewad-profile-green{--hewad-profile-accent:#20a568}
@@ -408,6 +408,28 @@
       ).join('') + '</div>');
   }
 
+  async function renderMemberProfile() {
+    showDetail('MY PROFILE','<div class="hwcp-card"><div class="hwcp-muted">Loading your profile…</div></div>');
+    try {
+      const u=await user();
+      const r=await db.from('profiles').select('first_name,last_name,mobile_number').eq('id',u.id).maybeSingle();
+      if(r.error) throw r.error;
+      const p=r.data||{}, a=$('profileAvatar');
+      const photo=a&&!a.hidden&&a.getAttribute('src')?'<img src="'+esc(a.getAttribute('src'))+'" alt="Profile photo" style="width:100%;height:100%;object-fit:cover">':'<span style="font-size:64px">👤</span>';
+      detail.innerHTML='<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">MY PROFILE</div></div>'+
+       '<div class="hwcp-card" style="text-align:center;padding:18px"><div id="hwcpMemberPhotoPreview" style="width:150px;height:150px;margin:0 auto 12px;border:3px solid #20a568;border-radius:50%;display:grid;place-items:center;overflow:hidden">'+photo+'</div><label class="hwcp-btn" for="hwcpMemberPhotoInput">＋ Change Photo</label><input id="hwcpMemberPhotoInput" type="file" accept="image/*" hidden><button class="hwcp-btn secondary" type="button" data-hwcp-remove-photo>Remove Photo</button></div>'+
+       '<div class="hwcp-card"><h3>PERSONAL INFORMATION</h3>'+row('FIRST NAME',p.first_name||'—')+row('LAST NAME',p.last_name||'—')+row('EMAIL ADDRESS',u.email||'—')+row('MOBILE NUMBER',p.mobile_number||'Add your mobile number')+'<button class="hwcp-btn" type="button" data-hwcp-edit-profile>CHANGE</button></div>';
+    } catch(e){detail.innerHTML='<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">MY PROFILE</div></div><div class="hwcp-card"><h3>Unable to load profile</h3><p class="hwcp-muted">'+esc(e.message||e)+'</p></div>';}
+  }
+  function renderEditMemberProfile(v) {
+    v=v||{};
+    detail.innerHTML='<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">EDIT PROFILE</div></div><div class="hwcp-card"><h3>PERSONAL INFORMATION</h3>'+
+      '<label class="hwcp-muted">FIRST NAME</label><input id="hwcpEditFirstName" class="hwcp-input" maxlength="80" value="'+esc(v.first_name||'')+'">'+
+      '<label class="hwcp-muted">LAST NAME</label><input id="hwcpEditLastName" class="hwcp-input" maxlength="80" value="'+esc(v.last_name||'')+'">'+
+      '<label class="hwcp-muted">EMAIL ADDRESS · FIXED</label><div class="hwcp-row"><b>'+esc(v.email||'—')+'</b></div>'+
+      '<label class="hwcp-muted">MOBILE NUMBER</label><input id="hwcpEditMobile" class="hwcp-input" type="tel" maxlength="30" placeholder="Add your mobile number" value="'+esc(v.mobile_number||'')+'">'+
+      '<button class="hwcp-btn" type="button" data-hwcp-save-profile>SAVE CHANGES</button></div>';
+  }
   async function renderSettings() {
     showDetail('Account Settings', '<div class="hwcp-card"><div class="hwcp-muted">Loading your account settings…</div></div>');
     try {
@@ -506,6 +528,7 @@
     if (target.hasAttribute('data-hwcp-open')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       const page = target.getAttribute('data-hwcp-open');
+      if (page === 'profile') renderMemberProfile();
       if (page === 'settings') renderSettings();
       else if (page === 'about') renderAbout();
       else if (page === 'account') renderAccount();
@@ -560,9 +583,40 @@
     await window.openHwcPersonalChat('leader', leaderId);
   }, true);
 
+  document.addEventListener('change',function(event){
+    if(!event.target||event.target.id!=='hwcpMemberPhotoInput')return;
+    const f=event.target.files&&event.target.files[0];if(!f)return;
+    if(!f.type.startsWith('image/')){notice('Please select an image file.');return;}
+    if(f.size>5*1024*1024){notice('Please choose an image smaller than 5 MB.');return;}
+    const url=URL.createObjectURL(f);
+    if($('hwcpMemberPhotoPreview'))$('hwcpMemberPhotoPreview').innerHTML='<img src="'+url+'" alt="Selected photo" style="width:100%;height:100%;object-fit:cover">';
+    const a=$('profileAvatar');if(a){a.src=url;a.hidden=false;}if($('profileAvatarFallback'))$('profileAvatarFallback').hidden=true;
+    notice('Photo preview updated. Permanent photo upload is not connected yet.');
+  },true);
+
   document.addEventListener('click', async function (event) {
     const target = event.target.closest && event.target.closest('#hewadProfileDetail [data-hwcp-back]');
     if (target) { event.preventDefault(); backLanding(); return; }
+    if (event.target.closest && event.target.closest('[data-hwcp-edit-profile]')) {
+      const u=await user(), r=await db.from('profiles').select('first_name,last_name,mobile_number').eq('id',u.id).maybeSingle();
+      if(r.error){notice(r.error.message||'Could not load profile.');return;}
+      renderEditMemberProfile(Object.assign({},r.data||{},{email:u.email||''}));return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-save-profile]')) {
+      const b=event.target.closest('[data-hwcp-save-profile]');b.disabled=true;
+      try {
+        const u=await user(), payload={first_name:($('hwcpEditFirstName')?.value||'').trim(),last_name:($('hwcpEditLastName')?.value||'').trim(),mobile_number:($('hwcpEditMobile')?.value||'').trim()};
+        const r=await db.from('profiles').update(payload).eq('id',u.id);if(r.error)throw r.error;
+        notice('Profile information saved successfully.');await renderMemberProfile();
+      } catch(e){notice(e.message||'Could not save profile.');b.disabled=false;} return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-remove-photo]')) {
+      const a=$('profileAvatar');if(a){a.removeAttribute('src');a.hidden=true;}
+      if($('profileAvatarFallback'))$('profileAvatarFallback').hidden=false;
+      if($('hwcpMemberPhotoPreview'))$('hwcpMemberPhotoPreview').innerHTML='<span style="font-size:64px">👤</span>';
+      if($('hwcpMemberPhotoInput'))$('hwcpMemberPhotoInput').value='';
+      notice('Photo removed from preview. Permanent photo storage is not connected yet.');return;
+    }
     if (event.target.closest && event.target.closest('[data-hwcp-start-kyc]')) {
       if (typeof window.openHwcKyc === 'function') window.openHwcKyc();
       else notice('The secure KYC module is still loading.');
