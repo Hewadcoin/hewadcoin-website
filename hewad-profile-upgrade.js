@@ -73,6 +73,14 @@
     .hewad-profile-extra-card small{display:block!important;margin-top:4px!important;color:#c6cbd4!important;font-size:10px!important;line-height:1.4!important}
     #hewadProfileDetail{max-width:560px;margin:0 auto;padding:4px 0 22px}
     #hewadProfileDetail .hwcp-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+    /* Keep the original photo controls side by side without changing their colors or handlers. */
+    #hewadProfileDetail #hwcpPhotoControlsMount{width:100%;min-width:0}
+    #hewadProfileDetail #hwcpPhotoControlsMount .profile-photo-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;margin:8px auto 0!important}
+    #hewadProfileDetail #hwcpPhotoControlsMount .profile-action-btn{flex:1 1 0!important;min-width:0!important;width:auto!important;white-space:nowrap!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+    #profilePage .hewad-profile-heading{display:flex!important;align-items:baseline!important;flex-wrap:nowrap!important;gap:6px!important}
+    #profilePage .hewad-profile-heading h2,#profilePage .hewad-profile-heading p{display:inline!important;white-space:nowrap!important;margin:0!important;min-width:0!important}
+    #profilePage .hewad-profile-heading h2{flex:0 0 auto!important}
+    #profilePage .hewad-profile-heading p{flex:1 1 auto!important;overflow:hidden!important;text-overflow:ellipsis!important}
     #hewadProfileDetail .hwcp-back{width:38px;height:38px;border:1px solid #715b2c;border-radius:11px;background:#1b1d22;color:#f2d17e;font-size:21px}
     #hewadProfileDetail .hwcp-title{font-size:17px;font-weight:900;color:#f2d17e}
     #hewadProfileDetail .hwcp-card{margin:10px 0;padding:14px;border:1px solid #51452f;border-radius:15px;background:linear-gradient(145deg,#20232b,#12161c);color:#f5f5f5}
