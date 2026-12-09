@@ -12,9 +12,9 @@ var round8=function(n){return Math.round((Number(n)+Number.EPSILON)*1e8)/1e8;};
 var style=document.createElement('style');
 style.id='hwc-send-hewad-style';
 style.textContent = `
-#hwcSendHewadModal{display:none;position:relative;inset:auto;z-index:1;width:100%;max-width:100%;min-height:calc(100dvh - 150px);margin:0;padding:0;background:transparent;box-sizing:border-box;color:#f4f6f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:visible;overscroll-behavior:contain}
+#hwcSendHewadModal{display:none;position:fixed;inset:0;z-index:1000000;width:100vw;height:100vh;height:100dvh;min-height:100vh;max-height:100dvh;margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#08090c;box-sizing:border-box;color:#f4f6f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #hwcSendHewadModal.open{display:block}#hwcSendHewadModal *{box-sizing:border-box}
-#hwcSendHewadModal .card{position:relative;width:min(100%,720px);min-height:0;max-height:none;overflow:visible;margin:0 auto;padding:18px 16px 24px;border:1px solid #403821;border-radius:18px;background:radial-gradient(ellipse at 50% -20%,#25231b 0,#15171b 55%);box-shadow:0 12px 36px #0005}
+#hwcSendHewadModal .card{position:relative;width:min(100%,720px);min-height:100dvh;max-height:none;overflow:visible;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:radial-gradient(ellipse at 50% -20%,#25231b 0,#15171b 55%);box-shadow:none}
 #hwcSendHewadModal .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 #hwcSendHewadModal .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;letter-spacing:1.4px}
 #hwcSendHewadModal .logo{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:linear-gradient(145deg,#ffe58a,#c18a1c);color:#241a05;font-size:19px;font-weight:950}
@@ -106,11 +106,10 @@ root.innerHTML = `
   <p class="foot">Transfers are processed securely on the server. The 1% fee is included in the amount entered. Recipients must have an active account, verified email and approved KYC.</p>
  </section>
 </main>`;
-var appHost=document.querySelector('#dashboard .dash-shell')||document.getElementById('dashboard');
-if(!appHost){console.error('Send Hewad: dashboard page host unavailable.');return;}
+if(!document.body){console.error('Send Hewad: document body is unavailable.');return;}
 root.classList.add('dash-subpage');
 root.innerHTML='<button type="button" id="hwcSendBackHome" data-hwc-page="home" hidden aria-hidden="true">Home</button>'+root.innerHTML;
-appHost.appendChild(root);
+document.body.appendChild(root);
 
 function setStatus(message,type){var el=$('hwcSendStatus');el.textContent=message;el.className='status'+(type?' '+type:'');}
 function amountValues(){var a=round8($('hwcSendAmount').value);if(!Number.isFinite(a)||a<=0)a=0;var f=round8(a*.01);return{amount:a,fee:f,net:round8(a-f)};}
