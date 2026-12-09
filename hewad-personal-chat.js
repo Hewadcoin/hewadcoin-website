@@ -25,7 +25,7 @@ function ensureViews(){
  const support=$('supportPage');
  if(support&&!$('hwcPersonalChatView')){
   const v=document.createElement('section');v.id='hwcPersonalChatView';v.className='support-view hwc-pc-view';v.hidden=true;
-  v.innerHTML='<div class="hwc-pc-panel"><div class="hwc-pc-heading"><h2>PERSONAL CHAT</h2><p>Private conversations with Admin and your Leader.</p></div><div id="hwcPcInbox"><input id="hwcPcSearch" class="hwc-pc-search" type="search" placeholder="Search conversations…"><div id="hwcPcList" class="hwc-pc-list"></div></div><div id="hwcPcMemberThread" class="hwc-pc-thread" hidden></div></div>';
+  v.innerHTML='<div class="hwc-pc-panel"><div class="hwc-pc-heading"><h2>PERSONAL CHAT</h2><p>Private conversations with Admin.</p></div><div id="hwcPcInbox"><input id="hwcPcSearch" class="hwc-pc-search" type="search" placeholder="Search conversations…"><div id="hwcPcList" class="hwc-pc-list"></div></div><div id="hwcPcMemberThread" class="hwc-pc-thread" hidden></div></div>';
   (support.querySelector('.support-shell')||support).appendChild(v);
  }
  const adminHome=$('adminSupportHome')?.querySelector('.support-admin-home');
