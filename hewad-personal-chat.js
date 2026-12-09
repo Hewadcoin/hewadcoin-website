@@ -20,6 +20,7 @@ function ensureViews(){
  const hub=$('supportHome')?.querySelector('.support-hub');
  if(hub&&!hub.querySelector('[data-hwc-personal-chat]')){
   const b=document.createElement('button');b.type='button';b.className='support-option hwc-pc-entry';b.setAttribute('data-hwc-personal-chat','1');
+  b.hidden=true;
   b.innerHTML='<span class="support-option-icon">💬</span><span class="support-option-copy"><strong>Personal Chat</strong><small>Private conversations with Admin.</small></span><span class="support-option-arrow">›</span>';hub.appendChild(b);
  }
  const support=$('supportPage');
@@ -39,6 +40,19 @@ function ensureViews(){
   v.innerHTML='<div class="hwc-pc-panel"><div class="hwc-pc-heading"><button type="button" data-hwc-pc-admin-home style="margin-bottom:10px;padding:7px 11px;border:1px solid #42644e;border-radius:9px;background:#1c392b;color:#eafff0">‹ Support</button><h2>PERSONAL CHAT MANAGEMENT</h2><p>Private member conversations. Access is controlled by Support permissions.</p></div><div class="hwc-pc-admin-layout"><aside class="hwc-pc-admin-list" id="hwcPcAdminListPanel"><h3>MEMBER CONVERSATIONS</h3><input id="hwcPcAdminSearch" class="hwc-pc-search" type="search" placeholder="Search members…"><div id="hwcPcAdminList" class="hwc-pc-list"></div></aside><section class="hwc-pc-admin-chat" id="hwcPcAdminChatPanel"><h3 id="hwcPcAdminTitle">Select a member to read and reply.</h3><div id="hwcPcAdminThread" class="hwc-pc-thread"></div></section></div></div>';
   panel.appendChild(v);
  }
+}
+async function refreshPersonalChatVisibility(){
+ const button=document.querySelector('#supportHome [data-hwc-personal-chat]');
+ if(!button)return;
+ button.hidden=true;
+ try{
+  const auth=await db.auth.getUser();
+  const user=auth.data?.user;
+  if(auth.error||!user)return;
+  const r=await db.from('ambassador_accounts').select('enabled,blocked').eq('user_id',user.id).maybeSingle();
+  if(r.error)throw r.error;
+  button.hidden=!(r.data&&r.data.enabled===true&&r.data.blocked===false);
+ }catch(e){console.warn('Personal Chat eligibility check:',e.message||e);}
 }
 async function getUser(){const r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please sign in.');me=r.data.user;return me;}
 async function ensureConversation(type,leaderId){
@@ -202,5 +216,8 @@ window.openHwcPersonalChat=async function(type,leaderId){
  if(type==='leader'&&leaderId){try{await openLeaderChat(leaderId);}catch(e){note(e.message||'Leader conversation could not open.');}}
  else await openMemberInbox();
 };
-ensureViews();document.addEventListener('DOMContentLoaded',ensureViews);
+ensureViews();
+refreshPersonalChatVisibility();
+document.addEventListener('DOMContentLoaded',()=>{ensureViews();refreshPersonalChatVisibility();});
+db.auth.onAuthStateChange(()=>{refreshPersonalChatVisibility();});
 })();
