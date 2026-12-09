@@ -131,6 +131,22 @@
     body.theme-light #hewadProfileDetail .hwcp-card{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,242,230,.96));box-shadow:0 12px 26px rgba(35,40,48,.10),inset 0 1px #fff}
     body.theme-light #hewadProfileDetail .hwcp-card:before{background:linear-gradient(90deg,transparent,rgba(183,138,45,.55),transparent)}
     @media(prefers-reduced-motion:reduce){#hewadProfileDetail .hwcp-card,#hewadProfileDetail .hwcp-row,#hewadProfileDetail .hwcp-btn,#hewadProfileDetail .hwcp-choice{animation:none!important;transition:none!important}}
+    #hewadProfileDetail .hwcp-kyc-access-screen{box-sizing:border-box;width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);height:calc(100dvh - 132px);min-height:440px;max-height:780px;padding:2px 10px 5px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+    #hewadProfileDetail .hwcp-kyc-access-screen .hwcp-head{flex:0 0 auto;margin:0 0 2px}
+    #hewadProfileDetail .hwcp-kyc-status-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #2e9b61;border-radius:10px;background:linear-gradient(100deg,#102c20,#17251f);font-size:10px;font-weight:900;letter-spacing:.5px}
+    #hewadProfileDetail .hwcp-kyc-status-strip b{color:#9ce5b6}
+    #hewadProfileDetail .hwcp-kyc-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;flex:0 0 auto}
+    #hewadProfileDetail .hwcp-kyc-meta .hwcp-row{padding:4px 2px;font-size:9px;line-height:1.2}
+    #hewadProfileDetail .hwcp-kyc-service-heading{flex:0 0 auto;margin:2px 2px 0;color:#d8b65c;font-size:10px;font-weight:900;letter-spacing:1px}
+    #hewadProfileDetail .hwcp-kyc-service-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+    #hewadProfileDetail .hwcp-kyc-service-row{box-sizing:border-box;flex:1 1 0;min-height:20px;max-height:28px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 9px;border-bottom:1px solid #ffffff18;font-size:10px;line-height:1.1}
+    #hewadProfileDetail .hwcp-kyc-service-row:last-child{border-bottom:0}
+    #hewadProfileDetail .hwcp-kyc-service-row strong{flex:0 0 auto;font-size:8px;letter-spacing:.35px;color:#ffaaaa}
+    #hewadProfileDetail .hwcp-kyc-service-row strong.unlocked{color:#8ee0ad}
+    #hewadProfileDetail .hwcp-kyc-access-screen .hwcp-btn{flex:0 0 auto;min-height:34px;margin:2px 0 0;padding:7px 10px;font-size:10px}
+    body.theme-light #hewadProfileDetail .hwcp-kyc-status-strip{background:linear-gradient(100deg,#e9f8ee,#f5fbf6);border-color:#69bd88;color:#1b3a27}
+    body.theme-light #hewadProfileDetail .hwcp-kyc-service-row{border-bottom-color:#e6e9ed}
+    @media(max-height:700px){#hewadProfileDetail .hwcp-kyc-access-screen{height:calc(100dvh - 104px);min-height:0;gap:3px;padding-top:0}#hewadProfileDetail .hwcp-kyc-service-row{min-height:17px;max-height:22px;font-size:9px;padding:1px 7px}#hewadProfileDetail .hwcp-kyc-meta .hwcp-row{padding:2px;font-size:8px}#hewadProfileDetail .hwcp-kyc-status-strip{padding:5px 8px}}
   `;
   document.head.appendChild(style);
 
@@ -268,7 +284,7 @@
   }
 
   async function renderKyc() {
-    showDetail('KYC Verification', '<div class="hwcp-card"><div class="hwcp-muted">Loading your live verification status…</div></div>');
+    showDetail('KYC Verification', '<div class="hwcp-kyc-access-screen"><div class="hwcp-muted">Loading your live verification status…</div></div>');
     try {
       const u = await user();
       const [profileResult, applicationResult] = await Promise.all([
@@ -279,20 +295,30 @@
       if (applicationResult.error) throw applicationResult.error;
       const status = String(applicationResult.data?.status || profileResult.data?.kyc_status || 'not_verified').toLowerCase();
       const approved = status === 'approved';
+      const accountStatus = String(profileResult.data?.account_status || '—');
+      const accountRestricted = ['blocked','suspended','inactive'].includes(accountStatus.trim().toLowerCase());
+      const accessUnlocked = approved && !accountRestricted;
       const label = approved ? 'Verified' : status === 'pending' ? 'Pending review' : status === 'rejected' ? 'Rejected' : 'Not verified';
       const profileKycBadge = $('profileKycStatus');
       if (profileKycBadge) profileKycBadge.textContent = label;
-      const feature = approved ? '<span class="hwcp-status good">Available</span>' : '<span class="hwcp-status bad">KYC required</span>';
+      const services = ['Deposit','Withdraw','Claim','Staking','Send Hewad','Swap','Mining','Gift','Binance UID','Wallet','Referral'];
+      const serviceRows = services.map(name =>
+        '<div class="hwcp-kyc-service-row"><span>' + esc(name) + '</span><strong class="' + (accessUnlocked ? 'unlocked' : '') + '">' +
+        (accessUnlocked ? '✓ UNLOCKED' : '× LOCKED') + '</strong></div>'
+      ).join('');
       const button = approved ? '' : '<button type="button" class="hwcp-btn" data-hwcp-start-kyc>Start / Continue KYC Verification</button>';
-      detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">KYC Verification</div></div>' +
-        '<div class="hwcp-card"><h3>Identity Verification ' + (approved ? '<span class="hwcp-status good">✓ Verified</span>' : '<span class="hwcp-status bad">' + esc(label) + '</span>') + '</h3>' + row('KYC Status', label) + row('Account Status', profileResult.data?.account_status || '—') + row('Last Submitted', fmtDate(applicationResult.data?.created_at)) +
+      detail.innerHTML = '<section class="hwcp-kyc-access-screen">' +
+        '<div class="hwcp-head"><button class="hwcp-back" type="button" data-hwcp-back>‹</button><div class="hwcp-title">KYC Verification</div></div>' +
+        '<div class="hwcp-kyc-status-strip"><span>KYC STATUS</span><b>' + (accessUnlocked ? '✓ APPROVED' : '● ' + esc(label.toUpperCase())) + '</b></div>' +
+        '<div class="hwcp-kyc-meta">' + row('Account Status', accountStatus) + row('Last Submitted', fmtDate(applicationResult.data?.created_at)) +
         (applicationResult.data?.rejection_reason ? row('Review Note', applicationResult.data.rejection_reason) : '') + '</div>' +
-        '<div class="hwcp-card"><h3>Feature Access</h3>' + row('Deposit', approved ? 'Available' : 'KYC required') + row('Gift', approved ? 'Available' : 'KYC required') + row('Withdraw', approved ? 'Available' : 'KYC required') + '</div>' + button;
+        '<div class="hwcp-kyc-service-heading">' + (accessUnlocked ? 'UNLOCKED SERVICES' : 'SERVICE ACCESS') + '</div>' +
+        '<div class="hwcp-kyc-service-list">' + serviceRows + '</div>' + button +
+        '</section>';
     } catch (error) {
       detail.innerHTML = '<div class="hwcp-card"><h3>Unable to load KYC</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p><button class="hwcp-btn secondary" data-hwcp-reload-kyc>Try again</button></div>';
     }
   }
-
   async function renderInvited() {
     showDetail('Invited Users', '<div class="hwcp-card"><div class="hwcp-muted">Loading your leader and referral records…</div></div>');
     try {
