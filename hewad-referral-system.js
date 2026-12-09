@@ -60,6 +60,20 @@ css.textContent += "\n/* Final referral palette overrides after admin layout sty
 "@media(max-width:640px){.hwc-ref-page .ref-invite-actions{grid-template-columns:1fr}.hwc-ref-page .ref-center-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}";
 
 try{var qp=new URLSearchParams(window.parent.location.search||window.location.search);var inviteCode=qp.get('ref')||qp.get('referral_code')||qp.get('referral');if(inviteCode&&$('referral'))$('referral').value=inviteCode.trim();}catch(_e){}
+
+css.textContent += "\n/* Approved member referral experience: two-by-two summary, horizontal share actions and tappable member rows. */"+
+".hwc-ref-page .ref-invite-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}"+
+".hwc-ref-page .ref-invite-actions button{width:100%;min-width:0}"+
+".hwc-ref-page .ref-level-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}"+
+".hwc-ref-page .ref-level-member-list{display:grid;gap:9px;width:100%;min-width:0}"+
+".hwc-ref-page button.ref-level-member-row{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto 18px;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--hwc-ref-border,#dfe4ea);border-radius:13px;background:var(--hwc-ref-surface,#fff);color:var(--hwc-ref-text,#202b3b);text-align:left;cursor:pointer;min-width:0}"+
+".hwc-ref-page .ref-level-member-avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#315b43;color:#fff;font-weight:900;font-size:18px}"+
+".hwc-ref-page .ref-level-member-avatar img{width:100%;height:100%;object-fit:cover}"+
+".hwc-ref-page .ref-level-member-identity{display:grid;gap:4px;min-width:0}.hwc-ref-page .ref-level-member-identity strong{font-size:12px;color:var(--hwc-ref-text,#202b3b);overflow-wrap:anywhere}.hwc-ref-page .ref-level-member-identity small{font-size:10px;color:var(--hwc-ref-muted,#64748b)}"+
+".hwc-ref-page .ref-level-member-stake{font-size:11px;font-weight:800;color:var(--hwc-ref-text,#202b3b);white-space:nowrap}.hwc-ref-page .ref-level-member-chevron{font-size:22px;color:#9bd5ac}"+
+"body.theme-dark .hwc-ref-page button.ref-level-member-row{background:#171c24;border-color:#353e4b;color:#f1f5f9}"+
+"body.theme-dark .hwc-ref-page .ref-level-member-identity strong,body.theme-dark .hwc-ref-page .ref-level-member-stake{color:#f1f5f9}"+
+"@media(max-width:420px){.hwc-ref-page .ref-invite-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hwc-ref-page button.ref-level-member-row{grid-template-columns:42px minmax(0,1fr) 16px;gap:9px;padding:10px}.hwc-ref-page .ref-level-member-avatar{width:40px;height:40px}.hwc-ref-page .ref-level-member-stake{display:none}}";
 var memberRoot=null,adminRoot=null,currentLeader=null,currentLeaderTab='profile',currentReferralDetailLevel=null,referralSettingsCache=null,memberDashboardCache=null;
 function memberPage(){
  if(memberRoot)return memberRoot;
@@ -83,31 +97,78 @@ function backMember(){
 }
 async function loadMemberDashboard(){
  var root=memberPage();
- root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends and track your referral network.</p></div></div><div class="ref-loading">Loading your referral information…</div>';
+ root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends and track your referral commissions.</p></div></div><div class="ref-loading">Loading your referral information…</div>';
  try{
   var d=await rpc('hwc_referral_member_dashboard',{});
   var code=d.referral_code||'';
   var link=window.parent.location.origin+window.parent.location.pathname+'?ref='+encodeURIComponent(code);
-  var levels=d.levels||[],members=d.members||[];memberDashboardCache=d;
-  var totalTeamStaked=members.reduce(function(sum,m){return sum+Number(m.stake_total||0);},0);
+  var levels=d.levels||[];
+  memberDashboardCache=d;
   root.innerHTML=
-   '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends, grow your network and follow your HDC rewards.</p></div><button class="ref-back" type="button" data-ref-member-back>← Home</button></div>'+
+   '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROGRAM</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Invite friends, grow your network and follow your HDC commissions.</p></div></div>'+
    '<div class="ref-stats ref-center-stats">'+
-    '<div class="ref-stat"><small>🟢 Active Members</small><b>'+num(d.active_referrals,0)+'</b></div>'+
-    '<div class="ref-stat"><small>👥 Total Members</small><b>'+num(d.total_referrals,0)+'</b></div>'+
-    '<div class="ref-stat"><small>💠 Commission Levels</small><b>'+num(levels.length,0)+'</b></div>'+
-    '<div class="ref-stat"><small>💰 Total Staked HDC</small><b>'+hdc(totalTeamStaked)+'</b></div>'+
+    '<div class="ref-stat"><small>Total Invited</small><b>'+num(d.total_referrals,0)+'</b></div>'+
+    '<div class="ref-stat"><small>Active Members</small><b>'+num(d.active_referrals,0)+'</b></div>'+
+    '<div class="ref-stat"><small>Total Commission</small><b>'+hdc(d.commission_paid)+'</b></div>'+
+    '<div class="ref-stat"><small>Referral Levels</small><b>'+num(levels.length,0)+'</b></div>'+
    '</div>'+
-   '<div class="ref-section-label">YOUR INVITATION LINK</div>'+
-   '<div class="ref-card ref-invite-card"><h3>🔗 Share your personal link</h3><p class="ref-link-caption">Invite new members using your unique referral link.</p><p class="ref-muted">Your Referral Code: <strong>'+esc(code||'—')+'</strong></p><div class="ref-link-row"><input id="hwcMemberReferralLink" readonly value="'+esc(link)+'" aria-label="Your referral link"></div><div class="ref-invite-actions"><button class="ref-btn" type="button" data-ref-copy>Copy Referral Link</button><button class="ref-btn secondary" type="button" data-ref-share>Share Referral Link</button></div></div>'+
+   '<div class="ref-section-label">YOUR REFERRAL LINK</div>'+
+   '<div class="ref-card ref-invite-card"><h3>Share Your Personal Link</h3><p class="ref-link-caption">Invite new members using your unique referral link.</p><p class="ref-muted">Your Referral Code: <strong>'+esc(code||'—')+'</strong></p><div class="ref-link-row"><input id="hwcMemberReferralLink" readonly value="'+esc(link)+'" aria-label="Your referral link"></div><div class="ref-invite-actions"><button class="ref-btn" type="button" data-ref-copy>Copy Link</button><button class="ref-btn secondary" type="button" data-ref-share>Share Link</button></div></div>'+
    '<div class="ref-section-label">COMMISSION LEVELS</div>'+
    '<div class="ref-member-level-list">'+
-    (levels.slice().sort(function(a,b){return Number(a.level)-Number(b.level);}).map(function(x){return '<div class="ref-member-level-row"><div class="ref-member-level-title"><strong>Level '+num(x.level,0)+'</strong><b>'+num(x.percent,2)+'%</b></div><div class="ref-member-level-values"><span>Paid: <strong>'+hdc(x.paid)+'</strong></span><span>Pending: <strong>'+hdc(x.pending)+'</strong></span></div><button class="ref-btn secondary" type="button" data-ref-member-level="'+num(x.level,0)+'">VIEW</button></div>';}).join('')||'<div class="ref-empty">No commission levels configured.</div>')+
+    (levels.slice().sort(function(a,b){return Number(a.level)-Number(b.level);}).map(function(x){return '<div class="ref-member-level-row"><div class="ref-member-level-title"><strong>Level '+num(x.level,0)+'</strong><b>'+num(x.percent,2)+'%</b></div><button class="ref-btn secondary" type="button" data-ref-member-level="'+num(x.level,0)+'">VIEW MEMBERS</button></div>';}).join('')||'<div class="ref-empty">No commission levels configured.</div>')+
    '</div>';
  }catch(e){
-  root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Your personal invitation dashboard.</p></div><button class="ref-back" type="button" data-ref-member-back>← Home</button></div><div class="ref-empty">Unable to load referral information: '+esc(e.message||e)+'</div>';
+  root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN</div><h2>REFERRAL CENTER</h2><p class="ref-muted">Your personal invitation dashboard.</p></div></div><div class="ref-empty">Unable to load referral information: '+esc(e.message||e)+'</div>';
  }
 }
+async function renderMemberLevelDetails(level){
+ currentReferralDetailLevel=Number(level);
+ var root=memberPage();
+ root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div><button class="ref-back" type="button" data-ref-level-back>‹ Referral Center</button></div><div class="ref-loading">Loading level members…</div>';
+ var data=await rpc('hwc_referral_member_level_details',{p_level:Number(level)});
+ var rows=(data.members||[]).map(function(m){
+  var initial=(String(m.full_name||m.first_name||'M').trim().charAt(0)||'M').toUpperCase();
+  var avatar=m.avatar_url?'<img src="'+esc(m.avatar_url)+'" alt="Profile photo" referrerpolicy="no-referrer">':'<span>'+esc(initial)+'</span>';
+  return '<button class="ref-level-member-row" type="button" data-ref-member-profile="'+esc(m.user_id)+'"><span class="ref-level-member-avatar">'+avatar+'</span><span class="ref-level-member-identity"><strong>'+esc(m.first_name||'')+' '+esc(m.last_name||'')+'</strong><small>Referral ID: '+esc(m.referral_code||'—')+'</small></span><span class="ref-level-member-stake">'+hdc(m.total_staked_hdc)+'</span><span class="ref-level-member-chevron">›</span></button>';
+ }).join('');
+ root.innerHTML=
+  '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div><button class="ref-back" type="button" data-ref-level-back>‹ Referral Center</button></div>'+
+  '<div class="ref-stats ref-level-summary">'+
+   '<div class="ref-stat"><small>Total Invited</small><b>'+num(data.total_accounts,0)+'</b></div>'+
+   '<div class="ref-stat"><small>Active</small><b>'+num(data.active_accounts,0)+'</b></div>'+
+   '<div class="ref-stat"><small>Received Commission</small><b>'+hdc(data.received_commission)+'</b></div>'+
+   '<div class="ref-stat"><small>Pending Commission</small><b>'+hdc(data.pending_commission)+'</b></div>'+
+  '</div>'+
+  '<div class="ref-section-label">LEVEL '+Number(level)+' MEMBERS</div>'+
+  '<div class="ref-level-member-list">'+(rows||'<div class="ref-empty">No members in this level.</div>')+'</div>';
+}
+async function renderMemberProfile(id){
+ var root=memberPage();
+ root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div><button class="ref-back" type="button" data-ref-profile-back>‹ LEVEL '+Number(currentReferralDetailLevel||1)+' DETAILS</button></div><div class="ref-loading">Loading member profile…</div>';
+ var data=await rpc('hwc_referral_member_level_details',{p_level:Number(currentReferralDetailLevel||1)});
+ var d=(data.members||[]).find(function(m){return String(m.user_id)===String(id);});
+ if(!d)throw new Error('This member is not part of your selected referral level.');
+ var verified=['approved','verified'].indexOf(String(d.kyc_status||'').toLowerCase())>=0;
+ var active=String(d.account_status||'').toLowerCase()==='active';
+ var first=String(d.first_name||'');
+ var last=String(d.last_name||'');
+ var initial=(String(d.full_name||first||'M').trim().charAt(0)||'M').toUpperCase();
+ var avatar=d.avatar_url?'<img src="'+esc(d.avatar_url)+'" alt="Member profile photo" referrerpolicy="no-referrer">':'<span>'+esc(initial)+'</span>';
+ var date=function(v){return v?new Date(v).toLocaleDateString():'—';};
+ var fields=[
+  ['First Name',first],['Last Name',last],['Referral ID',d.referral_code],
+  ['KYC Status',verified?'Approved':'Not Verified'],['Account Status',d.account_status],
+  ['Total Staked HDC',hdc(d.total_staked_hdc)],['Active Positions',num(d.active_positions,0)],
+  ['Total Positions',num(d.total_positions,0)],['Joined Date',date(d.joined_date)],
+  ['Invited Members',num(d.invited_members,0)],['Active Invited Members',num(d.active_invited_members,0)]
+ ];
+ root.innerHTML=
+  '<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div><button class="ref-back" type="button" data-ref-profile-back>‹ LEVEL '+Number(currentReferralDetailLevel||1)+' DETAILS</button></div>'+
+  '<div class="ref-card ref-profile-hero"><div class="ref-profile-avatar">'+avatar+'</div><div class="ref-profile-heading"><h3>'+esc((first+' '+last).trim()||'Member')+'</h3><div class="ref-profile-badges"><span class="ref-status-badge '+(active?'active':'inactive')+'">'+(active?'ACTIVE':'INACTIVE')+'</span><span class="ref-kyc-badge '+(verified?'verified':'not-verified')+'">'+(verified?'✓ KYC APPROVED':'✕ KYC NOT VERIFIED')+'</span></div></div></div>'+
+  '<div class="ref-card"><h3>MEMBER INFORMATION</h3><div class="ref-profile-info">'+fields.map(function(x){return '<div class="ref-profile-info-row"><span>'+esc(x[0])+'</span><strong>'+esc(x[1]==null||x[1]===''?'—':String(x[1]))+'</strong></div>';}).join('')+'</div></div>';
+}
+
 function adminPage(){
  if(adminRoot)return adminRoot;
  adminRoot=document.createElement('section');adminRoot.id='hwcReferralAdminView';adminRoot.className='admin-view hwc-ref-page';adminRoot.hidden=true;
@@ -290,7 +351,10 @@ document.addEventListener('click',function(e){
  if(t.matches('.admin-nav-btn')){if(adminRoot){adminRoot.hidden=true;adminRoot.style.display='none';}return;}
  if(t.matches('[data-admin-open="referral"]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showAdminHome();return;}
  if(t.hasAttribute('data-ref-copy')){var inp=$('hwcMemberReferralLink');if(inp){inp.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(function(){say('Referral link copied.');}).catch(function(){document.execCommand('copy');say('Referral link copied.');});else{document.execCommand('copy');say('Referral link copied.');}}return;}if(t.hasAttribute('data-ref-share')){var shareInput=$('hwcMemberReferralLink'),shareUrl=shareInput?shareInput.value:'';if(shareUrl&&navigator.share){navigator.share({title:'HEWAD COIN Referral Link',text:'Join HEWAD COIN using my referral link:',url:shareUrl}).catch(function(err){if(err&&err.name!=='AbortError')say('Unable to share the referral link.');});}else if(shareUrl&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(shareUrl).then(function(){say('Referral link copied. Sharing is not available on this device.');}).catch(function(){say('Unable to share the referral link.');});}return;}
- if(t.hasAttribute('data-ref-member-level')){var n=Number(t.getAttribute('data-ref-member-level')),d=memberDashboardCache||{},list=(d.members||[]).filter(function(m){return Number(m.level)===n;}),lv=(d.levels||[]).find(function(x){return Number(x.level)===n;});memberRoot.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL NETWORK</div><h2>LEVEL '+n+' DETAILS</h2></div><button class="ref-back" type="button" data-ref-level-back>← Referral Center</button></div><div class="ref-stats"><div class="ref-stat"><small>Total Accounts</small><b>'+num(list.length,0)+'</b></div><div class="ref-stat"><small>Active Accounts</small><b>'+num(list.filter(function(x){return x.account_status==='active'&&Number(x.active_positions)>0;}).length,0)+'</b></div><div class="ref-stat"><small>Received Profit</small><b>'+hdc(lv?lv.paid:0)+'</b></div><div class="ref-stat"><small>Pending Profit</small><b>'+hdc(lv?lv.pending:0)+'</b></div></div><div class="ref-card"><h3>LEVEL '+n+' MEMBERS</h3><div class="ref-table-wrap"><table><thead><tr><th>Member</th><th>Referral ID</th><th>Active Positions</th><th>Staked HDC</th></tr></thead><tbody>'+(list.map(function(x){return '<tr><td>'+esc((x.first_name||'')+' '+(x.last_name||''))+'</td><td>'+esc(x.referral_code||'—')+'</td><td>'+num(x.active_positions,0)+'</td><td>'+hdc(x.stake_total)+'</td></tr>';}).join('')||'<tr><td colspan="4" class="ref-empty">No members in this level.</td></tr>')+'</tbody></table></div></div>';return;}if(t.hasAttribute('data-ref-level-back')){loadMemberDashboard();return;}if(t.hasAttribute('data-ref-member-back')){backMember();return;}
+ if(t.hasAttribute('data-ref-member-level')){renderMemberLevelDetails(Number(t.getAttribute('data-ref-member-level'))).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
+ if(t.hasAttribute('data-ref-member-profile')){renderMemberProfile(t.getAttribute('data-ref-member-profile')).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
+ if(t.hasAttribute('data-ref-level-back')){loadMemberDashboard();return;}
+ if(t.hasAttribute('data-ref-profile-back')){renderMemberLevelDetails(currentReferralDetailLevel||1).catch(function(err){memberRoot.innerHTML='<div class="ref-empty">'+esc(err.message||err)+'</div>';});return;}
  if(adminRoot&&adminRoot.contains(t)){
   if(t.hasAttribute('data-ref-admin-home')){adminRoot.hidden=true;adminRoot.style.display='none';var h=$('adminHome');if(h){h.hidden=false;h.style.display='block';}return;}
   if(t.hasAttribute('data-ref-admin-menu')){showAdminHome();return;}
