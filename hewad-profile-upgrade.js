@@ -333,7 +333,7 @@
       if (invitedByBadge) {
         invitedByBadge.textContent = hasLeader
           ? [leaderData.first_name, leaderData.last_name].filter(Boolean).join(' ') || 'Leader'
-          : 'No inviter recorded';
+          : '—';
       }
       let avatarUrl = '';
       if (hasLeader && leaderData.avatar_url) {
