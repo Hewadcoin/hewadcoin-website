@@ -328,22 +328,26 @@
       const active = hasLeader ? Math.min(total, Math.max(0, Number(leaderData.active_members) || 0)) : 0;
       const inactive = Math.max(0, total - active);
       const activeRate = total ? Math.round((active / total) * 100) : 0;
-      const metric = (label, value, accent) =>
-        '<div style="padding:11px 9px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37;min-width:0">' +
-        '<small style="display:block;color:#b9e5cb;font-size:9px;letter-spacing:.35px">' + label + '</small>' +
-        '<b style="display:block;margin-top:6px;color:' + accent + ';font-size:17px;overflow-wrap:anywhere">' + value + '</b></div>';
-      const leaderCard = '<section class="hwcp-leader-card" style="margin:10px 0;padding:16px;border:1px solid #287b58;border-radius:19px;background:radial-gradient(circle at 95% 5%,#286b4d 0,transparent 42%),linear-gradient(145deg,#123c2d,#0c241c);color:#f4fff8;box-shadow:0 12px 28px #0004">' +
-        '<div style="font-size:10px;font-weight:900;letter-spacing:1.6px;color:#a9e8c3;margin-bottom:5px">LEADER NETWORK OVERVIEW</div>' +
-        '<div style="font-size:11px;color:#c6ead4;margin-bottom:13px">Your assigned leader’s referral activity</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' +
-          metric('LEADER REFERRAL CODE', hasLeader ? esc(leaderData.referral_code || '—') : '—', '#fff') +
-          metric('TOTAL INVITED', hasLeader ? fmtCoins(total) : '—', '#fff') +
-          metric('ACTIVE MEMBERS', hasLeader ? fmtCoins(active) : '—', '#9df0ba') +
-          metric('INACTIVE MEMBERS', hasLeader ? fmtCoins(inactive) : '—', '#f2d17e') +
-          metric('ACTIVE RATE', hasLeader ? activeRate + '%' : '—', '#9df0ba') +
-          metric('AMBASSADOR STATUS', hasLeader ? (leaderData.leader_is_ambassador === true ? 'APPROVED' : 'NOT APPROVED') : '—', '#fff') +
-        '</div>' +
-        (!hasLeader ? '<div style="margin-top:12px;color:#f2d17e;font-size:10px">No assigned leader information is available yet.</div>' : '') +
+      const fmtUsd = value => '$' + Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const metric = (label, value, last) =>
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;' +
+        (last ? '' : 'border-bottom:1px solid #28563f;') + '">' +
+        '<span style="color:#b9e5cb;font-size:10px;letter-spacing:.25px">' + label + '</span>' +
+        '<b style="color:#f4fff8;font-size:12px;text-align:right;overflow-wrap:anywhere">' + value + '</b></div>';
+      const metrics = [
+        ['LEADER REFERRAL CODE', hasLeader ? esc(leaderData.referral_code || '—') : '—'],
+        ['TOTAL INVITED MEMBERS', hasLeader ? fmtCoins(total) : '—'],
+        ['ACTIVE MEMBERS', hasLeader ? fmtCoins(active) : '—'],
+        ['INACTIVE MEMBERS', hasLeader ? fmtCoins(inactive) : '—'],
+        ['ACTIVE RATE', hasLeader ? activeRate + '%' : '—'],
+        ['TOTAL INVESTED (USD)', hasLeader && leaderData.total_invested_usd != null ? fmtUsd(leaderData.total_invested_usd) : '—'],
+        ['TOTAL STAKED (HDC)', hasLeader && leaderData.total_staked_hdc != null ? fmtCoins(leaderData.total_staked_hdc) + ' HDC' : '—'],
+        ['TOTAL POSITIONS', hasLeader && leaderData.total_positions != null ? fmtCoins(leaderData.total_positions) : '—']
+      ];
+      const leaderCard = '<section class="hwcp-leader-card" style="margin:10px 0;padding:12px 14px;border:1.5px solid #16a34a;border-radius:15px;background:linear-gradient(145deg,#10291f,#0d1d17);color:#f4fff8;box-shadow:0 8px 20px #0003">' +
+        '<div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#a9e8c3;padding:2px 0 7px">LEADER NETWORK</div>' +
+        metrics.map((item, index) => metric(item[0], item[1], index === metrics.length - 1)).join('') +
+        (!hasLeader ? '<div style="margin-top:10px;color:#f2d17e;font-size:10px">No assigned leader information is available yet.</div>' : '') +
         '</section>';
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Invited Users</div></div>' + leaderCard;
     } catch (error) {
