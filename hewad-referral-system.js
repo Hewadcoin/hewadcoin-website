@@ -74,7 +74,7 @@ css.textContent += "\n/* Approved member referral experience: two-by-two summary
 "body.theme-dark .hwc-ref-page button.ref-level-member-row{background:#171c24;border-color:#353e4b;color:#f1f5f9}"+
 "body.theme-dark .hwc-ref-page .ref-level-member-identity strong,body.theme-dark .hwc-ref-page .ref-level-member-stake{color:#f1f5f9}"+
 "@media(max-width:420px){.hwc-ref-page .ref-invite-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hwc-ref-page button.ref-level-member-row{grid-template-columns:42px minmax(0,1fr) 16px;gap:9px;padding:10px}.hwc-ref-page .ref-level-member-avatar{width:40px;height:40px}.hwc-ref-page .ref-level-member-stake{display:none}}";
-var memberRoot=null,adminRoot=null,currentLeader=null,currentLeaderTab='profile',currentReferralDetailLevel=null,referralSettingsCache=null,memberDashboardCache=null;
+var memberRoot=null,adminRoot=null,currentLeader=null,currentLeaderTab='profile',currentReferralDetailLevel=null,referralSettingsCache=null,memberDashboardCache=null,currentReferralMembers=[];
 function memberPage(){
  if(memberRoot)return memberRoot;
  memberRoot=document.createElement('section');memberRoot.id='hwcReferralMemberPage';memberRoot.className='dash-subpage hwc-ref-page';
@@ -127,7 +127,8 @@ async function renderMemberLevelDetails(level){
  var root=memberPage();
  root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>LEVEL '+Number(level)+' DETAILS</h2><p class="ref-muted">Members and commission summary for this level.</p></div><button class="ref-back" type="button" data-ref-level-back>‹ Referral Center</button></div><div class="ref-loading">Loading level members…</div>';
  var data=await rpc('hwc_referral_member_level_details',{p_level:Number(level)});
- var rows=(data.members||[]).map(function(m){
+ currentReferralMembers=data.members||[];
+ var rows=currentReferralMembers.map(function(m){
   var initial=(String(m.full_name||m.first_name||'M').trim().charAt(0)||'M').toUpperCase();
   var avatar=m.avatar_url?'<img src="'+esc(m.avatar_url)+'" alt="Profile photo" referrerpolicy="no-referrer">':'<span>'+esc(initial)+'</span>';
   return '<button class="ref-level-member-row" type="button" data-ref-member-profile="'+esc(m.user_id)+'"><span class="ref-level-member-avatar">'+avatar+'</span><span class="ref-level-member-identity"><strong>'+esc(m.first_name||'')+' '+esc(m.last_name||'')+'</strong><small>Referral ID: '+esc(m.referral_code||'—')+'</small></span><span class="ref-level-member-stake">'+hdc(m.total_staked_hdc)+'</span><span class="ref-level-member-chevron">›</span></button>';
@@ -146,8 +147,7 @@ async function renderMemberLevelDetails(level){
 async function renderMemberProfile(id){
  var root=memberPage();
  root.innerHTML='<div class="ref-head"><div><div class="ref-kicker">HEWAD COIN · MEMBER PROFILE</div><h2>MEMBER PROFILE</h2></div><button class="ref-back" type="button" data-ref-profile-back>‹ LEVEL '+Number(currentReferralDetailLevel||1)+' DETAILS</button></div><div class="ref-loading">Loading member profile…</div>';
- var data=await rpc('hwc_referral_member_level_details',{p_level:Number(currentReferralDetailLevel||1)});
- var d=(data.members||[]).find(function(m){return String(m.user_id)===String(id);});
+ var d=(currentReferralMembers||[]).find(function(m){return String(m.user_id)===String(id);});
  if(!d)throw new Error('This member is not part of your selected referral level.');
  var verified=['approved','verified'].indexOf(String(d.kyc_status||'').toLowerCase())>=0;
  var active=String(d.account_status||'').toLowerCase()==='active';
