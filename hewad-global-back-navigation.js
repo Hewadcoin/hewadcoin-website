@@ -92,6 +92,28 @@
     return /(?:^|\|)(?:hwcFeatureModal|hwcSendHewadModal)(?:\||$)/.test(String(sig || ''));
   }
 
+  /* Feature modules call these hooks directly. This avoids relying only on a
+     delayed MutationObserver inside the iframe for Android/iOS Back history. */
+  function recordStandaloneOpen() {
+    var next = signature();
+    if (!isStandaloneFeature(next) || next === lastSignature) return;
+    lastSignature = next;
+    currentIndex += 1;
+    writeState(next, currentIndex, false);
+  }
+  function recordStandaloneClose() {
+    var previous = lastSignature;
+    var next = signature();
+    if (!isStandaloneFeature(previous) || isStandaloneFeature(next)) return;
+    lastSignature = next;
+    if (currentIndex > 0) {
+      try { host.history.back(); return; } catch (_) {}
+    }
+    scheduleScan();
+  }
+  window.hwcRecordStandaloneOpen = recordStandaloneOpen;
+  window.hwcRecordStandaloneClose = recordStandaloneClose;
+
   function clickFirst(selectors, root) {
     root = root || doc;
     for (var i = 0; i < selectors.length; i++) {

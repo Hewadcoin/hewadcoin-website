@@ -70,7 +70,7 @@ style.textContent = `
 #hwcSendHewadModal .status.good{border-color:#286347;background:#10251b;color:#91e0b9}
 #hwcSendHewadModal .status.error{border-color:#78413a;background:#2b1b19;color:#ffc2ad}
 #hwcSendHewadModal .foot{margin:11px 2px 0;color:#737e8a;font-size:9px;line-height:1.5;text-align:center}
-@media(max-width:390px){#hwcSendHewadModal{padding:0}#hwcSendHewadModal .card{padding:16px 14px 22px;border-radius:16px}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
+@media(max-width:390px){#hwcSendHewadModal{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#hwcSendHewadModal .card{min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));border-radius:0}#hwcSendHewadModal h2{font-size:22px}#hwcSendHewadModal .balance strong{font-size:24px}}
 `;
 document.head.appendChild(style);
 var root=document.createElement('div');
@@ -194,8 +194,8 @@ async function connect(){
  }catch(e){s.walletReady=false;s.senderAllowed=false;$('hwcSendBalance').textContent='Unavailable';setStatus(e&&e.message?e.message:'Could not connect to your wallet.','error');}
 }
 function lockInputs(lock){$('hwcSendRecipient').disabled=lock;$('hwcSendAmount').disabled=lock;$('hwcSendMax').disabled=lock;document.querySelectorAll('#hwcSendHewadModal .method').forEach(function(b){b.disabled=lock;});}
-function showDashboardHome(){root.classList.remove('open','active');root.hidden=true;document.querySelectorAll('#dashboard .dash-subpage').forEach(function(page){if(page!==root){page.classList.remove('active');page.hidden=true;}});var home=document.getElementById('dashboardMain');if(home){home.hidden=false;home.classList.add('active');}var card=document.getElementById('memberCard');if(card)card.hidden=false;window.scrollTo(0,0);}
-function openModal(){document.querySelectorAll('#dashboard .dash-subpage').forEach(function(page){page.classList.remove('active');page.hidden=true;});root.hidden=false;root.classList.add('open','active');var card=document.getElementById('memberCard');if(card)card.hidden=true;window.scrollTo(0,0);if(!s.walletReady)connect();setTimeout(function(){$('hwcSendRecipient').focus();},0);}
+function showDashboardHome(){root.classList.remove('open','active');root.hidden=true;document.querySelectorAll('#dashboard .dash-subpage').forEach(function(page){if(page!==root){page.classList.remove('active');page.hidden=true;}});var home=document.getElementById('dashboardMain');if(home){home.hidden=false;home.classList.add('active');}var card=document.getElementById('memberCard');if(card)card.hidden=false;window.scrollTo(0,0);if(typeof window.hwcRecordStandaloneClose==='function')window.hwcRecordStandaloneClose();}
+function openModal(){document.querySelectorAll('#dashboard .dash-subpage').forEach(function(page){page.classList.remove('active');page.hidden=true;});root.hidden=false;root.classList.add('open','active');var card=document.getElementById('memberCard');if(card)card.hidden=true;window.scrollTo(0,0);if(typeof window.hwcRecordStandaloneOpen==='function')window.hwcRecordStandaloneOpen();if(!s.walletReady)connect();setTimeout(function(){$('hwcSendRecipient').focus();},0);}
 window.openHwcSendHewadPage=openModal;
 function closeModal(){if(s.sending)return;showDashboardHome();}
 async function send(){
