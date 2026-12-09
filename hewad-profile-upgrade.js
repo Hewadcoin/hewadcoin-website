@@ -360,9 +360,9 @@
           '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">INVITED MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + (hasLeader ? fmtCoins(leaderData.total_invited_members) : '—') + '</b></div>' +
           '<div style="padding:10px 8px;border:1px solid #397c5d;border-radius:12px;background:#1a4b37"><small style="display:block;color:#b9e5cb;font-size:9px">ACTIVE MEMBERS</small><b style="display:block;margin-top:5px;color:#fff;font-size:16px">' + (hasLeader ? fmtCoins(leaderData.active_members) : '—') + '</b></div>' +
         '</div>' +
-        (hasLeader
+        (hasLeader && leaderData.can_contact_leader === true
           ? '<button type="button" class="hwcp-btn" data-hwcp-contact-leader="' + esc(leaderData.user_id) + '" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818">CONTACT LEADER</button>'
-          : '<button type="button" class="hwcp-btn" disabled aria-disabled="true" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818;opacity:.55">CONTACT LEADER</button>') +
+          : '<button type="button" class="hwcp-btn" disabled aria-disabled="true" title="' + esc(!hasLeader || leaderData.leader_is_ambassador !== true ? 'Leader contact is available after Ambassador approval.' : 'KYC approval is required to message your Leader.') + '" style="margin-top:14px;background:linear-gradient(135deg,#8de0b0,#36a76e);color:#082818;opacity:.55">CONTACT LEADER</button>') +
         '</section>';
       const memberRows = members.length
         ? members.map(m => '<div class="hwcp-row"><span>' + esc([m.first_name,m.last_name].filter(Boolean).join(' ') || 'Member') + '<small class="hwcp-muted" style="display:block">Level ' + esc(m.level || '—') + ' · ' + esc(m.referral_code || '') + '</small></span><b>Stake: ' + fmtCoins(m.stake_total) + ' HDC<br><small class="hwcp-muted">Earned: ' + fmtCoins(m.commission_paid) + ' HDC</small></b></div>').join('')
