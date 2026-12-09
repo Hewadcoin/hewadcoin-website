@@ -26,7 +26,7 @@
   };
   const words = {
     en: {
-      support:'SUPPORT', supportDesc:'Choose one of the four official ways to contact HEWAD COIN support.', telegram:'Telegram Support', email:'Email Support', ai:'AI Support', website:'Website Support',
+      support:'SUPPORT', supportDesc:'Choose one of the five official ways to contact HEWAD COIN support.', telegram:'Telegram Support', email:'Email Support', ai:'AI Support', website:'Website Support',
       telegramDesc:'Contact the official HEWAD COIN Telegram support.', emailDesc:'Send a message to our official support email.',
       aiDesc:'Get quick answers from the HEWAD COIN AI assistant.', websiteDesc:'Chat directly with the HEWAD COIN support team.',
       back:'Back to Support', history:'Chat History', newChat:'＋ New Conversation', send:'Send', message:'Write your message…',
@@ -52,7 +52,7 @@
       telegramUser:'Username', telegramPhone:'Mobile number', noAccess:'You do not have permission to manage support.', voiceRecord:"Record voice", stopRecording:"Stop recording", recording:"Recording", attachMedia:"Attach photo / audio", voiceMessage:"Voice message", removeAttachment:"Remove attachment", mediaHint:"Photo up to 5 MB · Voice up to 15 MB", mediaError:"Use JPG, PNG or WEBP up to 5 MB, or audio up to 15 MB.", micError:"Microphone access is unavailable. Allow microphone access and use the secure website.", audioUnsupported:"Voice recording is not supported by this browser.", unread:'unread'
     },
     ps: {
-      support:'د ملاتړ مرکز', supportDesc:'د HEWAD COIN له ملاتړ سره د اړیکې لپاره له څلورو لارو یوه وټاکئ.', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
+      support:'د ملاتړ مرکز', supportDesc:'د HEWAD COIN له ملاتړ سره د اړیکې لپاره له پنځو لارو یوه وټاکئ.', telegram:'ټیلیګرام ملاتړ', email:'د ایمیل ملاتړ', ai:'د AI ملاتړ', website:'د وېب‌سایټ ملاتړ',
       telegramDesc:'د HEWAD COIN له رسمي ټیلیګرام ملاتړ سره اړیکه ونیسئ.', emailDesc:'زموږ رسمي ملاتړ ایمیل ته پیغام واستوئ.',
       aiDesc:'د HEWAD COIN له AI مرستیال څخه چټک ځوابونه ترلاسه کړئ.', websiteDesc:'د HEWAD COIN له ملاتړ ډلې سره مستقیم چټ وکړئ.',
       back:'ملاتړ ته بېرته', history:'د خبرو تاریخچه', newChat:'＋ نوې مکالمه', send:'لېږل', message:'خپل پیغام ولیکئ…',
@@ -78,7 +78,7 @@
       telegramUser:'یوزرنیم', telegramPhone:'موبایل شمېره', noAccess:'تاسو د ملاتړ د مدیریت اجازه نه لرئ.', voiceRecord:"غږ ثبتول", stopRecording:"ثبت بندول", recording:"غږ ثبتېږي", attachMedia:"عکس / غږ نښلول", voiceMessage:"غږیز پیغام", removeAttachment:"ضمیمه لرې کول", mediaHint:"عکس تر ۵ MB · غږ تر ۱۵ MB", mediaError:"JPG، PNG یا WEBP عکس تر ۵ MB، او غږ تر ۱۵ MB پورې وکاروئ.", micError:"مایکروفون ته لاسرسی نشته. د مایکروفون اجازه ورکړئ او خوندي وېب‌سایټ وکاروئ.", audioUnsupported:"دا براوزر د غږ ثبتولو ملاتړ نه کوي.", unread:'نه لوستل شوي'
     },
     fa: {
-      support:'مرکز پشتیبانی', supportDesc:'برای ارتباط با پشتیبانی HEWAD COIN یکی از چهار راه رسمی را انتخاب کنید.', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
+      support:'مرکز پشتیبانی', supportDesc:'برای ارتباط با پشتیبانی HEWAD COIN یکی از پنج راه رسمی را انتخاب کنید.', telegram:'پشتیبانی تلگرام', email:'پشتیبانی ایمیل', ai:'پشتیبانی هوش مصنوعی', website:'پشتیبانی وب‌سایت',
       telegramDesc:'با پشتیبانی رسمی تلگرام HEWAD COIN تماس بگیرید.', emailDesc:'به ایمیل رسمی پشتیبانی ما پیام بفرستید.',
       aiDesc:'از دستیار هوشمند HEWAD COIN پاسخ سریع بگیرید.', websiteDesc:'مستقیماً با تیم پشتیبانی HEWAD COIN گفتگو کنید.',
       back:'بازگشت به پشتیبانی', history:'تاریخچه گفتگو', newChat:'＋ گفتگوی جدید', send:'ارسال', message:'پیام خود را بنویسید…',
@@ -104,7 +104,7 @@
       telegramUser:'نام کاربری', telegramPhone:'شماره موبایل', noAccess:'اجازه مدیریت پشتیبانی را ندارید.', voiceRecord:"ضبط صدا", stopRecording:"توقف ضبط", recording:"در حال ضبط", attachMedia:"پیوست عکس / صدا", voiceMessage:"پیام صوتی", removeAttachment:"حذف پیوست", mediaHint:"تصویر تا ۵ MB · صدا تا ۱۵ MB", mediaError:"تصویر JPG، PNG یا WEBP تا ۵ مگابایت و صدای تا ۱۵ مگابایت مجاز است.", micError:"دسترسی به میکروفون ممکن نیست. اجازه میکروفون را فعال کرده و از وب‌سایت امن استفاده کنید.", audioUnsupported:"این مرورگر از ضبط صدا پشتیبانی نمی‌کند.", unread:'خوانده‌نشده'
     },
     ar: {
-      support:'مركز الدعم', supportDesc:'اختر إحدى الطرق الرسمية الأربع للتواصل مع دعم HEWAD COIN.', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
+      support:'مركز الدعم', supportDesc:'اختر إحدى الطرق الرسمية الخمس للتواصل مع دعم HEWAD COIN.', telegram:'دعم تيليجرام', email:'دعم البريد الإلكتروني', ai:'دعم الذكاء الاصطناعي', website:'دعم الموقع',
       telegramDesc:'تواصل مع دعم HEWAD COIN الرسمي عبر تيليجرام.', emailDesc:'أرسل رسالة إلى بريد الدعم الرسمي.',
       aiDesc:'احصل على إجابات سريعة من مساعد HEWAD COIN الذكي.', websiteDesc:'تحدث مباشرة مع فريق دعم HEWAD COIN.',
       back:'العودة إلى الدعم', history:'سجل المحادثات', newChat:'＋ محادثة جديدة', send:'إرسال', message:'اكتب رسالتك…',
