@@ -36,7 +36,7 @@ function ensureViews(){
  const panel=$('adminPanel');
  if(panel&&!$('hwcAdminPersonalChatView')){
   const v=document.createElement('section');v.id='hwcAdminPersonalChatView';v.className='admin-view hwc-pc-view';v.hidden=true;
-  v.innerHTML='<div class="hwc-pc-panel"><div class="hwc-pc-heading"><h2>PERSONAL CHAT MANAGEMENT</h2><p>Private member conversations. Access is controlled by Support permissions.</p></div><div class="hwc-pc-admin-layout"><aside class="hwc-pc-admin-list" id="hwcPcAdminListPanel"><h3>MEMBER CONVERSATIONS</h3><input id="hwcPcAdminSearch" class="hwc-pc-search" type="search" placeholder="Search members…"><div id="hwcPcAdminList" class="hwc-pc-list"></div></aside><section class="hwc-pc-admin-chat" id="hwcPcAdminChatPanel"><h3 id="hwcPcAdminTitle">Select a member to read and reply.</h3><div id="hwcPcAdminThread" class="hwc-pc-thread"></div></section></div></div>';
+  v.innerHTML='<div class="hwc-pc-panel"><div class="hwc-pc-heading"><button type="button" data-hwc-pc-admin-home style="margin-bottom:10px;padding:7px 11px;border:1px solid #42644e;border-radius:9px;background:#1c392b;color:#eafff0">‹ Support</button><h2>PERSONAL CHAT MANAGEMENT</h2><p>Private member conversations. Access is controlled by Support permissions.</p></div><div class="hwc-pc-admin-layout"><aside class="hwc-pc-admin-list" id="hwcPcAdminListPanel"><h3>MEMBER CONVERSATIONS</h3><input id="hwcPcAdminSearch" class="hwc-pc-search" type="search" placeholder="Search members…"><div id="hwcPcAdminList" class="hwc-pc-list"></div></aside><section class="hwc-pc-admin-chat" id="hwcPcAdminChatPanel"><h3 id="hwcPcAdminTitle">Select a member to read and reply.</h3><div id="hwcPcAdminThread" class="hwc-pc-thread"></div></section></div></div>';
   panel.appendChild(v);
  }
 }
@@ -127,7 +127,7 @@ async function openThread(c,mode){
  if(read.error)console.warn('Personal Chat read receipt:',read.error.message);
 }
 async function openMemberInbox(){
- try{me=await getUser();selected=null;profileReturn=null;showMemberView();await loadMemberList();startRealtime();}catch(e){note(e.message||'Personal Chat could not open.');}
+ try{me=await getUser();selected=null;profileReturn=null;returnTo='list';showMemberView();await loadMemberList();startRealtime();}catch(e){note(e.message||'Personal Chat could not open.');}
 }
 async function openMemberChat(id){
  const rows=await getRows('member'),c=rows.find(x=>x.id===id);if(!c)throw new Error('Conversation is not available.');
@@ -170,7 +170,7 @@ async function send(form){
  finally{sending=false;if(btn)btn.disabled=false;}
 }
 async function refresh(){
- if(!selected)return;
+ if(!selected){if(context==='admin')await loadAdminList();else await loadMemberList();return;}
  const id=selected.id,mode=context,rows=await getRows(mode),c=rows.find(x=>x.id===id);
  if(c)await openThread(c,mode);else if(mode==='admin')await loadAdminList();else await loadMemberList();
 }
@@ -185,9 +185,10 @@ function backThread(){
  $('hwcPcInbox').hidden=false;$('hwcPcMemberThread').hidden=true;loadMemberList().catch(e=>note(e.message));
 }
 document.addEventListener('click',async e=>{
- const t=e.target.closest&&e.target.closest('[data-hwc-personal-chat],[data-hwc-admin-personal-chat],[data-hwc-pc-open],[data-hwc-pc-back]');
+ const t=e.target.closest&&e.target.closest('[data-hwc-personal-chat],[data-hwc-admin-personal-chat],[data-hwc-pc-admin-home],[data-hwc-pc-open],[data-hwc-pc-back]');
  if(!t)return;
  if(t.hasAttribute('data-hwc-personal-chat')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();await openMemberInbox();return;}
+ if(t.hasAttribute('data-hwc-pc-admin-home')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const v=$('hwcAdminPersonalChatView');if(v){v.hidden=true;v.style.display='none';}const home=$('adminSupportHome');if(home){home.hidden=false;home.style.display='block';}return;}
  if(t.hasAttribute('data-hwc-admin-personal-chat')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();await openAdminInbox();return;}
  if(t.hasAttribute('data-hwc-pc-back')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();backThread();return;}
  try{if(t.dataset.hwcPcMode==='admin')await openAdminChat(t.dataset.hwcPcOpen);else await openMemberChat(t.dataset.hwcPcOpen);}catch(err){note(err.message||'Conversation could not open.');}
