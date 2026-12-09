@@ -545,7 +545,7 @@ body{min-height:100vh}
         if(typeof openGift==='function')Promise.resolve(openGift()).catch(function(err){console.error('Gift failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Gift could not open. Please refresh and try again.');});
         else {
           var giftScript=doc.createElement('script');
-          giftScript.src='hewad-gift-telegram.js?v=20261208-profile-telegram-placement-1';
+          giftScript.src='hewad-gift-telegram.js?v=20261209-explicit-back-route-1';
           giftScript.onload=function(){var fn=doc.defaultView.openHwcGiftPage;if(typeof fn==='function')Promise.resolve(fn()).catch(function(err){console.error('Gift failed to open:',err);});else if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Gift could not initialize.');};
           giftScript.onerror=function(){if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Gift module failed to load. Please refresh.');};
           doc.body.appendChild(giftScript);
@@ -660,8 +660,8 @@ body{min-height:100vh}
               ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
               ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261206-visible-page-back-1'],
               ['hewad-mining-production','hewad-mining-production.js'],
-              ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261208-internal-dashboard-page-2'],
-              ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261208-internal-dashboard-page-2'],
+              ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261209-explicit-back-route-1'],
+              ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261209-explicit-back-route-1'],
               ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
               ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
               ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3'],
