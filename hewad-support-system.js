@@ -26,7 +26,7 @@
   };
   const words = {
     en: {
-      support:'SUPPORT', supportDesc:'Choose one of the five official ways to contact HEWAD COIN support.', telegram:'Telegram Support', email:'Email Support', ai:'AI Support', website:'Website Support',
+      support:'SUPPORT', supportDesc:'Choose one of the four official ways to contact HEWAD COIN support.', telegram:'Telegram Support', email:'Email Support', ai:'AI Support', website:'Website Support',
       telegramDesc:'Contact the official HEWAD COIN Telegram support.', emailDesc:'Send a message to our official support email.',
       aiDesc:'Get quick answers from the HEWAD COIN AI assistant.', websiteDesc:'Chat directly with the HEWAD COIN support team.',
       back:'Back to Support', history:'Chat History', newChat:'＋ New Conversation', send:'Send', message:'Write your message…',
