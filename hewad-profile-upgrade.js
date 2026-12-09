@@ -385,11 +385,20 @@
       if (telegramBadge) telegramBadge.textContent = status?.linked ? 'Connected' : 'Not Connected';
       if (status?.linked) {
         detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Telegram Link</div></div>' +
-          '<div class="hwcp-card"><h3><span class="hwcp-status good">✓ Connected</span></h3>' + row('Telegram Username', status.telegram_username || '—') + row('Linked At', fmtDate(status.linked_at)) + '<p class="hwcp-muted">Your Telegram account is connected to this HEWAD COIN account.</p><button class="hwcp-btn secondary" data-hwcp-refresh-telegram>Refresh Connection Status</button></div>';
+          '<div class="hwcp-card"><h3><span class="hwcp-status good">✓ Connected</span></h3>' +
+          row('Telegram Username', status.telegram_username || '—') + row('Linked At', fmtDate(status.linked_at)) +
+          '<p class="hwcp-muted">Your HEWAD COIN account is connected to the official Telegram bot.</p>' +
+          '<button class="hwcp-btn danger" data-hwcp-unlink-telegram>SEPARATE</button></div>';
         return;
       }
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Telegram Link</div></div>' +
-        '<div class="hwcp-card"><h3>Connect your Telegram account</h3><p class="hwcp-muted">1. Generate your one-time code. 2. Open the official bot. 3. Send the copied code to the bot. 4. Return here and refresh the connection status. The code expires after 60 seconds.</p><div id="hwcpTelegramCode" class="hwcp-title" style="text-align:center;font-size:28px;letter-spacing:5px">••••</div><div id="hwcpTelegramExpiry" class="hwcp-muted" style="text-align:center">No active code</div><button class="hwcp-btn" data-hwcp-generate-telegram>Generate New Code</button><button class="hwcp-btn secondary" data-hwcp-open-telegram>Open Official Telegram Bot</button><button class="hwcp-btn secondary" data-hwcp-refresh-telegram>Check Connection Status</button></div>';
+        '<div class="hwcp-card"><h3>Connect to the official Telegram bot</h3>' +
+        '<p class="hwcp-muted">Connect your HEWAD COIN account to the official bot @Hewadcoinbot. Generate a one-time code, open the bot and send the code there. The code expires after 60 seconds.</p>' +
+        '<div id="hwcpTelegramCode" class="hwcp-title" style="text-align:center;font-size:28px;letter-spacing:5px">••••</div>' +
+        '<div id="hwcpTelegramExpiry" class="hwcp-muted" style="text-align:center">No active code</div>' +
+        '<button class="hwcp-btn secondary" data-hwcp-open-telegram>TELEGRAM BOT</button>' +
+        '<button class="hwcp-btn" data-hwcp-generate-telegram>GENERATE CODE</button>' +
+        '<button class="hwcp-btn secondary" data-hwcp-refresh-telegram>Refresh Connection Status</button></div>';
     } catch (error) {
       detail.innerHTML = '<div class="hwcp-head"><button class="hwcp-back" data-hwcp-back>‹</button><div class="hwcp-title">Telegram Link</div></div><div class="hwcp-card"><h3>Unable to check Telegram</h3><p class="hwcp-muted">' + esc(error.message || error) + '</p><button class="hwcp-btn secondary" data-hwcp-refresh-telegram>Try Again</button></div>';
     }
@@ -557,6 +566,21 @@
     if (event.target.closest && event.target.closest('[data-hwcp-change-request]')) {
       const requestType = event.target.closest('[data-hwcp-change-request]').dataset.hwcpChangeRequest;
       renderChangeSupport(requestType);
+      return;
+    }
+    if (event.target.closest && event.target.closest('[data-hwcp-unlink-telegram]')) {
+      if (!window.confirm('Separate your Telegram account from HEWAD COIN? You can connect it again later.')) return;
+      const button = event.target.closest('[data-hwcp-unlink-telegram]');
+      button.disabled = true;
+      try {
+        const result = await rpc('hwc_unlink_telegram_account', {});
+        if (!result?.success) throw new Error('No Telegram connection was found to separate.');
+        notice('Telegram account separated successfully.');
+        await renderTelegram();
+      } catch (error) {
+        notice(error.message || 'Could not separate the Telegram account.');
+        button.disabled = false;
+      }
       return;
     }
     if (event.target.closest && event.target.closest('[data-hwcp-refresh-telegram]')) { await renderTelegram(); return; }
