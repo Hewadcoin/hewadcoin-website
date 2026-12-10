@@ -188,7 +188,7 @@ async function handleMessage(msg: any) {
   if (!from?.id || !chat) return;
 
   if (chat.type === "group" || chat.type === "supergroup") {
-    const registerCommand = /^\\/setreportgroup(?:@Hewadcoincontrolbot)?(?:\\s|$)/i;
+    const registerCommand = /^\/setreportgroup(?:@Hewadcoincontrolbot)?(?:\s|$)/i;
     if (!registerCommand.test(text)) return;
     const access = await rpc("hewad_bot_check_access", {
       p_bot_key: "control", p_telegram_user_id: from.id
