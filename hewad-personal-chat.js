@@ -29,6 +29,13 @@ function ensureViews(){
   panel.appendChild(v);
  }
 }
+/* Member Personal Chat was intentionally removed from Support. Keep this
+   visibility hook defined for older lifecycle callbacks without recreating
+   the removed member entry or changing admin Personal Chat access. */
+function refreshPersonalChatVisibility(){
+ const button=document.querySelector('#supportHome [data-hwc-personal-chat]');
+ if(button)button.hidden=true;
+}
 async function requireMemberKyc(){const u=me||await getUser();const r=await db.from('profiles').select('kyc_status').eq('id',u.id).maybeSingle();if(r.error)throw r.error;if(r.data?.kyc_status!=='approved')throw new Error('KYC approval is required to use Personal Chat.');}
  async function getUser(){const r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please sign in.');me=r.data.user;return me;}
 async function ensureConversation(type,leaderId){
