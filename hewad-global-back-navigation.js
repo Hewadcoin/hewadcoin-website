@@ -347,8 +347,22 @@
 
   /* Hide redundant in-page Back/Home controls. They remain in the DOM so the
      system Back handler can invoke their existing, page-specific actions. */
-  function hideRedundantControls() {
-    var candidates = doc.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"]');
+  var controlSelector = 'button,a,[role="button"],input[type="button"],input[type="submit"]';
+  function hideRedundantControls(root) {
+    root = root || doc;
+    if (root.nodeType === 3) root = root.parentElement || doc;
+    var candidates;
+    if (root === doc) {
+      candidates = doc.querySelectorAll(controlSelector);
+    } else {
+      candidates = [];
+      if (root.matches && root.matches(controlSelector)) candidates.push(root);
+      if (root.querySelectorAll) {
+        Array.prototype.forEach.call(root.querySelectorAll(controlSelector), function (node) {
+          candidates.push(node);
+        });
+      }
+    }
     var markedSelector = '#hwcStakeBack,#hd-back,#hwcWithdrawBack,#hwcSupportHomeBack,' +
       '#websiteSupportBack,#hwcNotificationsBack,#hwcSendBackHome,' +
       '.dash-back-home,.hwc-page-home-button,.hwc-admin-back,.hwc-pm-back,' +
@@ -386,13 +400,37 @@
   /* Batch the expensive control scan. The previous observer rescanned every
      button synchronously for every class/style/hidden mutation across the full
      document. A single tap can trigger many such mutations on mobile. */
+  var pendingControlRoots = [];
   var hideControlsQueued = false;
-  function scheduleHideRedundantControls() {
+  function scheduleHideRedundantControls(root) {
+    if (root) {
+      if (root.nodeType === 3) root = root.parentElement;
+      if (root && root.closest) {
+        var interactive = root.closest(controlSelector);
+        if (interactive) root = interactive;
+      }
+      if (!root || root === doc.body || root === doc.documentElement) return;
+      if (root.matches && root.matches(controlSelector) ||
+          root.querySelector && root.querySelector(controlSelector)) {
+        pendingControlRoots.push(root);
+      } else {
+        return;
+      }
+    } else {
+      pendingControlRoots.push(doc);
+    }
     if (hideControlsQueued) return;
     hideControlsQueued = true;
     var run = function () {
       hideControlsQueued = false;
-      hideRedundantControls();
+      var roots = pendingControlRoots.splice(0);
+      /* Skip nested roots when an ancestor is already queued. */
+      roots.forEach(function (root, index) {
+        if (roots.some(function (other, otherIndex) {
+          return otherIndex !== index && other !== doc && other.contains && other.contains(root);
+        })) return;
+        hideRedundantControls(root);
+      });
     };
     if (typeof window.requestAnimationFrame === 'function') {
       window.requestAnimationFrame(run);
@@ -401,9 +439,20 @@
     }
   }
 
-  var observer = new MutationObserver(function () {
-    scheduleHideRedundantControls();
+  var observer = new MutationObserver(function (records) {
     scheduleScan();
+    records.forEach(function (record) {
+      if (record.type === 'childList') {
+        if (record.target && record.target.closest && record.target.closest(controlSelector)) {
+          scheduleHideRedundantControls(record.target);
+        }
+        Array.prototype.forEach.call(record.addedNodes || [], scheduleHideRedundantControls);
+      } else if (record.type === 'characterData') {
+        scheduleHideRedundantControls(record.target);
+      } else if (record.type === 'attributes') {
+        scheduleHideRedundantControls(record.target);
+      }
+    });
   });
   if (doc.body) observer.observe(doc.body, {
     subtree: true, childList: true, characterData: true, attributes: true,
