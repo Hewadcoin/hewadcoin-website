@@ -276,7 +276,7 @@
       '#modulePage.active, #hwcAfnManualDeposit.amd-open, #hwcAfnManualDeposit.afnw-open, #hwcAfnWallet.afnw-open, ' +
       '#hwcAdminDepositPage, #hwcPositionManagementView, #hwcSiteControl, #hwcAdminManagement, ' +
       '#hewadProfileDetail, #hwcChangePasswordPage.open, #kycScreen:not([hidden]), #dashboard .dash-subpage.active, ' +
-      '#dashboard .admin-view:not([hidden]), #dashboard .admin-page:not([hidden]), #dashboard .hwc-admin-page:not([hidden])
+      '#dashboard .admin-view:not([hidden]), #dashboard .admin-page:not([hidden]), #dashboard .hwc-admin-page:not([hidden])'
     );
     var activePage = Array.prototype.find.call(pageCandidates, visible);
     var backSelectors = [
