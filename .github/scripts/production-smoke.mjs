@@ -91,6 +91,8 @@ try {
       throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) +
         '; browser errors: ' + JSON.stringify(pageErrors.slice(-10)) + '; ' + error.message);
     }
+    assert.equal(await page.evaluate(() => window.__HWC_APP_READY__ === true), true,
+      'Startup reported a boot error before revealing the app');
     /* The parent gate must wait for both the complete synchronous auth UI
        and the asynchronous Supabase session restoration handshake. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 15000 });
