@@ -284,12 +284,12 @@
       '#websiteSupportBack','#hwcNotificationsBack','#amdBackOne','#amdBackTwo','.amd-back','.hwc-lb-back',
       '.sc-back','.hm-back','.hdm-back','.admin-back','.hwcp-back','[data-hwcp-back]',
       '.hwc-kyc-back-results','[data-kyc-back-to-results]','.ref-back','[data-ref-profile-back]',
-      '[data-ref-admin-home]','.support-back','.afnw-back','.hwc-wallet-back',
+      '[data-ref-admin-home]','[data-um-home]','[data-um-back]','[data-um-return-profile]','[data-um-return-positions]','.support-back','.afnw-back','.hwc-wallet-back',
       '[data-wd-back]','[data-wd-back-home]','[data-wd-back-list]',
       '[data-hwc-wallet-back]','[data-deposit-action="back"]','.hdm-back',
       '[data-ref-member-back]','[data-ref-admin-home]','[data-admin-kyc-back]',
       '[data-hwc-admin-back]','[data-hwc-staking-back]','.hwc-admin-back',
-      '.hwc-pm-back','.dash-back-home','[data-back]','button.back',
+      '.hwc-pm-back','.hwc-admin-back','.dash-back-home','[data-back]','button.back',
       '[data-admin-home]','[data-hwc-page="home"]'
     ];
     if (activePage && clickFirst(backSelectors, activePage)) {
@@ -419,7 +419,7 @@
     var markedSelector = '#hwcStakeBack,#hd-back,#hwcWithdrawBack,#hwcSupportHomeBack,' +
       '#websiteSupportBack,#hwcNotificationsBack,#hwcSendBackHome,#hwcCpBack,' +
       '#amdBack,#amdBackOne,#amdBackTwo,.amd-back,.hwc-lb-back,.sc-back,.hm-back,.hdm-back,.admin-back,' +
-      '.hwcp-back,[data-hwcp-back],.hwc-kyc-back-results,[data-kyc-back-to-results],.hwc-kyc-back,[data-kyc-back],.hwc-kyc-home,[data-kyc-home],.ref-back,[data-ref-profile-back],' +
+      '.hwcp-back,[data-hwcp-back],.hwc-kyc-back-results,[data-kyc-back-to-results],.hwc-kyc-back,[data-kyc-back],.hwc-kyc-home,[data-kyc-home],[data-um-home],[data-um-back],[data-um-return-profile],[data-um-return-positions],.ref-back,[data-ref-profile-back],' +
       '.dash-back-home,.hwc-page-home-button,.hwc-admin-back,.hwc-pm-back,' +
       '.afnw-back,.hwc-wallet-back,.support-back,[data-back],[data-back-home],' +
       '[data-hwc-home-return],[data-wd-back],[data-wd-back-home],[data-wd-back-list],' +
@@ -431,6 +431,7 @@
       if (node.hasAttribute('data-hwc-system-back-hidden')) return;
       if (node.closest('.dash-bottom-nav,.dash-top,.dash-nav,.dash-tile,.hwc-mobile-nav,.hwc-stake-bottom')) return;
       if (node.hasAttribute('data-tab') || node.hasAttribute('data-nav') || node.hasAttribute('data-hwc-nav-action')) return;
+      if (node.matches('[data-um-page]')) return; /* Previous/Next table pagination is not page navigation. */
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.value || node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var marked = node.matches(markedSelector);
