@@ -678,23 +678,15 @@ body{min-height:100vh}
           },true);
           if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
 
-          loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
-            if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
-            loadScript('hewad-signup-final','hewad-signup-final.js',function(){
-              if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
-              loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
-                if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
-                loadScript('hewad-compact-menus','preview/hewad-compact-menus.js',function(){
-                  if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
-                  loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js',function(){},false);
-                },true);
-              },true);
-            },true);
-          },true);
+
 
           loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
             if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
             var featureScripts=[
+              ['hewad-signup-polish','preview/hewad-signup-polish.js'],
+              ['hewad-signup-final','hewad-signup-final.js'],
+              ['hewad-password-recovery','hewad-password-recovery.js'],
+              ['hewad-compact-menus','preview/hewad-compact-menus.js'],
               ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
               ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
               ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
