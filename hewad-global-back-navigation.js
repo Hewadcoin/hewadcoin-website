@@ -280,7 +280,7 @@
     var activePage = Array.prototype.find.call(pageCandidates, visible);
     var backSelectors = [
       '#hwcStakeBack','#hd-back','#hwcWithdrawBack','#hwcSupportHomeBack',
-      '#websiteSupportBack','#amdBackOne','#amdBackTwo','.amd-back','.hwc-lb-back',
+      '#websiteSupportBack','#hwcNotificationsBack','#amdBackOne','#amdBackTwo','.amd-back','.hwc-lb-back',
       '.sc-back','.hm-back','.hdm-back','.admin-back','.hwcp-back','[data-hwcp-back]',
       '.hwc-kyc-back-results','[data-kyc-back-to-results]','.ref-back','[data-ref-profile-back]',
       '[data-ref-admin-home]','.support-back','.afnw-back','.hwc-wallet-back',
