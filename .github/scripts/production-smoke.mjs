@@ -134,6 +134,7 @@ try {
        readiness flags, duplicate initialization and second-load regressions. */
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+    await page.locator('#hwc-splash.hwc-splash-hide').waitFor({ state: 'attached', timeout: 10000 });
     const reloadState = await page.evaluate(() => ({
       ready: window.__HWC_APP_READY__ === true,
       splashHidden: document.querySelector('#hwc-splash')?.classList.contains('hwc-splash-hide') === true,
