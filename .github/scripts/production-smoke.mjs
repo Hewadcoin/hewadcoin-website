@@ -93,11 +93,25 @@ try {
     assert((frameTitle || '').toUpperCase().includes('HEWAD'), 'Embedded application title is missing');
     await frame.locator('#openLogin').click();
     await frame.locator('#login').waitFor({ state: 'visible', timeout: 10000 });
-    await frame.locator('#loginBack').click();
+    /* Back/Home controls are intentionally hidden; verify browser history instead. */
+    await frame.locator('#loginBack').waitFor({ state: 'hidden', timeout: 10000 });
+    const email = frame.locator('#loginEmail');
+    await email.fill('smoke-test@example.invalid');
+    const selection = await email.evaluate(element => {
+      element.focus();
+      element.select();
+      return { start: element.selectionStart, end: element.selectionEnd, length: element.value.length };
+    });
+    assert.equal(selection.start, 0, 'Login input cannot be focused/selected');
+    assert.equal(selection.end, selection.length, 'Login input text selection is incomplete');
+    /* Allow the in-app route tracker to record the login screen before Back. */
+    await page.waitForTimeout(150);
+    await page.evaluate(() => history.back());
     await frame.locator('#home').waitFor({ state: 'visible', timeout: 10000 });
     await frame.locator('#openSignup').click();
     await frame.locator('#signup').waitFor({ state: 'visible', timeout: 10000 });
     report.viewports[report.viewports.length - 1].navigationSmoke = 'passed';
+    report.viewports[report.viewports.length - 1].interactionSmoke = 'tap, focus, text selection and browser Back passed';
     await context.close();
   }
 
