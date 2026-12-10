@@ -595,16 +595,29 @@ body{min-height:100vh}
         var missing=requiredIds.filter(function(id){return !doc.getElementById(id);});
         var uiReady=!!root&&root.getAttribute('data-hwc-auth-ui-ready')==='true';
         var authReady=!!root&&root.getAttribute('data-hwc-auth-restore-ready')==='true';
-        if(missing.length||!uiReady||!authReady){
+        var modulesReady=!!root&&root.getAttribute('data-hwc-feature-modules-ready')==='true';
+        var profileReady=!!root&&root.getAttribute('data-hwc-profile-ready')==='true';
+        var runtimeErrors=doc.defaultView.__HWC_BOOT_RUNTIME_ERRORS__||[];
+        if(runtimeErrors.length){
+          showBootError('Runtime initialization error: '+runtimeErrors.slice(0,4).map(function(e){return e.message;}).join(' | '));
+          return;
+        }
+        if(missing.length||!uiReady||!authReady||!modulesReady||!profileReady){
           if(!startupValidationTimer){
             startupValidationTimer=window.setInterval(function(){
               var currentRoot=doc.documentElement;
               var currentMissing=requiredIds.filter(function(id){return !doc.getElementById(id);});
               var currentUiReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-auth-ui-ready')==='true';
               var currentAuthReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-auth-restore-ready')==='true';
-              if(!currentMissing.length&&currentUiReady&&currentAuthReady){
+              var currentModulesReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-feature-modules-ready')==='true';
+              var currentProfileReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-profile-ready')==='true';
+              var currentErrors=doc.defaultView.__HWC_BOOT_RUNTIME_ERRORS__||[];
+              if(currentErrors.length){
+                window.clearInterval(startupValidationTimer);startupValidationTimer=0;
+                showBootError('Runtime initialization error: '+currentErrors.slice(0,4).map(function(e){return e.message;}).join(' | '));
+              }else if(!currentMissing.length&&currentUiReady&&currentAuthReady&&currentModulesReady&&currentProfileReady){
                 window.clearInterval(startupValidationTimer);startupValidationTimer=0;completeStartup();
-              }else if(Date.now()-startupValidationStarted>20000){
+              }else if(Date.now()-startupValidationStarted>90000){
                 window.clearInterval(startupValidationTimer);startupValidationTimer=0;
                 showBootError('Application readiness check timed out. Missing elements: '+currentMissing.join(', ')+
                   '; authentication UI ready: '+currentUiReady+'; session restore ready: '+currentAuthReady);
@@ -625,22 +638,11 @@ body{min-height:100vh}
              may hold the splash screen. Optional feature bundles must never
              keep the entire site hidden while loading in the background. */
           /* Only the main navigation bundle is required to reveal the app. */
-          var corePending=1;
-          function coreDone(){
-            corePending--;
-            if(corePending===0){
-              window.__HWC_LOADING_PROGRESS__=1;
-              completeStartup();
-              /* Enhancements are optional: start them only after the core app
-                 is visible so they can never hold the splash screen at 11%. */
-              loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){},false);
-            }
-          }
-
-          /* Core UI foundation. Phone metadata is optional and runs after
-             the UI foundation has completed. */
+          /* The dashboard must not be revealed while its feature bundles are
+             still downloading. A visible but uninitialized dashboard was the
+             source of the frozen/zero-balance screen. */
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
-            /* UI polish is optional and must not block the app from opening. */
+            if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
             loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
               try{
                 var lib=doc.defaultView.libphonenumber;
@@ -654,25 +656,25 @@ body{min-height:100vh}
                 }
               }catch(e){console.warn('Phone country metadata setup:',e);}
             },false);
-          },false);
+          },true);
+          if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
 
-          /* Signup/recovery enhancements are non-blocking. The core login
-             and account screens are already present in the embedded page. */
           loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
+            if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
             loadScript('hewad-signup-final','hewad-signup-final.js',function(){
+              if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
               loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
+                if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
                 loadScript('hewad-compact-menus','preview/hewad-compact-menus.js',function(){
+                  if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
                   loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js',function(){},false);
-                },false);
-              },false);
-            },false);
-          },false);
+                },true);
+              },true);
+            },true);
+          },true);
 
-          /* Main navigation is core. Additional dashboard/admin bundles
-             retain their original order, but load after the app is visible. */
           loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
-            window.__HWC_LOADING_PROGRESS__=0.85;
-            coreDone();
+            if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
             var featureScripts=[
               ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
               ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
@@ -702,16 +704,42 @@ body{min-height:100vh}
               ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
               ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
               ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
-              ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
+              ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3'],
+              ['hewad-notification-center','hewad-notification-center.js'],
+              ['hewad-full-site-language','hewad-full-site-language.js'],
+              ['hewad-theme','hewad-theme.js'],
+              ['hewad-personal-chat','hewad-personal-chat.js'],
+              ['hewad-global-back-navigation','hewad-global-back-navigation.js']
             ];
-            /* Fetch optional bundles in parallel but keep their execution
-               order stable for modules that depend on earlier globals. */
-            function loadFeatureAt(){
-              featureScripts.forEach(function(entry){
-                loadScript(entry[0],entry[1],function(){},false);
+            function finishAllFeatures(){
+              var appWindow=doc.defaultView;
+              var profileReady=appWindow.__HWC_PROFILE_READY_PROMISE__;
+              if(!profileReady){showBootError('Authenticated profile readiness handshake is missing.');return;}
+              var profileTimeout=new Promise(function(_,reject){
+                window.setTimeout(function(){reject(new Error('Profile and wallet data initialization timed out.'));},30000);
               });
+              Promise.race([Promise.resolve(profileReady),profileTimeout]).then(function(){
+                var errors=appWindow.__HWC_BOOT_RUNTIME_ERRORS__||[];
+                if(errors.length){showBootError('Runtime initialization error: '+errors.slice(0,4).map(function(e){return e.message;}).join(' | '));return;}
+                doc.documentElement.setAttribute('data-hwc-feature-modules-ready','true');
+                window.__HWC_LOADING_PROGRESS__=0.95;
+                completeStartup();
+                /* Optional enhancements start only after the verified core app is visible. */
+                loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){},false);
+              }).catch(function(error){showBootError(error&&error.message?error.message:'Profile initialization failed.');});
             }
-            loadFeatureAt();
+            function loadFeatureAt(index){
+              if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
+              if(index>=featureScripts.length){finishAllFeatures();return;}
+              var entry=featureScripts[index];
+              window.__HWC_LOADING_PROGRESS__=Math.min(0.94,0.84+(index/featureScripts.length)*0.1);
+              loadScript(entry[0],entry[1],function(){
+                if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
+                loadFeatureAt(index+1);
+              },true);
+            }
+            loadFeatureAt(0);
+          },true);
           },true);
       },true);
     }catch(error){
