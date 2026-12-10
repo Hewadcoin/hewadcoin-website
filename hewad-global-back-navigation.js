@@ -95,6 +95,9 @@
   /* Feature modules call these hooks directly. This avoids relying only on a
      delayed MutationObserver inside the iframe for Android/iOS Back history. */
   function recordStandaloneOpen() {
+    /* A Back event restores the previous screen by invoking the feature's
+       normal close action. Do not create a fresh history entry during restore. */
+    if (suppress) return;
     var next = signature();
     if (!isStandaloneFeature(next) || next === lastSignature) return;
     lastSignature = next;
@@ -104,6 +107,13 @@
   function recordStandaloneClose() {
     var previous = lastSignature;
     var next = signature();
+    /* popstate already consumed the feature entry. The close callback runs
+       inside restoreSignature(); calling history.back() again would skip the
+       actual previous in-app page (or leave the website). */
+    if (suppress) {
+      lastSignature = next;
+      return;
+    }
     if (!isStandaloneFeature(previous) || isStandaloneFeature(next)) return;
     lastSignature = next;
     if (currentIndex > 0) {
