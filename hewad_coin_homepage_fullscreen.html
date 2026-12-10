@@ -965,9 +965,6 @@ document.getElementById("loginBack").addEventListener("click",()=>showScreen("ho
 document.getElementById("goSignup").addEventListener("click",()=>showScreen("signup"));
 document.getElementById("googleHome").addEventListener("click",e=>{e.preventDefault();showNotice(msg("googleLater"))});
 document.getElementById("googleLogin").addEventListener("click",()=>showNotice(msg("googleLater")));
-/* Signal that the public authentication navigation handlers are attached. */
-document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
-
 let resetEmailValue="";
 const resetForms=[document.getElementById("resetEmailForm"),document.getElementById("resetCodeForm"),document.getElementById("resetPasswordForm")];
 function setResetStep(step){resetForms.forEach((form,i)=>form.hidden=i!==step);document.getElementById("resetSuccess").hidden=true;document.getElementById("resetHelp").hidden=step===2;}
@@ -1061,7 +1058,12 @@ hwcSupabase.auth.onAuthStateChange((event,session)=>{
  hwcCurrentUser=session?.user||null;
  if(event==="SIGNED_OUT" && document.getElementById("dashboard").classList.contains("active"))showScreen("login");
 });
-restoreHwcSession();
+window.__HWC_AUTH_RESTORE_PROMISE__=restoreHwcSession().catch(error=>{
+ console.warn("Session restore could not complete:",error);
+}).finally(()=>{
+ document.documentElement.setAttribute("data-hwc-auth-restore-ready","true");
+ window.dispatchEvent(new Event("hwc-auth-restore-ready"));
+});
 
 // Password visibility toggle for Create Account, Login and Reset Password forms.
 (function initPasswordVisibility(){
@@ -1212,6 +1214,9 @@ restoreHwcSession();
 })();
 
 applyLanguage("en");
+/* Mark the authentication UI ready only after every synchronous app handler
+   above has been installed. The outer shell also waits for session restore. */
+document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
 </script>
 <script defer src="hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up"></script>
 <script id="hewad-member-card-state-restore-20261202">
