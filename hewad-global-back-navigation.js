@@ -460,6 +460,9 @@
   });
   hideRedundantControls();
   host.addEventListener('popstate', onHostPopState);
+  /* Screen changes are often class-only updates, which MutationObserver does
+     not watch here. Record the route after user taps without intercepting them. */
+  doc.addEventListener('click', scheduleScan, true);
   window.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && !event.defaultPrevented && currentIndex > 0) {
       try { host.history.back(); } catch (_) { goBackInApp('dashboard|dashboardMain'); }
