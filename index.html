@@ -661,20 +661,7 @@ body{min-height:100vh}
           /* Never reveal a static dashboard while its required feature modules
              are still loading. */
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
-            if(criticalBootFailures.length){showBootError(criticalBootFailures.join(', '));return;}
-            loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
-              try{
-                var lib=doc.defaultView.libphonenumber;
-                if(lib&&lib.getCountries&&lib.getCountryCallingCode){
-                  var all={};
-                  lib.getCountries().forEach(function(iso){
-                    var code='+'+lib.getCountryCallingCode(iso);
-                    if(!all[code])all[code]=[Array.from(iso).map(function(ch){return String.fromCodePoint(ch.charCodeAt(0)+127397);}).join(''),iso];
-                  });
-                  doc.defaultView.__HWC_PHONE_COUNTRIES=all;
-                }
-              }catch(e){console.warn('Phone country metadata setup:',e);}
-            },false);
+            if(criticalBootFailures.length)showBootError(criticalBootFailures.join(', '));
           },true);
 
           loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
@@ -726,6 +713,21 @@ body{min-height:100vh}
                 doc.documentElement.setAttribute('data-hwc-feature-modules-ready','true');
                 window.__HWC_LOADING_PROGRESS__=0.95;
                 completeStartup();
+                /* Optional third-party metadata and enhancements are fetched
+                   only after the verified dashboard is already usable. */
+                loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
+                  try{
+                    var lib=appWindow.libphonenumber;
+                    if(lib&&lib.getCountries&&lib.getCountryCallingCode){
+                      var all={};
+                      lib.getCountries().forEach(function(iso){
+                        var code='+'+lib.getCountryCallingCode(iso);
+                        if(!all[code])all[code]=[Array.from(iso).map(function(ch){return String.fromCodePoint(ch.charCodeAt(0)+127397);}).join(''),iso];
+                      });
+                      appWindow.__HWC_PHONE_COUNTRIES=all;
+                    }
+                  }catch(e){console.warn('Phone country metadata setup:',e);}
+                },false);
                 loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){},false);
               }).catch(function(error){showBootError(error&&error.message?error.message:'Profile initialization failed.');});
             }
