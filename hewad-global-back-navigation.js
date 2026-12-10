@@ -435,7 +435,7 @@
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.value || node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var marked = node.matches(markedSelector);
-      var isReturn = /^(?:[←‹↩↶]\s*)?(?:back|go\s+back|return|previous(?:\s+page|\s+screen)?|(?:go\s+)?back\s+to\s+(?:home|dashboard|wallet|login|signup|your\s+account|results|control\s+panel|site\s+control|deposit\s+management)|return\s+to\s+(?:home|dashboard|wallet|login|signup|your\s+account)|home(?:\s+(?:page|screen))?|dashboard(?:\s+(?:page|screen))?|control\s+panel|site\s+control|deposit\s+management|wallet|your\s+account|results|level\s+\d+\s+details)$/i.test(label);
+      var isReturn = /^(?:[←‹↩↶]\s*)?(?:back|go\s+back|return|previous\s+(?:page|screen)|(?:go\s+)?back\s+to\s+(?:home|dashboard|wallet|login|signup|your\s+account|results|control\s+panel|site\s+control|deposit\s+management)|return\s+to\s+(?:home|dashboard|wallet|login|signup|your\s+account)|home(?:\s+(?:page|screen))?|dashboard(?:\s+(?:page|screen))?|level\s+\d+\s+details)$/i.test(label);
       if (!marked && !isReturn) return;
       node.setAttribute('data-hwc-system-back-hidden', '1');
       node.hidden = true;
