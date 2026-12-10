@@ -584,11 +584,36 @@ body{min-height:100vh}
         watchdog=window.setTimeout(function(){console.error('Timed out loading '+src);finish('timeout');},12000);
         doc.body.appendChild(script);
       }
+      var startupValidationStarted=Date.now(),startupValidationTimer=0;
       function completeStartup(){
         if(criticalBootFailures.length){
           showBootError(criticalBootFailures.slice(0,5).join(', '));
           return;
         }
+        var root=doc.documentElement;
+        var requiredIds=['loginForm','loginEmail','signupForm','languageSelect','dashboard','walletPage','supportPage','adminPanel'];
+        var missing=requiredIds.filter(function(id){return !doc.getElementById(id);});
+        var uiReady=!!root&&root.getAttribute('data-hwc-auth-ui-ready')==='true';
+        var authReady=!!root&&root.getAttribute('data-hwc-auth-restore-ready')==='true';
+        if(missing.length||!uiReady||!authReady){
+          if(!startupValidationTimer){
+            startupValidationTimer=window.setInterval(function(){
+              var currentRoot=doc.documentElement;
+              var currentMissing=requiredIds.filter(function(id){return !doc.getElementById(id);});
+              var currentUiReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-auth-ui-ready')==='true';
+              var currentAuthReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-auth-restore-ready')==='true';
+              if(!currentMissing.length&&currentUiReady&&currentAuthReady){
+                window.clearInterval(startupValidationTimer);startupValidationTimer=0;completeStartup();
+              }else if(Date.now()-startupValidationStarted>20000){
+                window.clearInterval(startupValidationTimer);startupValidationTimer=0;
+                showBootError('Application readiness check timed out. Missing elements: '+currentMissing.join(', ')+
+                  '; authentication UI ready: '+currentUiReady+'; session restore ready: '+currentAuthReady);
+              }
+            },100);
+          }
+          return;
+        }
+        if(startupValidationTimer){window.clearInterval(startupValidationTimer);startupValidationTimer=0;}
         frame.style.visibility='visible';
         window.__HWC_LOADING_PROGRESS__=1;
         window.__HWC_APP_READY__=true;

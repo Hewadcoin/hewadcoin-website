@@ -71,9 +71,16 @@ try {
       }));
       throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) + '; ' + error.message);
     }
-    /* Wait for the real app markup after the readiness gate has opened. */
+    /* The parent gate must wait for both the complete synchronous auth UI
+       and the asynchronous Supabase session restoration handshake. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 15000 });
     await page.locator('#hewad-app').waitFor({ state: 'visible', timeout: 15000 });
+    const readiness = await page.locator('#hewad-app').evaluate(frame => ({
+      authUiReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready'),
+      authRestoreReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
+    }));
+    assert.equal(readiness.authUiReady, 'true', 'Authentication UI handlers did not finish initializing');
+    assert.equal(readiness.authRestoreReady, 'true', 'Supabase session restoration did not finish before reveal');
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
@@ -123,6 +130,24 @@ try {
     await frame.locator('#signup').waitFor({ state: 'visible', timeout: 10000 });
     report.viewports[report.viewports.length - 1].navigationSmoke = 'passed';
     report.viewports[report.viewports.length - 1].interactionSmoke = 'tap, focus, text entry and browser Back passed';
+    /* Repeat the full parent-shell startup after a reload; this catches stale
+       readiness flags, duplicate initialization and second-load regressions. */
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+    await page.locator('#hwc-splash.hwc-splash-hide').waitFor({ state: 'attached', timeout: 10000 });
+    const reloadState = await page.evaluate(() => ({
+      ready: window.__HWC_APP_READY__ === true,
+      splashHidden: document.querySelector('#hwc-splash')?.classList.contains('hwc-splash-hide') === true,
+      frameVisible: getComputedStyle(document.querySelector('#hewad-app')).visibility === 'visible',
+      authUiReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready'),
+      authRestoreReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
+    }));
+    assert.equal(reloadState.ready, true, 'Parent startup gate did not recover on reload');
+    assert.equal(reloadState.splashHidden, true, 'Loading screen remained visible after reload');
+    assert.equal(reloadState.frameVisible, true, 'Application iframe remained hidden after reload');
+    assert.equal(reloadState.authUiReady, 'true', 'Authentication UI was not ready after reload');
+    assert.equal(reloadState.authRestoreReady, 'true', 'Supabase session restoration was not ready after reload');
+    report.viewports[report.viewports.length - 1].reloadSmoke = 'parent shell, splash, iframe and auth readiness passed';
     await context.close();
   }
 
