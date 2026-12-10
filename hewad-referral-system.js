@@ -94,6 +94,7 @@ function showMemberPage(){
 }
 function backMember(){
  var root=memberPage();root.classList.remove('active');
+ try{var current=window.parent.history.state||{};if(current.hwcReferralPage){var next={};Object.keys(current).forEach(function(key){if(key!=='hwcReferralPage'&&key!=='level'&&key!=='memberId')next[key]=current[key];});window.parent.history.replaceState(next,'',window.parent.location.href);}}catch(_e){}
  var main=$('dashboardMain');if(main)main.classList.add('active');
  var card=$('memberCard');if(card)card.hidden=false;
 }
