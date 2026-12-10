@@ -178,7 +178,7 @@ if(typeof originalLoad==='function'){
   ]);
   if(p.error)throw new Error('Profile data could not be loaded: '+p.error.message);
   if(w.error)throw new Error('Wallet balances could not be loaded: '+w.error.message);
-  if(r.error)throw new Error('Account permissions could not be verified: '+r.error.message);
+  if(r.error)console.warn('Account role lookup:',r.error.message);
   const profile=p.data||{},wallet=w.data||{},rawStatus=String(profile.kyc_status||'not_verified').trim().toLowerCase().replace(/[ -]+/g,'_'),status=['approved','verified','active','kyc_verified'].includes(rawStatus)?'approved':rawStatus;
   window.HEWAD_KYC_STATUS=status;
   window.HEWAD_ACCOUNT_STATUS=String(profile.account_status||'pending').trim().toLowerCase();
