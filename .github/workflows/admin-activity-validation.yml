@@ -27,6 +27,38 @@ jobs:
         run: node --check hewad-admin-management.js
       - name: Check production smoke script syntax
         run: node --check .github/scripts/production-smoke.mjs
+      - name: Check application script syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.current = []
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == 'script':
+                      attrs = dict(attrs)
+                      self.capture = 'src' not in attrs
+                      self.current = []
+              def handle_data(self, data):
+                  if self.capture:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == 'script' and self.capture:
+                      self.items.append(''.join(self.current))
+                      self.capture = False
+          for filename in ('index.html', 'hewad_coin_homepage_fullscreen.html'):
+              parser = Scripts()
+              parser.feed(Path(filename).read_text(encoding='utf-8'))
+              for number, source in enumerate(parser.items):
+                  Path(f'/tmp/{Path(filename).stem}-{number}.js').write_text(source, encoding='utf-8')
+          PY
+          node --check /tmp/index-*.js
+          node --check /tmp/hewad_coin_homepage_fullscreen-*.js
+          node --check hewad-kyc-integration.js
       - name: Install browser smoke test tools
         run: npm install --no-save --no-package-lock playwright
       - name: Install Chromium
