@@ -438,6 +438,20 @@ Deno.serve(async (req: Request) => {
         console.error("Admin bot notification delivery failed", String(e));
       }
     }
+    if (event?.schema === "public" && event?.table === "admin_activity_logs" && event?.type === "INSERT") {
+      const groups = await rpc("admin_bot_report_group_targets", {});
+      for (const group of groups ?? []) {
+        try {
+          // Group receives the audit report only; never expose approval buttons or private KYC media.
+          await deliver({ ...notification, keyboard: undefined, media: undefined, mediaItems: undefined }, {
+            telegram_user_id: group.chat_id
+          });
+          delivered++;
+        } catch (e) {
+          console.error("Admin report group delivery failed", String(e));
+        }
+      }
+    }
     return reply({ ok: true, delivered });
   } catch (e) {
     console.error("Admin bot notification error", String(e));
