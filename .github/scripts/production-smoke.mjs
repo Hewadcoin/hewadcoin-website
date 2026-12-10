@@ -185,7 +185,7 @@ try {
     await authContext.addInitScript(({ user, userId }) => {
       const now = Math.floor(Date.now() / 1000);
       const encode = value => btoa(unescape(encodeURIComponent(JSON.stringify(value))))
-        .replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
       const token = encode({ alg: 'none', typ: 'JWT' }) + '.' +
         encode({ sub: userId, role: 'authenticated', aud: 'authenticated', iat: now, exp: now + 3600 }) + '.';
       localStorage.setItem('sb-qjclffmzkqfgqbbawhaz-auth-token', JSON.stringify({
