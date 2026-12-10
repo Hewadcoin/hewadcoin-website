@@ -84,9 +84,13 @@ try {
     const readiness = await page.locator('#hewad-app').evaluate(frame => ({
       authUiReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready'),
       authRestoreReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
+      featureModulesReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-feature-modules-ready'),
+      profileReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-profile-ready'),
     }));
     assert.equal(readiness.authUiReady, 'true', 'Authentication UI handlers did not finish initializing');
     assert.equal(readiness.authRestoreReady, 'true', 'Supabase session restoration did not finish before reveal');
+    assert.equal(readiness.featureModulesReady, 'true', 'Dashboard feature modules did not finish loading before reveal');
+    assert.equal(readiness.profileReady, 'true', 'Profile and wallet readiness was not confirmed before reveal');
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
@@ -148,14 +152,104 @@ try {
       frameVisible: getComputedStyle(document.querySelector('#hewad-app')).visibility === 'visible',
       authUiReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready'),
       authRestoreReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
+      featureModulesReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-feature-modules-ready'),
+      profileReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-profile-ready'),
     }));
     assert.equal(reloadState.ready, true, 'Parent startup gate did not recover on reload');
     assert.equal(reloadState.splashHidden, true, 'Loading screen remained visible after reload');
     assert.equal(reloadState.frameVisible, true, 'Application iframe remained hidden after reload');
     assert.equal(reloadState.authUiReady, 'true', 'Authentication UI was not ready after reload');
     assert.equal(reloadState.authRestoreReady, 'true', 'Supabase session restoration was not ready after reload');
+    assert.equal(reloadState.featureModulesReady, 'true', 'Feature modules were not ready after reload');
+    assert.equal(reloadState.profileReady, 'true', 'Profile readiness was not confirmed after reload');
     intentionalReload = false;
-    report.viewports[report.viewports.length - 1].reloadSmoke = 'parent shell, splash, iframe and auth readiness passed';
+    report.viewports[report.viewports.length - 1].reloadSmoke = 'parent shell, splash, iframe, feature modules and profile readiness passed';
+
+    /* Mock a read-only authenticated member session to exercise the actual
+       dashboard/profile/wallet UI without using real member credentials/data. */
+    const authContext = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.name === 'mobile' ? 2 : 1,
+      isMobile: viewport.name === 'mobile',
+      hasTouch: viewport.name === 'mobile',
+    });
+    const smokeUserId = '00000000-0000-4000-8000-000000000123';
+    const smokeUser = {
+      id: smokeUserId, aud: 'authenticated', role: 'authenticated',
+      email: 'dashboard-smoke@example.invalid',
+      email_confirmed_at: new Date().toISOString(),
+      app_metadata: { provider: 'email', providers: ['email'] },
+      user_metadata: { first_name: 'Smoke', last_name: 'Member' },
+      created_at: new Date().toISOString(),
+    };
+    await authContext.addInitScript(({ user, userId }) => {
+      const now = Math.floor(Date.now() / 1000);
+      const encode = value => btoa(unescape(encodeURIComponent(JSON.stringify(value))))
+        .replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+      const token = encode({ alg: 'none', typ: 'JWT' }) + '.' +
+        encode({ sub: userId, role: 'authenticated', aud: 'authenticated', iat: now, exp: now + 3600 }) + '.';
+      localStorage.setItem('sb-qjclffmzkqfgqbbawhaz-auth-token', JSON.stringify({
+        access_token: token, token_type: 'bearer', expires_in: 3600,
+        expires_at: now + 3600, refresh_token: 'dashboard-smoke-refresh-token', user,
+      }));
+    }, { user: smokeUser, userId: smokeUserId });
+    await authContext.route('https://qjclffmzkqfgqbbawhaz.supabase.co/**', async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (request.method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
+          'access-control-allow-headers': '*',
+        }});
+        return;
+      }
+      let body = [];
+      if (url.pathname === '/auth/v1/user') body = smokeUser;
+      else if (url.pathname === '/rest/v1/profiles') body = [{
+        first_name: 'Smoke', last_name: 'Member', mobile_number: '+93000000000',
+        referral_code: 'SMOKE123', card_number: '12345678', country: 'Afghanistan',
+        kyc_country: 'Afghanistan', kyc_status: 'approved', account_status: 'active',
+        created_at: new Date().toISOString(), card_created_at: new Date().toISOString(),
+        avatar_url: null,
+      }];
+      else if (url.pathname === '/rest/v1/wallets') body = [{
+        balance_hwc: 12.3456, balance_usd: 45.67, balance_afn: 890.12,
+      }];
+      else if (url.pathname === '/rest/v1/user_roles') body = [];
+      else if (url.pathname === '/rest/v1/rpc/is_hewad_admin') body = false;
+      else if (url.pathname.startsWith('/rest/v1/')) body = [];
+      else { await route.continue(); return; }
+      await route.fulfill({ status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*',
+          'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS' },
+        body: JSON.stringify(body) });
+    });
+    const authPage = await authContext.newPage();
+    authPage.on('pageerror', error => pageErrors.push({ viewport: viewport.name + '-authenticated', message: error.message }));
+    const authResponse = await authPage.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    assert(authResponse && authResponse.status() < 400, 'Authenticated smoke homepage did not load');
+    await authPage.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 90000 });
+    const authFrame = authPage.frameLocator('#hewad-app');
+    await authFrame.locator('#dashboard.screen.active').waitFor({ state: 'visible', timeout: 20000 });
+    await authFrame.locator('html[data-hwc-profile-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
+    assert.equal(await authFrame.locator('#hwcBalance').textContent(), '12.3456 HDC', 'HDC balance did not render from the authenticated wallet response');
+    assert.equal(await authFrame.locator('#usdBalance').textContent(), '$45.67', 'USD balance did not render from the authenticated wallet response');
+    assert.equal(await authFrame.locator('#afnBalance').textContent(), '890.12 AFN', 'AFN balance did not render from the authenticated wallet response');
+    await authFrame.locator('[data-hwc-nav-action="wallet"]').click();
+    await authFrame.locator('#walletPage.active').waitFor({ state: 'visible', timeout: 15000 });
+    await authFrame.locator('#hwcWalletHome').waitFor({ state: 'visible', timeout: 15000 });
+    await authFrame.locator('[data-hwc-nav-action="home"]').click();
+    await authFrame.locator('#dashboardMain.active').waitFor({ state: 'visible', timeout: 10000 });
+    const scrollState = await authFrame.locator('#dashboard').evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      return { after: window.scrollY, height: document.documentElement.scrollHeight };
+    });
+    assert(scrollState.height > viewport.height, 'Authenticated dashboard content does not extend beyond the viewport');
+    assert(scrollState.after > 0, 'Authenticated dashboard page cannot scroll');
+    report.viewports[report.viewports.length - 1].authenticatedDashboardSmoke =
+      'mock-authenticated member, profile/wallet balance rendering, wallet navigation and scroll passed';
+    await authContext.close();
     await context.close();
   }
 
