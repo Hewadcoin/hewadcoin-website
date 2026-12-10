@@ -56,8 +56,9 @@ jobs:
               for number, source in enumerate(parser.items):
                   Path(f'/tmp/{Path(filename).stem}-{number}.js').write_text(source, encoding='utf-8')
           PY
-          node --check /tmp/index-*.js
-          node --check /tmp/hewad_coin_homepage_fullscreen-*.js
+          for file in /tmp/index-*.js /tmp/hewad_coin_homepage_fullscreen-*.js; do
+            node --check "$file"
+          done
           node --check hewad-kyc-integration.js
       - name: Install browser smoke test tools
         run: npm install --no-save --no-package-lock playwright
