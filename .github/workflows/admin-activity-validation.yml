@@ -6,6 +6,8 @@ on:
     paths:
       - "hewad-admin-management.js"
       - "index.html"
+      - "hewad_coin_homepage_fullscreen.html"
+      - "hewad-kyc-integration.js"
       - "supabase/migrations/**"
       - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/admin-activity-validation.yml"
@@ -25,6 +27,18 @@ jobs:
         run: node --check hewad-admin-management.js
       - name: Check production smoke script syntax
         run: node --check .github/scripts/production-smoke.mjs
+      - name: Install browser smoke test tools
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run mobile and desktop startup plus authenticated dashboard smoke tests
+        run: |
+          python -m http.server 4173 --directory . >/tmp/hewadcoin-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          SITE_URL=http://127.0.0.1:4173/ node .github/scripts/production-smoke.mjs
       - name: Check patch whitespace
         run: git diff --check
       - name: Parse Supabase migration SQL
