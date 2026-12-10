@@ -66,7 +66,7 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the parent startup gate to explicitly confirm core readiness. */
     try {
-      await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+      await page.waitForFunction(() => window.__HWC_APP_READY__ === true || window.__HWC_APP_BOOT_ERROR__ === true, null, { timeout: 60000 });
     } catch (error) {
       const boot = await page.evaluate(() => {
         const frame = document.querySelector('#hewad-app');
@@ -83,6 +83,9 @@ try {
           iframeAuthRestoreReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready') || '',
           iframeFeatureModulesReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-feature-modules-ready') || '',
           iframeProfileReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-profile-ready') || '',
+          currentModule: frame?.contentWindow?.__HWC_CURRENT_BOOT_MODULE__ || '',
+          loadedModules: frame?.contentWindow?.__HWC_LOADED_BOOT_MODULES__ || [],
+          runtimeErrors: frame?.contentWindow?.__HWC_BOOT_RUNTIME_ERRORS__ || [],
         };
       });
       throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) +
@@ -155,7 +158,7 @@ try {
        readiness flags, duplicate initialization and second-load regressions. */
     intentionalReload = true;
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.__HWC_APP_READY__ === true || window.__HWC_APP_BOOT_ERROR__ === true, null, { timeout: 60000 });
     await page.locator('#hwc-splash.hwc-splash-hide').waitFor({ state: 'attached', timeout: 10000 });
     const reloadState = await page.evaluate(() => ({
       ready: window.__HWC_APP_READY__ === true,
@@ -240,7 +243,9 @@ try {
     authPage.on('pageerror', error => pageErrors.push({ viewport: viewport.name + '-authenticated', message: error.message }));
     const authResponse = await authPage.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
     assert(authResponse && authResponse.status() < 400, 'Authenticated smoke homepage did not load');
-    await authPage.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 90000 });
+    await authPage.waitForFunction(() => window.__HWC_APP_READY__ === true || window.__HWC_APP_BOOT_ERROR__ === true, null, { timeout: 90000 });
+    const authBootError = await authPage.evaluate(() => window.__HWC_APP_BOOT_ERROR__ === true);
+    assert.equal(authBootError, false, 'Authenticated startup reported a boot error');
     const authFrame = authPage.frameLocator('#hewad-app');
     await authFrame.locator('#dashboard.screen.active').waitFor({ state: 'visible', timeout: 20000 });
     await authFrame.locator('html[data-hwc-profile-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
