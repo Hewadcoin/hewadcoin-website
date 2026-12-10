@@ -109,6 +109,54 @@ async function buildMessage(event: any): Promise<any | null> {
   const status = row.status ?? "—";
   const user = row.user_id ? await userDetails(String(row.user_id)) : "";
 
+  if (table === "admin_activity_logs" && event.type === "INSERT") {
+    const actorName = String(row.actor_name ?? "Administrator");
+    const actorEmail = String(row.actor_email ?? "—");
+    const actorRole = String(row.actor_role ?? "Admin");
+    const actorCountry = String(row.actor_country ?? "");
+    const targetName = String(row.target_name ?? "");
+    const targetEmail = String(row.target_email ?? "");
+    const path = [row.section, row.subsection].filter(Boolean).join("  ›  ") || "Admin Control";
+    const amountLine = row.amount !== null && row.amount !== undefined
+      ? "💰 <b>Amount:</b> " + esc(row.amount) + (row.asset ? " " + esc(row.asset) : "")
+      : "";
+    const before = row.before_value && Object.keys(row.before_value).length
+      ? JSON.stringify(row.before_value) : "";
+    const after = row.after_value && Object.keys(row.after_value).length
+      ? JSON.stringify(row.after_value) : "";
+    const details = row.details && typeof row.details === "object" ? row.details : {};
+    const safeDetailKeys = ["reason", "admin_note", "old_rate", "new_rate", "feature", "old_status", "new_status"];
+    const detailLines = safeDetailKeys
+      .filter((key) => details[key] !== undefined && details[key] !== null && String(details[key]).length)
+      .map((key) => "🔎 <b>" + esc(key.replace(/_/g, " ")) + ":</b> " + esc(details[key]));
+    const lines = [
+      "🛡️ <b>ADMIN CONTROL ACTIVITY</b>",
+      "",
+      "👤 <b>Admin Name:</b> " + esc(actorName),
+      "📧 <b>Admin Email:</b> " + esc(actorEmail),
+      "🔐 <b>Admin Role:</b> " + esc(actorRole),
+      ...(actorCountry ? ["🌍 <b>Admin Country:</b> " + esc(actorCountry)] : []),
+      "",
+      "⚙️ <b>Operation:</b> " + esc(row.operation),
+      "📍 <b>Process Path:</b> " + esc(path),
+      ...(row.summary ? ["📝 <b>Action Details:</b> " + esc(row.summary)] : []),
+      ...(targetName || targetEmail ? ["🎯 <b>Target Member:</b> " + esc(targetName || "—"), "📨 <b>Member Email:</b> " + esc(targetEmail || "—")] : []),
+      ...(amountLine ? [amountLine] : []),
+      ...(before ? ["⬅️ <b>Before:</b> " + esc(before)] : []),
+      ...(after ? ["➡️ <b>After:</b> " + esc(after)] : []),
+      "📊 <b>Status:</b> " + esc(row.status ?? "completed"),
+      ...(row.result ? ["✅ <b>Result:</b> " + esc(row.result)] : []),
+      ...detailLines,
+      "",
+      "🕒 <b>Date / Time:</b> " + esc(row.created_at)
+    ];
+    return {
+      permission: "dashboard",
+      text: lines.join("\n"),
+      keyboard: undefined
+    };
+  }
+
   if (table === "support_tickets" && event.type === "INSERT") {
     return {
       permission: "user_management",
