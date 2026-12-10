@@ -68,14 +68,25 @@ try {
     try {
       await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
     } catch (error) {
-      const boot = await page.evaluate(() => ({
-        ready: window.__HWC_APP_READY__,
-        progress: window.__HWC_LOADING_PROGRESS__,
-        bootError: window.__HWC_APP_BOOT_ERROR__ || false,
-        message: document.querySelector('#hwc-loading-error')?.textContent || '',
-        iframeVisibility: document.querySelector('#hewad-app')?.style.visibility || '',
-      }));
-      throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) + '; ' + error.message);
+      const boot = await page.evaluate(() => {
+        const frame = document.querySelector('#hewad-app');
+        return {
+          ready: window.__HWC_APP_READY__,
+          progress: window.__HWC_LOADING_PROGRESS__,
+          bootError: window.__HWC_APP_BOOT_ERROR__ || false,
+          message: document.querySelector('#hwc-loading-error')?.textContent || '',
+          iframeVisibility: frame?.style.visibility || '',
+          iframeSrc: frame?.getAttribute('src') || '',
+          iframeReadyState: frame?.contentDocument?.readyState || '',
+          iframeHasBody: !!frame?.contentDocument?.body,
+          iframeAuthUiReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready') || '',
+          iframeAuthRestoreReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready') || '',
+          iframeFeatureModulesReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-feature-modules-ready') || '',
+          iframeProfileReady: frame?.contentDocument?.documentElement?.getAttribute('data-hwc-profile-ready') || '',
+        };
+      });
+      throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) +
+        '; browser errors: ' + JSON.stringify(pageErrors.slice(-10)) + '; ' + error.message);
     }
     /* The parent gate must wait for both the complete synchronous auth UI
        and the asynchronous Supabase session restoration handshake. */
