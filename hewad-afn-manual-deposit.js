@@ -242,6 +242,7 @@
   }
   function showStep(step) {
     state.step = step;
+    root.setAttribute('data-hwc-back-route', 'step-' + step);
     ['amdStepOne','amdStepTwo','amdStepThree','amdSuccess','amdAdminPanel'].forEach(function (id) { $(id).hidden = true; });
     $('amdStepOne').hidden = step !== 1;
     $('amdStepTwo').hidden = step !== 2;
@@ -302,6 +303,7 @@
   }
   function close() {
     root.classList.remove('amd-open');
+    root.removeAttribute('data-hwc-back-route');
     window.__HWC_WALLET_RETURN_TO = '';
   }
   function clearReceipt() {
@@ -358,6 +360,7 @@
     }
   }
   function renderSuccess(result) {
+    root.setAttribute('data-hwc-back-route', 'success');
     $('amdStepOne').hidden = true; $('amdStepTwo').hidden = true; $('amdStepThree').hidden = true;
     $('amdSuccess').hidden = false;
     root.querySelectorAll('[data-amd-step]').forEach(function (el) {
@@ -396,6 +399,7 @@
   }
   async function openAdmin() {
     if (!state.admin) return;
+    root.setAttribute('data-hwc-back-route', 'admin');
     $('amdStepOne').hidden = true; $('amdStepTwo').hidden = true; $('amdStepThree').hidden = true; $('amdSuccess').hidden = true;
     $('amdAdminPanel').hidden = false;
     await loadAdminRequests();
@@ -467,6 +471,15 @@
   $('amdAdminOpen').addEventListener('click',openAdmin);
   $('amdAdminRefresh').addEventListener('click',loadAdminRequests);
   $('amdAdminClose').addEventListener('click',function(){showStep(1);});
+  window.hwcAfnManualDepositBack = function () {
+    if (!root.classList.contains('amd-open')) return false;
+    if (!$('amdAdminPanel').hidden) { showStep(1); return true; }
+    if (!$('amdSuccess').hidden) { close(); return true; }
+    if (state.step === 3) { showStep(2); return true; }
+    if (state.step === 2) { showStep(1); return true; }
+    close();
+    return true;
+  };
   $('amdAdminList').addEventListener('click',function(event){
     var button=event.target.closest('[data-amd-review]');
     if(!button)return;
