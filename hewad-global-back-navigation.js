@@ -37,7 +37,7 @@
       'notificationsPage','modulePage','hwcAfnWallet','hwcAfnManualDeposit',
       'hwcAdminDepositPage','hwcWalletHome','hwcWalletHdcPage','hwcWalletHistoryPage',
       'hwcPositionManagementView','hwcFeatureModal','hwcSendHewadModal',
-      'hewadProfileDetail','hwcChangePasswordPage','hwcAfnManualDeposit'
+      'hewadProfileDetail','hwcChangePasswordPage','kycScreen'
     ];
     ids.forEach(function (id) {
       var el = doc.getElementById(id);
@@ -50,7 +50,7 @@
         parts.push(value);
       }
     });
-    doc.querySelectorAll('#dashboard .dash-subpage.active, #dashboard .admin-view, #dashboard .admin-page, #dashboard .hwc-admin-page, #hewadProfileDetail, #hwcChangePasswordPage.open, #hwcAfnManualDeposit.amd-open')
+    doc.querySelectorAll('#dashboard .dash-subpage.active, #dashboard .admin-view, #dashboard .admin-page, #dashboard .hwc-admin-page, #hewadProfileDetail, #hwcChangePasswordPage.open, #hwcAfnManualDeposit.amd-open, #kycScreen:not([hidden])')
       .forEach(function (el) {
         if (!visible(el)) return;
         var value = el.id || String(el.className || '').trim().replace(/\s+/g, '.');
@@ -69,7 +69,7 @@
         String(externalState.level || '') + ':' + String(externalState.memberId || ''));
     }
     ['.hwc-feature-modal','.modal.show','.popup.show','dialog[open]',
-      '#hwcNoticeModal','#hwcConfirmModal'].forEach(function (selector) {
+      '#hwcNoticeModal','#hwcConfirmModal','#hwcRecoveryModal.open'].forEach(function (selector) {
       var el = doc.querySelector(selector);
       if (visible(el)) parts.push('overlay:' + (el.id || selector));
     });
@@ -171,11 +171,11 @@
   }
 
   function closeOverlay() {
-    var overlays = doc.querySelectorAll('.hwc-feature-modal, .modal.show, .popup.show, dialog[open], #hwcNoticeModal, #hwcConfirmModal');
+    var overlays = doc.querySelectorAll('.hwc-feature-modal, .modal.show, .popup.show, dialog[open], #hwcNoticeModal, #hwcConfirmModal, #hwcRecoveryModal.open');
     var overlay = Array.prototype.find.call(overlays, visible);
     if (!overlay) return false;
     if (clickFirst(['.hwc-feature-close','.btn-close','[data-bs-dismiss="modal"]',
-      '[data-dismiss="modal"]','[data-close]','[aria-label="Close"]'], overlay)) return true;
+      '[data-dismiss="modal"]','[data-close]','.hwc-recovery-close','[aria-label="Close"]'], overlay)) return true;
     if (overlay.tagName === 'DIALOG' && typeof overlay.close === 'function') {
       overlay.close();
       return true;
@@ -244,6 +244,7 @@
   }
 
   function goBackInApp(expected) {
+    if (typeof window.hwcKycBack === 'function' && window.hwcKycBack()) return;
     if (typeof window.hwcChangePasswordBack === 'function' && window.hwcChangePasswordBack()) return;
     if (typeof window.hwcAfnManualDepositBack === 'function' && window.hwcAfnManualDepositBack()) return;
 
@@ -274,7 +275,7 @@
     var pageCandidates = doc.querySelectorAll(
       '#modulePage.active, #hwcAfnManualDeposit.amd-open, #hwcAfnManualDeposit.afnw-open, #hwcAfnWallet.afnw-open, ' +
       '#hwcAdminDepositPage, #hwcPositionManagementView, #hwcSiteControl, #hwcAdminManagement, ' +
-      '#hewadProfileDetail, #hwcChangePasswordPage.open, #dashboard .dash-subpage.active, ' +
+      '#hewadProfileDetail, #hwcChangePasswordPage.open, #kycScreen:not([hidden]), #dashboard .dash-subpage.active, ' +
       '#dashboard .admin-view:not([hidden]), #dashboard .admin-page:not([hidden]), #dashboard .hwc-admin-page:not([hidden])
     );
     var activePage = Array.prototype.find.call(pageCandidates, visible);
@@ -418,7 +419,7 @@
     var markedSelector = '#hwcStakeBack,#hd-back,#hwcWithdrawBack,#hwcSupportHomeBack,' +
       '#websiteSupportBack,#hwcNotificationsBack,#hwcSendBackHome,#hwcCpBack,' +
       '#amdBack,#amdBackOne,#amdBackTwo,.amd-back,.hwc-lb-back,.sc-back,.hm-back,.hdm-back,.admin-back,' +
-      '.hwcp-back,[data-hwcp-back],.hwc-kyc-back-results,[data-kyc-back-to-results],.ref-back,[data-ref-profile-back],' +
+      '.hwcp-back,[data-hwcp-back],.hwc-kyc-back-results,[data-kyc-back-to-results],.hwc-kyc-back,[data-kyc-back],.hwc-kyc-home,[data-kyc-home],.ref-back,[data-ref-profile-back],' +
       '.dash-back-home,.hwc-page-home-button,.hwc-admin-back,.hwc-pm-back,' +
       '.afnw-back,.hwc-wallet-back,.support-back,[data-back],[data-back-home],' +
       '[data-hwc-home-return],[data-wd-back],[data-wd-back-home],[data-wd-back-list],' +
