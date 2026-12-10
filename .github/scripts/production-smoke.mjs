@@ -30,6 +30,7 @@ try {
       hasTouch: viewport.name === 'mobile',
     });
     const page = await context.newPage();
+    let intentionalReload = false;
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
     page.on('console', message => {
       const value = message.text();
@@ -39,8 +40,13 @@ try {
     });
     page.on('requestfailed', request => {
       const url = request.url();
+      const failure = request.failure()?.errorText || 'unknown';
+      /* A full reload intentionally cancels in-flight requests from the
+         previous document. Do not misreport those navigation cancellations
+         as application network failures; all other failures remain fatal. */
+      if (intentionalReload && failure === 'net::ERR_ABORTED') return;
       if (/supabase|jsdelivr|unpkg/i.test(url)) {
-        pageErrors.push({ viewport: viewport.name, message: 'request failed: ' + url + ' — ' + (request.failure()?.errorText || 'unknown') });
+        pageErrors.push({ viewport: viewport.name, message: 'request failed: ' + url + ' — ' + failure });
       }
     });
     page.on('response', response => {
@@ -132,6 +138,7 @@ try {
     report.viewports[report.viewports.length - 1].interactionSmoke = 'tap, focus, text entry and browser Back passed';
     /* Repeat the full parent-shell startup after a reload; this catches stale
        readiness flags, duplicate initialization and second-load regressions. */
+    intentionalReload = true;
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
     await page.locator('#hwc-splash.hwc-splash-hide').waitFor({ state: 'attached', timeout: 10000 });
@@ -147,6 +154,7 @@ try {
     assert.equal(reloadState.frameVisible, true, 'Application iframe remained hidden after reload');
     assert.equal(reloadState.authUiReady, 'true', 'Authentication UI was not ready after reload');
     assert.equal(reloadState.authRestoreReady, 'true', 'Supabase session restoration was not ready after reload');
+    intentionalReload = false;
     report.viewports[report.viewports.length - 1].reloadSmoke = 'parent shell, splash, iframe and auth readiness passed';
     await context.close();
   }
