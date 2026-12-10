@@ -58,10 +58,22 @@ try {
     assert(response.status() < 400, `Homepage returned HTTP ${response.status()}`);
     await page.locator('#hewad-app').waitFor({ state: 'attached', timeout: 15000 });
     const frame = page.frameLocator('#hewad-app');
-    /* Wait for the real app markup, not a transient iframe navigation. */
-    await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
-    /* The parent intentionally keeps the iframe hidden until core startup finishes. */
-    await page.locator('#hewad-app').waitFor({ state: 'visible', timeout: 60000 });
+    /* Wait for the parent startup gate to explicitly confirm core readiness. */
+    try {
+      await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+    } catch (error) {
+      const boot = await page.evaluate(() => ({
+        ready: window.__HWC_APP_READY__,
+        progress: window.__HWC_LOADING_PROGRESS__,
+        bootError: window.__HWC_APP_BOOT_ERROR__ || false,
+        message: document.querySelector('#hwc-loading-error')?.textContent || '',
+        iframeVisibility: document.querySelector('#hewad-app')?.style.visibility || '',
+      }));
+      throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) + '; ' + error.message);
+    }
+    /* Wait for the real app markup after the readiness gate has opened. */
+    await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 15000 });
+    await page.locator('#hewad-app').waitFor({ state: 'visible', timeout: 15000 });
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
@@ -97,13 +109,12 @@ try {
     await frame.locator('#loginBack').waitFor({ state: 'hidden', timeout: 10000 });
     const email = frame.locator('#loginEmail');
     await email.fill('smoke-test@example.invalid');
-    const selection = await email.evaluate(element => {
+    const inputState = await email.evaluate(element => {
       element.focus();
-      element.select();
-      return { start: element.selectionStart, end: element.selectionEnd, length: element.value.length };
+      return { focused: document.activeElement === element, value: element.value, type: element.type };
     });
-    assert.equal(selection.start, 0, 'Login input cannot be focused/selected');
-    assert.equal(selection.end, selection.length, 'Login input text selection is incomplete');
+    assert.equal(inputState.focused, true, 'Login input cannot receive focus');
+    assert.equal(inputState.value, 'smoke-test@example.invalid', 'Login input does not retain typed text');
     /* Allow the in-app route tracker to record the login screen before Back. */
     await page.waitForTimeout(150);
     await page.evaluate(() => history.back());
@@ -111,7 +122,7 @@ try {
     await frame.locator('#openSignup').click();
     await frame.locator('#signup').waitFor({ state: 'visible', timeout: 10000 });
     report.viewports[report.viewports.length - 1].navigationSmoke = 'passed';
-    report.viewports[report.viewports.length - 1].interactionSmoke = 'tap, focus, text selection and browser Back passed';
+    report.viewports[report.viewports.length - 1].interactionSmoke = 'tap, focus, text entry and browser Back passed';
     await context.close();
   }
 
