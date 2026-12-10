@@ -162,11 +162,30 @@
       }
     });
   }
-  var homeReturnObserver = new MutationObserver(dedupeHomeReturns);
-  homeReturnObserver.observe(dashboard, {
-    subtree: true, childList: true, attributes: true,
-    attributeFilter: ['class', 'hidden', 'aria-label', 'title']
-  });
+  /* Reconcile return controls after navigation/content changes, not after every
+     attribute mutation. The previous observer watched the entire dashboard for
+     class/hidden/title changes and synchronously rescanned every page button;
+     on large dynamic pages this multiplied DOM work during a single tap. */
+  var homeReturnDedupeQueued = false;
+  function scheduleHomeReturnDedupe() {
+    if (homeReturnDedupeQueued) return;
+    homeReturnDedupeQueued = true;
+    var run = function () {
+      homeReturnDedupeQueued = false;
+      dedupeHomeReturns();
+    };
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(run);
+    } else {
+      window.setTimeout(run, 32);
+    }
+  }
+  var homeReturnObserver = new MutationObserver(scheduleHomeReturnDedupe);
+  homeReturnObserver.observe(dashboard, { subtree: true, childList: true });
+  /* A route tap can change active panels without adding DOM nodes. */
+  dashboard.addEventListener('click', scheduleHomeReturnDedupe, true);
+  window.addEventListener('popstate', scheduleHomeReturnDedupe);
+  window.addEventListener('pageshow', scheduleHomeReturnDedupe);
   dedupeHomeReturns();
 
   /* Keep the H brand mark simple, flat, and upright. */
