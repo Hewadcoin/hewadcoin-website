@@ -599,7 +599,8 @@ body{min-height:100vh}
           /* Only the scripts required to render and navigate the core app
              may hold the splash screen. Optional feature bundles must never
              keep the entire site hidden while loading in the background. */
-          var corePending=2;
+          /* Only the main navigation bundle is required to reveal the app. */
+          var corePending=1;
           function coreDone(){
             corePending--;
             if(corePending===0){
@@ -614,8 +615,7 @@ body{min-height:100vh}
           /* Core UI foundation. Phone metadata is optional and runs after
              the UI foundation has completed. */
           loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
-            window.__HWC_LOADING_PROGRESS__=0.55;
-            coreDone();
+            /* UI polish is optional and must not block the app from opening. */
             loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
               try{
                 var lib=doc.defaultView.libphonenumber;
