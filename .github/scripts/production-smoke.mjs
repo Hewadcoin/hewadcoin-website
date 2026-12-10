@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.SITE_URL || 'https://hewadcoin.github.io/hewadcoin-website/';
-const appUrl = new URL('hewad_coin_homepage_fullscreen.html', siteUrl).toString();
+const appUrl = 'inline srcdoc document (single HTML)';
 const failures = [];
 const pageErrors = [];
 const failedFirstPartyScripts = [];
@@ -57,6 +57,9 @@ try {
     assert(response, 'Production homepage returned no HTTP response');
     assert(response.status() < 400, `Homepage returned HTTP ${response.status()}`);
     await page.locator('#hewad-app').waitFor({ state: 'attached', timeout: 15000 });
+    const iframeElement = page.locator('#hewad-app');
+    const srcdocReady = await iframeElement.evaluate(el => Boolean(el.srcdoc && el.srcdoc.includes('<!DOCTYPE html')));
+    assert(srcdocReady, 'Single-file app srcdoc document is missing');
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the real app markup, not a transient iframe navigation. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 60000 });
@@ -82,7 +85,7 @@ try {
     report.viewports.push({
       ...viewport,
       homepageStatus: response.status(),
-      iframeUrl: await page.locator('#hewad-app').getAttribute('src'),
+      iframeUrl: srcdocReady ? 'inline srcdoc (single HTML)' : await page.locator('#hewad-app').getAttribute('src'),
       requiredElements: present,
     });
     for (const [id, exists] of Object.entries(present)) {
