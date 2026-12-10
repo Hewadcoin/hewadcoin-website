@@ -639,7 +639,8 @@ body{min-height:100vh}
               }else if(Date.now()-startupValidationStarted>90000){
                 window.clearInterval(startupValidationTimer);startupValidationTimer=0;
                 showBootError('Application readiness check timed out. Missing elements: '+currentMissing.join(', ')+
-                  '; authentication UI ready: '+currentUiReady+'; session restore ready: '+currentAuthReady);
+                  '; authentication UI ready: '+currentUiReady+'; session restore ready: '+currentAuthReady+
+                  '; feature modules ready: '+currentModulesReady+'; profile ready: '+currentProfileReady);
               }
             },100);
           }
