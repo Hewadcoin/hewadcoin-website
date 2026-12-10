@@ -383,13 +383,31 @@
   }
   routeStates[currentIndex] = lastSignature;
 
+  /* Batch the expensive control scan. The previous observer rescanned every
+     button synchronously for every class/style/hidden mutation across the full
+     document. A single tap can trigger many such mutations on mobile. */
+  var hideControlsQueued = false;
+  function scheduleHideRedundantControls() {
+    if (hideControlsQueued) return;
+    hideControlsQueued = true;
+    var run = function () {
+      hideControlsQueued = false;
+      hideRedundantControls();
+    };
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(run);
+    } else {
+      window.setTimeout(run, 32);
+    }
+  }
+
   var observer = new MutationObserver(function () {
-    hideRedundantControls();
+    scheduleHideRedundantControls();
     scheduleScan();
   });
   if (doc.body) observer.observe(doc.body, {
     subtree: true, childList: true, characterData: true, attributes: true,
-    attributeFilter: ['class','hidden','style','aria-hidden','title','aria-label']
+    attributeFilter: ['title','aria-label']
   });
   hideRedundantControls();
   host.addEventListener('popstate', onHostPopState);
