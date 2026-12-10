@@ -566,8 +566,26 @@ body{min-height:100vh}
         var targetFile=String(src||'').split('?')[0].split('/').pop();
         var existingScripts=doc.querySelectorAll('script[src]');
         for(var si=0;si<existingScripts.length;si++){
-          var existingFile=String(existingScripts[si].getAttribute('src')||'').split('?')[0].split('/').pop();
-          if(existingFile&&existingFile===targetFile){if(next)next();return;}
+          var existingScript=existingScripts[si];
+          var existingFile=String(existingScript.getAttribute('src')||'').split('?')[0].split('/').pop();
+          if(existingFile&&existingFile===targetFile){
+            if(existingScript.dataset.hwcLoaded==='true'){if(next)next();return;}
+            if(existingScript.dataset.hwcFailed==='true'){if(critical)criticalBootFailures.push(src+' (previous load failed)');if(next)next();return;}
+            var existingFinished=false,existingWatchdog=window.setTimeout(function(){
+              if(existingFinished)return;existingFinished=true;
+              if(critical)criticalBootFailures.push(src+' (existing script load timeout)');
+              if(next)next();
+            },12000);
+            existingScript.addEventListener('load',function(){
+              if(existingFinished)return;existingFinished=true;window.clearTimeout(existingWatchdog);
+              existingScript.dataset.hwcLoaded='true';if(next)next();
+            },{once:true});
+            existingScript.addEventListener('error',function(){
+              if(existingFinished)return;existingFinished=true;window.clearTimeout(existingWatchdog);
+              existingScript.dataset.hwcFailed='true';if(critical)criticalBootFailures.push(src+' (existing script network error)');if(next)next();
+            },{once:true});
+            return;
+          }
         }
         if(doc.getElementById(id)){if(next)next();return;}
         var script=doc.createElement('script'),finished=false,watchdog=0;
@@ -575,7 +593,8 @@ body{min-height:100vh}
         function finish(error){
           if(finished)return;finished=true;
           if(watchdog)window.clearTimeout(watchdog);
-          if(error&&critical)criticalBootFailures.push(src+' ('+error+')');
+          if(error){script.dataset.hwcFailed='true';if(critical)criticalBootFailures.push(src+' ('+error+')');}
+          else script.dataset.hwcLoaded='true';
           if(next)next();
         }
         script.onload=function(){finish();};
@@ -705,11 +724,6 @@ body{min-height:100vh}
               ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
               ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
               ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3'],
-              ['hewad-notification-center','hewad-notification-center.js'],
-              ['hewad-full-site-language','hewad-full-site-language.js'],
-              ['hewad-theme','hewad-theme.js'],
-              ['hewad-personal-chat','hewad-personal-chat.js'],
-              ['hewad-global-back-navigation','hewad-global-back-navigation.js']
             ];
             function finishAllFeatures(){
               var appWindow=doc.defaultView;
