@@ -719,24 +719,51 @@ body{min-height:100vh}
               var completed=0;
               var total=featureScripts.length+1;
               var failures=[];
+              var nextFeatureIndex=0;
               function featureFinished(name,error){
                 if(error)failures.push(name+' ('+error+')');
                 completed++;
                 window.__HWC_LOADING_PROGRESS__=Math.min(.99,.85+.14*(completed/total));
+                window.__HWC_FEATURE_MODULES_PENDING__=Math.max(0,total-completed);
                 if(completed>=total){
+                  window.__HWC_FEATURE_MODULES_READY__=true;
                   if(failures.length)console.warn('Some optional HEWAD COIN modules could not load:',failures.slice(0,8).join(', '));
                   completeStartup();
                 }
               }
+              window.__HWC_FEATURE_MODULES_READY__=false;
+              window.__HWC_FEATURE_MODULES_PENDING__=total;
               var supportCss=doc.createElement('link');
               supportCss.rel='stylesheet';
               supportCss.href='hewad-support-system.css?v=20261205-whatsapp-composer-2';
               supportCss.onload=function(){featureFinished('hewad-support-system.css',null);};
               supportCss.onerror=function(){featureFinished('hewad-support-system.css','network error');};
               doc.head.appendChild(supportCss);
-              featureScripts.forEach(function(entry){
-                loadScript(entry[0],entry[1],function(error){featureFinished(entry[1],error);},false);
-              });
+
+              /* Load optional feature bundles one at a time, preserving their
+                 original dependency order. Yield between bundles so mobile
+                 browsers can paint, scroll and process taps instead of parsing
+                 dozens of scripts in one uninterrupted burst. */
+              function loadNextFeature(){
+                if(nextFeatureIndex>=featureScripts.length)return;
+                var entry=featureScripts[nextFeatureIndex++];
+                loadScript(entry[0],entry[1],function(error){
+                  featureFinished(entry[1],error);
+                  if(nextFeatureIndex<featureScripts.length){
+                    var scheduleNext=function(){loadNextFeature();};
+                    if(typeof window.requestIdleCallback==='function'){
+                      window.requestIdleCallback(scheduleNext,{timeout:500});
+                    }else{
+                      window.setTimeout(scheduleNext,80);
+                    }
+                  }
+                },false);
+              }
+              if(typeof window.requestIdleCallback==='function'){
+                window.requestIdleCallback(loadNextFeature,{timeout:250});
+              }else{
+                window.setTimeout(loadNextFeature,40);
+              }
             }
             loadFeatureAt();
           },true);
