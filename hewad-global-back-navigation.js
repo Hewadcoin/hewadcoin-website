@@ -456,7 +456,8 @@
   /* Batch the expensive control scan. The previous observer rescanned every
      button synchronously for every class/style/hidden mutation across the full
      document. A single tap can trigger many such mutations on mobile. */
-  var pendingControlRoots = [];
+  /* Set prevents the same mutation target being queued repeatedly. */
+  var pendingControlRoots = new Set();
   var hideControlsQueued = false;
   function scheduleHideRedundantControls(root) {
     if (root) {
@@ -468,7 +469,7 @@
       if (!root || root === doc.body || root === doc.documentElement) return;
       if (root.matches && root.matches(controlSelector) ||
           root.querySelector && root.querySelector(controlSelector)) {
-        pendingControlRoots.push(root);
+        pendingControlRoots.add(root);
       } else {
         return;
       }
@@ -479,12 +480,17 @@
     hideControlsQueued = true;
     var run = function () {
       hideControlsQueued = false;
-      var roots = pendingControlRoots.splice(0);
-      /* Skip nested roots when an ancestor is already queued. */
-      roots.forEach(function (root, index) {
-        if (roots.some(function (other, otherIndex) {
-          return otherIndex !== index && other !== doc && other.contains && other.contains(root);
-        })) return;
+      var roots = Array.from(pendingControlRoots);
+      pendingControlRoots.clear();
+      /* Skip nested roots by walking ancestors; avoid O(n²) pairwise contains()
+         checks when a dashboard mutation produces a large batch. */
+      var queuedRoots = new Set(roots);
+      roots.forEach(function (root) {
+        if (root !== doc) {
+          for (var parent = root.parentNode; parent && parent !== doc; parent = parent.parentNode) {
+            if (queuedRoots.has(parent)) return;
+          }
+        }
         hideRedundantControls(root);
       });
     };
