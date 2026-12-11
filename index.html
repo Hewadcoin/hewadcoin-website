@@ -75,7 +75,31 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 
 /* Compact, mobile-first account forms: these overrides intentionally follow the base form styles. */
 .form-card{padding:13px 15px;border-radius:15px}.brand-intro{margin-bottom:10px}.brand-intro h2{font-size:21px;margin:0 0 5px}.brand-intro p{font-size:12px}.field-label{margin:8px 0 4px;font-size:12px}.field-wrap input{height:41px;padding:0 10px;font-size:13px}.submit-btn{height:45px;margin-top:12px}.switch-row{margin-top:9px}.switch-link.red-link{background:transparent;color:#e53935;border:0;border-radius:0;padding:4px 0;font-size:12px;box-shadow:none}.auth-message{margin:6px 0 0}.hwc-screen{gap:10px}.hwc-top{min-height:96px;padding-top:34px}@media(max-width:380px){.form-card{padding:11px}.field-grid{gap:7px}.field-wrap input{height:39px;font-size:12px}.hwc-screen{padding-left:14px;padding-right:14px}}
-.field-feedback{margin:4px 2px 0;font-size:11px;line-height:1.4;text-align:start}.field-feedback.valid{color:#35cf79}.field-feedback.invalid{color:#ff5b62}.field-feedback.checking{color:#d9aa3d}.field-wrap{position:relative}.field-wrap.has-password-eye input{padding-inline-end:42px}.password-eye{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#d9aa3d;font-size:19px;cursor:pointer}.auth-message.success{color:#35cf79}.auth-message.warning{color:#d9aa3d}.submit-btn:disabled{opacity:.65;cursor:wait}</style>
+.field-feedback{margin:4px 2px 0;font-size:11px;line-height:1.4;text-align:start}.field-feedback.valid{color:#35cf79}.field-feedback.invalid{color:#ff5b62}.field-feedback.checking{color:#d9aa3d}.field-wrap{position:relative}.field-wrap.has-password-eye input{padding-inline-end:42px}.password-eye{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#d9aa3d;font-size:19px;cursor:pointer}.auth-message.success{color:#35cf79}.auth-message.warning{color:#d9aa3d}.submit-btn:disabled{opacity:.65;cursor:wait}
+/* Authenticated app shell: fixed bars and a strictly bounded content viewport. */
+#hwc-app{--app-bg:#090909;--app-panel:#151515;--app-text:#fff;--app-muted:#c9c9c9;--app-line:rgba(217,170,61,.38);position:fixed;inset:0;z-index:1000;display:none;background:var(--app-bg);color:var(--app-text);font-family:Inter,ui-sans-serif,system-ui,sans-serif;direction:rtl}
+#hwc-app[data-theme="light"]{--app-bg:#fff;--app-panel:#f5f5f5;--app-text:#111;--app-muted:#555;--app-line:rgba(130,95,20,.35)}
+#hwc-app *{box-sizing:border-box}
+#hwc-app .app-topbar{position:absolute;z-index:5;top:0;inset-inline:0;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 13px 0;display:flex;align-items:center;justify-content:space-between;background:var(--app-panel);border-bottom:1px solid var(--app-line)}
+#hwc-app .app-brand{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:900;letter-spacing:.5px;color:var(--app-text)}
+#hwc-app .app-brand-mark{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe27a,#b8790b);color:#211400;font-family:Georgia,serif;font-size:21px;font-weight:900}
+#hwc-app .app-actions{display:flex;align-items:center;gap:7px}
+#hwc-app .app-icon-btn{width:36px;height:36px;border:1px solid var(--app-line);border-radius:10px;background:transparent;color:var(--app-text);font-size:19px;display:grid;place-items:center;cursor:pointer}
+#hwc-app .app-content{position:absolute;inset-inline:0;top:calc(58px + env(safe-area-inset-top));bottom:calc(67px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:14px 14px calc(18px + env(safe-area-inset-bottom));background:var(--app-bg);color:var(--app-text)}
+#hwc-app .app-page{max-width:720px;margin:0 auto;color:var(--app-text)}
+#hwc-app .app-page-head{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
+#hwc-app .app-back{width:34px;height:32px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);color:var(--app-text);font-size:20px;cursor:pointer}
+#hwc-app .app-page-title{margin:0;font-size:19px;font-weight:850;color:var(--app-text)}
+#hwc-app .app-empty{padding:22px 16px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-panel);color:var(--app-muted);text-align:center;font-size:13px;line-height:1.8}
+#hwc-app .app-bottomnav{position:absolute;z-index:5;inset-inline:0;bottom:0;height:calc(67px + env(safe-area-inset-bottom));padding:5px 5px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--app-panel);border-top:1px solid var(--app-line)}
+#hwc-app .app-tab{min-width:0;border:0;background:transparent;color:var(--app-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 10px system-ui;cursor:pointer}
+#hwc-app .app-tab .tab-icon{font-size:22px;line-height:1.15}
+#hwc-app .app-tab[data-tab="swap"]{color:#f2c64e}
+#hwc-app .app-tab[aria-current="page"]{color:var(--app-text)}
+#hwc-app .app-tab[data-tab="swap"][aria-current="page"]{color:#f2c64e}
+@media(min-width:700px){#hwc-app .app-content{padding-inline:24px}#hwc-app .app-bottomnav{padding-inline:max(5px,calc((100vw - 560px)/2))}}
+
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -188,5 +212,62 @@ document.addEventListener('submit',async function(event){
 const observer=new MutationObserver(attach);observer.observe(area,{childList:true,subtree:true});attach();
 })();
 </script>
+
+<script>
+(function(){
+'use strict';
+const auth=document.getElementById('hwc-auth');
+const app=document.createElement('section');
+app.id='hwc-app';app.dataset.theme=auth.dataset.theme||'dark';app.hidden=true;
+app.innerHTML='<header class="app-topbar"><div class="app-brand"><span class="app-brand-mark">H</span><span>HEWAD COIN</span></div><div class="app-actions"><button class="app-icon-btn" id="app-notifications" type="button" aria-label="Notifications" title="Notifications">♧</button><button class="app-icon-btn" id="app-language" type="button" aria-label="Language" title="Language">🌐</button><button class="app-icon-btn" id="app-theme" type="button" aria-label="Change theme" title="Change theme">☾</button></div></header><main class="app-content" id="app-content" tabindex="-1"></main><nav class="app-bottomnav" aria-label="Main navigation"><button class="app-tab" data-tab="home" type="button"><span class="tab-icon">⌂</span><span data-i18n="home">Home</span></button><button class="app-tab" data-tab="wallet" type="button"><span class="tab-icon">▣</span><span data-i18n="wallet">Wallet</span></button><button class="app-tab" data-tab="swap" type="button"><span class="tab-icon">⇄</span><span data-i18n="swap">Swap</span></button><button class="app-tab" data-tab="support" type="button"><span class="tab-icon">◉</span><span data-i18n="support">Support</span></button><button class="app-tab" data-tab="profile" type="button"><span class="tab-icon">♙</span><span data-i18n="profile">Profile</span></button></nav>';
+document.body.appendChild(app);
+const content=app.querySelector('#app-content');
+const labels={
+en:{home:'Home',wallet:'Wallet',swap:'Swap',support:'Support',profile:'Profile',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'والټ',swap:'تبادله',support:'مرسته',profile:'پروفایل',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول',swap:'تبدیل',support:'پشتیبانی',profile:'پروفایل',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'المحفظة',swap:'تبديل',support:'الدعم',profile:'الملف الشخصي',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+};
+let active='home',stack=[];
+const currentLang=()=>labels[document.documentElement.lang]||labels.en;
+function titleFor(key){return currentLang()[key]||key;}
+function render(key,push){
+ if(!['home','wallet','swap','support','profile','notifications'].includes(key))key='home';
+ if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
+ active=key;
+ app.dataset.theme=auth.dataset.theme||'dark';
+ const nav=app.querySelectorAll('.app-tab');
+ nav.forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===key?'page':'false');b.querySelector('[data-i18n]').textContent=titleFor(b.dataset.tab)});
+ const title=key==='notifications'?titleFor('notice'):titleFor(key);
+ const showBack=key!=='home';
+ const intro=key==='home'?titleFor('coming'):titleFor('coming');
+ content.innerHTML='<section class="app-page">'+(showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+titleFor('back')+'">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'<h1 class="app-page-title" style="margin:5px 0 16px">'+title+'</h1>')+'<div class="app-empty">'+intro+'</div></section>';
+ const back=content.querySelector('.app-back');if(back)back.addEventListener('click',goBack);
+}
+function goBack(){if(stack.length){history.back()}else render('home',false)}
+app.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>render(b.dataset.tab,true)));
+app.querySelector('#app-notifications').addEventListener('click',()=>render('notifications',true));
+app.querySelector('#app-language').addEventListener('click',()=>{
+ const codes=['ps','fa','ar','en'];const current=document.documentElement.lang||'en';const next=codes[(codes.indexOf(current)+1)%codes.length];
+ const existing=document.querySelector('[data-language="'+next+'"]');if(existing)existing.click();
+ app.querySelector('#app-language').setAttribute('aria-label',next);
+ app.dataset.theme=auth.dataset.theme||'dark';render(active,false);
+});
+app.querySelector('#app-theme').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'dark';app.querySelector('#app-theme').textContent=app.dataset.theme==='light'?'☀':'☾'});
+window.addEventListener('popstate',e=>{
+ if(app.style.display==='block'||!app.hidden){
+  if(stack.length){active=stack.pop();render(active,false);}
+  else render('home',false);
+ }
+});
+function show(){auth.style.display='none';app.hidden=false;app.style.display='block';stack=[];active='home';render('home',false);}
+if(window.supabase&&window.supabase.createClient){
+ const c=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ c.auth.onAuthStateChange((event,session)=>{if(session&&['SIGNED_IN','INITIAL_SESSION','TOKEN_REFRESHED'].includes(event))show();});
+ c.auth.getSession().then(({data})=>{if(data&&data.session)show();}).catch(()=>{});
+}
+})();
+</script>
+
 </body>
 </html>
