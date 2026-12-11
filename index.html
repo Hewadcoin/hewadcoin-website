@@ -359,7 +359,7 @@ async function loadConvertData(){
   ['AFN','USD','HDC'].forEach((asset,i)=>{const r=feeResults[i];if(r.error)throw r.error;convertState.fees[asset]=Array.isArray(r.data)?r.data[0]:r.data;});
   convertState.loaded=true;
  }catch(error){convertState.error=error&&error.message||'Unable to load conversion settings.';}
- finally{convertState.loading=false;if(active==='convert')render('convert',false);}
+ finally{convertState.loading=false;convertState.loaded=true;if(active==='convert')render('convert',false);}
 }
 function renderConvert(esc){
  const x=convertText[document.documentElement.lang]||convertText.en;
