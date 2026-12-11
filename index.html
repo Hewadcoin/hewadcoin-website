@@ -650,8 +650,7 @@ body{min-height:100vh}
           var ready=criticalBootFailures.length===0;
           doc.defaultView.__HWC_FEATURES_READY__=ready;
           window.__HWC_FEATURES_READY__=ready;
-          if(ready)completeStartup();
-          else completeStartup();
+          completeStartup();
           /* Phone-number metadata is optional and must never block core UI. */
           loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){},false);
           return;
