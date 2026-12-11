@@ -349,7 +349,7 @@ async function loadConvertData(){
  try{
   if(!client||!user)throw new Error('Authentication required.');
   const [rates,wallet,...feeResults]=await Promise.all([
-   client.from('exchange_rates').select('base_asset,quote_asset,rate,active,updated_at').eq('active',true),
+   client.from('exchange_rates').select('base_asset,quote_asset,rate,active,updated_at').eq('active',true).order('updated_at',{ascending:false}),
    client.from('wallets').select('balance_usd,balance_hwc,balance_afn,reserved_usd,reserved_hwc,reserved_afn,staked_afn').eq('user_id',user.id).maybeSingle(),
    ...['AFN','USD','HDC'].map(asset=>client.rpc('hwc_get_convert_fee_policy',{p_asset:asset}))
   ]);
