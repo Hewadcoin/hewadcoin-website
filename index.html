@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -215,6 +215,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 </style>
 </head>
 <body>
+<script src="i18n.js"></script>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
 <header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><svg class="hwc-logo" viewBox="0 0 240 240" role="img" aria-label="HEWAD COIN gold H emblem">
      <defs>
@@ -257,7 +258,7 @@ document.getElementById('switch').onclick=()=>{const next=page==='login'?'create
 document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent='Passwords do not match.';return}m.textContent=page==='forgot'?t.resetWait:t.wait};
 const forgot=document.getElementById('forgot');if(forgot)forgot.onclick=()=>{history.pushState({hwcPage:'forgot'},'','#forgot');page='forgot';render()}}
 document.getElementById('hwc-language-toggle').onclick=()=>document.getElementById('hwc-language-menu').classList.toggle('open');
-document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;try{localStorage.setItem('hwc-language',lang)}catch(e){}document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
+document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;if(window.HWC_I18N)window.HWC_I18N.setLanguage(lang);document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
 document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';document.getElementById('hwc-theme-label').textContent=w[lang][root.dataset.theme==='light'?'light':'dark']};
 render()})();
 </script>
