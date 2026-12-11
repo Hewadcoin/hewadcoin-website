@@ -631,7 +631,7 @@ body{min-height:100vh}
           function coreDone(){
             corePending--;
             if(corePending===0){
-              window.__HWC_LOADING_PROGRESS__=1;
+              window.__HWC_LOADING_PROGRESS__=0.85;
               completeStartup();
               /* Enhancements are optional: start them only after the core app
                  is visible so they can never hold the splash screen at 11%. */
