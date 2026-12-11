@@ -558,6 +558,10 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('.app-language-wrap')){
   languageMenu.classList.remove('open');languageToggle.setAttribute('aria-expanded','false');
  }
+ if(!event.target.closest('.convert-currency-picker')){
+  app.querySelectorAll('.convert-currency-menu').forEach(menu=>menu.classList.remove('open'));
+  app.querySelectorAll('.convert-currency-trigger').forEach(toggle=>toggle.setAttribute('aria-expanded','false'));
+ }
 });
 syncAppLanguageMenu();
 
