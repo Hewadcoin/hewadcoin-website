@@ -97,12 +97,18 @@ try {
        and the asynchronous Supabase session restoration handshake. */
     await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 15000 });
     await page.locator('#hewad-app').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('#hewad-app');
+      return frame?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready') === 'true';
+    }, null, { timeout: 15000 });
     const readiness = await page.locator('#hewad-app').evaluate(frame => ({
       authUiReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready'),
       authRestoreReady: frame.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
+      coreFeaturesReady: window.__HWC_CORE_FEATURES_READY__ === true,
     }));
     assert.equal(readiness.authUiReady, 'true', 'Authentication UI handlers did not finish initializing');
-    assert.equal(readiness.authRestoreReady, 'true', 'Supabase session restoration did not finish before reveal');
+    assert.equal(readiness.authRestoreReady, 'true', 'Supabase session restoration did not finish after reveal');
+    assert.equal(readiness.coreFeaturesReady, true, 'Core feature modules were not ready before reveal');
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
@@ -157,15 +163,21 @@ try {
     intentionalReload = true;
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('#hewad-app');
+      return frame?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready') === 'true';
+    }, null, { timeout: 15000 });
     await page.locator('#hwc-splash.hwc-splash-hide').waitFor({ state: 'attached', timeout: 10000 });
     const reloadState = await page.evaluate(() => ({
       ready: window.__HWC_APP_READY__ === true,
+      coreFeaturesReady: window.__HWC_CORE_FEATURES_READY__ === true,
       splashHidden: document.querySelector('#hwc-splash')?.classList.contains('hwc-splash-hide') === true,
       frameVisible: getComputedStyle(document.querySelector('#hewad-app')).visibility === 'visible',
       authUiReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-ui-ready'),
       authRestoreReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
     }));
     assert.equal(reloadState.ready, true, 'Parent startup gate did not recover on reload');
+    assert.equal(reloadState.coreFeaturesReady, true, 'Core feature modules were not ready after reload');
     assert.equal(reloadState.splashHidden, true, 'Loading screen remained visible after reload');
     assert.equal(reloadState.frameVisible, true, 'Application iframe remained hidden after reload');
     assert.equal(reloadState.authUiReady, 'true', 'Authentication UI was not ready after reload');

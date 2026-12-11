@@ -631,9 +631,8 @@ body{min-height:100vh}
             corePending--;
             if(corePending===0){
               window.__HWC_LOADING_PROGRESS__=0.85;
-              completeStartup();
-              /* Enhancements are optional: start them only after the core app
-                 is visible so they can never hold the splash screen at 11%. */
+              /* Do not reveal the app yet. Main dashboard modules must finish
+                 loading before users can interact with their controls. */
             }
           }
 
@@ -719,16 +718,39 @@ body{min-height:100vh}
               var completed=0;
               var total=featureScripts.length+1;
               var failures=[];
+              var requiredFailures=[];
+              var requiredFeatureFiles=new Set(featureScripts
+                .filter(function(entry){
+                  return entry[0]!=='hewad-ai-web-assistant' &&
+                    entry[0]!=='hewad-gold-welcome' &&
+                    entry[0]!=='hewad-live-enhancements';
+                })
+                .map(function(entry){return String(entry[1]).split('?')[0].split('/').pop();}));
+              requiredFeatureFiles.add('hewad-support-system.css');
+              window.__HWC_CORE_FEATURES_READY__=false;
               var nextFeatureIndex=0;
               function featureFinished(name,error){
+                var file=String(name||'').split('?')[0].split('/').pop();
                 if(error)failures.push(name+' ('+error+')');
+                if(requiredFeatureFiles.has(file)){
+                  if(error)requiredFailures.push(name+' ('+error+')');
+                  requiredFeatureFiles.delete(file);
+                  if(requiredFeatureFiles.size===0){
+                    if(requiredFailures.length){
+                      showBootError('Required application components could not load: '+requiredFailures.slice(0,8).join(', '));
+                    }else{
+                      window.__HWC_CORE_FEATURES_READY__=true;
+                      window.__HWC_LOADING_PROGRESS__=.99;
+                      completeStartup();
+                    }
+                  }
+                }
                 completed++;
                 window.__HWC_LOADING_PROGRESS__=Math.min(.99,.85+.14*(completed/total));
                 window.__HWC_FEATURE_MODULES_PENDING__=Math.max(0,total-completed);
                 if(completed>=total){
                   window.__HWC_FEATURE_MODULES_READY__=true;
-                  if(failures.length)console.warn('Some optional HEWAD COIN modules could not load:',failures.slice(0,8).join(', '));
-                  completeStartup();
+                  if(failures.length)console.warn('Some HEWAD COIN feature modules could not load:',failures.slice(0,8).join(', '));
                 }
               }
               window.__HWC_FEATURE_MODULES_READY__=false;
