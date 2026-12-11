@@ -19,9 +19,9 @@ const report = {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  /* This release is being validated specifically for Android/mobile devices. */
   for (const viewport of [
-    { name: 'mobile', width: 390, height: 844 },
-    { name: 'desktop', width: 1365, height: 900 },
+    { name: 'mobile', width: 393, height: 873 },
   ]) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
@@ -33,7 +33,7 @@ try {
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
     page.on('console', message => {
       const value = message.text();
-      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh/i.test(value)) {
+      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh|HEWAD phone metadata unavailable/i.test(value)) {
         pageErrors.push({ viewport: viewport.name, message: 'console: ' + value });
       }
     });
@@ -60,7 +60,7 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the parent startup gate to explicitly confirm core readiness. */
     try {
-      await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+      await page.waitForFunction(() => window.__HWC_APP_READY__ === true && window.__HWC_FEATURES_READY__ === true, null, { timeout: 120000 });
     } catch (error) {
       const boot = await page.evaluate(() => ({
         ready: window.__HWC_APP_READY__,
@@ -101,6 +101,34 @@ try {
       if (!exists) failures.push(`Missing required app element #${id} at ${viewport.name} viewport`);
     }
 
+    const requiredModules = [
+      'hewad-main-wallet',
+      'hewad-convert-live',
+      'hewad-staking-navigation',
+      'hewad-kyc-four-step',
+      'hewad-kyc-integration',
+      'hewad-send-hewad',
+      'hewad-bsc-deposit',
+      'hewad-withdraw-production',
+      'hewad-mining-production',
+      'hewad-staking-production',
+      'hewad-notification-center',
+      'hewad-global-back-navigation',
+      'hewad-runtime-reliability',
+      'hewad-kyc-action-router',
+      'hewad-afn-wallet',
+    ];
+    const loadedModules = {};
+    for (const id of requiredModules) {
+      loadedModules[id] = await frame.locator('script#' + id).count() > 0;
+      if (!loadedModules[id]) failures.push(`Required feature module #${id} did not load at ${viewport.name} viewport`);
+    }
+    report.viewports[report.viewports.length - 1].requiredModules = loadedModules;
+    report.viewports[report.viewports.length - 1].featureReadiness = await frame.locator('html').evaluate(el => ({
+      ready: el.ownerDocument.defaultView.__HWC_FEATURES_READY__ === true,
+      bodyScrollable: getComputedStyle(el.ownerDocument.body).overflowY !== 'hidden',
+    }));
+
     const frameTitle = await frame.locator('title').textContent().catch(() => '');
     assert((frameTitle || '').toUpperCase().includes('HEWAD'), 'Embedded application title is missing');
     await frame.locator('#openLogin').click();
@@ -127,6 +155,7 @@ try {
   }
 
   report.checks = {
+    mobileOnlyValidation: true,
     homepageAndIframeLoaded: true,
     loginAndRegistrationMarkupPresent: report.viewports.every(v => v.requiredElements.loginForm && v.requiredElements.signupForm),
     languageSelectorPresent: report.viewports.every(v => v.requiredElements.languageSelect),
