@@ -237,8 +237,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 <script>
 (function(){'use strict';
 const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');
-const validLanguages=['en','ps','fa','ar'];let lang='en';
-try{const savedLanguage=localStorage.getItem('hwc-language');if(validLanguages.includes(savedLanguage))lang=savedLanguage;}catch(e){}
+const validLanguages=['en','ps','fa','ar'];let lang=(window.HWC_I18N&&window.HWC_I18N.getLanguage())||'en';
 const validPages=['login','create','forgot'];
 const hashPage=validPages.includes(location.hash.slice(1))?location.hash.slice(1):'login';
 let page=history.state&&validPages.includes(history.state.hwcPage)?history.state.hwcPage:hashPage;
@@ -504,6 +503,15 @@ app.querySelector('#app-notifications').addEventListener('click',()=>render('not
 const languageToggle=app.querySelector('#app-language'),languageMenu=app.querySelector('#app-language-menu');
 function syncAppLanguageMenu(){
  const current=document.documentElement.lang||'en';
+ const locale=window.HWC_I18N;
+ languageToggle.setAttribute('aria-label',locale?locale.t('language'):'Language');
+ languageToggle.title=locale?locale.t('language'):'Language';
+ const noticeButton=app.querySelector('#app-notifications');
+ noticeButton.setAttribute('aria-label',locale?locale.t('notifications'):'Notifications');
+ noticeButton.title=locale?locale.t('notifications'):'Notifications';
+ const themeButton=app.querySelector('#app-theme');
+ themeButton.setAttribute('aria-label',locale?locale.t('changeTheme'):'Change theme');
+ themeButton.title=locale?locale.t('changeTheme'):'Change theme';
  app.querySelectorAll('[data-app-language]').forEach(option=>option.setAttribute('aria-checked',option.dataset.appLanguage===current?'true':'false'));
 }
 languageToggle.addEventListener('click',event=>{
@@ -524,6 +532,7 @@ document.addEventListener('click',event=>{
  }
 });
 syncAppLanguageMenu();
+window.addEventListener('hwc:language-change',()=>{lang=document.documentElement.lang||'en';render(active,false);syncAppLanguageMenu();});
 
 app.querySelector('#app-theme').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'dark';app.querySelector('#app-theme').innerHTML=app.dataset.theme==='light'?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>'});
 window.addEventListener('popstate',e=>{
