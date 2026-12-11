@@ -7,6 +7,7 @@
   const core = {
     language: { en:'Language', ps:'ژبه', fa:'زبان', ar:'اللغة' },
     notifications: { en:'Notifications', ps:'خبرتیاوې', fa:'اعلان‌ها', ar:'الإشعارات' },
+    mainNavigation: { en:'Main navigation', ps:'اصلي لارښود', fa:'پیمایش اصلی', ar:'التنقل الرئيسي' },
     theme: { en:'Change theme', ps:'بڼه بدله کړئ', fa:'تغییر پوسته', ar:'تغيير المظهر' },
     home: { en:'Home', ps:'کور', fa:'خانه', ar:'الرئيسية' },
     wallet: { en:'Wallet', ps:'والټ', fa:'کیف پول', ar:'المحفظة' },
