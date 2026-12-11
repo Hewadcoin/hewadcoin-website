@@ -923,8 +923,16 @@ body.theme-light #adminPanel .support-admin-heading p{color:#687181}
 <script>
 const HWC_SUPABASE_URL = "https://qjclffmzkqfgqbbawhaz.supabase.co";
 const HWC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS";
-if(!window.supabase?.createClient){throw new Error("Hewad Coin authentication library failed to load. Check your internet connection and reload.");}
-const hwcSupabase = window.supabase.createClient(HWC_SUPABASE_URL, HWC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+let hwcSupabase = null;
+try {
+ if(window.supabase?.createClient){
+  hwcSupabase = window.supabase.createClient(HWC_SUPABASE_URL, HWC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+ } else {
+  console.error("HEWAD COIN: Supabase client library is unavailable; showing the app shell without enabling account operations.");
+ }
+} catch(authClientError) {
+ console.error("HEWAD COIN: Supabase client initialization failed:", authClientError);
+}
 let hwcCurrentUser = null;
 
 const translations = {
@@ -970,6 +978,7 @@ const resetForms=[document.getElementById("resetEmailForm"),document.getElementB
 function setResetStep(step){resetForms.forEach((form,i)=>form.hidden=i!==step);document.getElementById("resetSuccess").hidden=true;document.getElementById("resetHelp").hidden=step===2;}
 function resetToStart(){resetEmailValue="";resetForms.forEach(form=>form.reset());setResetStep(0);}
 function authErrorMessage(error){
+ if(!hwcSupabase)return "Secure account service is unavailable. Check your internet connection and reload.";
  const m=(error?.message||"").toLowerCase();
  if(m.includes("invalid login credentials"))return "Email or password is incorrect.";
  if(m.includes("email not confirmed"))return "Please verify your email using the link sent to your inbox.";
@@ -1057,6 +1066,10 @@ function applyRestoredHwcSession(session){
  loadHwcProfile(hwcCurrentUser).catch(err=>console.warn("Session profile setup continues in background:",err));
 }
 async function restoreHwcSession(){
+ if(!hwcSupabase?.auth?.getSession){
+  console.warn("Session restore skipped: secure account service is unavailable.");
+  return;
+ }
  /* A stalled network request must never keep the entire application hidden.
     Keep the original request alive so a late valid session can still restore. */
  const sessionRequest=hwcSupabase.auth.getSession();
@@ -1078,11 +1091,13 @@ async function restoreHwcSession(){
  if(result&&result.error){console.warn("Session restore:",result.error.message);return;}
  applyRestoredHwcSession(result&&result.data&&result.data.session);
 }
-hwcSupabase.auth.onAuthStateChange((event,session)=>{
- hwcAuthStateObserved=true;
- hwcCurrentUser=session?.user||null;
- if(event==="SIGNED_OUT" && document.getElementById("dashboard").classList.contains("active"))showScreen("login");
-});
+if(hwcSupabase?.auth?.onAuthStateChange){
+ hwcSupabase.auth.onAuthStateChange((event,session)=>{
+  hwcAuthStateObserved=true;
+  hwcCurrentUser=session?.user||null;
+  if(event==="SIGNED_OUT" && document.getElementById("dashboard").classList.contains("active"))showScreen("login");
+ });
+}
 window.__HWC_AUTH_RESTORE_PROMISE__=restoreHwcSession().catch(error=>{
  console.warn("Session restore could not complete:",error);
 }).finally(()=>{
@@ -1239,6 +1254,9 @@ window.__HWC_AUTH_RESTORE_PROMISE__=restoreHwcSession().catch(error=>{
 })();
 
 applyLanguage("en");
+if(!hwcSupabase){
+ showNotice("Secure account service is unavailable. Check your internet connection and reload before signing in.");
+}
 /* Mark the authentication UI ready only after every synchronous app handler
    above has been installed. The outer shell also waits for session restore. */
 document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
