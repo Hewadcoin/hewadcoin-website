@@ -474,7 +474,7 @@
         return;
       }
     } else {
-      pendingControlRoots.push(doc);
+      pendingControlRoots.add(doc);
     }
     if (hideControlsQueued) return;
     hideControlsQueued = true;
