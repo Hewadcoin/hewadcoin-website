@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="i18n.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
@@ -236,8 +237,8 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 <script>
 (function(){'use strict';
 const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');
-const validLanguages=['en','ps','fa','ar'];let lang='en';
-try{const savedLanguage=localStorage.getItem('hwc-language');if(validLanguages.includes(savedLanguage))lang=savedLanguage;}catch(e){}
+const validLanguages=['en','ps','fa','ar'];let lang=(window.HWC_I18N&&window.HWC_I18N.getLanguage())||'en';
+document.getElementById('hwc-current-language').textContent=({en:'English',ps:'پښتو',fa:'دری',ar:'العربية'})[lang]||'English';
 const validPages=['login','create','forgot'];
 const hashPage=validPages.includes(location.hash.slice(1))?location.hash.slice(1):'login';
 let page=history.state&&validPages.includes(history.state.hwcPage)?history.state.hwcPage:hashPage;
@@ -254,12 +255,14 @@ function render(){const t=w[lang],rtl=lang!=='en';document.documentElement.lang=
 const backButton=document.getElementById('hwc-back');backButton.hidden=page!=='forgot';backButton.textContent=rtl?'‹':'‹';backButton.setAttribute('aria-label',t.back);backButton.onclick=goBack;document.documentElement.dir=rtl?'rtl':'ltr';root.dir=rtl?'rtl':'ltr';
 const title=page==='login'?t.welcome:page==='create'?t.create:t.reset;const subtitle=page==='login'?t.sublogin:page==='create'?t.subcreate:t.subforgot;const fields=page==='create'?'<div class="field-grid">'+field('full-name',t.full,t.fullph)+field('referral-code',t.ref,t.refph)+'</div>'+field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password')+field('confirm-password',t.confirm,t.confirmph,'password'):page==='forgot'?field('email',t.email,t.emailph,'email'):field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password');area.innerHTML='<div class="form-card"><div class="brand-intro"><h2>'+title+'</h2><p>'+subtitle+'</p></div><form id="account-form" novalidate>'+fields+(page==='login'?'<div class="forgot-row"><button type="button" class="text-link" id="forgot">'+t.forgot+'</button></div>':'')+'<button class="submit-btn '+(page==='login'?'login-btn':'create-btn')+'" type="submit">'+(page==='login'?t.login:page==='create'?t.create:t.reset)+'</button></form>'+(page==='forgot'?'<div class="switch-row"><span>'+t.already+'</span><button type="button" class="switch-link red-link" id="switch">'+t.login+'</button></div>':'<div class="switch-row"><span>'+(page==='login'?t.new:t.already)+'</span><button type="button" class="switch-link '+(page==='login'?'gold-link':'red-link')+'" id="switch">'+(page==='login'?t.create:t.login)+'</button></div>')+'<p class="auth-message" id="auth-message" role="status"></p></div>';
 document.getElementById('switch').onclick=()=>{const next=page==='login'?'create':'login';history.pushState({hwcPage:next},'','#'+next);page=next;render()};
-document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent='Passwords do not match.';return}m.textContent=page==='forgot'?t.resetWait:t.wait};
+document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent=({en:'Passwords do not match.',ps:'پټ نومونه سره برابر نه دي.',fa:'رمزهای عبور یکسان نیستند.',ar:'كلمتا المرور غير متطابقتين.'})[lang];return}m.textContent=page==='forgot'?t.resetWait:t.wait};
 const forgot=document.getElementById('forgot');if(forgot)forgot.onclick=()=>{history.pushState({hwcPage:'forgot'},'','#forgot');page='forgot';render()}}
 document.getElementById('hwc-language-toggle').onclick=()=>document.getElementById('hwc-language-menu').classList.toggle('open');
-document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;try{localStorage.setItem('hwc-language',lang)}catch(e){}document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
+document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;if(window.HWC_I18N)window.HWC_I18N.setLanguage(lang);document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
 document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';document.getElementById('hwc-theme-label').textContent=w[lang][root.dataset.theme==='light'?'light':'dark']};
-render()})();
+render();
+window.addEventListener('hwc:language-change',event=>{lang=event.detail.language;document.getElementById('hwc-current-language').textContent=({en:'English',ps:'پښتو',fa:'دری',ar:'العربية'})[lang];render();});
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
@@ -338,10 +341,10 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',notice:'Notifications',back:'Back',mainNavigation:'Main navigation',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',notice:'خبرتیاوې',back:'شاته',mainNavigation:'اصلي لارښود',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',notice:'اعلان‌ها',back:'بازگشت',mainNavigation:'پیمایش اصلی',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',notice:'الإشعارات',back:'رجوع',mainNavigation:'التنقل الرئيسي',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 let active='home',stack=[];
 const currentLang=()=>labels[document.documentElement.lang]||labels.en;
@@ -479,7 +482,7 @@ function render(key,push){
   '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
   actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
-  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'</section>';
+  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">'+titleFor('home')+'</h1>'+card+'</section>';
  }else if(key==='convert'){
   content.innerHTML=renderConvert(esc);
   const from=content.querySelector('#convert-from'),to=content.querySelector('#convert-to'),amount=content.querySelector('#convert-amount');
@@ -500,6 +503,7 @@ function render(key,push){
 function goBack(){if(stack.length){history.back()}else render('home',false)}
 app.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>render(b.dataset.tab,true)));
 app.querySelector('#app-notifications').addEventListener('click',()=>render('notifications',true));
+ app.querySelector('.app-bottomnav').setAttribute('data-i18n-aria','mainNavigation');
 const languageToggle=app.querySelector('#app-language'),languageMenu=app.querySelector('#app-language-menu');
 function syncAppLanguageMenu(){
  const current=document.documentElement.lang||'en';
