@@ -5,6 +5,11 @@ on:
     workflows: ["Deploy HEWAD COIN website to GitHub Pages"]
     types: [completed]
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/scripts/production-smoke.mjs"
+      - ".github/workflows/production-quality.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * *"
@@ -25,7 +30,7 @@ jobs:
       - name: Checkout latest production source
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
