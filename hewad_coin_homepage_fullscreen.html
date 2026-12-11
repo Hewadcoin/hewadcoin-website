@@ -1049,12 +1049,37 @@ async function loadHwcProfile(user){
  if(adminNav)adminNav.hidden=window.HEWAD_USER_ROLE!=="admin";
  if(window.HEWAD_USER_ROLE==="admin")window.dispatchEvent(new CustomEvent("hewad-admin-authorized"));
 }
+let hwcAuthStateObserved=false;
+function applyRestoredHwcSession(session){
+ if(!session||!session.user)return;
+ hwcCurrentUser=session.user;
+ showScreen("dashboard");
+ loadHwcProfile(hwcCurrentUser).catch(err=>console.warn("Session profile setup continues in background:",err));
+}
 async function restoreHwcSession(){
- const {data,error}=await hwcSupabase.auth.getSession();
- if(error){console.warn("Session restore:",error.message);return;}
- if(data.session){hwcCurrentUser=data.session.user;showScreen("dashboard");loadHwcProfile(hwcCurrentUser).catch(err=>console.warn("Session profile setup continues in background:",err));}
+ /* A stalled network request must never keep the entire application hidden.
+    Keep the original request alive so a late valid session can still restore. */
+ const sessionRequest=hwcSupabase.auth.getSession();
+ let timeoutId;
+ const timeout=new Promise(resolve=>{
+  timeoutId=window.setTimeout(()=>resolve({__hwcTimedOut:true}),8000);
+ });
+ const result=await Promise.race([sessionRequest,timeout]);
+ if(timeoutId)window.clearTimeout(timeoutId);
+ if(result&&result.__hwcTimedOut){
+  console.warn("Session restore timed out; showing the sign-in screen while secure restoration continues.");
+  sessionRequest.then(lateResult=>{
+   if(!hwcAuthStateObserved&&!hwcCurrentUser&&lateResult&&!lateResult.error){
+    applyRestoredHwcSession(lateResult.data&&lateResult.data.session);
+   }
+  }).catch(error=>console.warn("Late session restoration did not complete:",error));
+  return;
+ }
+ if(result&&result.error){console.warn("Session restore:",result.error.message);return;}
+ applyRestoredHwcSession(result&&result.data&&result.data.session);
 }
 hwcSupabase.auth.onAuthStateChange((event,session)=>{
+ hwcAuthStateObserved=true;
  hwcCurrentUser=session?.user||null;
  if(event==="SIGNED_OUT" && document.getElementById("dashboard").classList.contains("active"))showScreen("login");
 });
