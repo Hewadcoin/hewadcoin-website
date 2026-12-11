@@ -10,6 +10,9 @@ on:
     paths:
       - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/production-quality.yml"
+      - "index.html"
+      - "hewad-enhancements.js"
+      - "hewad-sentry-monitoring.js"
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * *"
@@ -36,6 +39,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Validate modified JavaScript and inline startup scripts
+        run: |
+          node --check hewad-enhancements.js
+          node --check hewad-sentry-monitoring.js
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          for (const file of ['index.html', 'hewad_coin_homepage_fullscreen.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            scripts.forEach((match, index) => new vm.Script(match[1], { filename: file + ':inline-' + index }));
+          }
+          NODE
 
       - name: Install browser test and Lighthouse tools
         run: npm install --no-save --no-package-lock playwright @lhci/cli
