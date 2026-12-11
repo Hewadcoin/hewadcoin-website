@@ -728,7 +728,7 @@ body{min-height:100vh}
                     entry[0]!=='hewad-global-back-navigation';
                 })
                 .map(function(entry){return String(entry[1]).split('?')[0].split('/').pop();}));
-              requiredFeatureFiles.add('hewad-support-system.css');
+              /* Support styling is optional: it must never hold the app behind the splash screen. */
               window.__HWC_CORE_FEATURES_READY__=false;
               var nextFeatureIndex=0;
               function featureFinished(name,error){
@@ -758,10 +758,22 @@ body{min-height:100vh}
               window.__HWC_FEATURE_MODULES_READY__=false;
               window.__HWC_FEATURE_MODULES_PENDING__=total;
               var supportCss=doc.createElement('link');
+              var supportCssFinished=false;
+              var supportCssWatchdog=window.setTimeout(function(){
+                finishSupportCss('timeout');
+              },8000);
+              function finishSupportCss(error){
+                if(supportCssFinished)return;
+                supportCssFinished=true;
+                window.clearTimeout(supportCssWatchdog);
+                if(error)console.warn('Optional support stylesheet did not load:',error);
+                featureFinished('hewad-support-system.css',error||null);
+              }
+              supportCss.id='hewad-support-system-style';
               supportCss.rel='stylesheet';
               supportCss.href='hewad-support-system.css?v=20261205-whatsapp-composer-2';
-              supportCss.onload=function(){featureFinished('hewad-support-system.css',null);};
-              supportCss.onerror=function(){featureFinished('hewad-support-system.css','network error');};
+              supportCss.onload=function(){finishSupportCss(null);};
+              supportCss.onerror=function(){finishSupportCss('network error');};
               doc.head.appendChild(supportCss);
 
               /* Load optional feature bundles one at a time, preserving their
