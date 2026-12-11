@@ -30,7 +30,7 @@
       });
     } else if (event && event.target && /^(SCRIPT|LINK|IFRAME)$/.test(event.target.tagName || '')) {
       var target = event.target;
-      queueError(new Error('Failed to load ' + (target.tagName || 'resource') + ': ' + (target.src || target.href || 'unknown resource')), {
+      queueError(new Error('Failed to load ' + (target.tagName || 'resource') + ' resource'), {
         mechanism: 'resource-load'
       });
     }
@@ -69,7 +69,37 @@
       delete event.user.ip_address;
       delete event.user.id;
     }
+    if (Array.isArray(event.breadcrumbs)) {
+      event.breadcrumbs.forEach(function (crumb) {
+        if (!crumb || !crumb.data) return;
+        if (crumb.data.url) {
+          try {
+            var crumbUrl = new URL(crumb.data.url, location.href);
+            crumb.data.url = crumbUrl.origin + crumbUrl.pathname;
+          } catch (_) {
+            crumb.data.url = String(crumb.data.url).split('?')[0].split('#')[0];
+          }
+        }
+        delete crumb.data.request_body;
+        delete crumb.data.response_body;
+      });
+    }
     return event;
+  }
+
+  function sanitizeBreadcrumb(crumb) {
+    if (!crumb || !crumb.data) return crumb;
+    if (crumb.data.url) {
+      try {
+        var url = new URL(crumb.data.url, location.href);
+        crumb.data.url = url.origin + url.pathname;
+      } catch (_) {
+        crumb.data.url = String(crumb.data.url).split('?')[0].split('#')[0];
+      }
+    }
+    delete crumb.data.request_body;
+    delete crumb.data.response_body;
+    return crumb;
   }
 
   function initialize() {
@@ -84,7 +114,8 @@
       integrations: [window.Sentry.browserTracingIntegration()],
       tracesSampleRate: 0.05,
       tracePropagationTargets: [/^https:\/\/hewadcoin\.github\.io\//],
-      beforeSend: sanitizeEvent
+      beforeSend: sanitizeEvent,
+      beforeBreadcrumb: sanitizeBreadcrumb
     });
 
     earlyErrors.splice(0).forEach(function (item) {
