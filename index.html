@@ -576,7 +576,7 @@ body{min-height:100vh}
           if(finished)return;finished=true;
           if(watchdog)window.clearTimeout(watchdog);
           if(error&&critical)criticalBootFailures.push(src+' ('+error+')');
-          if(next)next();
+          if(next)next(error||null);
         }
         script.onload=function(){finish();};
         script.onerror=function(){console.error('Could not load '+src);finish('network error');};
@@ -585,7 +585,9 @@ body{min-height:100vh}
         doc.body.appendChild(script);
       }
       var startupValidationStarted=Date.now(),startupValidationTimer=0;
+      var optionalModulesReady=false;
       function completeStartup(){
+        if(!optionalModulesReady)return;
         if(criticalBootFailures.length){
           showBootError(criticalBootFailures.slice(0,5).join(', '));
           return;
@@ -633,7 +635,6 @@ body{min-height:100vh}
               completeStartup();
               /* Enhancements are optional: start them only after the core app
                  is visible so they can never hold the splash screen at 11%. */
-              loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){},false);
             }
           }
 
@@ -710,17 +711,33 @@ body{min-height:100vh}
               ['hewad-personal-chat','hewad-personal-chat.js?v=20261209-member-chat-hidden-admin-kept-1'],
               ['hewad-global-back-navigation','hewad-global-back-navigation.js?v=20261210-global-back-history-4'],
               ['hewad-notification-center','hewad-notification-center.js?v=20261208-notification-center-cachefix-2'],
-              ['hewad-gold-welcome','hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up']
+              ['hewad-gold-welcome','hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up'],
+              ['hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1']
             ];
             /* Fetch optional bundles in parallel but keep their execution
                order stable for modules that depend on earlier globals. */
             function loadFeatureAt(){
+              var completed=0;
+              var total=featureScripts.length+1;
+              var failures=[];
+              function featureFinished(name,error){
+                if(error)failures.push(name+' ('+error+')');
+                completed++;
+                window.__HWC_LOADING_PROGRESS__=Math.min(.99,.85+.14*(completed/total));
+                if(completed>=total){
+                  if(failures.length){showBootError(failures.slice(0,8).join(', '));return;}
+                  optionalModulesReady=true;
+                  completeStartup();
+                }
+              }
               var supportCss=doc.createElement('link');
               supportCss.rel='stylesheet';
               supportCss.href='hewad-support-system.css?v=20261205-whatsapp-composer-2';
+              supportCss.onload=function(){featureFinished('hewad-support-system.css',null);};
+              supportCss.onerror=function(){featureFinished('hewad-support-system.css','network error');};
               doc.head.appendChild(supportCss);
               featureScripts.forEach(function(entry){
-                loadScript(entry[0],entry[1],function(){},false);
+                loadScript(entry[0],entry[1],function(error){featureFinished(entry[1],error);},false);
               });
             }
             loadFeatureAt();
