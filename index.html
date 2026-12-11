@@ -378,7 +378,7 @@ window.refreshHwcMemberCard=async function(profile,user){
  const current=user||window.hwcCurrentUser;if(!current)return;
  const p=profile||window.__HWC_PROFILE||{},meta=current.user_metadata||{},identity=(current.identities&&current.identities[0]&&current.identities[0].identity_data)||{};
  const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ').trim()||p.full_name||meta.full_name||meta.name||identity.name||current.email||'HEWAD COIN Member';
- const country=p.country||p.kyc_country||'Country pending',avatar=meta.avatar_url||meta.picture||identity.avatar_url||identity.picture||'';
+ const country=p.country||p.kyc_country||'Country pending',avatar=p.avatar_url||p.profile_photo_url||meta.avatar_url||meta.picture||identity.avatar_url||identity.picture||'';
  const approved=String(p.kyc_status||window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved';
  const nameEl=document.getElementById('memberName');if(!nameEl)return;
  document.getElementById('memberCountry').textContent=country;
@@ -392,7 +392,7 @@ window.refreshHwcMemberCard=async function(profile,user){
  document.getElementById('memberActiveCard').hidden=!approved;
  const img=document.getElementById('memberAvatar'),fallback=document.getElementById('memberAvatarFallback');
  fallback.textContent=String(fullName).trim().charAt(0).toUpperCase()||'H';
- if(avatar){img.src=avatar;img.hidden=false;fallback.hidden=true;}else{img.removeAttribute('src');img.hidden=true;fallback.hidden=false;}
+ if(avatar){img.onerror=()=>{img.hidden=true;fallback.hidden=false;};img.src=avatar;img.hidden=false;fallback.hidden=true;}else{img.removeAttribute('src');img.hidden=true;fallback.hidden=false;}
  const button=document.getElementById('addCardBtn');if(button){button.textContent=approved?'CARD ACTIVE':'ACTIVE CARD';button.disabled=approved;}
  if(!profile&&window.hwcSupabase){
   try{
