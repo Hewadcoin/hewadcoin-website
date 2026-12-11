@@ -633,10 +633,10 @@ async function loadWithdrawData(force){
  if(withdrawState.loading||(!force&&withdrawState.loaded))return;
  withdrawState.loading=true;withdrawState.error='';withdrawState.historyError='';
  if(active==='withdraw')render('withdraw',false);
+ const requestUserId=window.hwcCurrentUser&&window.hwcCurrentUser.id||null;
  try{
   const client=window.hwcSupabase,user=window.hwcCurrentUser;
   if(!client||!user)throw new Error('Please sign in again.');
-  const requestUserId=user.id;
   const [walletResult,policyResult,historyResult]=await Promise.all([
    client.from('wallets').select('balance_usd,reserved_usd,staked_usd').eq('user_id',user.id).maybeSingle(),
    client.rpc('hwc_get_withdrawal_policy',{p_asset:'USD'}),
@@ -651,7 +651,7 @@ async function loadWithdrawData(force){
   if(historyResult.error)withdrawState.historyError=historyResult.error.message||'History unavailable.';
   else withdrawState.history=historyResult.data||[];
  }catch(error){withdrawState.error=String(error&&error.message||'Unable to load withdrawal details.').replace(/USDT/g,'USD');}
- finally{if(window.hwcCurrentUser&&window.hwcCurrentUser.id===requestUserId){withdrawState.loading=false;withdrawState.loaded=true;if(active==='withdraw')render('withdraw',false);}}
+ finally{if((window.hwcCurrentUser&&window.hwcCurrentUser.id||null)===requestUserId){withdrawState.loading=false;withdrawState.loaded=true;if(active==='withdraw')render('withdraw',false);}}
 }
 
 function render(key,push){
