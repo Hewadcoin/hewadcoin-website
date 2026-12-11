@@ -468,7 +468,7 @@ body{min-height:100vh}
             if(oldDepositScript&&oldDepositScript.parentNode)oldDepositScript.parentNode.removeChild(oldDepositScript);
             var depositScript=doc.createElement('script');
             depositScript.id='hewad-bsc-deposit-retry';
-            depositScript.src='hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3';
+            depositScript.src='hewad-bsc-deposit.js?v=20261208-dashboard-actions-1';
             depositScript.onload=function(){
               var retryOpen=doc.defaultView.openHwcDepositPage;
               if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
@@ -683,7 +683,7 @@ body{min-height:100vh}
               ['hewad-referral-management','hewad-referral-system.js?v=20261210-referral-back-history-2'],
               ['hewad-site-control-center','hewad-site-control.js?release=20261208-batch-config-1'],
               ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
-              ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
+              ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261208-dashboard-actions-1'],
               ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261209-remove-position-stats-1'],
               ['hewad-mining-production','hewad-mining-production.js?v=20261208-dashboard-actions-1'],
               ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261210-dashboard-flow-layout-2'],
