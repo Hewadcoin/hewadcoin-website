@@ -108,7 +108,7 @@ try {
     }));
     assert.equal(readiness.authUiReady, 'true', 'Authentication UI handlers did not finish initializing');
     assert.equal(readiness.authRestoreReady, 'true', 'Supabase session restoration did not finish after reveal');
-    assert.equal(readiness.coreFeaturesReady, true, 'Core feature modules were not ready before reveal');
+    assert.equal(readiness.coreFeaturesReady, true, 'Core navigation was not ready before reveal');
     /* Verify real login/signup navigation directly instead of relying on a
        private boot marker that may not reflect usable UI readiness. */
     const requiredIds = [
@@ -182,7 +182,7 @@ try {
       authRestoreReady: document.querySelector('#hewad-app')?.contentDocument?.documentElement?.getAttribute('data-hwc-auth-restore-ready'),
     }));
     assert.equal(reloadState.ready, true, 'Parent startup gate did not recover on reload');
-    assert.equal(reloadState.coreFeaturesReady, true, 'Core feature modules were not ready after reload');
+    assert.equal(reloadState.coreFeaturesReady, true, 'Core navigation was not ready after reload');
     assert.equal(reloadState.splashHidden, true, 'Loading screen remained visible after reload');
     assert.equal(reloadState.frameVisible, true, 'Application iframe remained hidden after reload');
     assert.equal(reloadState.authUiReady, 'true', 'Authentication UI was not ready after reload');
