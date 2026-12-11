@@ -32,6 +32,31 @@ body{min-height:100vh;min-height:100dvh}
 .hwc-loading-sub{margin:0;color:#b6a06c;font-size:9px;letter-spacing:1px}
 @media(max-height:690px){#hwc-splash{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.hwc-coin{width:clamp(64px,15vh,88px)}.hwc-title{font-size:clamp(18px,4.8vw,25px)}.hwc-tagline{font-size:11px;line-height:1.3}.hwc-loader{width:62px;height:62px}}
 @media(prefers-reduced-motion:reduce){.hwc-candles{opacity:.45}}
+
+/* Authentication screen */
+#hwc-auth{position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;overflow:auto;padding:24px 18px;background:radial-gradient(ellipse at 50% 12%,rgba(150,105,13,.19),transparent 42%),linear-gradient(155deg,#11110b 0%,#090a09 56%,#17120d 100%);color:#f7e7b4;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#hwc-auth.is-visible{display:flex}
+.hwc-auth-shell{width:min(100%,420px);display:flex;flex-direction:column;align-items:center;gap:24px}
+.hwc-language-wrap{width:100%;display:flex;justify-content:center}
+#hwc-language{appearance:none;-webkit-appearance:none;width:min(100%,230px);min-height:46px;padding:0 42px 0 16px;border:1px solid rgba(215,174,70,.45);border-radius:12px;background:#17150f;color:#f6e6b7;text-align:center;text-align-last:center;font-size:14px;font-weight:650;outline:none;cursor:pointer}
+.hwc-language-wrap{position:relative}
+.hwc-language-wrap:after{content:"⌄";position:absolute;right:calc(50% - 102px);top:8px;color:#e5c16e;font-size:20px;pointer-events:none}
+.hwc-auth-brand{text-align:center}
+.hwc-auth-mark{width:78px;height:78px;margin:0 auto 13px;border:2px solid #e4b94f;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff0a6,#c98912 55%,#382306);box-shadow:0 0 28px rgba(221,170,48,.24);color:#2a1a04;font-family:Georgia,serif;font-size:54px;font-weight:900}
+.hwc-auth-brand h1{margin:0;color:#ffdf78;font-size:23px;letter-spacing:1.4px}
+.hwc-auth-brand p{margin:7px 0 0;color:#c6b27e;font-size:13px}
+.hwc-auth-actions{width:100%;display:grid;gap:13px}
+.hwc-auth-btn{width:100%;min-height:54px;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:800;letter-spacing:.15px;display:flex;align-items:center;justify-content:center;gap:11px;transition:filter .15s ease,transform .15s ease}
+.hwc-auth-btn:active{transform:scale(.99)}
+.hwc-login{background:#c83232;border:1px solid #ed5a55;color:#fff}
+.hwc-create{background:#e5b943;border:1px solid #f5d477;color:#211704}
+.hwc-google{background:#fff;border:1px solid #ddd;color:#252525}
+.hwc-google-g{font-size:21px;font-weight:900;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 70%,#ea4335 70% 88%,#4285f4 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hwc-auth-foot{color:#9d916f;font-size:11px;text-align:center;line-height:1.6}
+.hwc-auth-message{min-height:18px;color:#f0d18a;font-size:12px;text-align:center}
+#hwc-auth[dir="rtl"] .hwc-language-wrap:after{right:calc(50% - 102px)}
+@media(max-height:620px){.hwc-auth-shell{gap:16px}.hwc-auth-mark{width:62px;height:62px;font-size:43px;margin-bottom:8px}.hwc-auth-btn{min-height:48px}}
+
 </style>
 </head>
 <body>
@@ -70,6 +95,29 @@ body{min-height:100vh;min-height:100dvh}
   </section>
  </div>
 </main>
+
+<section id="hwc-auth" aria-label="Account access">
+ <div class="hwc-auth-shell">
+  <div class="hwc-language-wrap">
+   <select id="hwc-language" aria-label="Select language">
+    <option value="ps">پښتو</option><option value="en" selected>English</option><option value="fa">دری</option><option value="ar">العربية</option>
+   </select>
+  </div>
+  <div class="hwc-auth-brand">
+   <div class="hwc-auth-mark" aria-hidden="true">H</div>
+   <h1>HEWAD COIN</h1>
+   <p id="hwc-auth-tagline">Your digital future starts here</p>
+  </div>
+  <div class="hwc-auth-actions">
+   <button class="hwc-auth-btn hwc-login" type="button" data-auth="login" id="hwc-login">Login</button>
+   <button class="hwc-auth-btn hwc-create" type="button" data-auth="create" id="hwc-create">Create account</button>
+   <button class="hwc-auth-btn hwc-google" type="button" data-auth="google" id="hwc-google"><span class="hwc-google-g" aria-hidden="true">G</span><span id="hwc-google-label">Continue with Google</span></button>
+  </div>
+  <div class="hwc-auth-message" id="hwc-auth-message" aria-live="polite"></div>
+  <div class="hwc-auth-foot" id="hwc-auth-foot">Secure account access</div>
+ </div>
+</section>
+
 <script>
 (function(){
  'use strict';
@@ -108,6 +156,47 @@ body{min-height:100vh;min-height:100dvh}
  document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start()});
  resize();start();
 })();
+</script>
+<script>
+
+(function(){
+ 'use strict';
+ var auth=document.getElementById('hwc-auth');
+ var splash=document.getElementById('hwc-splash');
+ var language=document.getElementById('hwc-language');
+ var copy={
+  en:{tagline:'Your digital future starts here',login:'Login',create:'Create account',google:'Continue with Google',foot:'Secure account access',msg:'Authentication will be connected securely in the next stage.'},
+  ps:{tagline:'ستاسو ډیجیټلي راتلونکی له دې ځایه پیلېږي',login:'ننوتل',create:'حساب جوړول',google:'له ګوګل سره دوام ورکړئ',foot:'خوندي حساب ته لاسرسی',msg:'د حساب خوندي اتصال به په راتلونکې مرحله کې فعال شي.'},
+  fa:{tagline:'آینده دیجیتالی شما از اینجا آغاز می‌شود',login:'ورود',create:'ایجاد حساب',google:'ادامه با گوگل',foot:'دسترسی امن به حساب',msg:'اتصال امن حساب در مرحله بعد فعال خواهد شد.'},
+  ar:{tagline:'مستقبلك الرقمي يبدأ من هنا',login:'تسجيل الدخول',create:'إنشاء حساب',google:'المتابعة باستخدام Google',foot:'وصول آمن إلى الحساب',msg:'سيتم تفعيل ربط الحساب الآمن في المرحلة القادمة.'}
+ };
+ function setLanguage(code){
+  var t=copy[code]||copy.en;
+  var rtl=code==='ps'||code==='fa'||code==='ar';
+  auth.dir=rtl?'rtl':'ltr';
+  document.documentElement.lang=code;
+  document.getElementById('hwc-auth-tagline').textContent=t.tagline;
+  document.getElementById('hwc-login').textContent=t.login;
+  document.getElementById('hwc-create').textContent=t.create;
+  document.getElementById('hwc-google-label').textContent=t.google;
+  document.getElementById('hwc-auth-foot').textContent=t.foot;
+  document.getElementById('hwc-auth-message').textContent='';
+  auth.dataset.message=t.msg;
+ }
+ language.addEventListener('change',function(){setLanguage(language.value)});
+ setLanguage('en');
+ document.querySelectorAll('[data-auth]').forEach(function(button){
+  button.addEventListener('click',function(){
+   document.getElementById('hwc-auth-message').textContent=auth.dataset.message;
+  });
+ });
+ window.setTimeout(function(){
+  if(splash){splash.classList.add('hwc-splash-hide');}
+  auth.classList.add('is-visible');
+  auth.setAttribute('aria-hidden','false');
+ },1200);
+})();
+
 </script>
 </body>
 </html>
