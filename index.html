@@ -469,7 +469,7 @@ body{min-height:100vh}
             if(oldDepositScript&&oldDepositScript.parentNode)oldDepositScript.parentNode.removeChild(oldDepositScript);
             var depositScript=doc.createElement('script');
             depositScript.id='hewad-bsc-deposit-retry';
-            depositScript.src='hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3';
+            depositScript.src='hewad-bsc-deposit.js?v=20261208-dashboard-actions-1';
             depositScript.onload=function(){
               var retryOpen=doc.defaultView.openHwcDepositPage;
               if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
@@ -665,7 +665,7 @@ body{min-height:100vh}
               ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261210-dashboard-flow-layout-2'],
               ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
               ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
-              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3'],
+              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261208-dashboard-actions-1'],
               ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261208-dashboard-actions-1'],
               ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
               ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261211-afn-back-step-1'],
