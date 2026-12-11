@@ -7,6 +7,7 @@ const appUrl = new URL('hewad_coin_homepage_fullscreen.html', siteUrl).toString(
 const failures = [];
 const pageErrors = [];
 const failedFirstPartyScripts = [];
+const httpErrors = [];
 const report = {
   siteUrl,
   appUrl,
@@ -15,6 +16,7 @@ const report = {
   checks: {},
   pageErrors,
   failedFirstPartyScripts,
+  httpErrors,
 };
 
 const browser = await chromium.launch({ headless: true });
@@ -35,7 +37,11 @@ try {
     page.on('console', message => {
       const value = message.text();
       if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh/i.test(value)) {
-        pageErrors.push({ viewport: viewport.name, message: 'console: ' + value });
+        pageErrors.push({
+          viewport: viewport.name,
+          message: 'console: ' + value,
+          location: message.location(),
+        });
       }
     });
     page.on('requestfailed', request => {
@@ -51,6 +57,16 @@ try {
     });
     page.on('response', response => {
       const url = response.url();
+      if (response.status() >= 400) {
+        httpErrors.push({
+          viewport: viewport.name,
+          status: response.status(),
+          statusText: response.statusText(),
+          resourceType: response.request().resourceType(),
+          method: response.request().method(),
+          url,
+        });
+      }
       if (url.startsWith(new URL(siteUrl).origin) && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) {
         failedFirstPartyScripts.push({ viewport: viewport.name, status: response.status(), url });
       }
@@ -167,7 +183,7 @@ try {
       v.requiredElements.dashboard && v.requiredElements.walletPage && v.requiredElements.adminPanel && v.requiredElements.supportPage),
   };
 
-  if (pageErrors.length) failures.push(...pageErrors.map(e => `Uncaught browser error (${e.viewport}): ${e.message}`));
+  if (pageErrors.length) failures.push(...pageErrors.map(e => `Uncaught browser error (${e.viewport}): ${e.message}${e.location?.url ? ` at ${e.location.url}:${e.location.lineNumber}:${e.location.columnNumber}` : ''}`));
   if (failedFirstPartyScripts.length) failures.push(...failedFirstPartyScripts.map(e => `First-party script HTTP ${e.status}: ${e.url}`));
 
   report.finishedAt = new Date().toISOString();
