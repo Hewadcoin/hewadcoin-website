@@ -1,0 +1,54 @@
+name: Startup freeze regression test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "hewad_coin_homepage_fullscreen.html"
+      - "*.js"
+      - "preview/*.js"
+      - ".github/scripts/production-smoke.mjs"
+      - ".github/workflows/startup-freeze-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: startup-freeze-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  startup-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          find . -type f -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+      - name: Install browser smoke-test dependencies
+        run: npm install --no-save --no-package-lock playwright http-server
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local production-site server
+        run: |
+          npx http-server . -p 4173 -c-1 > /tmp/hewad-http.log 2>&1 &
+          echo $! > /tmp/hewad-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/hewad-http.log
+          exit 1
+      - name: Verify mobile and desktop startup, navigation and app shell
+        env:
+          SITE_URL: http://127.0.0.1:4173/
+        run: node .github/scripts/production-smoke.mjs
+      - name: Stop local server
+        if: always()
+        run: if [ -f /tmp/hewad-http.pid ]; then kill "$(cat /tmp/hewad-http.pid)" || true; fi

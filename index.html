@@ -594,102 +594,66 @@ body{min-height:100vh}
         window.__HWC_LOADING_PROGRESS__=1;
         window.__HWC_APP_READY__=true;
       }
-      /* The embedded HTML and synchronous scripts must finish first.
-         Then wait for core UI/navigation only; optional modules load afterward. */
-      loadScript('hewad-convert-live','hewad-convert-live.js',function(){
-          /* Only the scripts required to render and navigate the core app
-             may hold the splash screen. Optional feature bundles must never
-             keep the entire site hidden while loading in the background. */
-          /* Only the main navigation bundle is required to reveal the app. */
-          var corePending=1;
-          function coreDone(){
-            corePending--;
-            if(corePending===0){
-              window.__HWC_LOADING_PROGRESS__=1;
-              completeStartup();
-              /* Enhancements are optional: start them only after the core app
-                 is visible so they can never hold the splash screen at 11%. */
-              loadScript('hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1',function(){},false);
-            }
-          }
+      /* The iframe load event means its base document and synchronous auth
+         bootstrap have completed. Optional feature bundles must never hold the
+         splash screen: reveal the usable shell first, then hydrate modules. */
+      completeStartup();
 
-          /* Core UI foundation. Phone metadata is optional and runs after
-             the UI foundation has completed. */
-          loadScript('hewad-ui-fixes','hewad-ui-fixes.js',function(){
-            /* UI polish is optional and must not block the app from opening. */
-            loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){
-              try{
-                var lib=doc.defaultView.libphonenumber;
-                if(lib&&lib.getCountries&&lib.getCountryCallingCode){
-                  var all={};
-                  lib.getCountries().forEach(function(iso){
-                    var code='+'+lib.getCountryCallingCode(iso);
-                    if(!all[code])all[code]=[Array.from(iso).map(function(ch){return String.fromCodePoint(ch.charCodeAt(0)+127397);}).join(''),iso];
-                  });
-                  doc.defaultView.__HWC_PHONE_COUNTRIES=all;
-                }
-              }catch(e){console.warn('Phone country metadata setup:',e);}
-            },false);
-          },false);
-
-          /* Signup/recovery enhancements are non-blocking. The core login
-             and account screens are already present in the embedded page. */
-          loadScript('hewad-signup-polish','preview/hewad-signup-polish.js',function(){
-            loadScript('hewad-signup-final','hewad-signup-final.js',function(){
-              loadScript('hewad-password-recovery','hewad-password-recovery.js',function(){
-                loadScript('hewad-compact-menus','preview/hewad-compact-menus.js',function(){
-                  loadScript('hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js',function(){},false);
-                },false);
-              },false);
-            },false);
-          },false);
-
-          /* Main navigation is core. Additional dashboard/admin bundles
-             retain their original order, but load after the app is visible. */
-          loadScript('hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1',function(){
-            window.__HWC_LOADING_PROGRESS__=0.85;
-            coreDone();
-            var featureScripts=[
-              ['hewad-kyc-four-step','hewad-kyc-four-step.js?v=20261211-safe-back-1'],
-              ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
-              ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
-              ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261210-back-history-2'],
-              ['hewad-admin-management','hewad-admin-management.js?v=20261208-admin-activity-notifications-3'],
-              ['hewad-referral-management','hewad-referral-system.js?v=20261210-referral-back-history-2'],
-              ['hewad-site-control-center','hewad-site-control.js?release=20261208-batch-config-1'],
-              ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
-              ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
-              ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261209-remove-position-stats-1'],
-              ['hewad-mining-production','hewad-mining-production.js?v=20261208-dashboard-actions-1'],
-              ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261210-dashboard-flow-layout-2'],
-              ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261210-dashboard-flow-layout-2'],
-              ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
-              ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
-              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261208-dashboard-actions-1'],
-              ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261208-dashboard-actions-1'],
-              ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
-              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261211-afn-back-step-1'],
-              ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
-              ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
-              ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
-              ['hewad-kyc-action-router','hewad-kyc-action-router.js?release=20261208-profile-dedupe-1'],
-              ['hewad-leaderboard','hewad-leaderboard.js'],
-              ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261205-restore-ai-support-1'],
-              ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261206-transaction-theme-fix-1'],
-              ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261207-language-stability-4'],
-              ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
-              ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
-            ];
-            /* Fetch optional bundles in parallel but keep their execution
-               order stable for modules that depend on earlier globals. */
-            function loadFeatureAt(){
-              featureScripts.forEach(function(entry){
-                loadScript(entry[0],entry[1],function(){},false);
-              });
-            }
-            loadFeatureAt();
-          },true);
-      },true);
+      var backgroundScripts=[
+        ['hewad-gold-welcome','hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up'],
+        ['hewad-main-wallet','hewad-main-wallet.js?v=20261206-transaction-theme-fix-1'],
+        ['hewad-convert-live','hewad-convert-live.js?v=20261208-swap-nav-persistent-1'],
+        ['hewad-staking-navigation','hewad-staking-navigation.js?v=20261206-close-overlays-route-1'],
+        ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261207-language-stability-4'],
+        ['hewad-full-site-language','hewad-full-site-language.js?v=20261211-mobile-language-observer-optimized-1'],
+        ['hewad-change-password','hewad-change-password.js?v=20261210-password-back-steps-2'],
+        ['hewad-profile-upgrade','hewad-profile-upgrade.js?v=20261209-member-profile-page-1'],
+        ['hewad-kyc-four-step','hewad-kyc-four-step.js?v=20261211-safe-back-1'],
+        ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261205-restore-ai-support-1'],
+        ['hewad-support-system','hewad-support-system.js?v=20261209-four-support-options-1'],
+        ['hewad-personal-chat','hewad-personal-chat.js?v=20261209-member-chat-hidden-admin-kept-1'],
+        ['hewad-global-back-navigation','hewad-global-back-navigation.js?v=20261211-safe-back-controller-1'],
+        ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261210-back-history-2'],
+        ['hewad-kyc-integration','hewad-kyc-integration.js?release=20261208-profile-dedupe-1'],
+        ['hewad-position-management','hewad-position-management.js?v=20261209-remove-position-stats-1'],
+        ['hewad-referral-system','hewad-referral-system.js?v=20261210-referral-back-history-2'],
+        ['hewad-send-hewad','hewad-send-hewad.js?v=20261210-dashboard-flow-layout-2'],
+        ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261208-dashboard-actions-1'],
+        ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261208-dashboard-actions-1'],
+        ['hewad-mining-production','hewad-mining-production.js?v=20261208-dashboard-actions-1'],
+        ['hewad-gift-telegram','hewad-gift-telegram.js?v=20261210-dashboard-flow-layout-2'],
+        ['hewad-staking-production','hewad-staking-production.js?v=20261208-dashboard-actions-1'],
+        ['hewad-notification-center','hewad-notification-center.js?v=20261208-notification-center-cachefix-2'],
+        ['hewad-ui-fixes','hewad-ui-fixes.js'],
+        ['hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js'],
+        ['hewad-signup-polish','preview/hewad-signup-polish.js'],
+        ['hewad-signup-final','hewad-signup-final.js'],
+        ['hewad-password-recovery','hewad-password-recovery.js'],
+        ['hewad-compact-menus','preview/hewad-compact-menus.js'],
+        ['hewad-phone-dropdowns','preview/hewad-phone-dropdowns.js'],
+        ['hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1'],
+        ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
+        ['hewad-admin-management','hewad-admin-management.js?v=20261208-admin-activity-notifications-3'],
+        ['hewad-referral-management','hewad-referral-system.js?v=20261210-referral-back-history-2'],
+        ['hewad-site-control-center','hewad-site-control.js?release=20261208-batch-config-1'],
+        ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
+        ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
+        ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
+        ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
+        ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261211-afn-back-step-1'],
+        ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
+        ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
+        ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
+        ['hewad-kyc-action-router','hewad-kyc-action-router.js?release=20261208-profile-dedupe-1'],
+        ['hewad-leaderboard','hewad-leaderboard.js'],
+        ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
+        ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
+      ];
+      /* Append optional scripts without serial network waits. async=false keeps
+         their execution order deterministic while downloads proceed together. */
+      backgroundScripts.forEach(function(entry){
+        loadScript(entry[0],entry[1],function(){},false);
+      });
     }catch(error){
       console.error('HEWAD COIN live features could not initialize:',error);
       window.__HWC_APP_BOOT_ERROR__=true;
