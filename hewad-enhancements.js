@@ -60,15 +60,7 @@ async function loadHwcProfileLive(u,options){
   var latestKyc=rs[4]&&!rs[4].error&&rs[4].data?rs[4].data.status:null;
   window.HEWAD_KYC_STATUS=String(latestKyc||profile.kyc_status||'not_verified').toLowerCase();
   window.HEWAD_ACCOUNT_STATUS=String(profile.account_status||'pending').trim().toLowerCase();
-  if(rs[1]&&rs[1].error){
-   console.error('Wallet read failed; balances are not being replaced with zero:',rs[1].error);
-   window.__HWC_WALLET_DATA_ERROR__=true;
-   wallet=null;
-   ['walletHwcBalance','walletUsdBalance','walletAfnBalance','hwcBalance','usdBalance','afnBalance'].forEach(function(id){put(id,'Unavailable');});
-  }else{
-   window.__HWC_WALLET_DATA_ERROR__=false;
-   wallet=rs[1].data||{balance_hwc:0,balance_usd:0,balance_afn:0};
-  }
+  wallet=rs[1].data||{balance_hwc:0,balance_usd:0,balance_afn:0};
   isAdmin=(rs[2].data||[]).some(function(x){return x.role==='admin'});
   window.HEWAD_USER_ROLE=isAdmin?'admin':'member';
   if(isAdmin)window.dispatchEvent(new Event('hewad-admin-authorized'));
@@ -88,7 +80,7 @@ async function loadHwcProfileLive(u,options){
   if(profile.avatar_url&&$('profileAvatar')){$('profileAvatar').src=profile.avatar_url;$('profileAvatar').hidden=false;$('profileAvatarFallback').hidden=true;}
   document.querySelectorAll('.admin-nav-btn').forEach(function(b){b.hidden=!isAdmin;});
   /* The wallet row was already fetched above; render it instead of issuing a second query. */
-  if(wallet)await loadWallet(wallet);
+  await loadWallet(wallet);
   profileLoadedUserId=u.id;
   profileLoadedAt=Date.now();
   return profile;

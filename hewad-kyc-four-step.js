@@ -24,7 +24,7 @@
   document.head.appendChild(style);
 
   function closeKyc(goHome) {
-    overlay.hidden = true; overlay.removeAttribute('data-hwc-back-route'); overlay.innerHTML = ''; document.body.style.overflow = '';
+    overlay.hidden = true; overlay.innerHTML = ''; document.body.style.overflow = '';
     if (goHome !== false) {
       document.querySelectorAll('#dashboard .dash-subpage').forEach(el=>el.classList.remove('active'));
       const home=document.getElementById('dashboardMain'); if(home)home.classList.add('active');
@@ -36,7 +36,6 @@
   function panel(content) {
     overlay.hidden=false; document.body.style.overflow='hidden';
     overlay.innerHTML='<div class="kyc-panel hwc-kyc-premium-panel" role="dialog" aria-modal="true" aria-label="KYC verification"><div class="hwc-kyc-topline"><b>HEWAD COIN · KYC</b><button class="hwc-kyc-home" type="button" data-kyc-home>اصلي صفحې ته</button></div>'+content+'</div>';
-    overlay.setAttribute('data-hwc-back-route', overlay.querySelector('#hwcKycStepForm') ? 'step-' + state.step : 'overview');
   }
   function renderStatus(s, reason) {
     const approved=s==='approved', pending=s==='pending';
@@ -89,17 +88,6 @@
     const action=state.step<4?'<button type="button" class="hwc-kyc-yellow" data-kyc-next>بلې صفحې ته</button>':'<button type="button" class="hwc-kyc-submit" data-kyc-submit>🟢 د KYC غوښتنه وسپارئ</button><button type="button" class="hwc-kyc-edit" data-kyc-edit>✏️ اصلاح</button>';
     panel(greenCard()+stepHelp()+'<div class="hwc-kyc-body" dir="rtl"><form id="hwcKycStepForm" novalidate>'+body+'<div class="hwc-kyc-actions">'+back+action+'</div></form></div>');
   }
-  window.hwcKycBack = function () {
-    if (overlay.hidden) return false;
-    if (overlay.querySelector('#hwcKycStepForm') && state.step > 1) {
-      readStep();
-      state.step = Math.max(1, state.step - 1);
-      renderStep();
-      return true;
-    }
-    closeKyc(false);
-    return true;
-  };
   function readStep(){
     const form=overlay.querySelector('form'); if(!form)return;
     const data=new FormData(form);

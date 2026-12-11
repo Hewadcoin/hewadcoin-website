@@ -2301,17 +2301,10 @@
       textNodes.forEach(function (node) {
         if (node && node.parentElement) translateTextNode(node, current);
       });
-      /* Avoid the quadratic roots.some()/contains() scan. Large dashboard
-         updates can enqueue hundreds of sibling/nested nodes on mobile. */
-      var connectedRoots = new Set(roots.filter(function (node) {
-        return node && node.isConnected;
-      }));
       var topRoots = roots.filter(function (node) {
-        if (!node || !node.isConnected) return false;
-        for (var parent = node.parentNode; parent; parent = parent.parentNode) {
-          if (connectedRoots.has(parent)) return false;
-        }
-        return true;
+        return node && node.isConnected && !roots.some(function (other) {
+          return other !== node && other.nodeType === 1 && other.contains(node);
+        });
       });
       var dashboardTouched = false;
       topRoots.forEach(function (node) {
