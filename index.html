@@ -645,20 +645,68 @@ body{min-height:100vh}
         ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
         ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
       ];
-      function loadRequiredAt(index){
-        if(index>=requiredScripts.length){
-          var ready=criticalBootFailures.length===0;
-          doc.defaultView.__HWC_FEATURES_READY__=ready;
-          window.__HWC_FEATURES_READY__=ready;
-          completeStartup();
-          /* Phone-number metadata is optional and must never block core UI. */
-          loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){},false);
+      /*
+       * Download required feature modules concurrently while preserving their
+       * execution order. Dynamically inserted classic scripts with async=false
+       * are fetched in parallel by the browser and executed in insertion order.
+       * The previous callback chain fetched 46 modules one-by-one (up to 12s
+       * each), making mobile startup vulnerable to very long stalls.
+       */
+      var requiredPending=requiredScripts.length;
+      var requiredFinished=false;
+      function finishRequiredModule(entry,error,script,watchdog){
+        if(script.__hwcFinished)return;
+        script.__hwcFinished=true;
+        if(watchdog)window.clearTimeout(watchdog);
+        if(error){
+          if(script.parentNode)script.parentNode.removeChild(script);
+          criticalBootFailures.push(entry[1]+' ('+error+')');
+          console.error('Required HEWAD feature failed:',entry[1],error);
+        }
+        requiredPending--;
+        if(requiredPending!==0||requiredFinished)return;
+        requiredFinished=true;
+        var ready=criticalBootFailures.length===0;
+        doc.defaultView.__HWC_FEATURES_READY__=ready;
+        window.__HWC_FEATURES_READY__=ready;
+        completeStartup();
+        /* Phone-number metadata is optional and must never block core UI. */
+        loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){},false);
+      }
+      requiredScripts.forEach(function(entry){
+        var id=entry[0],src=entry[1];
+        var targetFile=String(src||'').split('?')[0].split('/').pop();
+        var existing=null;
+        var existingScripts=doc.querySelectorAll('script[src]');
+        for(var si=0;si<existingScripts.length;si++){
+          var existingFile=String(existingScripts[si].getAttribute('src')||'').split('?')[0].split('/').pop();
+          if(existingFile&&existingFile===targetFile){existing=existingScripts[si];break;}
+        }
+        if(existing||doc.getElementById(id)){
+          requiredPending--;
           return;
         }
-        var entry=requiredScripts[index];
-        loadScript(entry[0],entry[1],function(){loadRequiredAt(index+1);},true);
+        var script=doc.createElement('script');
+        var watchdog=0;
+        script.id=id;
+        /* Important: ordered execution, parallel network fetch. */
+        script.async=false;
+        script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+        script.onload=function(){finishRequiredModule(entry,null,script,watchdog);};
+        script.onerror=function(){finishRequiredModule(entry,'network error',script,watchdog);};
+        watchdog=window.setTimeout(function(){
+          finishRequiredModule(entry,'timeout after 30000ms',script,watchdog);
+        },30000);
+        doc.body.appendChild(script);
+      });
+      if(requiredPending===0){
+        requiredFinished=true;
+        var alreadyReady=criticalBootFailures.length===0;
+        doc.defaultView.__HWC_FEATURES_READY__=alreadyReady;
+        window.__HWC_FEATURES_READY__=alreadyReady;
+        completeStartup();
+        loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){},false);
       }
-      loadRequiredAt(0);
     }catch(error){
       console.error('HEWAD COIN live features could not initialize:',error);
       window.__HWC_APP_BOOT_ERROR__=true;
