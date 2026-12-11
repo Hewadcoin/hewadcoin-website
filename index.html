@@ -170,9 +170,20 @@ body{min-height:100vh}
     if(window.__HWC_APP_READY__===true){window.clearInterval(timer);finish();return;}
     var measured=Number(window.__HWC_LOADING_PROGRESS__||0)*96;
     if(measured>progress)paint(measured);
+    var diagnostics=window.__HWC_BOOT_DIAGNOSTICS__;
+    if(diagnostics&&Date.now()-started>15000&&!window.__HWC_APP_BOOT_ERROR__){
+      var active=diagnostics.activeFile||'Waiting between startup modules';
+      var seconds=diagnostics.activeSince?Math.max(0,Math.round((Date.now()-diagnostics.activeSince)/1000)):0;
+      if(status){
+        status.textContent='Startup diagnostic: '+active+(seconds?' — '+seconds+'s':'')+
+          '. Completed modules: '+diagnostics.history.filter(function(x){return x.status==='loaded'||x.status==='already-present'||x.status==='already-present-by-id';}).length+
+          '; recorded errors: '+diagnostics.errors.length+'.';
+        status.style.display='block';
+      }
+    }
     if(Date.now()-started>90000&&!retryShown&&!window.__HWC_APP_BOOT_ERROR__){
       retryShown=true;
-      if(status){status.textContent='The connection is taking longer than expected. The site is still preparing.';status.style.display='block';}
+      if(status&&!diagnostics){status.textContent='The connection is taking longer than expected. The site is still preparing.';status.style.display='block';}
       if(retry)retry.hidden=false;
     }
   },120);
@@ -561,6 +572,52 @@ body{min-height:100vh}
         if(status){status.textContent='Some required components could not load. Check your internet connection and try again.';status.style.display='block';}
         if(retry)retry.hidden=false;
       }
+      /* Startup diagnostics: record each injected module without logging user data. */
+      var bootDiagnostics=window.__HWC_BOOT_DIAGNOSTICS__={
+        startedAt:Date.now(),phase:'iframe-loaded',activeFile:null,activeSince:0,
+        history:[],errors:[]
+      };
+      function diagnosticFile(value){
+        return String(value||'').split('?')[0].split('/').pop()||'unknown';
+      }
+      function diagnosticStart(file){
+        var name=diagnosticFile(file),at=Date.now();
+        bootDiagnostics.activeFile=name;bootDiagnostics.activeSince=at;
+        bootDiagnostics.phase='loading-module';
+        bootDiagnostics.history.push({file:name,status:'loading',startedAt:at});
+        if(bootDiagnostics.history.length>80)bootDiagnostics.history.shift();
+      }
+      function diagnosticFinish(file,state,detail){
+        var name=diagnosticFile(file);
+        for(var di=bootDiagnostics.history.length-1;di>=0;di--){
+          var item=bootDiagnostics.history[di];
+          if(item.file===name&&item.status==='loading'){
+            item.status=state;item.durationMs=Date.now()-item.startedAt;
+            if(detail)item.detail=String(detail).slice(0,180);
+            break;
+          }
+        }
+        bootDiagnostics.activeFile=null;bootDiagnostics.activeSince=0;
+        bootDiagnostics.phase='module-'+state;
+      }
+      function diagnosticError(kind,message,filename){
+        bootDiagnostics.errors.push({
+          kind:kind,message:String(message||'Unknown error').slice(0,180),
+          file:diagnosticFile(filename),at:Date.now()
+        });
+        if(bootDiagnostics.errors.length>20)bootDiagnostics.errors.shift();
+      }
+      try{
+        doc.defaultView.addEventListener('error',function(event){
+          diagnosticError('runtime',event.message||'Script error',event.filename||'');
+        });
+        doc.defaultView.addEventListener('unhandledrejection',function(event){
+          var reason=event.reason;
+          diagnosticError('unhandled-rejection',reason&&reason.message||reason||'Unhandled promise rejection','');
+        });
+      }catch(diagnosticSetupError){
+        diagnosticError('diagnostic-setup',diagnosticSetupError.message,'');
+      }
       function loadScript(id,src,next,critical){
         /* Avoid executing modules twice: the embedded page already loads some
            core scripts before its load event fires. */
@@ -568,14 +625,22 @@ body{min-height:100vh}
         var existingScripts=doc.querySelectorAll('script[src]');
         for(var si=0;si<existingScripts.length;si++){
           var existingFile=String(existingScripts[si].getAttribute('src')||'').split('?')[0].split('/').pop();
-          if(existingFile&&existingFile===targetFile){if(next)next();return;}
+          if(existingFile&&existingFile===targetFile){
+            bootDiagnostics.history.push({file:targetFile,status:'already-present',at:Date.now()});
+            if(next)next();return;
+          }
         }
-        if(doc.getElementById(id)){if(next)next();return;}
+        if(doc.getElementById(id)){
+          bootDiagnostics.history.push({file:targetFile,status:'already-present-by-id',at:Date.now()});
+          if(next)next();return;
+        }
         var script=doc.createElement('script'),finished=false,watchdog=0;
         script.id=id;script.async=false;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+        diagnosticStart(src);
         function finish(error){
           if(finished)return;finished=true;
           if(watchdog)window.clearTimeout(watchdog);
+          diagnosticFinish(src,error?'failed':'loaded',error||'');
           if(error&&critical)criticalBootFailures.push(src+' ('+error+')');
           if(next)next(error||null);
         }
