@@ -978,6 +978,7 @@ const resetForms=[document.getElementById("resetEmailForm"),document.getElementB
 function setResetStep(step){resetForms.forEach((form,i)=>form.hidden=i!==step);document.getElementById("resetSuccess").hidden=true;document.getElementById("resetHelp").hidden=step===2;}
 function resetToStart(){resetEmailValue="";resetForms.forEach(form=>form.reset());setResetStep(0);}
 function authErrorMessage(error){
+ if(!hwcSupabase)return "Secure account service is unavailable. Check your internet connection and reload.";
  const m=(error?.message||"").toLowerCase();
  if(m.includes("invalid login credentials"))return "Email or password is incorrect.";
  if(m.includes("email not confirmed"))return "Please verify your email using the link sent to your inbox.";
