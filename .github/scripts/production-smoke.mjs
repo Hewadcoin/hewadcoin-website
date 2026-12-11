@@ -245,7 +245,32 @@ try {
     authPage.on('pageerror', error => pageErrors.push({ viewport: viewport.name + '-authenticated', message: error.message }));
     const authResponse = await authPage.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
     assert(authResponse && authResponse.status() < 400, 'Authenticated smoke homepage did not load');
-    await authPage.waitForFunction(() => window.__HWC_APP_READY__ === true || window.__HWC_APP_BOOT_ERROR__ === true, null, { timeout: 90000 });
+    try {
+      await authPage.waitForFunction(() => window.__HWC_APP_READY__ === true || window.__HWC_APP_BOOT_ERROR__ === true, null, { timeout: 45000 });
+    } catch (error) {
+      const boot = await authPage.evaluate(() => {
+        const frame = document.querySelector('#hewad-app');
+        const doc = frame?.contentDocument;
+        return {
+          ready: window.__HWC_APP_READY__ === true,
+          progress: window.__HWC_LOADING_PROGRESS__,
+          bootError: window.__HWC_APP_BOOT_ERROR__ || false,
+          message: document.querySelector('#hwc-loading-error')?.textContent || '',
+          iframeVisibility: frame?.style.visibility || '',
+          iframeReadyState: doc?.readyState || '',
+          iframeAuthUiReady: doc?.documentElement?.getAttribute('data-hwc-auth-ui-ready') || '',
+          iframeAuthRestoreReady: doc?.documentElement?.getAttribute('data-hwc-auth-restore-ready') || '',
+          iframeFeatureModulesReady: doc?.documentElement?.getAttribute('data-hwc-feature-modules-ready') || '',
+          iframeProfileReady: doc?.documentElement?.getAttribute('data-hwc-profile-ready') || '',
+          profileError: doc?.documentElement?.getAttribute('data-hwc-profile-error') || '',
+          currentModule: frame?.contentWindow?.__HWC_CURRENT_BOOT_MODULE__ || '',
+          loadedModules: frame?.contentWindow?.__HWC_LOADED_BOOT_MODULES__ || [],
+          runtimeErrors: frame?.contentWindow?.__HWC_BOOT_RUNTIME_ERRORS__ || [],
+        };
+      });
+      throw new Error('Authenticated startup did not become ready: ' + JSON.stringify(boot) +
+        '; browser errors: ' + JSON.stringify(pageErrors.slice(-15)) + '; ' + error.message);
+    }
     const authBootError = await authPage.evaluate(() => window.__HWC_APP_BOOT_ERROR__ === true);
     assert.equal(authBootError, false, 'Authenticated startup reported a boot error');
     const authFrame = authPage.frameLocator('#hewad-app');
