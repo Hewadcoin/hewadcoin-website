@@ -53,26 +53,25 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-auth[data-theme="light"] .hwc-auth-message{color:#725719}
 @media(max-height:650px){.hwc-screen{grid-template-rows:.9fr 1.15fr 1fr;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}.hwc-logo{width:clamp(66px,13vh,86px)}.hwc-brand{gap:5px}.hwc-auth-btn{min-height:49px}.hwc-bottom{gap:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hwc-screen{min-height:100dvh;height:auto;max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+.hwc-top{position:relative;min-height:130px;display:flex;align-items:center;justify-content:center;padding-top:48px}
+.hwc-controls{position:absolute;top:0;right:0;left:auto;display:flex;gap:7px}
+.hwc-brand{display:flex;flex-direction:column;align-items:center;gap:5px}.hwc-logo{width:76px;height:76px}.hwc-brand-name{font-size:18px;margin:0;color:#f4cf72}
+.hwc-form-area{width:100%;margin:auto 0}.form-card{width:100%;padding:22px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(20,20,20,.92);box-shadow:0 18px 45px #0005}
+.brand-intro{text-align:center;margin-bottom:22px}.brand-intro h2{margin:0 0 7px;color:#d9aa3d;font-size:25px}.brand-intro p{margin:0;color:#b9aa83;font-size:13px}
+.field-label{display:block;margin:14px 0 7px;font-size:13px;font-weight:700;color:var(--text)}.field-wrap input{display:block;width:100%;height:49px;border:1px solid var(--line);border-radius:10px;background:#202020;color:#fff;padding:0 13px;font:14px system-ui;outline:none}.field-wrap input:focus{border-color:#d9aa3d;box-shadow:0 0 0 2px #d9aa3d25}.field-wrap input::placeholder{color:#929292}
+.forgot-row{display:flex;justify-content:flex-end;margin-top:10px}.text-link,.switch-link{border:0;background:none;font:600 13px system-ui;cursor:pointer;padding:4px 0}.text-link,.gold-link{color:#d9aa3d}.red-link{color:#e53935}
+.submit-btn{width:100%;height:52px;border-radius:11px;margin-top:20px;font:800 15px system-ui;cursor:pointer}.login-btn{background:#cf3038;border:1px solid #ee6267;color:#fff}.create-btn{background:linear-gradient(135deg,#ffe27a,#ffc52e 38%,#e59a08);border:1px solid #fff0a6;color:#211400}
+.switch-row{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:18px;color:#aaa;font-size:13px}.auth-message{min-height:18px;text-align:center;color:#d9bd7a;font-size:12px;margin:12px 0 0}.hwc-footer{text-align:center;color:#82775f;font-size:10px;padding-bottom:8px}
+.hwc-language-menu.open{display:grid;gap:3px}
+#hwc-auth[data-theme="light"] .form-card{background:#fffdf8}#hwc-auth[data-theme="light"] .field-wrap input{background:#f8f6f0;color:#211e17}#hwc-auth[data-theme="light"] .field-label{color:#342d1d}#hwc-auth[data-theme="light"] .switch-row{color:#625638}#hwc-auth[data-theme="light"] .brand-intro p{color:#625638}
+@media(max-height:650px){.hwc-screen{gap:10px}.hwc-top{min-height:100px}.hwc-logo{width:58px;height:58px}.form-card{padding:15px}.field-label{margin-top:9px}.field-wrap input{height:43px}}
 </style>
 </head>
 <body>
-<section id="hwc-auth" aria-label="Account access" data-theme="dark">
- <main class="hwc-screen">
-  <header class="hwc-top">
-   <div class="hwc-controls">
-    <div class="hwc-language-area">
-     <button class="hwc-control" id="hwc-language-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hwc-language-menu"><span aria-hidden="true">🌐</span><span id="hwc-current-language">العربية</span><span aria-hidden="true">⌄</span></button>
-     <div class="hwc-language-menu" id="hwc-language-menu" role="menu" aria-label="Choose language">
-      <button class="hwc-language-option" type="button" role="menuitemradio" data-language="ps" aria-checked="false"><span class="hwc-language-letter" aria-hidden="true">پ</span><span>پښتو</span><span class="hwc-check"></span></button>
-      <button class="hwc-language-option" type="button" role="menuitemradio" data-language="en" aria-checked="false"><span class="hwc-language-letter" aria-hidden="true">A</span><span>English</span><span class="hwc-check"></span></button>
-      <button class="hwc-language-option" type="button" role="menuitemradio" data-language="fa" aria-checked="false"><span class="hwc-language-letter" aria-hidden="true">د</span><span>دری</span><span class="hwc-check"></span></button>
-      <button class="hwc-language-option" type="button" role="menuitemradio" data-language="ar" aria-checked="true"><span class="hwc-language-letter" aria-hidden="true">ع</span><span>العربية</span><span class="hwc-check">✓</span></button>
-     </div>
-    </div>
-    <button class="hwc-control" id="hwc-theme-toggle" type="button" aria-label="Switch to light mode"><span id="hwc-theme-icon" aria-hidden="true">🌙</span><span id="hwc-theme-label">Dark</span></button>
-   </div>
-   <div class="hwc-brand">
-    <svg class="hwc-logo" viewBox="0 0 240 240" role="img" aria-label="HEWAD COIN gold H emblem">
+<section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
+<header class="hwc-top"><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><svg class="hwc-logo" viewBox="0 0 240 240" role="img" aria-label="HEWAD COIN gold H emblem">
      <defs>
       <linearGradient id="coinRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbdc"/><stop offset=".2" stop-color="#f5cf63"/><stop offset=".42" stop-color="#a96808"/><stop offset=".62" stop-color="#ffe9a0"/><stop offset=".82" stop-color="#c98712"/><stop offset="1" stop-color="#fff4c0"/></linearGradient>
       <radialGradient id="coinFace" cx="28%" cy="20%" r="85%"><stop offset="0" stop-color="#fff9d8"/><stop offset=".25" stop-color="#ffdf72"/><stop offset=".58" stop-color="#d99519"/><stop offset="1" stop-color="#754506"/></radialGradient>
@@ -86,94 +85,25 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
      <text x="120" y="151" text-anchor="middle" font-family="Georgia,serif" font-size="116" font-weight="bold" fill="#7b4904" stroke="#754507" stroke-width="6" paint-order="stroke">H</text>
      <text x="117" y="145" text-anchor="middle" font-family="Georgia,serif" font-size="116" font-weight="bold" fill="url(#coinLetter)" stroke="#fff3bd" stroke-width="2" paint-order="stroke">H</text>
      <path d="M62 61 Q120 31 178 61" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <h1 class="hwc-brand-name">HEWAD COIN</h1>
-    <p class="hwc-tagline" id="hwc-auth-tagline">مستقبلك الرقمي يبدأ من هنا</p>
-   </div>
-  </header>
-  <section class="hwc-middle" aria-hidden="true"></section>
-  <footer class="hwc-bottom">
-   <button class="hwc-auth-btn hwc-login" type="button" data-auth="login" id="hwc-login">تسجيل الدخول</button>
-   <button class="hwc-auth-btn hwc-create" type="button" data-auth="create" id="hwc-create">إنشاء حساب</button>
-   <button class="hwc-auth-btn hwc-google" type="button" data-auth="google" id="hwc-google"><span class="hwc-google-mark" aria-hidden="true">G</span><span class="hwc-google-word" aria-label="Google"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span><span class="hwc-google-label" id="hwc-google-label">المتابعة باستخدام</span></button>
-   <div class="hwc-auth-message" id="hwc-auth-message" aria-live="polite"></div>
-  </footer>
- </main>
-</section>
+    </svg><h1 class="hwc-brand-name">HEWAD COIN</h1></div></header>
+<section class="hwc-form-area" id="hwc-form-area" aria-live="polite"></section><footer class="hwc-footer">HEWAD COIN · Secure Account Access</footer>
+</main></section>
 <script>
-(function(){
- 'use strict';
- var auth=document.getElementById('hwc-auth');
- var languageToggle=document.getElementById('hwc-language-toggle');
- var languageMenu=document.getElementById('hwc-language-menu');
- var currentLanguage=document.getElementById('hwc-current-language');
- var themeToggle=document.getElementById('hwc-theme-toggle');
- var themeIcon=document.getElementById('hwc-theme-icon');
- var themeLabel=document.getElementById('hwc-theme-label');
- var copy={
-  en:{name:'English',tagline:'Your digital future starts here',login:'Login',create:'Create account',google:'Continue with',dark:'Dark',light:'Light',message:'Authentication will be connected securely in the next stage.'},
-  ps:{name:'پښتو',tagline:'ستاسو ډیجیټلي راتلونکی له دې ځایه پیلېږي',login:'ننوتل',create:'حساب جوړول',google:'له دې سره دوام ورکړئ',dark:'تیاره',light:'روښانه',message:'د حساب خوندي اتصال به په راتلونکې مرحله کې فعال شي.'},
-  fa:{name:'دری',tagline:'آینده دیجیتالی شما از اینجا آغاز می‌شود',login:'ورود',create:'ایجاد حساب',google:'ادامه با',dark:'تیره',light:'روشن',message:'اتصال امن حساب در مرحله بعد فعال خواهد شد.'},
-  ar:{name:'العربية',tagline:'مستقبلك الرقمي يبدأ من هنا',login:'تسجيل الدخول',create:'إنشاء حساب',google:'المتابعة باستخدام',dark:'داكن',light:'فاتح',message:'سيتم تفعيل ربط الحساب الآمن في المرحلة القادمة.'}
- };
- var selected='ar';
- function closeMenu(){languageMenu.classList.remove('open');languageToggle.setAttribute('aria-expanded','false')}
- function setLanguage(code){
-  selected=copy[code]?code:'ar';
-  var t=copy[selected],rtl=selected!=='en';
-  document.documentElement.lang=selected;
-  document.documentElement.dir=rtl?'rtl':'ltr';
-  auth.dir=rtl?'rtl':'ltr';
-  languageMenu.dir=rtl?'rtl':'ltr';
-  currentLanguage.textContent=t.name;
-  languageMenu.setAttribute('aria-label',selected==='ps'?'ژبه وټاکئ':selected==='fa'?'انتخاب زبان':selected==='ar'?'اختر اللغة':'Choose language');
-  document.getElementById('hwc-auth-tagline').textContent=t.tagline;
-  document.getElementById('hwc-login').textContent=t.login;
-  document.getElementById('hwc-create').textContent=t.create;
-  document.getElementById('hwc-google-label').textContent=t.google;
-  document.querySelectorAll('[data-language]').forEach(function(option){
-   var active=option.getAttribute('data-language')===selected;
-   option.setAttribute('aria-checked',active?'true':'false');
-   option.querySelector('.hwc-check').textContent=active?'✓':'';
-  });
-  document.getElementById('hwc-auth-message').textContent='';
-  auth.dataset.message=t.message;
-  updateThemeLabels();
- }
- function updateThemeLabels(){
-  var light=auth.dataset.theme==='light',t=copy[selected];
-  themeIcon.textContent=light?'☀️':'🌙';
-  themeLabel.textContent=light?t.light:t.dark;
-  themeToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',light?'#f7f4eb':'#090909');
- }
- languageToggle.addEventListener('click',function(){
-  var open=!languageMenu.classList.contains('open');
-  languageMenu.classList.toggle('open',open);
-  languageToggle.setAttribute('aria-expanded',open?'true':'false');
- });
- languageMenu.addEventListener('click',function(event){
-  var option=event.target.closest('[data-language]');
-  if(!option)return;
-  setLanguage(option.getAttribute('data-language'));
-  closeMenu();
- });
- document.addEventListener('click',function(event){
-  if(!event.target.closest('.hwc-language-area'))closeMenu();
- });
- document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMenu()});
- themeToggle.addEventListener('click',function(){
-  auth.dataset.theme=auth.dataset.theme==='light'?'dark':'light';
-  updateThemeLabels();
- });
- document.querySelectorAll('[data-auth]').forEach(function(button){
-  button.addEventListener('click',function(){
-   document.getElementById('hwc-auth-message').textContent=auth.dataset.message;
-  });
- });
- setLanguage('ar');
- updateThemeLabels();
-})();
-</script>
-</body>
-</html>
+(function(){'use strict';
+const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');let page='login',lang='en';
+const w={
+en:{login:'Login',create:'Create Account',welcome:'Welcome Back!',sublogin:'Login to your HEWAD COIN account',subcreate:'Join HEWAD COIN and create your account',email:'Email Address',emailph:'Enter your email address',password:'Password',passph:'Enter your password',forgot:'Forgot Password?',new:'Don’t have an account?',already:'Already have an account?',full:'Full Name',fullph:'Enter your full name',ref:'Referral Code',refph:'Enter referral code',confirm:'Confirm Password',confirmph:'Confirm your password',dark:'Dark',light:'Light',wait:'Authentication is not connected yet. Your information has not been submitted.'},
+ps:{login:'ننوتل',create:'اکاونټ جوړول',welcome:'بېرته ښه راغلاست!',sublogin:'خپل HEWAD COIN اکاونټ ته ننوځئ',subcreate:'له HEWAD COIN سره خپل اکاونټ جوړ کړئ',email:'برېښنالیک',emailph:'خپل برېښنالیک ولیکئ',password:'پټ نوم',passph:'خپل پټ نوم ولیکئ',forgot:'پټ نوم مو هېر شوی؟',new:'اکاونټ نه لرئ؟',already:'مخکې اکاونټ لرئ؟',full:'بشپړ نوم',fullph:'خپل بشپړ نوم ولیکئ',ref:'Referral Code',refph:'د بلنې کوډ ولیکئ',confirm:'پټ نوم تایید کړئ',confirmph:'پټ نوم بیا ولیکئ',dark:'تیاره',light:'روښانه',wait:'د حساب اتصال لا نه دی تنظیم شوی؛ معلومات مو نه دي لېږل شوي.'},
+fa:{login:'ورود',create:'ایجاد حساب',welcome:'خوش آمدید!',sublogin:'به حساب HEWAD COIN خود وارد شوید',subcreate:'حساب خود را در HEWAD COIN بسازید',email:'ایمیل',emailph:'ایمیل خود را وارد کنید',password:'رمز عبور',passph:'رمز عبور را وارد کنید',forgot:'رمز عبور را فراموش کردید؟',new:'حساب ندارید؟',already:'از قبل حساب دارید؟',full:'نام کامل',fullph:'نام کامل خود را وارد کنید',ref:'کد معرف',refph:'کد معرف را وارد کنید',confirm:'تأیید رمز عبور',confirmph:'رمز عبور را دوباره وارد کنید',dark:'تیره',light:'روشن',wait:'اتصال احراز هویت تنظیم نشده؛ اطلاعات شما ارسال نشد.'},
+ar:{login:'تسجيل الدخول',create:'إنشاء حساب',welcome:'مرحباً بعودتك!',sublogin:'سجّل الدخول إلى حساب HEWAD COIN',subcreate:'انضم إلى HEWAD COIN وأنشئ حسابك',email:'البريد الإلكتروني',emailph:'أدخل بريدك الإلكتروني',password:'كلمة المرور',passph:'أدخل كلمة المرور',forgot:'نسيت كلمة المرور؟',new:'ليس لديك حساب؟',already:'لديك حساب بالفعل؟',full:'الاسم الكامل',fullph:'أدخل اسمك الكامل',ref:'رمز الإحالة',refph:'أدخل رمز الإحالة',confirm:'تأكيد كلمة المرور',confirmph:'أعد إدخال كلمة المرور',dark:'داكن',light:'فاتح',wait:'لم يتم إعداد اتصال المصادقة بعد. لم يتم إرسال معلوماتك.'}};
+function field(id,label,ph,type='text'){return '<label class="field-label" for="'+id+'">'+label+'</label><div class="field-wrap"><input id="'+id+'" name="'+id+'" type="'+type+'" placeholder="'+ph+'" required></div>'}
+function render(){const t=w[lang],rtl=lang!=='en';document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr';root.dir=rtl?'rtl':'ltr';
+area.innerHTML='<div class="form-card"><div class="brand-intro"><h2>'+(page==='login'?t.welcome:t.create)+'</h2><p>'+(page==='login'?t.sublogin:t.subcreate)+'</p></div><form id="account-form" novalidate>'+(page==='create'?field('full-name',t.full,t.fullph):'')+(page==='create'?field('referral-code',t.ref,t.refph):'')+field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password')+(page==='create'?field('confirm-password',t.confirm,t.confirmph,'password'):'')+(page==='login'?'<div class="forgot-row"><button type="button" class="text-link" id="forgot">'+t.forgot+'</button></div>':'')+'<button class="submit-btn '+(page==='login'?'login-btn':'create-btn')+'" type="submit">'+(page==='login'?t.login:t.create)+'</button></form><div class="switch-row"><span>'+(page==='login'?t.new:t.already)+'</span><button type="button" class="switch-link '+(page==='login'?'gold-link':'red-link')+'" id="switch">'+(page==='login'?t.create:t.login)+'</button></div><p class="auth-message" id="auth-message" role="status"></p></div>';
+document.getElementById('switch').onclick=()=>{page=page==='login'?'create':'login';render()};
+document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent='Passwords do not match.';return}m.textContent=t.wait};
+const forgot=document.getElementById('forgot');if(forgot)forgot.onclick=()=>document.getElementById('auth-message').textContent=t.wait}
+document.getElementById('hwc-language-toggle').onclick=()=>document.getElementById('hwc-language-menu').classList.toggle('open');
+document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{lang=b.dataset.language;document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
+document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';document.getElementById('hwc-theme-label').textContent=w[lang][root.dataset.theme==='light'?'light':'dark']};
+render()})();
+</script></body>
