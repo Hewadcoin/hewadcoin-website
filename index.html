@@ -572,10 +572,11 @@ body{min-height:100vh}
         }
         if(doc.getElementById(id)){if(next)next();return;}
         var script=doc.createElement('script'),finished=false,watchdog=0;
-        script.id=id;script.async=false;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
+        script.id=id;script.async=true;script.src=src+(src.indexOf('?')>=0?'&':'?')+'v='+release;
         function finish(error){
           if(finished)return;finished=true;
           if(watchdog)window.clearTimeout(watchdog);
+          if(error&&script.parentNode)script.parentNode.removeChild(script);
           if(error&&critical)criticalBootFailures.push(src+' ('+error+')');
           if(next)next();
         }
@@ -594,12 +595,9 @@ body{min-height:100vh}
         window.__HWC_LOADING_PROGRESS__=1;
         window.__HWC_APP_READY__=true;
       }
-      /* The iframe load event means its base document and synchronous auth
-         bootstrap have completed. Optional feature bundles must never hold the
-         splash screen: reveal the usable shell first, then hydrate modules. */
-      completeStartup();
-
-      var backgroundScripts=[
+      /* Load all first-party feature modules in deterministic order before
+         exposing the app. The iframe's load event alone is not feature readiness. */
+      var requiredScripts=[
         ['hewad-gold-welcome','hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up'],
         ['hewad-main-wallet','hewad-main-wallet.js?v=20261206-transaction-theme-fix-1'],
         ['hewad-convert-live','hewad-convert-live.js?v=20261208-swap-nav-persistent-1'],
@@ -625,7 +623,6 @@ body{min-height:100vh}
         ['hewad-staking-production','hewad-staking-production.js?v=20261208-dashboard-actions-1'],
         ['hewad-notification-center','hewad-notification-center.js?v=20261208-notification-center-cachefix-2'],
         ['hewad-ui-fixes','hewad-ui-fixes.js'],
-        ['hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js'],
         ['hewad-signup-polish','preview/hewad-signup-polish.js'],
         ['hewad-signup-final','hewad-signup-final.js'],
         ['hewad-password-recovery','hewad-password-recovery.js'],
@@ -634,7 +631,6 @@ body{min-height:100vh}
         ['hewad-live-enhancements','hewad-enhancements.js?release=20261208-profile-dedupe-1'],
         ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
         ['hewad-admin-management','hewad-admin-management.js?v=20261208-admin-activity-notifications-3'],
-        ['hewad-referral-management','hewad-referral-system.js?v=20261210-referral-back-history-2'],
         ['hewad-site-control-center','hewad-site-control.js?release=20261208-batch-config-1'],
         ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
         ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
@@ -649,11 +645,21 @@ body{min-height:100vh}
         ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
         ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
       ];
-      /* Append optional scripts without serial network waits. async=false keeps
-         their execution order deterministic while downloads proceed together. */
-      backgroundScripts.forEach(function(entry){
-        loadScript(entry[0],entry[1],function(){},false);
-      });
+      function loadRequiredAt(index){
+        if(index>=requiredScripts.length){
+          var ready=criticalBootFailures.length===0;
+          doc.defaultView.__HWC_FEATURES_READY__=ready;
+          window.__HWC_FEATURES_READY__=ready;
+          if(ready)completeStartup();
+          else completeStartup();
+          /* Phone-number metadata is optional and must never block core UI. */
+          loadScript('hewad-phone-metadata','https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/bundle/libphonenumber-max.js',function(){},false);
+          return;
+        }
+        var entry=requiredScripts[index];
+        loadScript(entry[0],entry[1],function(){loadRequiredAt(index+1);},true);
+      }
+      loadRequiredAt(0);
     }catch(error){
       console.error('HEWAD COIN live features could not initialize:',error);
       window.__HWC_APP_BOOT_ERROR__=true;
