@@ -7,10 +7,10 @@
   const STORAGE_KEY = 'hwc-language';
   const DIR = { en: 'ltr', ps: 'rtl', fa: 'rtl', ar: 'rtl' };
   const dictionaries = {
-    en: { language:'Language', notifications:'Notifications', changeTheme:'Change theme', home:'Home', wallet:'Wallet', convert:'Convert', support:'Support', profile:'Profile', back:'Back', close:'Close', cancel:'Cancel', confirm:'Confirm', save:'Save', loading:'Loading…', retry:'Try again', error:'Something went wrong.' },
-    ps: { language:'ژبه', notifications:'خبرتیاوې', changeTheme:'بڼه بدله کړئ', home:'کور', wallet:'والټ', convert:'تبادله', support:'مرسته', profile:'پروفایل', back:'شاته', close:'بندول', cancel:'لغوه', confirm:'تایید', save:'ساتل', loading:'لوډېږي…', retry:'بیا هڅه', error:'یوه ستونزه رامنځته شوه.' },
-    fa: { language:'زبان', notifications:'اعلان‌ها', changeTheme:'تغییر پوسته', home:'خانه', wallet:'کیف پول', convert:'تبدیل', support:'پشتیبانی', profile:'پروفایل', back:'بازگشت', close:'بستن', cancel:'لغو', confirm:'تأیید', save:'ذخیره', loading:'در حال بارگذاری…', retry:'تلاش دوباره', error:'مشکلی رخ داد.' },
-    ar: { language:'اللغة', notifications:'الإشعارات', changeTheme:'تغيير المظهر', home:'الرئيسية', wallet:'المحفظة', convert:'تحويل', support:'الدعم', profile:'الملف الشخصي', back:'رجوع', close:'إغلاق', cancel:'إلغاء', confirm:'تأكيد', save:'حفظ', loading:'جارٍ التحميل…', retry:'حاول مرة أخرى', error:'حدث خطأ ما.' }
+    en: { language:'Language', notifications:'Notifications', changeTheme:'Change theme', home:'Home', wallet:'Wallet', convert:'Convert', support:'Support', profile:'Profile', back:'Back', close:'Close', cancel:'Cancel', confirm:'Confirm', save:'Save', loading:'Loading…', retry:'Try again', error:'Something went wrong.', siteTitle:'HEWAD COIN' },
+    ps: { language:'ژبه', notifications:'خبرتیاوې', changeTheme:'بڼه بدله کړئ', home:'کور', wallet:'والټ', convert:'تبادله', support:'مرسته', profile:'پروفایل', back:'شاته', close:'بندول', cancel:'لغوه', confirm:'تایید', save:'ساتل', loading:'لوډېږي…', retry:'بیا هڅه', error:'یوه ستونزه رامنځته شوه.', siteTitle:'HEWAD COIN' },
+    fa: { language:'زبان', notifications:'اعلان‌ها', changeTheme:'تغییر پوسته', home:'خانه', wallet:'کیف پول', convert:'تبدیل', support:'پشتیبانی', profile:'پروفایل', back:'بازگشت', close:'بستن', cancel:'لغو', confirm:'تأیید', save:'ذخیره', loading:'در حال بارگذاری…', retry:'تلاش دوباره', error:'مشکلی رخ داد.', siteTitle:'HEWAD COIN' },
+    ar: { language:'اللغة', notifications:'الإشعارات', changeTheme:'تغيير المظهر', home:'الرئيسية', wallet:'المحفظة', convert:'تحويل', support:'الدعم', profile:'الملف الشخصي', back:'رجوع', close:'إغلاق', cancel:'إلغاء', confirm:'تأكيد', save:'حفظ', loading:'جارٍ التحميل…', retry:'حاول مرة أخرى', error:'حدث خطأ ما.', siteTitle:'HEWAD COIN' }
   };
   let current = 'en';
   try {
@@ -29,6 +29,10 @@
       if (!namespace || !translations || typeof translations !== 'object') throw new TypeError('A namespace and locale dictionaries are required.');
       for (const lang of LANGUAGES) {
         if (!translations[lang] || typeof translations[lang] !== 'object') throw new Error('Missing ' + lang + ' translations for ' + namespace);
+      }
+      const referenceKeys = Object.keys(translations.en).sort().join('|');
+      for (const lang of LANGUAGES.slice(1)) {
+        if (Object.keys(translations[lang]).sort().join('|') !== referenceKeys) throw new Error('Translation keys differ for ' + namespace + ' (' + lang + ').');
       }
       api[namespace] = translations;
     },
