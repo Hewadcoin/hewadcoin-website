@@ -244,7 +244,7 @@ function render(key,push){
  content.innerHTML='<section class="app-page">'+(showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+titleFor('back')+'">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'<h1 class="app-page-title" style="margin:5px 0 16px">'+title+'</h1>')+'<div class="app-empty">'+intro+'</div></section>';
  const back=content.querySelector('.app-back');if(back)back.addEventListener('click',goBack);
 }
-function goBack(){if(stack.length){const prev=stack.pop();history.back();active=prev;render(prev,false)}else render('home',false)}
+function goBack(){if(stack.length){history.back()}else render('home',false)}
 app.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>render(b.dataset.tab,true)));
 app.querySelector('#app-notifications').addEventListener('click',()=>render('notifications',true));
 app.querySelector('#app-language').addEventListener('click',()=>{
