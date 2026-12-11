@@ -140,7 +140,12 @@ try {
     assert((frameTitle || '').toUpperCase().includes('HEWAD'), 'Embedded application title is missing');
     await frame.locator('#openLogin').click();
     await frame.locator('#login').waitFor({ state: 'visible', timeout: 10000 });
-    /* Back/Home controls are intentionally hidden; verify browser history instead. */
+    /* The Back controller is deliberately loaded after core app reveal. Wait for it
+       before checking its control-hiding behavior or exercising browser history. */
+    await page.waitForFunction(() => {
+      const app = document.querySelector('#hewad-app');
+      return app?.contentWindow?.__HWC_SAFE_BACK_V2__ === true;
+    }, null, { timeout: 15000 });
     await frame.locator('#loginBack').waitFor({ state: 'hidden', timeout: 10000 });
     const email = frame.locator('#loginEmail');
     await email.fill('smoke-test@example.invalid');
