@@ -128,13 +128,30 @@
     });
   }
 
-  var sdk = document.createElement('script');
-  sdk.src = 'https://browser.sentry-cdn.com/11.24.0/bundle.tracing.min.js';
-  sdk.async = true;
-  sdk.crossOrigin = 'anonymous';
-  sdk.onload = initialize;
-  sdk.onerror = function () {
-    window.__HWC_SENTRY_LOAD_FAILED__ = true;
-  };
-  (document.head || document.documentElement).appendChild(sdk);
+  function loadSentrySdk() {
+    if (window.__HWC_SENTRY_SDK_REQUESTED__) return;
+    window.__HWC_SENTRY_SDK_REQUESTED__ = true;
+
+    var sdk = document.createElement('script');
+    sdk.src = 'https://browser.sentry-cdn.com/11.24.0/bundle.tracing.min.js';
+    sdk.async = true;
+    sdk.crossOrigin = 'anonymous';
+    sdk.onload = initialize;
+    sdk.onerror = function () {
+      window.__HWC_SENTRY_LOAD_FAILED__ = true;
+    };
+    (document.head || document.documentElement).appendChild(sdk);
+  }
+
+  /*
+   * Do not let the optional Sentry CDN request delay the embedded app's
+   * window load event. The outer shell uses that event to finish its startup
+   * gate. Early errors are already buffered above and are sent after the SDK
+   * loads, so monitoring remains available without blocking app startup.
+   */
+  if (document.readyState === 'complete') {
+    loadSentrySdk();
+  } else {
+    window.addEventListener('load', loadSentrySdk, { once: true });
+  }
 })();
