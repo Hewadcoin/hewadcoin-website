@@ -181,18 +181,23 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 @media(min-width:700px){#hwc-app .app-content{padding-inline:24px}#hwc-app .app-bottomnav{padding-inline:max(5px,calc((100vw - 560px)/2))}}
 
 
-#hwc-app .convert-page{max-width:560px}
+#hwc-app .convert-page{width:100%;max-width:680px}
 #hwc-app .convert-subtitle{margin:-8px 0 14px;color:var(--app-muted);font-size:12px;text-align:center}
-#hwc-app .convert-card{padding:15px;border:1px solid var(--app-line);border-radius:15px;background:var(--app-panel);box-shadow:0 8px 20px #0002}
+#hwc-app .convert-balance-card{display:flex;align-items:center;justify-content:flex-start;min-height:40px;margin:0 0 14px;padding:9px 13px;border:1px solid rgba(38,170,95,.42);border-radius:11px;background:var(--app-panel);color:#27c875;font-size:12px;font-weight:800;direction:ltr;text-align:left}
+#hwc-app .convert-workspace{width:100%;padding:17px;border:1.5px solid #d94b4b;border-radius:17px;background:var(--app-panel);box-shadow:0 8px 20px #0002}
+#hwc-app .convert-card{padding:15px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-bg)}
+#hwc-app .convert-workspace .convert-card{box-shadow:none}
 #hwc-app .convert-field-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;color:var(--app-muted);font-size:10px;font-weight:800;letter-spacing:.5px}
 #hwc-app .convert-field-head label{color:var(--app-text)}
 #hwc-app .convert-input-row{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:9px;align-items:center}
 #hwc-app .convert-input-row input,#hwc-app .convert-input-row output{display:block;width:100%;min-width:0;height:46px;padding:0 11px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);color:var(--app-text);font:700 18px system-ui;direction:ltr;text-align:left}
 #hwc-app .convert-input-row output{display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:16px}
 #hwc-app .convert-input-row select{width:100%;height:46px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);color:var(--app-text);padding:0 8px;font:800 13px system-ui;direction:ltr}
-#hwc-app .convert-available{display:flex;align-items:center;min-height:34px;margin:0 0 12px;padding:7px 10px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);color:var(--app-muted);font-size:11px;font-weight:700;direction:ltr;text-align:left}
-#hwc-app .convert-switch-row{height:34px;display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
-#hwc-app .convert-switch{width:35px;height:35px;border:1px solid var(--app-line);border-radius:50%;background:var(--app-panel);color:#f2c64e;font-size:21px;cursor:pointer}
+#hwc-app .convert-available{display:none}
+#hwc-app .convert-switch-row{height:58px;margin:5px 0;display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
+#hwc-app .convert-switch{width:39px;height:39px;border:1px solid var(--app-line);border-radius:50%;background:var(--app-panel);color:#f2c64e;font-size:21px;cursor:pointer}
+#hwc-app .convert-input-row select{appearance:auto;-webkit-appearance:menulist;min-width:0;padding:0 10px;font-size:14px;cursor:pointer}
+#hwc-app .convert-review{display:block;width:100%;min-height:46px;margin-top:12px}
 #hwc-app .convert-details{display:grid;gap:0;margin:13px 0;padding:3px 13px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel)}
 #hwc-app .convert-details>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--app-line);font-size:11px}
 #hwc-app .convert-details>div:last-child{border-bottom:0}
@@ -418,12 +423,13 @@ function renderConvert(esc){
  const msg=convertState.message?'<p class="convert-message '+(convertState.success?'success':'error')+'" role="status">'+esc(convertState.message)+'</p>':'';
  return '<section class="app-page convert-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(x.close)+'">‹</button><h1 class="app-page-title">'+x.title+'</h1></div>'+
  '<p class="convert-subtitle">'+x.subtitle+'</p>'+error+
- '<div class="convert-card"><div class="convert-available">'+x.available+': '+fmt(available,convertState.from)+' '+convertState.from+'</div><div class="convert-field-head"><label for="convert-from">'+x.send+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="'+amount+'" '+(convertState.busy?'disabled':'')+'><select id="convert-from" aria-label="'+esc(x.from)+'">'+options+'</select></div></div>'+
+ '<div class="convert-balance-card">'+x.available+': '+fmt(available,convertState.from)+' '+convertState.from+'</div>'+
+ '<div class="convert-workspace"><div class="convert-card"><div class="convert-field-head"><label for="convert-from">'+x.send+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="'+amount+'" '+(convertState.busy?'disabled':'')+'><select id="convert-from" aria-label="'+esc(x.from)+'">'+options+'</select></div></div>'+
  '<div class="convert-switch-row"><button class="convert-switch" type="button" id="convert-flip" aria-label="Switch currencies">⇅</button></div>'+
  '<div class="convert-card"><div class="convert-field-head"><label for="convert-to">'+x.receive+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><output id="convert-received">'+(preview?fmt(preview.received,convertState.to):'—')+'</output><select id="convert-to" aria-label="'+esc(x.to)+'">'+toOptions+'</select></div></div>'+
  '<div class="convert-details"><div><span>'+x.rate+'</span><strong>'+(rate?('1 '+convertState.from+' = '+fmt(rate,convertState.to)+' '+convertState.to):'—')+'</strong></div><div><span>'+x.fee+'</span><strong>'+(convertState.loaded?feePercent:'—')+'</strong></div><div><span>'+x.net+'</span><strong>'+(preview?fmt(preview.net,convertState.from)+' '+convertState.from:'—')+'</strong></div></div>'+
  '<p class="convert-hint">'+(convertState.loading?x.loading:convertState.loaded?x.updated:x.unavailable)+'</p>'+
- '<button class="app-primary-btn convert-review" id="convert-review" type="button" '+(!preview||convertState.busy||preview.amount>preview.available?'disabled':'')+'>'+x.review+'</button>'+msg+
+ '<button class="app-primary-btn convert-review" id="convert-review" type="button" '+(!preview||convertState.busy||preview.amount>preview.available?'disabled':'')+'>'+x.review+'</button>'+msg+'</div>'+
  '<div class="convert-review-panel" id="convert-review-panel" '+(convertState.review?'':'hidden')+'><h3>'+x.reviewTitle+'</h3><p>'+x.send+': <b>'+ (preview?fmt(preview.amount,convertState.from)+' '+convertState.from:'—')+'</b></p><p>'+x.fee+': <b>'+ (preview?fmt(preview.fee,convertState.from)+' '+convertState.from:'—')+'</b></p><p>'+x.receive+': <b>'+ (preview?fmt(preview.received,convertState.to)+' '+convertState.to:'—')+'</b></p><div class="convert-review-actions"><button class="convert-cancel" id="convert-cancel" type="button">'+x.cancel+'</button><button class="app-primary-btn" id="convert-confirm" type="button" '+(convertState.busy?'disabled':'')+'>'+ (convertState.busy?x.working:x.confirm)+'</button></div></div></section>';
 }
 async function confirmConvert(){
