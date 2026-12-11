@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="i18n.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
@@ -216,7 +217,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
-<header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><svg class="hwc-logo" viewBox="0 0 240 240" role="img" aria-label="HEWAD COIN gold H emblem">
+<header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false" data-i18n-aria="language">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button" data-i18n-aria="theme">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><svg class="hwc-logo" viewBox="0 0 240 240" role="img" aria-label="HEWAD COIN gold H emblem">
      <defs>
       <linearGradient id="coinRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbdc"/><stop offset=".2" stop-color="#f5cf63"/><stop offset=".42" stop-color="#a96808"/><stop offset=".62" stop-color="#ffe9a0"/><stop offset=".82" stop-color="#c98712"/><stop offset="1" stop-color="#fff4c0"/></linearGradient>
       <radialGradient id="coinFace" cx="28%" cy="20%" r="85%"><stop offset="0" stop-color="#fff9d8"/><stop offset=".25" stop-color="#ffdf72"/><stop offset=".58" stop-color="#d99519"/><stop offset="1" stop-color="#754506"/></radialGradient>
@@ -236,8 +237,8 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 <script>
 (function(){'use strict';
 const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');
-const validLanguages=['en','ps','fa','ar'];let lang='en';
-try{const savedLanguage=localStorage.getItem('hwc-language');if(validLanguages.includes(savedLanguage))lang=savedLanguage;}catch(e){}
+const validLanguages=['en','ps','fa','ar'];let lang=(window.HWC_I18N&&window.HWC_I18N.getLanguage())||'en';
+document.getElementById('hwc-current-language').textContent=({en:'English',ps:'پښتو',fa:'دری',ar:'العربية'})[lang]||'English';
 const validPages=['login','create','forgot'];
 const hashPage=validPages.includes(location.hash.slice(1))?location.hash.slice(1):'login';
 let page=history.state&&validPages.includes(history.state.hwcPage)?history.state.hwcPage:hashPage;
@@ -251,15 +252,18 @@ fa:{login:'ورود',create:'ایجاد حساب',welcome:'خوش آمدید!',s
 ar:{login:'تسجيل الدخول',create:'إنشاء حساب',welcome:'مرحباً بعودتك!',sublogin:'سجّل الدخول إلى حساب HEWAD COIN',subcreate:'انضم إلى HEWAD COIN وأنشئ حسابك',email:'البريد الإلكتروني',emailph:'أدخل بريدك الإلكتروني',password:'كلمة المرور',passph:'أدخل كلمة المرور',forgot:'نسيت كلمة المرور؟',new:'ليس لديك حساب؟',already:'لديك حساب بالفعل؟',full:'الاسم الكامل',fullph:'أدخل اسمك الكامل',ref:'رمز الإحالة',refph:'أدخل رمز الإحالة',confirm:'تأكيد كلمة المرور',confirmph:'أعد إدخال كلمة المرور',back:'رجوع',dark:'داكن',light:'فاتح',wait:'لم يتم إعداد اتصال المصادقة بعد. لم يتم إرسال معلوماتك.',reset:'إعادة تعيين كلمة المرور',subforgot:'أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور',resetWait:'خدمة إعادة تعيين كلمة المرور غير متصلة بعد.'}};
 function field(id,label,ph,type='text'){return '<div class="field-item"><label class="field-label" for="'+id+'">'+label+'</label><div class="field-wrap"><input id="'+id+'" name="'+id+'" type="'+type+'" placeholder="'+ph+'" required></div></div>'}
 function render(){const t=w[lang],rtl=lang!=='en';document.documentElement.lang=lang;
+ const footer=document.querySelector('.hwc-footer');if(footer)footer.textContent=({en:'HEWAD COIN · Secure Account Access',ps:'HEWAD COIN · د حساب خوندي لاسرسی',fa:'HEWAD COIN · دسترسی امن به حساب',ar:'HEWAD COIN · وصول آمن إلى الحساب'})[lang];
 const backButton=document.getElementById('hwc-back');backButton.hidden=page!=='forgot';backButton.textContent=rtl?'‹':'‹';backButton.setAttribute('aria-label',t.back);backButton.onclick=goBack;document.documentElement.dir=rtl?'rtl':'ltr';root.dir=rtl?'rtl':'ltr';
 const title=page==='login'?t.welcome:page==='create'?t.create:t.reset;const subtitle=page==='login'?t.sublogin:page==='create'?t.subcreate:t.subforgot;const fields=page==='create'?'<div class="field-grid">'+field('full-name',t.full,t.fullph)+field('referral-code',t.ref,t.refph)+'</div>'+field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password')+field('confirm-password',t.confirm,t.confirmph,'password'):page==='forgot'?field('email',t.email,t.emailph,'email'):field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password');area.innerHTML='<div class="form-card"><div class="brand-intro"><h2>'+title+'</h2><p>'+subtitle+'</p></div><form id="account-form" novalidate>'+fields+(page==='login'?'<div class="forgot-row"><button type="button" class="text-link" id="forgot">'+t.forgot+'</button></div>':'')+'<button class="submit-btn '+(page==='login'?'login-btn':'create-btn')+'" type="submit">'+(page==='login'?t.login:page==='create'?t.create:t.reset)+'</button></form>'+(page==='forgot'?'<div class="switch-row"><span>'+t.already+'</span><button type="button" class="switch-link red-link" id="switch">'+t.login+'</button></div>':'<div class="switch-row"><span>'+(page==='login'?t.new:t.already)+'</span><button type="button" class="switch-link '+(page==='login'?'gold-link':'red-link')+'" id="switch">'+(page==='login'?t.create:t.login)+'</button></div>')+'<p class="auth-message" id="auth-message" role="status"></p></div>';
 document.getElementById('switch').onclick=()=>{const next=page==='login'?'create':'login';history.pushState({hwcPage:next},'','#'+next);page=next;render()};
-document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent='Passwords do not match.';return}m.textContent=page==='forgot'?t.resetWait:t.wait};
+document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent=({en:'Passwords do not match.',ps:'پټ نومونه سره برابر نه دي.',fa:'رمزهای عبور یکسان نیستند.',ar:'كلمتا المرور غير متطابقتين.'})[lang];return}m.textContent=page==='forgot'?t.resetWait:t.wait};
 const forgot=document.getElementById('forgot');if(forgot)forgot.onclick=()=>{history.pushState({hwcPage:'forgot'},'','#forgot');page='forgot';render()}}
 document.getElementById('hwc-language-toggle').onclick=()=>document.getElementById('hwc-language-menu').classList.toggle('open');
-document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;try{localStorage.setItem('hwc-language',lang)}catch(e){}document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
+document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;if(window.HWC_I18N)window.HWC_I18N.setLanguage(lang);document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
 document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';document.getElementById('hwc-theme-label').textContent=w[lang][root.dataset.theme==='light'?'light':'dark']};
-render()})();
+render();
+window.addEventListener('hwc:language-change',event=>{lang=event.detail.language;document.getElementById('hwc-current-language').textContent=({en:'English',ps:'پښتو',fa:'دری',ar:'العربية'})[lang];render();});
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
@@ -338,10 +342,10 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',notice:'Notifications',back:'Back',member:'Member',mainNavigation:'Main navigation',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',notice:'خبرتیاوې',back:'شاته',member:'غړی',mainNavigation:'اصلي لارښود',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',notice:'اعلان‌ها',back:'بازگشت',member:'عضو',mainNavigation:'پیمایش اصلی',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',notice:'الإشعارات',back:'رجوع',member:'عضو',mainNavigation:'التنقل الرئيسي',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 let active='home',stack=[];
 const currentLang=()=>labels[document.documentElement.lang]||labels.en;
@@ -408,7 +412,9 @@ function renderConvert(esc){
  const x=convertText[document.documentElement.lang]||convertText.en;
  const preview=convertPreview(),rate=convertRate(convertState.from,convertState.to);
  const fmt=(n,a)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:currencyScale(a)});
- const options=['AFN','USD','HDC'].map(a=>'<option value="'+a+'">'+a+'</option>').join('');
+ const assets=['AFN','USD','HDC'];
+ const options=assets.map(a=>'<option value="'+a+'">'+a+'</option>').join('');
+ const toOptions=assets.filter(a=>a!==convertState.from).map(a=>'<option value="'+a+'">'+a+'</option>').join('');
  const feePercent=(convertFee(convertState.from)*100).toLocaleString('en-US',{maximumFractionDigits:4})+'%';
  const amount=esc(convertState.amount);
  const available=convertAvailable(convertState.from);
@@ -418,7 +424,7 @@ function renderConvert(esc){
  '<p class="convert-subtitle">'+x.subtitle+'</p>'+error+
  '<div class="convert-card"><div class="convert-field-head"><label for="convert-from">'+x.send+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="'+amount+'" '+(convertState.busy?'disabled':'')+'><select id="convert-from" aria-label="'+esc(x.from)+'">'+options+'</select></div><div class="convert-available">'+x.available+': '+fmt(available,convertState.from)+' '+convertState.from+'</div></div>'+
  '<div class="convert-switch-row"><button class="convert-switch" type="button" id="convert-flip" aria-label="Switch currencies">⇅</button></div>'+
- '<div class="convert-card"><div class="convert-field-head"><label for="convert-to">'+x.receive+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><output id="convert-received">'+(preview?fmt(preview.received,convertState.to):'—')+'</output><select id="convert-to" aria-label="'+esc(x.to)+'">'+options+'</select></div></div>'+
+ '<div class="convert-card"><div class="convert-field-head"><label for="convert-to">'+x.receive+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><output id="convert-received">'+(preview?fmt(preview.received,convertState.to):'—')+'</output><select id="convert-to" aria-label="'+esc(x.to)+'">'+toOptions+'</select></div></div>'+
  '<div class="convert-details"><div><span>'+x.rate+'</span><strong>'+(rate?('1 '+convertState.from+' = '+fmt(rate,convertState.to)+' '+convertState.to):'—')+'</strong></div><div><span>'+x.fee+'</span><strong>'+(convertState.loaded?feePercent:'—')+'</strong></div><div><span>'+x.net+'</span><strong>'+(preview?fmt(preview.net,convertState.from)+' '+convertState.from:'—')+'</strong></div></div>'+
  '<p class="convert-hint">'+(convertState.loading?x.loading:convertState.loaded?x.updated:x.unavailable)+'</p>'+
  '<button class="app-primary-btn convert-review" id="convert-review" type="button" '+(!preview||convertState.busy||preview.amount>preview.available?'disabled':'')+'>'+x.review+'</button>'+msg+
@@ -458,7 +464,7 @@ function render(key,push){
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  if(key==='home'){
   const user=window.hwcCurrentUser||{},meta=user.user_metadata||{},p=memberProfile||{},w=memberWallet||{};
-  const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||meta.full_name||meta.name||'Member';
+  const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||meta.full_name||meta.name||titleFor('member');
   const country=p.kyc_country||p.country||meta.country||'Country not provided';
   const status=String(p.kyc_status||window.HEWAD_KYC_STATUS||'not_verified').toLowerCase();
   const approved=status==='approved',pending=status==='pending';
@@ -474,17 +480,17 @@ function render(key,push){
   const activeCardLabel=approved?'<span class="app-card-active-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg>'+cw.activeCard+'</span>':'';
   const actionButton=approved?'':'<button class="app-primary-btn" type="button" data-open="kyc">'+(pending?cw.underReview:cw.startKyc)+'</button>';
   const footerText=approved?cw.cardActive:pending?cw.reviewing:cw.activateAfter;
-  const card='<section class="app-member-card" aria-label="Gold Member Card"><div class="app-member-top"><div class="app-member-brand"><span class="app-member-mark" aria-hidden="true">H</span><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">'+cw.memberCard+'</div></div></div><span class="app-member-chip" aria-hidden="true"></span></div>'+
+  const card='<section class="app-member-card" aria-label="'+esc(cw.memberCard)+'"><div class="app-member-top"><div class="app-member-brand"><span class="app-member-mark" aria-hidden="true">H</span><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">'+cw.memberCard+'</div></div></div><span class="app-member-chip" aria-hidden="true"></span></div>'+
   '<div class="app-member-profile"><div class="app-member-profile-copy"><strong>'+esc(fullName)+'</strong><small>'+esc(country||cw.countryMissing)+'</small></div></div>'+
   '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
   actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
-  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'</section>';
+  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">'+titleFor('home')+'</h1>'+card+'</section>';
  }else if(key==='convert'){
   content.innerHTML=renderConvert(esc);
   const from=content.querySelector('#convert-from'),to=content.querySelector('#convert-to'),amount=content.querySelector('#convert-amount');
   if(from)from.value=convertState.from;if(to)to.value=convertState.to;
-  if(from)from.addEventListener('change',()=>{convertState.from=from.value;convertState.review=false;convertState.message='';render('convert',false);});
+  if(from)from.addEventListener('change',()=>{convertState.from=from.value;if(convertState.to===convertState.from)convertState.to=['AFN','USD','HDC'].find(a=>a!==convertState.from);convertState.review=false;convertState.message='';render('convert',false);});
   if(to)to.addEventListener('change',()=>{convertState.to=to.value;convertState.review=false;convertState.message='';render('convert',false);});
   if(amount)amount.addEventListener('input',()=>{convertState.amount=amount.value;const p=convertPreview();const out=content.querySelector('#convert-received');if(out)out.textContent=p?Number(p.received).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.to)}):'—';const btn=content.querySelector('#convert-review');if(btn)btn.disabled=!p||convertState.busy||p.amount>p.available;const net=content.querySelector('.convert-details div:last-child strong');if(net)net.textContent=p?Number(p.net).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.from)})+' '+convertState.from:'—';});
   const flip=content.querySelector('#convert-flip');if(flip)flip.addEventListener('click',()=>{const v=convertState.from;convertState.from=convertState.to;convertState.to=v;convertState.review=false;render('convert',false);});
@@ -500,6 +506,7 @@ function render(key,push){
 function goBack(){if(stack.length){history.back()}else render('home',false)}
 app.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>render(b.dataset.tab,true)));
 app.querySelector('#app-notifications').addEventListener('click',()=>render('notifications',true));
+ app.querySelector('.app-bottomnav').setAttribute('data-i18n-aria','mainNavigation');
 const languageToggle=app.querySelector('#app-language'),languageMenu=app.querySelector('#app-language-menu');
 function syncAppLanguageMenu(){
  const current=document.documentElement.lang||'en';

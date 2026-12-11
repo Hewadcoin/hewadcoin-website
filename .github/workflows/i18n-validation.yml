@@ -1,0 +1,29 @@
+name: Four-language validation
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'i18n.js'
+      - 'hewad-kyc-four-step.js'
+      - 'I18N_STANDARD.md'
+      - '.github/scripts/i18n-validation.mjs'
+      - '.github/workflows/i18n-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'i18n.js'
+      - 'hewad-kyc-four-step.js'
+      - 'I18N_STANDARD.md'
+      - '.github/scripts/i18n-validation.mjs'
+      - '.github/workflows/i18n-validation.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax and four-language behavior
+        run: node .github/scripts/i18n-validation.mjs
