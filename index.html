@@ -586,9 +586,7 @@ body{min-height:100vh}
         doc.body.appendChild(script);
       }
       var startupValidationStarted=Date.now(),startupValidationTimer=0;
-      var optionalModulesReady=false;
       function completeStartup(){
-        if(!optionalModulesReady)return;
         if(criticalBootFailures.length){
           showBootError(criticalBootFailures.slice(0,5).join(', '));
           return;
@@ -726,8 +724,7 @@ body{min-height:100vh}
                 completed++;
                 window.__HWC_LOADING_PROGRESS__=Math.min(.99,.85+.14*(completed/total));
                 if(completed>=total){
-                  if(failures.length){showBootError(failures.slice(0,8).join(', '));return;}
-                  optionalModulesReady=true;
+                  if(failures.length)console.warn('Some optional HEWAD COIN modules could not load:',failures.slice(0,8).join(', '));
                   completeStartup();
                 }
               }
