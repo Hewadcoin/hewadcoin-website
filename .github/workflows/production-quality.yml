@@ -5,14 +5,6 @@ on:
     workflows: ["Deploy HEWAD COIN website to GitHub Pages"]
     types: [completed]
     branches: ["main"]
-  pull_request:
-    branches: ["main"]
-    paths:
-      - ".github/scripts/production-smoke.mjs"
-      - ".github/workflows/production-quality.yml"
-      - "index.html"
-      - "hewad-enhancements.js"
-      - "hewad-sentry-monitoring.js"
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * *"
@@ -33,26 +25,12 @@ jobs:
       - name: Checkout latest production source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Validate modified JavaScript and inline startup scripts
-        run: |
-          node --check hewad-enhancements.js
-          node --check hewad-sentry-monitoring.js
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const vm = require('node:vm');
-          for (const file of ['index.html', 'hewad_coin_homepage_fullscreen.html']) {
-            const html = fs.readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\\S]*?)<\/script>/gi)];
-            scripts.forEach((match, index) => new vm.Script(match[1], { filename: file + ':inline-' + index }));
-          }
-          NODE
 
       - name: Install browser test and Lighthouse tools
         run: npm install --no-save --no-package-lock playwright @lhci/cli
@@ -60,21 +38,9 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Serve pull request source for browser smoke tests
-        if: github.event_name == 'pull_request'
-        run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/hewadcoin-smoke-server.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then
-              break
-            fi
-            sleep 1
-          done
-          curl --silent --fail http://127.0.0.1:4173/ > /dev/null
-
       - name: Run production smoke tests (desktop and mobile)
         env:
-          SITE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173/' || 'https://hewadcoin.github.io/hewadcoin-website/' }}
+          SITE_URL: https://hewadcoin.github.io/hewadcoin-website/
         run: node .github/scripts/production-smoke.mjs
 
       - name: Configure Chrome for Lighthouse

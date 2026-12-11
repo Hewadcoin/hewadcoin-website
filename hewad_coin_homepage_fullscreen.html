@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080604">
 <title>HEWAD COIN</title>
-<script src="hewad-sentry-monitoring.js"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://qjclffmzkqfgqbbawhaz.supabase.co">
 
@@ -318,7 +317,8 @@ body.theme-light .profile-page .hewad-profile-row{border-bottom-color:#eceef1!im
 #memberCard .add-card-btn{width:100%!important;margin-top:6px!important;padding:7px 8px!important;font-size:12px!important;border-radius:9px!important}
 @media(max-width:380px){#memberCard .hwc-card-title{font-size:12px!important}#memberCard .hwc-field-value{font-size:11px!important}#memberCard .hwc-balance-main{font-size:16px!important}}
 </style>
- <style id="hewad-universal-mobile-responsive-20261206">
+ <link rel="stylesheet" href="hewad-support-system.css?v=20261205-whatsapp-composer-2">
+<style id="hewad-universal-mobile-responsive-20261206">
 /* One fluid layout for small phones, large phones and tablets. */
 *,*::before,*::after{box-sizing:border-box}
 html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
@@ -923,16 +923,8 @@ body.theme-light #adminPanel .support-admin-heading p{color:#687181}
 <script>
 const HWC_SUPABASE_URL = "https://qjclffmzkqfgqbbawhaz.supabase.co";
 const HWC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS";
-let hwcSupabase = null;
-try {
- if(window.supabase?.createClient){
-  hwcSupabase = window.supabase.createClient(HWC_SUPABASE_URL, HWC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
- } else {
-  console.error("HEWAD COIN: Supabase client library is unavailable; showing the app shell without enabling account operations.");
- }
-} catch(authClientError) {
- console.error("HEWAD COIN: Supabase client initialization failed:", authClientError);
-}
+if(!window.supabase?.createClient){throw new Error("Hewad Coin authentication library failed to load. Check your internet connection and reload.");}
+const hwcSupabase = window.supabase.createClient(HWC_SUPABASE_URL, HWC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 let hwcCurrentUser = null;
 
 const translations = {
@@ -973,12 +965,14 @@ document.getElementById("loginBack").addEventListener("click",()=>showScreen("ho
 document.getElementById("goSignup").addEventListener("click",()=>showScreen("signup"));
 document.getElementById("googleHome").addEventListener("click",e=>{e.preventDefault();showNotice(msg("googleLater"))});
 document.getElementById("googleLogin").addEventListener("click",()=>showNotice(msg("googleLater")));
+/* Signal that the public authentication navigation handlers are attached. */
+document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
+
 let resetEmailValue="";
 const resetForms=[document.getElementById("resetEmailForm"),document.getElementById("resetCodeForm"),document.getElementById("resetPasswordForm")];
 function setResetStep(step){resetForms.forEach((form,i)=>form.hidden=i!==step);document.getElementById("resetSuccess").hidden=true;document.getElementById("resetHelp").hidden=step===2;}
 function resetToStart(){resetEmailValue="";resetForms.forEach(form=>form.reset());setResetStep(0);}
 function authErrorMessage(error){
- if(!hwcSupabase)return "Secure account service is unavailable. Check your internet connection and reload.";
  const m=(error?.message||"").toLowerCase();
  if(m.includes("invalid login credentials"))return "Email or password is incorrect.";
  if(m.includes("email not confirmed"))return "Please verify your email using the link sent to your inbox.";
@@ -1058,52 +1052,16 @@ async function loadHwcProfile(user){
  if(adminNav)adminNav.hidden=window.HEWAD_USER_ROLE!=="admin";
  if(window.HEWAD_USER_ROLE==="admin")window.dispatchEvent(new CustomEvent("hewad-admin-authorized"));
 }
-let hwcAuthStateObserved=false;
-function applyRestoredHwcSession(session){
- if(!session||!session.user)return;
- hwcCurrentUser=session.user;
- showScreen("dashboard");
- loadHwcProfile(hwcCurrentUser).catch(err=>console.warn("Session profile setup continues in background:",err));
-}
 async function restoreHwcSession(){
- if(!hwcSupabase?.auth?.getSession){
-  console.warn("Session restore skipped: secure account service is unavailable.");
-  return;
- }
- /* A stalled network request must never keep the entire application hidden.
-    Keep the original request alive so a late valid session can still restore. */
- const sessionRequest=hwcSupabase.auth.getSession();
- let timeoutId;
- const timeout=new Promise(resolve=>{
-  timeoutId=window.setTimeout(()=>resolve({__hwcTimedOut:true}),8000);
- });
- const result=await Promise.race([sessionRequest,timeout]);
- if(timeoutId)window.clearTimeout(timeoutId);
- if(result&&result.__hwcTimedOut){
-  console.warn("Session restore timed out; showing the sign-in screen while secure restoration continues.");
-  sessionRequest.then(lateResult=>{
-   if(!hwcAuthStateObserved&&!hwcCurrentUser&&lateResult&&!lateResult.error){
-    applyRestoredHwcSession(lateResult.data&&lateResult.data.session);
-   }
-  }).catch(error=>console.warn("Late session restoration did not complete:",error));
-  return;
- }
- if(result&&result.error){console.warn("Session restore:",result.error.message);return;}
- applyRestoredHwcSession(result&&result.data&&result.data.session);
+ const {data,error}=await hwcSupabase.auth.getSession();
+ if(error){console.warn("Session restore:",error.message);return;}
+ if(data.session){hwcCurrentUser=data.session.user;showScreen("dashboard");loadHwcProfile(hwcCurrentUser).catch(err=>console.warn("Session profile setup continues in background:",err));}
 }
-if(hwcSupabase?.auth?.onAuthStateChange){
- hwcSupabase.auth.onAuthStateChange((event,session)=>{
-  hwcAuthStateObserved=true;
-  hwcCurrentUser=session?.user||null;
-  if(event==="SIGNED_OUT" && document.getElementById("dashboard").classList.contains("active"))showScreen("login");
- });
-}
-window.__HWC_AUTH_RESTORE_PROMISE__=restoreHwcSession().catch(error=>{
- console.warn("Session restore could not complete:",error);
-}).finally(()=>{
- document.documentElement.setAttribute("data-hwc-auth-restore-ready","true");
- window.dispatchEvent(new Event("hwc-auth-restore-ready"));
+hwcSupabase.auth.onAuthStateChange((event,session)=>{
+ hwcCurrentUser=session?.user||null;
+ if(event==="SIGNED_OUT" && document.getElementById("dashboard").classList.contains("active"))showScreen("login");
 });
+restoreHwcSession();
 
 // Password visibility toggle for Create Account, Login and Reset Password forms.
 (function initPasswordVisibility(){
@@ -1254,14 +1212,8 @@ window.__HWC_AUTH_RESTORE_PROMISE__=restoreHwcSession().catch(error=>{
 })();
 
 applyLanguage("en");
-if(!hwcSupabase){
- showNotice("Secure account service is unavailable. Check your internet connection and reload before signing in.");
-}
-/* Mark the authentication UI ready only after every synchronous app handler
-   above has been installed. The outer shell also waits for session restore. */
-document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
 </script>
-
+<script defer src="hewad-gold-welcome.js?release=20261201-gold-h-trading-emblem-v2-buttons-up"></script>
 <script id="hewad-member-card-state-restore-20261202">
 (function(){
  'use strict';
@@ -1298,29 +1250,29 @@ document.documentElement.setAttribute("data-hwc-auth-ui-ready","true");
  window.addEventListener('hewad-kyc-status-updated',sync);
 })();
 </script>
-
-
-
-
-
-
-
-
- 
- 
- 
-
-
-
-
-
-
-
-
-
-
-
-
+<script defer src="hewad-main-wallet.js?v=20261206-transaction-theme-fix-1"></script>
+<script defer src="hewad-convert-live.js?v=20261208-swap-nav-persistent-1"></script>
+<script defer src="hewad-staking-navigation.js?v=20261206-close-overlays-route-1"></script>
+<script defer src="hewad-dashboard-language-button.js?v=20261207-language-stability-4"></script>
+<script defer src="hewad-full-site-language.js?v=20261207-language-stability-11"></script>
+<script defer src="hewad-change-password.js?v=20261204-profile-change-password-otp-1"></script>
+<script defer src="hewad-profile-upgrade.js?v=20261209-member-profile-page-1"></script>
+<script defer src="hewad-kyc-four-step.js?v=20261207-kyc-gates-deposit-gift-withdraw-2"></script>
+ <script defer src="hewad-ai-web-assistant.js?v=20261205-restore-ai-support-1"></script>
+ <script defer src="hewad-support-system.js?v=20261209-four-support-options-1"></script>
+ <script defer src="hewad-personal-chat.js?v=20261209-member-chat-hidden-admin-kept-1"></script>
+<script defer src="hewad-global-back-navigation.js?v=20261210-mobile-observer-scope-2"></script>
+<script defer src="hewad-user-management-upgrade.js?v=20261208-syntax-fix-1"></script>
+<script defer src="hewad-kyc-integration.js?release=20261208-profile-dedupe-1"></script>
+<script defer src="hewad-position-management.js?v=20261206-visible-page-back-1"></script>
+<script defer src="hewad-referral-system.js?v=20261206-referral-overlay-scope-fix-2"></script>
+<script defer src="hewad-send-hewad.js?v=20261209-explicit-back-route-1"></script>
+<script defer src="hewad-bsc-deposit.js?v=20261208-dashboard-actions-1"></script>
+<script defer src="hewad-withdraw-production.js?v=20261208-dashboard-actions-1"></script>
+<script defer src="hewad-mining-production.js?v=20261208-dashboard-actions-1"></script>
+<script defer src="hewad-gift-telegram.js?v=20261209-explicit-back-route-1"></script>
+<script defer src="hewad-staking-production.js?v=20261208-dashboard-actions-1"></script>
+<script defer src="hewad-notification-center.js?v=20261208-notification-center-cachefix-2"></script>
 <script id="hewad-fixed-main-nav-viewport-20261206-v3">
 /* Keep the existing navigation node and its click handlers; only detach it from scrolling ancestors. */
 (function(){

@@ -86,7 +86,6 @@
   function close() {
     stopTicker();
     modal.classList.remove('open');
-    modal.removeAttribute('data-hwc-back-route');
     content.innerHTML = '';
     stage = 'email';
     accountEmail = '';
@@ -104,7 +103,6 @@
     }).join('') + '</div>';
   }
   function frame(icon, heading, description, body) {
-    modal.setAttribute('data-hwc-back-route', stage);
     content.innerHTML = progressMarkup() + '<div class="hwc-cp-mark">' + icon + '</div><h2>' + heading + '</h2><p class="hwc-cp-desc">' + description + '</p>' + body;
   }
   function renderEmail() {
@@ -339,15 +337,6 @@
       <button class="hwc-cp-primary" id="hwcCpBack" type="button">BACK TO YOUR ACCOUNT</button>`);
     content.querySelector('#hwcCpBack').addEventListener('click', close);
   }
-  window.hwcChangePasswordBack = function () {
-    if (!modal.classList.contains('open')) return false;
-    if (stage === 'success') { close(); return true; }
-    if (stage === 'confirmPassword') { renderPassword(); return true; }
-    if (stage === 'newPassword') { renderOtp(); return true; }
-    if (stage === 'otp') { renderEmail(); return true; }
-    close();
-    return true;
-  };
   function open() {
     stopTicker();
     busy = false;
