@@ -176,7 +176,9 @@ if(typeof originalLoad==='function'){
    hwcSupabase.from('wallets').select('balance_hwc,balance_usd,balance_afn').eq('user_id',user.id).maybeSingle(),
    hwcSupabase.from('user_roles').select('role').eq('user_id',user.id)
   ]);
-  if(p.error)console.warn('KYC profile:',p.error.message);
+  if(p.error)throw new Error('Profile data could not be loaded: '+p.error.message);
+  if(w.error)throw new Error('Wallet balances could not be loaded: '+w.error.message);
+  if(r.error)console.warn('Account role lookup:',r.error.message);
   const profile=p.data||{},wallet=w.data||{},rawStatus=String(profile.kyc_status||'not_verified').trim().toLowerCase().replace(/[ -]+/g,'_'),status=['approved','verified','active','kyc_verified'].includes(rawStatus)?'approved':rawStatus;
   window.HEWAD_KYC_STATUS=status;
   window.HEWAD_ACCOUNT_STATUS=String(profile.account_status||'pending').trim().toLowerCase();
@@ -388,13 +390,19 @@ window.hwcLoadAdminKyc=loadKyc;
 /* Session restoration starts in the core page before optional feature scripts load.
    Re-read the already-restored auth session here so the enhanced card is populated
    even when the original profile load finished before this integration was injected. */
-if(window.loadHwcProfile&&hwcSupabase&&hwcSupabase.auth){
- hwcSupabase.auth.getSession().then(({data,error})=>{
-  if(error){console.warn('HEWAD member card session refresh:',error.message);return;}
-  const user=data&&data.session&&data.session.user;
-  if(user)window.loadHwcProfile(user).catch(e=>console.warn('HEWAD member card refresh:',e));
- }).catch(e=>console.warn('HEWAD member card session refresh:',e));
-}
+window.__HWC_PROFILE_READY_PROMISE__=(async function(){
+ if(!window.loadHwcProfile||!hwcSupabase||!hwcSupabase.auth)throw new Error('Member profile loader is unavailable.');
+ const {data,error}=await hwcSupabase.auth.getSession();
+ if(error)throw error;
+ const user=data&&data.session&&data.session.user;
+ if(user)await window.loadHwcProfile(user);
+ document.documentElement.setAttribute('data-hwc-profile-ready','true');
+ return true;
+})().catch(function(error){
+ document.documentElement.setAttribute('data-hwc-profile-error','true');
+ console.error('HEWAD authenticated profile initialization failed:',error);
+ throw error;
+});
 const cardChromeObserver=new MutationObserver(()=>{syncMemberCardChrome();applyAddCardVisibility();});
 ['memberCountry','cardKycStatus'].forEach(id=>{const el=$(id);if(el)cardChromeObserver.observe(el,{childList:true,characterData:true,subtree:true});});
 syncMemberCardChrome();applyAddCardVisibility();
