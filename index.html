@@ -415,8 +415,7 @@ document.addEventListener('click',event=>{
  if(button&&!button.disabled&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}
 });
 if(window.hwcCurrentUser)window.refreshHwcMemberCard();
-const observer=new MutationObserver(()=>{if(app&&!app.hidden&&app.style.display==='block'&&app.querySelector('#memberCard')&&window.hwcCurrentUser)window.refreshHwcMemberCard();});
-if(app)observer.observe(app,{childList:true,subtree:true});
+// Card refresh runs on Home navigation and after profile/KYC updates; no DOM observer is needed.
 })();
 </script>
 <script src="hewad-kyc-four-step.js"></script>
