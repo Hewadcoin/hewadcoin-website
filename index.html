@@ -75,7 +75,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 
 /* Compact, mobile-first account forms: these overrides intentionally follow the base form styles. */
 .form-card{padding:13px 15px;border-radius:15px}.brand-intro{margin-bottom:10px}.brand-intro h2{font-size:21px;margin:0 0 5px}.brand-intro p{font-size:12px}.field-label{margin:8px 0 4px;font-size:12px}.field-wrap input{height:41px;padding:0 10px;font-size:13px}.submit-btn{height:45px;margin-top:12px}.switch-row{margin-top:9px}.switch-link.red-link{background:transparent;color:#e53935;border:0;border-radius:0;padding:4px 0;font-size:12px;box-shadow:none}.auth-message{margin:6px 0 0}.hwc-screen{gap:10px}.hwc-top{min-height:96px;padding-top:34px}@media(max-width:380px){.form-card{padding:11px}.field-grid{gap:7px}.field-wrap input{height:39px;font-size:12px}.hwc-screen{padding-left:14px;padding-right:14px}}
-</style>
+.field-feedback{margin:4px 2px 0;font-size:11px;line-height:1.4;text-align:start}.field-feedback.valid{color:#35cf79}.field-feedback.invalid{color:#ff5b62}.field-feedback.checking{color:#d9aa3d}.field-wrap{position:relative}.field-wrap.has-password-eye input{padding-inline-end:42px}.password-eye{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#d9aa3d;font-size:19px;cursor:pointer}.auth-message.success{color:#35cf79}.auth-message.warning{color:#d9aa3d}.submit-btn:disabled{opacity:.65;cursor:wait}</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -123,5 +123,70 @@ document.getElementById('hwc-language-toggle').onclick=()=>document.getElementBy
 document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;try{localStorage.setItem('hwc-language',lang)}catch(e){}document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
 document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';document.getElementById('hwc-theme-label').textContent=w[lang][root.dataset.theme==='light'?'light':'dark']};
 render()})();
-</script></body>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(function(){
+'use strict';
+const area=document.getElementById('hwc-form-area');
+const client=window.supabase&&window.supabase.createClient?window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const words={
+en:{emailOk:'✓ Valid email format.',emailBad:'Enter a valid email address.',emailUsed:'This email is already registered. Please log in.',refOk:'✓ Referral code belongs to',refBad:'Referral code not found. Enter a valid code.',passOk:'✓ Password meets the requirements.',passBad:'Use at least 8 characters, including a letter and a number.',match:'✓ Passwords match.',noMatch:'Passwords do not match.',show:'Show password',hide:'Hide password',loginBad:'Email or password is incorrect.',created:'Account created successfully.',confirm:'Account created, but Supabase requires email confirmation before login. No OTP was enabled here.',connection:'Connection error. Check your internet and try again.',checking:'Checking referral code…',wait:'Please wait…',required:'Complete all required fields.'},
+ps:{emailOk:'✓ د برېښنالیک بڼه سمه ده.',emailBad:'سم برېښنالیک ولیکئ.',emailUsed:'دا برېښنالیک مخکې ثبت شوی؛ Login وکړئ.',refOk:'✓ د دې ریفرل کوډ مالک:',refBad:'دا ریفرل کوډ نشته؛ معتبر کوډ ولیکئ.',passOk:'✓ پټ نوم د امنیت شرطونه پوره کوي.',passBad:'لږ تر لږه ۸ توري، یو حرف او یوه شمېره وکاروئ.',match:'✓ دواړه پټ نومونه برابر دي.',noMatch:'پټ نومونه سره برابر نه دي.',show:'پټ نوم ښکاره کړئ',hide:'پټ نوم پټ کړئ',loginBad:'برېښنالیک یا پټ نوم ناسم دی.',created:'اکاونټ په بریالیتوب جوړ شو.',confirm:'اکاونټ جوړ شو، خو د Supabase له تنظیماتو سره سم د ایمیل تایید اړین دی. OTP دلته نه دی فعال شوی.',connection:'اړیکه ونه شوه؛ انټرنېټ وګورئ او بیا هڅه وکړئ.',checking:'ریفرل کوډ کتل کېږي…',wait:'لږ انتظار وکړئ…',required:'ټولې اړینې خانې ډکې کړئ.'},
+fa:{emailOk:'✓ قالب ایمیل درست است.',emailBad:'ایمیل معتبر وارد کنید.',emailUsed:'این ایمیل قبلاً ثبت شده؛ وارد شوید.',refOk:'✓ مالک این کد معرف:',refBad:'کد معرف پیدا نشد؛ کد معتبر وارد کنید.',passOk:'✓ رمز عبور شرایط امنیتی را دارد.',passBad:'حداقل ۸ نویسه، شامل یک حرف و یک عدد وارد کنید.',match:'✓ رمزها مطابقت دارند.',noMatch:'رمزها مطابقت ندارند.',show:'نمایش رمز عبور',hide:'پنهان کردن رمز عبور',loginBad:'ایمیل یا رمز عبور نادرست است.',created:'حساب با موفقیت ایجاد شد.',confirm:'حساب ایجاد شد، اما تنظیمات Supabase تأیید ایمیل را لازم می‌داند. OTP اینجا فعال نشده است.',connection:'اتصال ممکن نشد؛ اینترنت را بررسی کنید.',checking:'در حال بررسی کد معرف…',wait:'لطفاً صبر کنید…',required:'همه خانه‌های ضروری را تکمیل کنید.'},
+ar:{emailOk:'✓ صيغة البريد صحيحة.',emailBad:'أدخل بريداً إلكترونياً صالحاً.',emailUsed:'هذا البريد مسجل مسبقاً؛ يرجى تسجيل الدخول.',refOk:'✓ مالك رمز الإحالة:',refBad:'رمز الإحالة غير موجود؛ أدخل رمزاً صالحاً.',passOk:'✓ كلمة المرور تستوفي متطلبات الأمان.',passBad:'استخدم ٨ أحرف على الأقل، مع حرف ورقم.',match:'✓ كلمتا المرور متطابقتان.',noMatch:'كلمتا المرور غير متطابقتين.',show:'إظهار كلمة المرور',hide:'إخفاء كلمة المرور',loginBad:'البريد أو كلمة المرور غير صحيحة.',created:'تم إنشاء الحساب بنجاح.',confirm:'تم إنشاء الحساب، لكن إعدادات Supabase تتطلب تأكيد البريد. لم يتم تفعيل OTP هنا.',connection:'تعذر الاتصال؛ تحقق من الإنترنت.',checking:'جارٍ التحقق من رمز الإحالة…',wait:'يرجى الانتظار…',required:'أكمل جميع الحقول المطلوبة.'}
+};
+const lang=()=>document.documentElement.lang||'en';
+const t=()=>words[lang()]||words.en;
+function feedback(id,msg,state){const input=document.getElementById(id);if(!input)return;let p=document.getElementById(id+'-feedback');if(!p){p=document.createElement('p');p.id=id+'-feedback';p.className='field-feedback';input.closest('.field-item').appendChild(p);}p.textContent=msg||'';p.className='field-feedback'+(state?' '+state:'');}
+function notice(msg,state){const p=document.getElementById('auth-message');if(p){p.textContent=msg;p.className='auth-message'+(state?' '+state:'');}}
+const emailValid=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+const passValid=v=>v.length>=8&&/[A-Za-z]/.test(v)&&/[0-9]/.test(v);
+async function lookup(code){const {data,error}=await client.rpc('lookup_referral_code',{p_code:code.trim().toUpperCase()});if(error)throw error;return Array.isArray(data)?data[0]||null:data||null;}
+let lookupTimer=null,lookupSequence=0;
+function attach(){
+ const form=document.getElementById('account-form');if(!form||form.dataset.authEnhanced==='true')return;form.dataset.authEnhanced='true';
+ const email=document.getElementById('email');
+ if(email)email.addEventListener('input',()=>{const v=email.value.trim();feedback('email',v?(emailValid(v)?t().emailOk:t().emailBad):'',v?(emailValid(v)?'valid':'invalid'):'');});
+ const ref=document.getElementById('referral-code');
+ if(ref)ref.addEventListener('input',()=>{const code=ref.value.trim(),seq=++lookupSequence;clearTimeout(lookupTimer);if(!code){feedback('referral-code','','');return;}feedback('referral-code',t().checking,'checking');lookupTimer=setTimeout(async()=>{try{const owner=await lookup(code);if(seq!==lookupSequence)return;feedback('referral-code',owner?t().refOk+' '+owner.owner_name:t().refBad,owner?'valid':'invalid');}catch(e){if(seq===lookupSequence)feedback('referral-code',t().connection,'invalid');}},400);});
+ const password=document.getElementById('password'),confirm=document.getElementById('confirm-password');
+ if(password)password.addEventListener('input',()=>{const ok=passValid(password.value);feedback('password',password.value?(ok?t().passOk:t().passBad):'',password.value?(ok?'valid':'invalid'):'');if(confirm&&confirm.value){const same=password.value===confirm.value;feedback('confirm-password',same?t().match:t().noMatch,same?'valid':'invalid');}});
+ if(confirm)confirm.addEventListener('input',()=>{const same=!!confirm.value&&confirm.value===password.value;feedback('confirm-password',confirm.value?(same?t().match:t().noMatch):'',confirm.value?(same?'valid':'invalid'):'');});
+ form.querySelectorAll('input[type="password"]').forEach(input=>{const wrap=input.parentElement;if(wrap.querySelector('[data-password-eye]'))return;const eye=document.createElement('button');eye.type='button';eye.className='password-eye';eye.dataset.passwordEye='true';wrap.classList.add('has-password-eye');eye.textContent='◉';eye.setAttribute('aria-label',t().show);eye.addEventListener('click',()=>{const visible=input.type==='password';input.type=visible?'text':'password';eye.setAttribute('aria-label',visible?t().hide:t().show);});wrap.appendChild(eye);});
+}
+document.addEventListener('submit',async function(event){
+ if(event.target.id!=='account-form')return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const form=event.target,button=form.querySelector('[type="submit"]'),page=location.hash.slice(1)||'login';
+ if(!client){notice(t().connection);return;}
+ const email=(document.getElementById('email')?.value||'').trim().toLowerCase();
+ button.disabled=true;button.textContent=t().wait;
+ try{
+  if(!emailValid(email)){feedback('email',t().emailBad,'invalid');return;}
+  if(page==='login'){
+   const {data,error}=await client.auth.signInWithPassword({email,password:document.getElementById('password').value});
+   if(error)throw new Error('login');
+   if(!data.session){notice(t().confirm,'warning');return;}
+   notice(t().created,'success');return;
+  }
+  if(page==='create'){
+   const full=(document.getElementById('full-name').value||'').trim(),parts=full.split(/\s+/).filter(Boolean);
+   const password=document.getElementById('password').value,confirm=document.getElementById('confirm-password').value,ref=(document.getElementById('referral-code').value||'').trim().toUpperCase();
+   if(full.length<2){notice(t().required);return;}
+   if(!passValid(password)){feedback('password',t().passBad,'invalid');return;}
+   if(password!==confirm){feedback('confirm-password',t().noMatch,'invalid');return;}
+   if(ref){const owner=await lookup(ref);if(!owner){feedback('referral-code',t().refBad,'invalid');return;}feedback('referral-code',t().refOk+' '+owner.owner_name,'valid');}
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:full,first_name:parts[0],last_name:parts.slice(1).join('')||null,referred_by_code:ref||null}}});
+   if(error){if(/already|registered|exists/i.test(error.message||'')){feedback('email',t().emailUsed,'invalid');return;}throw error;}
+   if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){feedback('email',t().emailUsed,'invalid');return;}
+   notice(data.session?t().created:t().confirm,data.session?'success':'warning');return;
+  }
+  notice(w[lang()].resetWait,'warning');
+ }catch(error){notice(page==='login'?t().loginBad:t().connection);}finally{button.disabled=false;button.textContent=page==='login'?w[lang()].login:page==='create'?w[lang()].create:w[lang()].reset;}
+},true);
+const observer=new MutationObserver(attach);observer.observe(area,{childList:true,subtree:true});attach();
+})();
+</script>
+</body>
 </html>
