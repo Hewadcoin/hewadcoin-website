@@ -27,4 +27,4 @@ This folder is an isolated rebuild preview inside the existing `Hewadcoin/hewadc
 
 ## Preview
 
-Open `rebuild/index.html` from the backup branch using GitHub Pages preview or a local static server. The main GitHub Pages deployment still serves the original root `index.html`.
+Run `rebuild/index.html` from a local static server using this backup branch. It is not published to GitHub Pages yet; the live deployment continues to serve the original root `index.html`.
