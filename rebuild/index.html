@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="HEWAD COIN rebuild preview shell">
+  <title>HEWAD COIN — Rebuild Preview</title>
+  <link rel="stylesheet" href="./assets/app-shell.css">
+  <script defer src="./assets/app-shell.js"></script>
+</head>
+<body>
+  <div id="boot-screen" class="boot-screen" role="status" aria-live="polite">
+    <div class="boot-frame">
+      <div class="brand-mark" aria-hidden="true"><span>H</span></div>
+      <p class="eyebrow">HEWAD COIN</p>
+      <h1>Hewad coin is your Future</h1>
+      <p class="tagline">Join the Hewad coin and create your own future.</p>
+      <div class="boot-progress" aria-label="Application startup progress">
+        <div class="progress-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="52"></circle><circle id="progress-ring" class="ring-value" cx="60" cy="60" r="52"></circle></svg><strong id="progress-value">0%</strong></div>
+      </div>
+      <p id="boot-message" class="boot-message">Preparing secure application shell…</p>
+      <p id="boot-error" class="boot-error" hidden></p>
+      <button id="boot-retry" class="button button-outline" type="button" hidden>Retry</button>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="HEWAD COIN home"><span class="brand-small">H</span><span>HEWAD <b>COIN</b></span></a>
+      <span class="preview-label">REBUILD PREVIEW</span>
+    </header>
+    <main id="route-view" class="route-view" tabindex="-1">
+      <section class="welcome-panel">
+        <p class="eyebrow">FOUNDATION · STEP 01</p>
+        <h1>Welcome to HEWAD COIN</h1>
+        <p class="muted">The new application shell is running. Member features will be connected one section at a time after their screens and backend contracts are verified.</p>
+        <div class="status-row"><span class="status-dot"></span><span id="shell-status">Application shell ready</span></div>
+      </section>
+      <section class="feature-panel">
+        <div class="panel-heading"><div><p class="eyebrow">WORK IN PROGRESS</p><h2>Core navigation</h2></div><span class="step-count">01 / 13</span></div>
+        <p class="muted">Navigation is active. These destinations are placeholders until each feature is rebuilt and tested.</p>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item is-active" type="button" data-route="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+      <button class="nav-item" type="button" data-route="wallet"><span class="nav-icon">◈</span><span>Wallet</span></button>
+      <button class="nav-item" type="button" data-route="support"><span class="nav-icon">✉</span><span>Support</span></button>
+      <button class="nav-item" type="button" data-route="profile"><span class="nav-icon">◉</span><span>Profile</span></button>
+    </nav>
+  </div>
+  <noscript><p class="noscript">JavaScript must be enabled to use HEWAD COIN.</p></noscript>
+</body>
+</html>
