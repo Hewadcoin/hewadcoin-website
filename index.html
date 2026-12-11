@@ -596,14 +596,13 @@ body{min-height:100vh}
         var missing=requiredIds.filter(function(id){return !doc.getElementById(id);});
         var uiReady=!!root&&root.getAttribute('data-hwc-auth-ui-ready')==='true';
         var authReady=!!root&&root.getAttribute('data-hwc-auth-restore-ready')==='true';
-        if(missing.length||!uiReady||!authReady){
+        if(missing.length||!uiReady){
           if(!startupValidationTimer){
             startupValidationTimer=window.setInterval(function(){
               var currentRoot=doc.documentElement;
               var currentMissing=requiredIds.filter(function(id){return !doc.getElementById(id);});
               var currentUiReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-auth-ui-ready')==='true';
-              var currentAuthReady=!!currentRoot&&currentRoot.getAttribute('data-hwc-auth-restore-ready')==='true';
-              if(!currentMissing.length&&currentUiReady&&currentAuthReady){
+              if(!currentMissing.length&&currentUiReady){
                 window.clearInterval(startupValidationTimer);startupValidationTimer=0;completeStartup();
               }else if(Date.now()-startupValidationStarted>20000){
                 window.clearInterval(startupValidationTimer);startupValidationTimer=0;
@@ -614,6 +613,7 @@ body{min-height:100vh}
           }
           return;
         }
+        if(!authReady)console.warn('Showing the application while Supabase session restoration continues; authentication remains handled by the embedded app.');
         if(startupValidationTimer){window.clearInterval(startupValidationTimer);startupValidationTimer=0;}
         frame.style.visibility='visible';
         window.__HWC_LOADING_PROGRESS__=1;
