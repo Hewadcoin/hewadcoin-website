@@ -77,6 +77,49 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 .form-card{padding:13px 15px;border-radius:15px}.brand-intro{margin-bottom:10px}.brand-intro h2{font-size:21px;margin:0 0 5px}.brand-intro p{font-size:12px}.field-label{margin:8px 0 4px;font-size:12px}.field-wrap input{height:41px;padding:0 10px;font-size:13px}.submit-btn{height:45px;margin-top:12px}.switch-row{margin-top:9px}.switch-link.red-link{background:transparent;color:#e53935;border:0;border-radius:0;padding:4px 0;font-size:12px;box-shadow:none}.auth-message{margin:6px 0 0}.hwc-screen{gap:10px}.hwc-top{min-height:96px;padding-top:34px}@media(max-width:380px){.form-card{padding:11px}.field-grid{gap:7px}.field-wrap input{height:39px;font-size:12px}.hwc-screen{padding-left:14px;padding-right:14px}}
 .field-feedback{margin:4px 2px 0;font-size:11px;line-height:1.4;text-align:start}.field-feedback.valid{color:#35cf79}.field-feedback.invalid{color:#ff5b62}.field-feedback.checking{color:#d9aa3d}.field-wrap{position:relative}.field-wrap.has-password-eye input{padding-inline-end:42px}.password-eye{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#d9aa3d;font-size:19px;cursor:pointer}.auth-message.success{color:#35cf79}.auth-message.warning{color:#d9aa3d}.submit-btn:disabled{opacity:.65;cursor:wait}
 /* Authenticated app shell: fixed bars and a strictly bounded content viewport. */
+/* Viewport-locked app chrome: header and main navigation never scroll with page content. */
+#hwc-app{
+ position:fixed!important;
+ inset:0!important;
+ width:100%!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:0!important;
+ overflow:hidden!important;
+ overscroll-behavior:none!important;
+}
+#hwc-app .app-topbar{
+ position:fixed!important;
+ top:0!important;
+ left:0!important;
+ right:0!important;
+ inset-inline:0!important;
+ z-index:1003!important;
+}
+#hwc-app .app-bottomnav{
+ position:fixed!important;
+ bottom:0!important;
+ left:0!important;
+ right:0!important;
+ inset-inline:0!important;
+ z-index:1003!important;
+}
+#hwc-app .app-content{
+ position:fixed!important;
+ top:calc(58px + env(safe-area-inset-top))!important;
+ bottom:calc(67px + env(safe-area-inset-bottom))!important;
+ left:0!important;
+ right:0!important;
+ inset-inline:0!important;
+ z-index:1!important;
+ min-height:0!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-y:contain!important;
+}
+/* Inner pages scroll only inside the content viewport; the two navigation bars remain outside it. */
+#hwc-app .app-page{min-height:min-content}
 #hwc-app{--app-bg:#090909;--app-panel:#151515;--app-text:#fff;--app-muted:#c9c9c9;--app-line:rgba(217,170,61,.38);position:fixed;inset:0;z-index:1000;display:none;background:var(--app-bg);color:var(--app-text);font-family:Inter,ui-sans-serif,system-ui,sans-serif;direction:rtl}
 #hwc-app[data-theme="light"]{--app-bg:#fff;--app-panel:#f5f5f5;--app-text:#111;--app-muted:#555;--app-line:rgba(130,95,20,.35)}
 #hwc-app *{box-sizing:border-box}
