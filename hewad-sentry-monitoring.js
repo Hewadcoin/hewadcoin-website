@@ -129,7 +129,7 @@
   }
 
   var sdk = document.createElement('script');
-  sdk.src = 'https://browser.sentry-cdn.com/latest/bundle.min.js';
+  sdk.src = 'https://browser.sentry-cdn.com/11.24.0/bundle.tracing.min.js';
   sdk.async = true;
   sdk.crossOrigin = 'anonymous';
   sdk.onload = initialize;
