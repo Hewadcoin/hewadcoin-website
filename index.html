@@ -299,7 +299,7 @@ function render(key,push){
   const initials=fullName.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'H';
   const photo=avatar?'<img class="app-member-avatar" src="'+esc(avatar)+'" alt="Profile photo">':'<span class="app-member-avatar-fallback">'+esc(initials)+'</span>';
   const cardNumber=approved?(p.card_number||'—'):'PENDING KYC';
-  const dateValue=approved?(p.card_created_at||p.created_at):p.created_at;
+  const dateValue=approved?(p.card_created_at||p.created_at):'';
   const cardDate=dateValue&&!Number.isNaN(Date.parse(dateValue))?new Date(dateValue).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
   const statusText=approved?'Active KYC Verify':pending?'KYC Under Review':'KYC Not Verified';
   const buttonText=approved?'ACTIVE CARD':pending?'KYC UNDER REVIEW':'START KYC VERIFICATION';
