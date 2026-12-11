@@ -4,18 +4,12 @@ on:
   pull_request:
     branches: ["main"]
     paths:
-      - "hewad-admin-management.js"
       - "index.html"
       - "hewad_coin_homepage_fullscreen.html"
-      - "hewad-global-back-navigation.js"
-      - "hewad-afn-manual-deposit.js"
-      - "hewad-afn-wallet.js"
-      - "hewad-change-password.js"
       - "hewad-kyc-four-step.js"
-      - "hewad-referral-system.js"
-      - "hewad-user-management-upgrade.js"
+      - "supabase/functions/hewad-admin-bot-notify/index.ts"
       - "supabase/migrations/**"
-      - ".github/scripts/production-smoke.mjs"
+      - ".github/scripts/**"
       - ".github/workflows/admin-activity-validation.yml"
 
 permissions:
@@ -29,22 +23,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check admin module JavaScript syntax
-        run: node --check hewad-admin-management.js
-      - name: Check production smoke script syntax
+      - name: Check current homepage inline JavaScript
+        run: node .github/scripts/check-inline-js.mjs
+      - name: Check existing KYC JavaScript module
+        run: node --check hewad-kyc-four-step.js
+      - name: Check mobile production smoke script
         run: node --check .github/scripts/production-smoke.mjs
-      - name: Check Back navigation and route modules
-        run: |
-          node --check hewad-global-back-navigation.js
-          node --check hewad-afn-manual-deposit.js
-          node --check hewad-afn-wallet.js
-          node --check hewad-change-password.js
-          node --check hewad-kyc-four-step.js
-          node --check hewad-referral-system.js
-          node --check hewad-user-management-upgrade.js
       - name: Check patch whitespace
         run: git diff --check
-      - name: Parse Supabase migration SQL
+      - name: Parse member-card database migration SQL
         run: |
           python -m pip install --quiet pglast
-          python -c "from pglast import parse_sql; parse_sql(open('supabase/migrations/20261208150000_admin_control_activity_notifications.sql', encoding='utf-8').read()); print('Migration SQL syntax is valid.')"
+          python -c "from pglast import parse_sql; parse_sql(open('supabase/migrations/20261211140000_remove_member_card_number_email_only_transfers.sql', encoding='utf-8').read()); print('Member-card migration SQL syntax is valid.')"
