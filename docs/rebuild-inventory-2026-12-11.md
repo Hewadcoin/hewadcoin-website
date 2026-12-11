@@ -73,3 +73,23 @@ Production Supabase project: `hewadcoin-main` (`qjclffmzkqfgqbbawhaz`)
 - No storage object/bucket change.
 - No GitHub main-branch frontend replacement or deployment.
 - No claim that a full database backup or full visual screenshot audit has been completed.
+
+## Live Edge Function inventory (read-only check)
+All 15 Edge Functions reported ACTIVE at audit time:
+- `hewad-admin-password-reset` (v23)
+- `hewad-ai-telegram` (v40)
+- `hewad-telegram-link` (v68)
+- `hewad-bsc-key-audit` (v8)
+- `hewad-gemini-diagnostic` (v6)
+- `hewad-account-deletion-worker` (v1)
+- `hewad-admin-telegram` (v36)
+- `hewad-bsc-deposit-address` (v13)
+- `hewad-bsc-deposit-watcher` (v14)
+- `hewad-bsc-sweep-worker` (v16)
+- `hewad-bsc-deposit-provisioner` (v8)
+- `hewad-ai-web` (v15)
+- `hewad-account-deletion-request` (v1)
+- `hewad-ai-security-monitor` (v6)
+- `hewad-admin-bot-notify` (v40)
+
+The four BSC deposit function sources were retrieved read-only for dependency review. Secret values were not requested or displayed. The production function versions remain unchanged.
