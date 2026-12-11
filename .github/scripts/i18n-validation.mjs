@@ -24,7 +24,14 @@ assert.match(kyc, /HWC_I18N\.register\('kyc'/, 'KYC must register its four-langu
 const dictStart = kyc.indexOf('const KYC_LOCALE_DICTIONARY = ') + 'const KYC_LOCALE_DICTIONARY = '.length;
 const dictEnd = kyc.indexOf(';\n  const KYC_PASHTO_KEYS', dictStart);
 assert(dictStart >= 0 && dictEnd > dictStart, 'KYC locale dictionary could not be located');
-const kycDictionary = JSON.parse(kyc.slice(dictStart, dictEnd));
+let kycDictionary = JSON.parse(kyc.slice(dictStart, dictEnd));
+const assignmentStart = kyc.indexOf('Object.assign(KYC_LOCALE_DICTIONARY.en');
+const assignmentEnd = kyc.indexOf("if (window.HWC_I18N) window.HWC_I18N.register('kyc'", assignmentStart);
+assert(assignmentStart >= 0 && assignmentEnd > assignmentStart, 'KYC locale extension dictionaries are missing');
+const localeExtensions = kyc.slice(assignmentStart, assignmentEnd);
+const localeSandbox = { KYC_LOCALE_DICTIONARY: kycDictionary, KYC_PASHTO_KEYS: {} };
+vm.runInNewContext(localeExtensions, localeSandbox);
+kycDictionary = localeSandbox.KYC_LOCALE_DICTIONARY;
 const locales = ['en', 'ps', 'fa', 'ar'];
 const referenceKeys = Object.keys(kycDictionary.en).sort().join('|');
 for (const locale of locales) {
@@ -61,6 +68,7 @@ assert.equal(initial.store.get('hwc-language'), 'en', 'Language choice must pers
 assert.equal(initial.events.at(-1).type, 'hwc:language-change');
 
 const good = { en: { hello: 'Hello' }, ps: { hello: 'سلام' }, fa: { hello: 'سلام' }, ar: { hello: 'مرحبا' } };
+initial.api.register('kyc', kycDictionary);
 initial.api.register('test', good);
 assert.equal(initial.api.t('hello'), 'Hello');
 assert.throws(() => initial.api.register('missing', { en: { a: 'A' } }), /Missing ps translations/);
