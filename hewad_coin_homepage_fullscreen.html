@@ -1066,6 +1066,10 @@ function applyRestoredHwcSession(session){
  loadHwcProfile(hwcCurrentUser).catch(err=>console.warn("Session profile setup continues in background:",err));
 }
 async function restoreHwcSession(){
+ if(!hwcSupabase?.auth?.getSession){
+  console.warn("Session restore skipped: secure account service is unavailable.");
+  return;
+ }
  /* A stalled network request must never keep the entire application hidden.
     Keep the original request alive so a late valid session can still restore. */
  const sessionRequest=hwcSupabase.auth.getSession();
