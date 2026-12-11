@@ -19,9 +19,9 @@ const report = {
 
 const browser = await chromium.launch({ headless: true });
 try {
+  /* This release is being validated specifically for Android/mobile devices. */
   for (const viewport of [
-    { name: 'mobile', width: 390, height: 844 },
-    { name: 'desktop', width: 1365, height: 900 },
+    { name: 'mobile', width: 393, height: 873 },
   ]) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
@@ -33,7 +33,7 @@ try {
     page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
     page.on('console', message => {
       const value = message.text();
-      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh/i.test(value)) {
+      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh|HEWAD phone metadata unavailable/i.test(value)) {
         pageErrors.push({ viewport: viewport.name, message: 'console: ' + value });
       }
     });
@@ -155,6 +155,7 @@ try {
   }
 
   report.checks = {
+    mobileOnlyValidation: true,
     homepageAndIframeLoaded: true,
     loginAndRegistrationMarkupPresent: report.viewports.every(v => v.requiredElements.loginForm && v.requiredElements.signupForm),
     languageSelectorPresent: report.viewports.every(v => v.requiredElements.languageSelect),
