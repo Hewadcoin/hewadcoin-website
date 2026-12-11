@@ -65,3 +65,24 @@ A step is not complete until all screens and states match the approved reference
 
 ## Current step
 Step 1: map and redesign the startup shell/runtime contract first, because the existing site has a history of splash-screen stalls and app freezes. Do not deploy any loader replacement to production until it passes isolated tests.
+
+## Step 1 source findings and isolated preview (2026-12-11)
+
+Read-only inspection of the existing root `index.html` confirms the production shell currently:
+- embeds the homepage in an iframe;
+- waits for a list of 46 first-party scripts before making the iframe visible;
+- assigns each dynamically added required script a 30-second watchdog;
+- treats an already-present script tag as complete without proving that the feature initialized and became ready;
+- uses one global critical-failure list, so a feature failure can prevent the entire app from being revealed.
+
+These are concrete architectural risks that can explain long startup waits, but they are not yet a proven root cause of every reported freeze. Device/network traces and authenticated Android reproduction are still required.
+
+An isolated preview has now been added under `rebuild/` on the backup branch:
+- `rebuild/index.html`
+- `rebuild/assets/app-shell.css`
+- `rebuild/assets/app-shell.js`
+- `rebuild/README.md`
+
+The preview implements only the Step 1 shell foundation: startup state, retry state, persistent navigation, browser history handling, and a single-flight feature loader with explicit registration and bounded initialization. It is not connected to Supabase and does not simulate member or financial operations. The production root `index.html` remains unchanged.
+
+**Validation still required:** browser execution tests, Android Chrome tests, back/forward and repeated-tap tests, module network/initialization failure tests, and screenshot comparison against the live site. Do not merge or deploy this preview to production until those checks and user approval are complete.
