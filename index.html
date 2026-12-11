@@ -142,31 +142,40 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .app-content{position:absolute;inset-inline:0;top:calc(58px + env(safe-area-inset-top));bottom:calc(67px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:14px 14px calc(18px + env(safe-area-inset-bottom));background:var(--app-bg);color:var(--app-text)}
 #hwc-app .app-page{max-width:720px;margin:0 auto;color:var(--app-text)}
 
-#hwc-app .app-member-card{position:relative;overflow:hidden;margin:0 0 14px;padding:15px;border:1px solid rgba(238,199,105,.7);border-radius:18px;background:radial-gradient(circle at 90% 0,rgba(231,184,75,.22),transparent 40%),linear-gradient(145deg,#202a2b,#101719 60%,#17150e);box-shadow:0 10px 24px rgba(0,0,0,.24);color:#fff}
-#hwc-app[data-theme="light"] .app-member-card{background:linear-gradient(145deg,#f8f2df,#fff 70%);color:#1d211e}
-#hwc-app .app-member-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hwc-app .app-member-card{position:relative;isolation:isolate;overflow:hidden;margin:0 0 14px;padding:17px;border:1px solid #d7b45b;border-radius:19px;background:radial-gradient(ellipse at 8% 0,rgba(230,190,94,.18),transparent 42%),linear-gradient(135deg,#090a0b 0%,#17140d 48%,#080909 100%);box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 0 0 3px rgba(215,180,91,.13);color:#fff}
+#hwc-app .app-member-card:before{content:"";position:absolute;inset:6px;border:1px solid rgba(215,180,91,.42);border-radius:13px;pointer-events:none;z-index:-1}
+#hwc-app .app-member-card:after{content:"";position:absolute;width:170px;height:170px;right:-92px;bottom:-112px;border:1px solid rgba(215,180,91,.22);border-radius:50%;box-shadow:0 0 0 12px rgba(215,180,91,.035),0 0 0 25px rgba(215,180,91,.025);pointer-events:none;z-index:-1}
+#hwc-app[data-theme="light"] .app-member-card{background:radial-gradient(ellipse at 8% 0,rgba(230,190,94,.18),transparent 42%),linear-gradient(135deg,#282318,#15130e 52%,#242018);color:#fff}
+#hwc-app .app-member-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 11px;border-bottom:1px solid rgba(215,180,91,.35)}
 #hwc-app .app-member-brand{display:flex;align-items:center;gap:10px;direction:ltr;text-align:left}
-#hwc-app .app-member-kicker{font-size:10px;letter-spacing:1.6px;color:#e5c16e;font-weight:900}
-#hwc-app .app-member-title{margin-top:3px;font-size:13px;letter-spacing:1px;font-weight:900}
-#hwc-app .app-member-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid #f3d990;border-radius:50%;background:linear-gradient(145deg,#fff1ad,#d9a83b 60%,#80550e);color:#fff;font:900 25px Georgia,serif;text-shadow:0 2px 3px #714b0b}
-#hwc-app .app-member-chip{width:35px;height:25px;border:1px solid #f3d990;border-radius:6px;background:linear-gradient(135deg,#fff1ad,#d9a83b 60%,#80550e)}
-#hwc-app .app-member-profile{display:flex;align-items:center;margin:17px 0 13px;min-height:44px}
-#hwc-app .app-member-profile-copy{display:grid;gap:4px;min-width:0}
-#hwc-app .app-member-profile-copy strong{font-size:14px;overflow-wrap:anywhere}
+#hwc-app .app-member-kicker{font-size:10px;letter-spacing:1.8px;color:#e8ca7a;font-weight:950}
+#hwc-app .app-member-title{margin-top:3px;font-size:12px;letter-spacing:1px;font-weight:900;color:#fff0c5}
+#hwc-app .app-member-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid #f3d990;border-radius:50%;background:linear-gradient(145deg,#fff1ad,#d9a83b 60%,#80550e);color:#fff;font:900 25px Georgia,serif;text-shadow:0 2px 3px #714b0b;box-shadow:0 0 15px rgba(217,170,61,.2)}
+#hwc-app .app-member-chip{display:none}
+#hwc-app .app-card-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:14px 2px 12px;align-items:stretch}
+#hwc-app .app-card-identity{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;padding-inline-end:10px;border-inline-end:1px solid rgba(215,180,91,.28)}
+#hwc-app .app-member-profile{display:flex;align-items:center;margin:0;min-height:42px}
+#hwc-app .app-member-profile-copy{display:grid;gap:5px;min-width:0}
+#hwc-app .app-member-profile-copy strong{font-size:13px;line-height:1.45;overflow-wrap:anywhere;color:#fff}
 #hwc-app .app-member-profile-copy small{font-size:10px;color:#d4d0c3;overflow-wrap:anywhere}
-
-#hwc-app .app-member-number{display:flex;justify-content:flex-start;align-items:center;gap:7px;min-height:22px;margin:8px 0;font-size:11px}
-#hwc-app .app-card-active-label{display:inline-flex;align-items:center;gap:6px;color:#38d879;font-weight:900;letter-spacing:.5px}
-#hwc-app .app-card-active-label svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#hwc-app .app-member-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
-#hwc-app .app-member-balances>div{min-width:0;padding:8px 6px;border-radius:8px;background:rgba(255,255,255,.07);display:grid;gap:4px}
-#hwc-app .app-member-balances span{font-size:8px;color:#d4d0c3;white-space:nowrap}
-#hwc-app .app-member-balances b{font-size:12px;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#hwc-app .app-card-foot{margin-top:8px;text-align:center;color:#d6bd80;font-size:8px;letter-spacing:.8px}
-#hwc-app .app-primary-btn{width:100%;min-height:40px;border:1px solid #e8c66f;border-radius:9px;background:linear-gradient(120deg,#f4d98c,#c18b26);color:#211708;font-size:11px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+#hwc-app .app-card-referral{display:grid;gap:4px;min-width:0}
+#hwc-app .app-card-referral span,#hwc-app .app-member-balances span{font-size:8px;color:#d7c28f;letter-spacing:.5px}
+#hwc-app .app-card-referral b{font-size:11px;color:#f4d98c;overflow-wrap:anywhere;direction:ltr;text-align:start}
+#hwc-app .app-member-number{display:flex;justify-content:flex-start;align-items:center;gap:7px;min-height:20px;margin:0;font-size:10px}
+#hwc-app .app-card-active-label{display:inline-flex;align-items:center;gap:5px;color:#38d879;font-weight:900;letter-spacing:.2px}
+#hwc-app .app-card-active-label svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hwc-app .app-member-balances{display:grid;grid-template-columns:1fr;gap:7px;margin:0;align-content:center;min-width:0}
+#hwc-app .app-member-balances>div{min-width:0;padding:7px 9px;border:1px solid rgba(215,180,91,.2);border-radius:8px;background:linear-gradient(110deg,rgba(255,255,255,.075),rgba(215,180,91,.045));display:flex;align-items:center;justify-content:space-between;gap:6px}
+#hwc-app .app-member-balances span{white-space:nowrap}
+#hwc-app .app-member-balances b{font-size:11px;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:end}
+#hwc-app .app-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px 0;border-top:1px solid rgba(215,180,91,.35)}
+#hwc-app .app-card-footer-brand{display:flex;align-items:center;gap:6px;color:#f0d58d;font-size:9px;font-weight:950;letter-spacing:1px;direction:ltr}
+#hwc-app .app-card-footer-brand span{display:grid;place-items:center;width:22px;height:22px;border:1px solid #d7b45b;border-radius:50%;font:900 14px Georgia,serif;color:#f0d58d}
+#hwc-app .app-card-foot{margin:0;text-align:end;color:#d6bd80;font-size:8px;letter-spacing:.35px}
+#hwc-app .app-card-foot small{display:block;margin-top:3px;color:#f1dfb5;font-size:9px}
+#hwc-app .app-primary-btn{width:100%;min-height:38px;border:1px solid #e8c66f;border-radius:9px;background:linear-gradient(120deg,#f4d98c,#c18b26);color:#211708;font-size:10px;font-weight:900;letter-spacing:.3px;cursor:pointer;margin:0 0 10px}
 #hwc-app .app-primary-btn.app-card-active{border-color:#39d879;background:linear-gradient(120deg,#3bdb82,#178b52);color:#062516}
-#hwc-app[data-theme="light"] .app-member-profile-copy small{color:#625638}
-@media(max-width:360px){#hwc-app .app-member-card{padding:12px}}
+@media(max-width:360px){#hwc-app .app-member-card{padding:13px}#hwc-app .app-card-body{gap:8px}#hwc-app .app-card-identity{padding-inline-end:7px}#hwc-app .app-member-balances>div{padding:6px 7px}#hwc-app .app-member-balances b{font-size:10px}}
 
 #hwc-app .app-page-head{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
 #hwc-app .app-back{width:34px;height:32px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);color:var(--app-text);font-size:20px;cursor:pointer}
@@ -463,10 +472,10 @@ function render(key,push){
   const status=String(p.kyc_status||window.HEWAD_KYC_STATUS||'not_verified').toLowerCase();
   const approved=status==='approved',pending=status==='pending';
   const cardWords={
-   en:{memberCard:'GOLD MEMBER CARD',activeCard:'Active Card',startKyc:'START KYC VERIFICATION',underReview:'KYC UNDER REVIEW',cardActive:'MEMBER CARD ACTIVE',reviewing:'VERIFICATION IN REVIEW',activateAfter:'CARD ACTIVATION AFTER KYC APPROVAL',created:'CARD CREATED',countryMissing:'Country not provided'},
-   ps:{memberCard:'د سرو زرو غړیتوب کارت',activeCard:'فعال کارت',startKyc:'د KYC تایید پیل کړئ',underReview:'KYC تر ارزونې لاندې دی',cardActive:'د غړیتوب کارت فعال دی',reviewing:'اسناد تر ارزونې لاندې دي',activateAfter:'کارت د KYC له تایید وروسته فعالېږي',created:'د جوړېدو نېټه',countryMissing:'هېواد نه دی ثبت شوی'},
-   fa:{memberCard:'کارت عضویت طلایی',activeCard:'کارت فعال',startKyc:'آغاز تأیید KYC',underReview:'KYC در حال بررسی است',cardActive:'کارت عضویت فعال است',reviewing:'مدارک در حال بررسی است',activateAfter:'کارت پس از تأیید KYC فعال می‌شود',created:'تاریخ ایجاد',countryMissing:'کشور ثبت نشده است'},
-   ar:{memberCard:'بطاقة العضوية الذهبية',activeCard:'البطاقة نشطة',startKyc:'ابدأ التحقق من KYC',underReview:'التحقق قيد المراجعة',cardActive:'بطاقة العضوية نشطة',reviewing:'المستندات قيد المراجعة',activateAfter:'يتم تفعيل البطاقة بعد اعتماد KYC',created:'تاريخ الإنشاء',countryMissing:'لم يتم تحديد البلد'}
+   en:{memberCard:'GOLD MEMBER CARD',activeCard:'Active Card',startKyc:'START KYC VERIFICATION',underReview:'KYC UNDER REVIEW',cardActive:'MEMBER CARD ACTIVE',reviewing:'VERIFICATION IN REVIEW',activateAfter:'CARD ACTIVATION AFTER KYC APPROVAL',created:'CARD CREATED',countryMissing:'Country not provided',referral:'REFERRAL CODE',date:'CARD CREATED'},
+   ps:{memberCard:'د سرو زرو غړیتوب کارت',activeCard:'فعال کارت',startKyc:'د KYC تایید پیل کړئ',underReview:'KYC تر ارزونې لاندې دی',cardActive:'د غړیتوب کارت فعال دی',reviewing:'اسناد تر ارزونې لاندې دي',activateAfter:'کارت د KYC له تایید وروسته فعالېږي',created:'د جوړېدو نېټه',countryMissing:'هېواد نه دی ثبت شوی',referral:'د بلنې کوډ',date:'د کارت جوړېدو نېټه'},
+   fa:{memberCard:'کارت عضویت طلایی',activeCard:'کارت فعال',startKyc:'آغاز تأیید KYC',underReview:'KYC در حال بررسی است',cardActive:'کارت عضویت فعال است',reviewing:'مدارک در حال بررسی است',activateAfter:'کارت پس از تأیید KYC فعال می‌شود',created:'تاریخ ایجاد',countryMissing:'کشور ثبت نشده است',referral:'کد معرف',date:'تاریخ ایجاد کارت'},
+   ar:{memberCard:'بطاقة العضوية الذهبية',activeCard:'البطاقة نشطة',startKyc:'ابدأ التحقق من KYC',underReview:'التحقق قيد المراجعة',cardActive:'بطاقة العضوية نشطة',reviewing:'المستندات قيد المراجعة',activateAfter:'يتم تفعيل البطاقة بعد اعتماد KYC',created:'تاريخ الإنشاء',countryMissing:'لم يتم تحديد البلد',referral:'رمز الإحالة',date:'تاريخ إنشاء البطاقة'}
   };
   const cw=cardWords[document.documentElement.lang]||cardWords.en;
   const dateValue=approved?(p.card_created_at||p.created_at):'';
@@ -474,12 +483,14 @@ function render(key,push){
   const activeCardLabel=approved?'<span class="app-card-active-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg>'+cw.activeCard+'</span>':'';
   const actionButton=approved?'':'<button class="app-primary-btn" type="button" data-open="kyc">'+(pending?cw.underReview:cw.startKyc)+'</button>';
   const footerText=approved?cw.cardActive:pending?cw.reviewing:cw.activateAfter;
-  const card='<section class="app-member-card" aria-label="Gold Member Card"><div class="app-member-top"><div class="app-member-brand"><span class="app-member-mark" aria-hidden="true">H</span><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">'+cw.memberCard+'</div></div></div><span class="app-member-chip" aria-hidden="true"></span></div>'+
-  '<div class="app-member-profile"><div class="app-member-profile-copy"><strong>'+esc(fullName)+'</strong><small>'+esc(country||cw.countryMissing)+'</small></div></div>'+
-  '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
-  '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
-  actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
-  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'</section>';
+  const referralCode=p.referral_code||meta.referral_code||'—';
+  const dateLocale=({en:'en-GB',ps:'ps-AF',fa:'fa-AF',ar:'ar-AF'})[document.documentElement.lang]||'en-GB';
+  const localizedCardDate=cardDate?new Date(dateValue).toLocaleDateString(dateLocale,{day:'2-digit',month:'short',year:'numeric'}):'';
+  const card='<section class="app-member-card" aria-label="'+cw.memberCard+'"><div class="app-member-top"><div class="app-member-brand"><span class="app-member-mark" aria-hidden="true">H</span><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">'+cw.memberCard+'</div></div></div></div>'+
+  '<div class="app-card-body"><div class="app-card-identity"><div class="app-member-profile"><div class="app-member-profile-copy"><strong>'+esc(fullName)+'</strong><small>'+esc(country||cw.countryMissing)+'</small></div></div><div class="app-card-referral"><span>'+cw.referral+'</span><b>'+esc(referralCode)+'</b></div><div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div></div>'+
+  '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HDC</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div></div>'+
+  actionButton+'<div class="app-card-bottom"><div class="app-card-footer-brand"><span>H</span> HEWAD COIN</div><div class="app-card-foot">'+(localizedCardDate?cw.date+'<small>'+esc(localizedCardDate)+'</small>':cw.activateAfter)+'</div></div></section>'
+  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">'+titleFor('home')+'</h1>'+card+'</section>';
  }else if(key==='convert'){
   content.innerHTML=renderConvert(esc);
   const from=content.querySelector('#convert-from'),to=content.querySelector('#convert-to'),amount=content.querySelector('#convert-amount');
@@ -532,7 +543,7 @@ window.addEventListener('popstate',e=>{
  }
 });
 function show(user){if(user)window.hwcCurrentUser=user;auth.style.display='none';app.hidden=false;app.style.display='block';stack=[];active='home';loadMemberCard().finally(()=>render('home',false));}
-async function loadMemberCard(){const user=window.hwcCurrentUser;if(!user||!window.hwcSupabase)return;try{const [profile,wallet,kyc]=await Promise.all([window.hwcSupabase.from('profiles').select('first_name,last_name,country,kyc_country,kyc_status,created_at,card_created_at').eq('id',user.id).maybeSingle(),window.hwcSupabase.from('wallets').select('balance_usd,balance_hwc,balance_afn').eq('user_id',user.id).maybeSingle(),window.hwcSupabase.from('kyc_applications').select('status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle()]);if(!profile.error)memberProfile=profile.data||{};if(!wallet.error)memberWallet=wallet.data||{};window.HEWAD_KYC_STATUS=(!kyc.error&&kyc.data&&kyc.data.status)||memberProfile&&memberProfile.kyc_status||'not_verified';}catch(error){console.warn('Member card data could not be loaded:',error);}}
+async function loadMemberCard(){const user=window.hwcCurrentUser;if(!user||!window.hwcSupabase)return;try{const [profile,wallet,kyc]=await Promise.all([window.hwcSupabase.from('profiles').select('first_name,last_name,country,kyc_country,kyc_status,referral_code,created_at,card_created_at').eq('id',user.id).maybeSingle(),window.hwcSupabase.from('wallets').select('balance_usd,balance_hwc,balance_afn').eq('user_id',user.id).maybeSingle(),window.hwcSupabase.from('kyc_applications').select('status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle()]);if(!profile.error)memberProfile=profile.data||{};if(!wallet.error)memberWallet=wallet.data||{};window.HEWAD_KYC_STATUS=(!kyc.error&&kyc.data&&kyc.data.status)||memberProfile&&memberProfile.kyc_status||'not_verified';}catch(error){console.warn('Member card data could not be loaded:',error);}}
 window.addEventListener('hwc-kyc-status-change',()=>loadMemberCard().finally(()=>{if(active==='home')render('home',false);}));
 if(window.supabase&&window.supabase.createClient){
  const c=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
