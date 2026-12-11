@@ -258,6 +258,47 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .deposit-retry{width:100%;min-height:42px;margin-top:10px}
 @media(max-width:360px){#hwc-app .deposit-panel{padding:12px}#hwc-app .deposit-network{gap:7px}}
 
+/* USD withdrawal page: fixed USD asset and BEP20 network only. */
+#hwc-app .home-withdraw-open{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:9px;font-size:13px;background:transparent;border:1px solid var(--app-line);color:var(--app-text)}
+#hwc-app .home-withdraw-open span{font-size:20px;line-height:1}
+#hwc-app .withdraw-page{width:100%;max-width:620px}
+#hwc-app .withdraw-subtitle{margin:-8px 0 14px;color:var(--app-muted);font-size:12px;text-align:center;line-height:1.7}
+#hwc-app .withdraw-balance{display:flex;flex-direction:column;gap:5px;padding:13px 15px;margin-bottom:11px;border:1px solid rgba(38,170,95,.42);border-radius:13px;background:var(--app-panel)}
+#hwc-app .withdraw-balance span,#hwc-app .withdraw-option small{color:var(--app-muted);font-size:10px}
+#hwc-app .withdraw-balance strong{color:#27c875;font-size:21px;font-weight:900;direction:ltr;text-align:start}
+#hwc-app .withdraw-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+#hwc-app .withdraw-option{min-width:0;padding:11px 12px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-panel);display:flex;flex-direction:column;gap:6px}
+#hwc-app .withdraw-option strong{font-size:14px;color:var(--app-text);direction:ltr}
+#hwc-app .withdraw-form{display:grid;gap:12px}
+#hwc-app .withdraw-form label{display:grid;gap:7px;color:var(--app-text);font-size:12px;font-weight:750}
+#hwc-app .withdraw-form input{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-text);font:600 13px system-ui}
+#hwc-app .withdraw-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#hwc-app .withdraw-input-row input{direction:ltr;text-align:left}
+#hwc-app .withdraw-input-row button{min-width:58px;padding:0 12px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-text);font-weight:850}
+#hwc-app .withdraw-input-row button:disabled{opacity:.45}
+#hwc-app .withdraw-summary{display:grid;gap:10px;padding:13px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel)}
+#hwc-app .withdraw-summary>div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+#hwc-app .withdraw-summary span{color:var(--app-muted)}
+#hwc-app .withdraw-summary strong{color:var(--app-text);direction:ltr;white-space:nowrap}
+#hwc-app .withdraw-summary .withdraw-net{padding-top:9px;border-top:1px solid var(--app-line);font-weight:850}
+#hwc-app .withdraw-summary .withdraw-net strong{color:#27c875;font-size:17px}
+#hwc-app .withdraw-warning{margin:0;padding:11px 12px;border:1px solid rgba(217,170,61,.32);border-radius:10px;background:rgba(217,170,61,.07);color:var(--app-muted);font-size:11px;line-height:1.8}
+#hwc-app .withdraw-submit{width:100%;min-height:46px}#hwc-app .withdraw-retry{width:100%;min-height:40px;margin-top:8px;border:1px solid var(--app-line);background:transparent;color:var(--app-text)}
+#hwc-app .withdraw-submit:disabled{opacity:.5;cursor:not-allowed}
+#hwc-app .withdraw-message{margin:0;padding:10px 12px;border-radius:9px;background:rgba(217,170,61,.1);color:var(--app-muted);font-size:11px;line-height:1.7}
+#hwc-app .withdraw-message.error{background:rgba(210,55,55,.12);color:#ff9292}
+#hwc-app .withdraw-message.success{background:rgba(38,170,95,.13);color:#42d58a}
+#hwc-app .withdraw-history-panel{margin-top:15px;padding:14px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel)}
+#hwc-app .withdraw-history-panel h2{margin:0 0 10px;color:var(--app-text);font-size:14px}
+#hwc-app .withdraw-history{display:grid;gap:8px}
+#hwc-app .withdraw-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--app-line);font-size:11px}
+#hwc-app .withdraw-history-row:last-child{border-bottom:0}
+#hwc-app .withdraw-history-row strong{display:block;color:var(--app-text);direction:ltr}
+#hwc-app .withdraw-history-row small{display:block;margin-top:4px;color:var(--app-muted)}
+#hwc-app .withdraw-status{padding:4px 7px;border-radius:7px;background:rgba(217,170,61,.1);color:var(--app-muted);font-size:10px;text-transform:capitalize}
+#hwc-app .withdraw-empty{margin:0;padding:12px 0;color:var(--app-muted);text-align:center;font-size:11px}
+@media(max-width:360px){#hwc-app .withdraw-options{gap:7px}#hwc-app .withdraw-option{padding:10px}}
+
 </style>
 </head>
 <body>
@@ -384,10 +425,10 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 let active='home',stack=[];
 const currentLang=()=>labels[document.documentElement.lang]||labels.en;
@@ -558,8 +599,60 @@ async function confirmConvert(){
   }catch(error){const button=content.querySelector('#deposit-copy');if(button)button.textContent='Copy failed';}
  }
 
- function render(key,push){
- if(!['home','wallet','convert','support','profile','notifications','deposit'].includes(key))key='home';
+ const withdrawText={
+ en:{title:'USD Withdraw',subtitle:'Withdraw USD to your BEP20 wallet.',available:'Available Balance',currency:'Withdrawal Currency',network:'Network',amount:'Withdrawal Amount',amountPlaceholder:'Enter amount',max:'MAX',address:'BEP20 Wallet Address',addressPlaceholder:'Enter BEP20 wallet address (0x...)',minimum:'Minimum Withdrawal',fee:'Withdrawal Fee',receive:'You Will Receive',submit:'Submit Withdrawal',history:'Withdrawal History',empty:'No withdrawal requests yet.',loading:'Loading withdrawal details…',loadError:'Unable to load withdrawal details.',historyError:'Withdrawal history is temporarily unavailable.',retry:'Try again',invalidAddress:'Enter a valid BEP20 wallet address.',minError:'Minimum withdrawal is 5 USD.',insufficient:'Amount exceeds your available balance.',success:'Withdrawal request submitted successfully.',processing:'Processing…',authError:'Please sign in again.',warning:'Use BEP20 (BSC) network only. Minimum withdrawal is 5 USD. A 6% withdrawal fee applies. There is no daily maximum.',error:'The withdrawal request could not be submitted.'},
+ ps:{title:'د ډالرو ویډرا',subtitle:'خپل ډالر خپل BEP20 والټ ته وباسئ.',available:'شته بیلانس',currency:'د ویډرا اسعار',network:'شبکه',amount:'د ویډرا اندازه',amountPlaceholder:'اندازه ولیکئ',max:'ټول',address:'د BEP20 والټ پته',addressPlaceholder:'د BEP20 والټ پته ولیکئ (0x...)',minimum:'لږ تر لږه ویډرا',fee:'د ویډرا فیس',receive:'تاسو ترلاسه کوئ',submit:'د ویډرا غوښتنه واستوئ',history:'د ویډرا تاریخچه',empty:'تر اوسه د ویډرا غوښتنه نشته.',loading:'د ویډرا معلومات لوډېږي…',loadError:'د ویډرا معلومات نه شي لوډېدای.',historyError:'د ویډرا تاریخچه اوس مهال نه ښکاري.',retry:'بیا هڅه',invalidAddress:'سمه BEP20 والټ پته ولیکئ.',minError:'لږ تر لږه ویډرا ۵ ډالره ده.',insufficient:'اندازه ستاسو له شته بیلانس څخه زیاته ده.',success:'د ویډرا غوښتنه په بریالیتوب واستول شوه.',processing:'پروسس کېږي…',authError:'مهرباني وکړئ بېرته ننوزئ.',warning:'یوازې د BEP20 (BSC) شبکه وکاروئ. لږ تر لږه ویډرا ۵ ډالره ده. د ویډرا ۶٪ فیس اخیستل کېږي. ورځنی اعظمي حد نشته.',error:'د ویډرا غوښتنه ونه لېږل شوه.'},
+ fa:{title:'برداشت دلار',subtitle:'دلار خود را به کیف پول BEP20 برداشت کنید.',available:'موجودی قابل استفاده',currency:'ارز برداشت',network:'شبکه',amount:'مقدار برداشت',amountPlaceholder:'مقدار را وارد کنید',max:'حداکثر',address:'آدرس کیف پول BEP20',addressPlaceholder:'آدرس کیف پول BEP20 را وارد کنید (0x...)',minimum:'حداقل برداشت',fee:'کارمزد برداشت',receive:'مبلغ دریافتی شما',submit:'ثبت درخواست برداشت',history:'تاریخچه برداشت',empty:'هنوز درخواست برداشتی وجود ندارد.',loading:'در حال بارگذاری اطلاعات برداشت…',loadError:'اطلاعات برداشت بارگذاری نشد.',historyError:'تاریخچه برداشت موقتاً در دسترس نیست.',retry:'تلاش دوباره',invalidAddress:'یک آدرس معتبر کیف پول BEP20 وارد کنید.',minError:'حداقل برداشت ۵ دلار است.',insufficient:'مبلغ از موجودی قابل استفاده شما بیشتر است.',success:'درخواست برداشت با موفقیت ثبت شد.',processing:'در حال پردازش…',authError:'لطفاً دوباره وارد حساب شوید.',warning:'فقط از شبکه BEP20 (BSC) استفاده کنید. حداقل برداشت ۵ دلار است. کارمزد برداشت ۶٪ است. سقف روزانه وجود ندارد.',error:'ثبت درخواست برداشت انجام نشد.'},
+ ar:{title:'سحب الدولار',subtitle:'اسحب الدولار إلى محفظة BEP20 الخاصة بك.',available:'الرصيد المتاح',currency:'عملة السحب',network:'الشبكة',amount:'مبلغ السحب',amountPlaceholder:'أدخل المبلغ',max:'الحد الأقصى',address:'عنوان محفظة BEP20',addressPlaceholder:'أدخل عنوان محفظة BEP20 (0x...)',minimum:'الحد الأدنى للسحب',fee:'رسوم السحب',receive:'المبلغ الذي ستستلمه',submit:'إرسال طلب السحب',history:'سجل السحب',empty:'لا توجد طلبات سحب بعد.',loading:'جارٍ تحميل بيانات السحب…',loadError:'تعذر تحميل بيانات السحب.',historyError:'سجل السحب غير متاح مؤقتاً.',retry:'إعادة المحاولة',invalidAddress:'أدخل عنوان محفظة BEP20 صالحاً.',minError:'الحد الأدنى للسحب هو 5 دولارات.',insufficient:'المبلغ يتجاوز رصيدك المتاح.',success:'تم إرسال طلب السحب بنجاح.',processing:'جارٍ المعالجة…',authError:'يرجى تسجيل الدخول مرة أخرى.',warning:'استخدم شبكة BEP20 (BSC) فقط. الحد الأدنى للسحب 5 دولارات. رسوم السحب 6٪. لا يوجد حد أقصى يومي.',error:'تعذر إرسال طلب السحب.'}
+};
+const withdrawState={loading:false,loaded:false,busy:false,wallet:null,policy:null,history:[],error:'',historyError:'',amount:'',destination:'',message:'',messageType:''};
+function renderWithdrawPage(esc){
+ const lang=document.documentElement.lang||'en',x=withdrawText[lang]||withdrawText.en,w=withdrawState.wallet||{},policy=withdrawState.policy||{};
+ const available=Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0));
+ const feePercent=policy.no_fee?0:Number(policy.fee_percent==null?6:policy.fee_percent);
+ const minimum=Number(policy.min_amount==null?5:policy.min_amount);
+ const amount=Math.max(0,Number(withdrawState.amount||0)),fee=amount*feePercent/100,net=Math.max(0,amount-fee);
+ const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const history=withdrawState.history.length?withdrawState.history.map(row=>'<article class="withdraw-history-row"><div><strong>'+esc(money(row.amount))+' USD</strong><small>'+esc(row.created_at?new Date(row.created_at).toLocaleString(lang):'')+'</small></div><span class="withdraw-status">'+esc(String(row.status||'pending').replace(/_/g,' '))+'</span></article>').join(''):'<p class="withdraw-empty">'+esc(x.empty)+'</p>';
+ const error=withdrawState.error?'<p class="withdraw-message error" role="alert">'+esc(withdrawState.error)+'</p>':'';
+ const message=withdrawState.message?'<p class="withdraw-message '+(withdrawState.messageType==='success'?'success':'error')+'" role="status">'+esc(withdrawState.message)+'</p>':'';
+ const historyError=withdrawState.historyError?'<p class="withdraw-message error">'+esc(x.historyError)+'</p>':'';
+ const loading=withdrawState.loading?'<p class="withdraw-message">'+esc(x.loading)+'</p>':'';
+ const disabled=!withdrawState.loaded||withdrawState.loading||withdrawState.busy||available<minimum||!!withdrawState.error;
+ return '<section class="app-page withdraw-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc((labels[lang]||labels.en).back)+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><p class="withdraw-subtitle">'+esc(x.subtitle)+'</p>'+
+ '<div class="withdraw-balance"><span>'+esc(x.available)+'</span><strong>'+money(available)+' USD</strong></div>'+
+ '<div class="withdraw-options"><div class="withdraw-option"><small>'+esc(x.currency)+'</small><strong>USD</strong></div><div class="withdraw-option"><small>'+esc(x.network)+'</small><strong>BEP20</strong></div></div>'+
+ '<form id="withdraw-form" class="withdraw-form"><label>'+esc(x.amount)+'<div class="withdraw-input-row"><input id="withdraw-amount" name="amount" type="number" min="'+esc(minimum)+'" max="'+esc(available)+'" step="0.00000001" inputmode="decimal" placeholder="'+esc(x.amountPlaceholder)+'" value="'+esc(withdrawState.amount)+'" required '+(withdrawState.busy?'disabled':'')+'><button id="withdraw-max" type="button" '+(available<minimum||withdrawState.busy?'disabled':'')+'>'+esc(x.max)+'</button></div></label>'+
+ '<label>'+esc(x.address)+'<input name="destination" type="text" minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="'+esc(x.addressPlaceholder)+'" value="'+esc(withdrawState.destination)+'" autocomplete="off" required '+(withdrawState.busy?'disabled':'')+'></label>'+
+ '<div class="withdraw-summary"><div><span>'+esc(x.minimum)+'</span><strong>'+money(minimum)+' USD</strong></div><div><span>'+esc(x.fee)+' ('+feePercent.toLocaleString('en-US',{maximumFractionDigits:2})+'%)</span><strong id="withdraw-fee-value">'+money(fee)+' USD</strong></div><div class="withdraw-net"><span>'+esc(x.receive)+'</span><strong id="withdraw-net-value">'+money(net)+' USD</strong></div></div>'+
+ '<p class="withdraw-warning">'+esc(x.warning)+'</p>'+loading+error+(withdrawState.error?'<button class="app-primary-btn withdraw-retry" id="withdraw-retry" type="button">'+esc(x.retry)+'</button>':'')+message+'<button class="app-primary-btn withdraw-submit" type="submit" '+(disabled?'disabled':'')+'>'+(withdrawState.busy?esc(x.processing):esc(x.submit))+'</button></form>'+
+ '<div class="withdraw-history-panel"><h2>'+esc(x.history)+'</h2><div class="withdraw-history">'+history+'</div>'+historyError+'</div></section>';
+}
+async function loadWithdrawData(force){
+ if(withdrawState.loading||(!force&&withdrawState.loaded))return;
+ withdrawState.loading=true;withdrawState.error='';withdrawState.historyError='';
+ if(active==='withdraw')render('withdraw',false);
+ try{
+  const client=window.hwcSupabase,user=window.hwcCurrentUser;
+  if(!client||!user)throw new Error('Please sign in again.');
+  const [walletResult,policyResult,historyResult]=await Promise.all([
+   client.from('wallets').select('balance_usd,reserved_usd,staked_usd').eq('user_id',user.id).maybeSingle(),
+   client.rpc('hwc_get_withdrawal_policy',{p_asset:'USD'}),
+   client.from('withdrawal_requests').select('id,amount,status,created_at').eq('user_id',user.id).eq('asset','USD').order('created_at',{ascending:false}).limit(10)
+  ]);
+  if(walletResult.error)throw walletResult.error;
+  if(policyResult.error)throw policyResult.error;
+  withdrawState.wallet=walletResult.data||{};
+  withdrawState.policy=Array.isArray(policyResult.data)?policyResult.data[0]:policyResult.data;
+  if(!withdrawState.policy)throw new Error('Withdrawal settings are unavailable.');
+  if(historyResult.error)withdrawState.historyError=historyResult.error.message||'History unavailable.';
+  else withdrawState.history=historyResult.data||[];
+ }catch(error){withdrawState.error=String(error&&error.message||'Unable to load withdrawal details.').replace(/USDT/g,'USD');}
+ finally{withdrawState.loading=false;withdrawState.loaded=true;if(active==='withdraw')render('withdraw',false);}
+}
+
+function render(key,push){
+ if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.theme=auth.dataset.theme||'dark';
@@ -592,7 +685,7 @@ async function confirmConvert(){
   '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
   actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
-  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));
+  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button><button class="app-primary-btn home-withdraw-open" id="home-withdraw-open" type="button"><span aria-hidden="true">↗</span>'+esc(titleFor('withdraw'))+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>render('withdraw',true));
  }else if(key==='convert'){
   content.innerHTML=renderConvert(esc);
   const amount=content.querySelector('#convert-amount');
@@ -622,6 +715,16 @@ async function confirmConvert(){
   const cancel=content.querySelector('#convert-cancel');if(cancel)cancel.addEventListener('click',()=>{convertState.review=false;render('convert',false);});
   const confirm=content.querySelector('#convert-confirm');if(confirm)confirm.addEventListener('click',confirmConvert);
   if(!convertState.loaded&&!convertState.loading)loadConvertData();
+ }else if(key==='withdraw'){
+  content.innerHTML=renderWithdrawPage(esc);
+  const amount=content.querySelector('#withdraw-amount');
+  const destinationInput=content.querySelector('input[name="destination"]');if(destinationInput)destinationInput.addEventListener('input',()=>{withdrawState.destination=destinationInput.value;});
+  const retryButton=content.querySelector('#withdraw-retry');if(retryButton)retryButton.addEventListener('click',()=>{withdrawState.loaded=false;loadWithdrawData(true);});
+  const updatePreview=()=>{withdrawState.amount=amount?amount.value:'';const n=Math.max(0,Number(withdrawState.amount||0));const policy=withdrawState.policy||{};const feeRate=policy.no_fee?0:Number(policy.fee_percent==null?6:policy.fee_percent);const fee=n*feeRate/100;const feeEl=content.querySelector('#withdraw-fee-value'),netEl=content.querySelector('#withdraw-net-value');if(feeEl)feeEl.textContent=fee.toFixed(2)+' USD';if(netEl)netEl.textContent=Math.max(0,n-fee).toFixed(2)+' USD';};
+  if(amount)amount.addEventListener('input',updatePreview);
+  const maxButton=content.querySelector('#withdraw-max');if(maxButton)maxButton.addEventListener('click',()=>{const available=Math.max(0,Number(withdrawState.wallet&&withdrawState.wallet.balance_usd||0)-Number(withdrawState.wallet&&withdrawState.wallet.reserved_usd||0)-Number(withdrawState.wallet&&withdrawState.wallet.staked_usd||0));if(amount){amount.value=available.toFixed(8);updatePreview();}});
+  const form=content.querySelector('#withdraw-form');if(form)form.addEventListener('submit',async event=>{event.preventDefault();if(withdrawState.busy)return;const client=window.hwcSupabase,user=window.hwcCurrentUser;const amountValue=Number(amount&&amount.value||0);const address=String(new FormData(form).get('destination')||'').trim();withdrawState.destination=address;const policy=withdrawState.policy||{};const minimum=Number(policy.min_amount==null?5:policy.min_amount);const wallet=withdrawState.wallet||{};const available=Math.max(0,Number(wallet.balance_usd||0)-Number(wallet.reserved_usd||0)-Number(wallet.staked_usd||0));const x=withdrawText[document.documentElement.lang]||withdrawText.en;if(!Number.isFinite(amountValue)||amountValue<minimum){withdrawState.message=x.minError;withdrawState.messageType='error';render('withdraw',false);return;}if(amountValue>available){withdrawState.message=x.insufficient;withdrawState.messageType='error';render('withdraw',false);return;}if(!/^0x[a-fA-F0-9]{40}$/.test(address)){withdrawState.message=x.invalidAddress;withdrawState.messageType='error';render('withdraw',false);return;}if(!client||!user){withdrawState.message=x.authError;withdrawState.messageType='error';render('withdraw',false);return;}const button=form.querySelector('button[type="submit"]');withdrawState.busy=true;if(button){button.disabled=true;button.textContent=x.processing;}try{const requestKey=window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():null;const result=await client.rpc('hwc_create_withdrawal_request',{p_asset:'USD',p_amount:amountValue,p_withdrawal_method:'BEP20',p_destination:address,p_request_key:requestKey});if(result.error)throw result.error;withdrawState.amount='';withdrawState.destination='';withdrawState.message=x.success;withdrawState.messageType='success';await loadWithdrawData(true);}catch(error){withdrawState.message=String(error&&error.message||x.error).replace(/USDT/g,'USD');withdrawState.messageType='error';}finally{withdrawState.busy=false;render('withdraw',false);}});
+  if(!withdrawState.loaded&&!withdrawState.loading)loadWithdrawData(false);
  }else if(key==='deposit'){
   content.innerHTML=renderDeposit(esc);
   const copyButton=content.querySelector('#deposit-copy');if(copyButton)copyButton.addEventListener('click',copyDepositAddress);
