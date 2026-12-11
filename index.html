@@ -129,7 +129,7 @@ render()})();
 (function(){
 'use strict';
 const area=document.getElementById('hwc-form-area');
-const client=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const client=window.supabase&&window.supabase.createClient?window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const words={
 en:{emailOk:'✓ Valid email format.',emailBad:'Enter a valid email address.',emailUsed:'This email is already registered. Please log in.',refOk:'✓ Referral code belongs to',refBad:'Referral code not found. Enter a valid code.',passOk:'✓ Password meets the requirements.',passBad:'Use at least 8 characters, including a letter and a number.',match:'✓ Passwords match.',noMatch:'Passwords do not match.',show:'Show password',hide:'Hide password',loginBad:'Email or password is incorrect.',created:'Account created successfully.',confirm:'Account created, but Supabase requires email confirmation before login. No OTP was enabled here.',connection:'Connection error. Check your internet and try again.',checking:'Checking referral code…',wait:'Please wait…',required:'Complete all required fields.'},
 ps:{emailOk:'✓ د برېښنالیک بڼه سمه ده.',emailBad:'سم برېښنالیک ولیکئ.',emailUsed:'دا برېښنالیک مخکې ثبت شوی؛ Login وکړئ.',refOk:'✓ د دې ریفرل کوډ مالک:',refBad:'دا ریفرل کوډ نشته؛ معتبر کوډ ولیکئ.',passOk:'✓ پټ نوم د امنیت شرطونه پوره کوي.',passBad:'لږ تر لږه ۸ توري، یو حرف او یوه شمېره وکاروئ.',match:'✓ دواړه پټ نومونه برابر دي.',noMatch:'پټ نومونه سره برابر نه دي.',show:'پټ نوم ښکاره کړئ',hide:'پټ نوم پټ کړئ',loginBad:'برېښنالیک یا پټ نوم ناسم دی.',created:'اکاونټ په بریالیتوب جوړ شو.',confirm:'اکاونټ جوړ شو، خو د Supabase له تنظیماتو سره سم د ایمیل تایید اړین دی. OTP دلته نه دی فعال شوی.',connection:'اړیکه ونه شوه؛ انټرنېټ وګورئ او بیا هڅه وکړئ.',checking:'ریفرل کوډ کتل کېږي…',wait:'لږ انتظار وکړئ…',required:'ټولې اړینې خانې ډکې کړئ.'},
@@ -159,6 +159,7 @@ document.addEventListener('submit',async function(event){
  if(event.target.id!=='account-form')return;
  event.preventDefault();event.stopImmediatePropagation();
  const form=event.target,button=form.querySelector('[type="submit"]'),page=location.hash.slice(1)||'login';
+ if(!client){notice(t().connection);return;}
  const email=(document.getElementById('email')?.value||'').trim().toLowerCase();
  button.disabled=true;button.textContent=t().wait;
  try{
