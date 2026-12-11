@@ -650,7 +650,7 @@ async function loadWithdrawData(force){
   if(!withdrawState.policy)throw new Error('Withdrawal settings are unavailable.');
   if(historyResult.error)withdrawState.historyError=historyResult.error.message||'History unavailable.';
   else withdrawState.history=historyResult.data||[];
- }catch(error){withdrawState.error=String(error&&error.message||'Unable to load withdrawal details.').replace(/USDT/g,'USD');}
+ }catch(error){if((window.hwcCurrentUser&&window.hwcCurrentUser.id||null)===requestUserId)withdrawState.error=String(error&&error.message||'Unable to load withdrawal details.').replace(/USDT/g,'USD');}
  finally{if((window.hwcCurrentUser&&window.hwcCurrentUser.id||null)===requestUserId){withdrawState.loading=false;withdrawState.loaded=true;if(active==='withdraw')render('withdraw',false);}}
 }
 
