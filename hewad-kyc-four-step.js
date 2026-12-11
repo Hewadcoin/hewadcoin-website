@@ -69,7 +69,7 @@
   function renderStatus(s, reason) {
     const approved=s==='approved', pending=s==='pending';
     const celebration=pending?'<div class="hwc-kyc-celebration"><span class="hwc-kyc-party">🎉🥳✨</span><strong>مبارک مو شه!</strong><p>ستاسو د KYC غوښتنه په بریالیتوب ثبت او د HEWAD COIN تخنیکي ټیم ته ولېږل شوه.</p><p>تخنیکي ټیم به ستاسو اسناد د راتلونکو ۲۴ ساعتونو په موده کې وارزوي. د تایید یا رد پایله به درته ښکاره شي.</p></div>':'';
-    panel(celebration+'<div class="hwc-kyc-status"><strong>'+(approved?'✓ هویت مو تأیید شوی':pending?'⏳ د هویت غوښتنه تر ارزونې لاندې ده':'د KYC بیا غوښتنه')+'</strong><p>'+(approved?'ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':pending?'ستاسو غوښتنه تر ارزونې لاندې ده.':'ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: '+esc(reason||'له ملاتړ سره اړیکه ونیسئ')+'. تاسو کولای شئ معلومات اصلاح او بیا یې ولېږئ.')+'</p></div>'+(approved||pending?'':'<button type="button" class="hwc-kyc-yellow" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;font-weight:900" data-kyc-restart>بیا غوښتنه وکړئ</button>'));
+    panel(celebration+'<div class="hwc-kyc-status"><strong>'+(approved?'✓ هویت مو تأیید شوی':pending?'⏳ د هویت غوښتنه تر ارزونې لاندې ده':'د KYC بیا غوښتنه')+'</strong><p>'+(approved?'ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':pending?'ستاسو غوښتنه تر ارزونې لاندې ده.':'ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: '+esc(reason||kycT('support'))+'. تاسو کولای شئ معلومات اصلاح او بیا یې ولېږئ.')+'</p></div>'+(approved||pending?'':'<button type="button" class="hwc-kyc-yellow" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;font-weight:900" data-kyc-restart>بیا غوښتنه وکړئ</button>'));
   }
   async function openKyc() {
     if (!hwcCurrentUser) { if(typeof showNotice==='function')showNotice(kycT('login')); return; }
@@ -101,7 +101,7 @@
   function renderStep() {
     const v=state.values; let body='';
     if(state.step===1){
-      body='<h4>'+kycT('personal')+'</h4><label>'+kycT(state.type==='tazkira'?'documentNumberTazkira':'documentNumberPassport')+'<input name="document_number" required maxlength="100" value="'+esc(v.document_number)+'"></label><label>نوم<input name="first_name" required maxlength="80" value="'+esc(v.first_name)+'"></label><label>تخلص<input name="last_name" required maxlength="80" value="'+esc(v.last_name)+'"></label><label>د زېږېدو نېټه<input name="date_of_birth" type="date" required value="'+esc(v.date_of_birth)+'"></label>'+(state.type==='passport'?'<label>د پاسپورټ د ختمېدو نېټه<input name="passport_expiry_date" type="date" required value="'+esc(v.passport_expiry_date)+'"></label>':'');
+      body='<h4>'+kycT('personal')+'</h4><label>'+kycT(state.type==='tazkira'?'documentNumberTazkira':'documentNumberPassport')+'<input name="document_number" required maxlength="100" value="'+esc(v.document_number)+'"></label><label>نوم<input name="first_name" required maxlength="80" value="'+esc(v.first_name)+'"></label><label>تخلص<input name="last_name" required maxlength="80" value="'+esc(v.last_name)+'"></label><label>د زېږېدو نېټه<input name="date_of_birth" type="date" required value="'+esc(v.date_of_birth)+'"></label>'+(state.type==='passport'?'<label>'+kycT('expiry')+'<input name="passport_expiry_date" type="date" required value="'+esc(v.passport_expiry_date)+'"></label>':'');
     } else if(state.step===2){
       body='<h4>'+kycT('residence')+'</h4><label>'+kycT('country')+'<input name="country" id="hwcKycCountry" type="text" required maxlength="100" autocomplete="off" placeholder="" value="'+esc(v.country)+'"><div id="hwcCountryFlagPreview" style="display:'+(v.country&&countryCodeFor(v.country)?'flex':'none')+';align-items:center;gap:9px;margin-top:7px;padding:8px 10px;border:1px solid #b99743;border-radius:9px"><span style="font-size:24px">'+flagForCountry(v.country)+'</span><b>'+esc(v.country||'')+'</b></div><div class="hwc-country-suggestions" id="hwcCountrySuggestions" hidden></div></label><label>'+kycT('province')+'<input name="province" type="text" required maxlength="100" autocomplete="off" placeholder="" value="'+esc(v.province)+'"></label><label>'+kycT('district')+'<input name="district" type="text" required maxlength="100" autocomplete="off" placeholder="" value="'+esc(v.district)+'"></label>';
     } else if(state.step===3){
@@ -287,6 +287,8 @@
     if(!validateFiles())return;
     submitKyc();
   },true);
+
+  window.addEventListener('hwc:language-change',function(){if(overlay.hidden)return;if(overlay.querySelector('#hwcKycStepForm')||state.type)renderStep();else openKyc();});
 
   window.renderHwcKycFlow=openKyc;
   window.openHwcKyc=openKyc;
