@@ -102,6 +102,54 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .app-back{width:34px;height:32px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);color:var(--app-text);font-size:20px;cursor:pointer}
 #hwc-app .app-page-title{margin:0;font-size:19px;font-weight:850;color:var(--app-text)}
 #hwc-app .app-empty{padding:22px 16px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-panel);color:var(--app-muted);text-align:center;font-size:13px;line-height:1.8}
+#hwc-app .app-preview-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 10px;border:1px solid rgba(201,160,63,.32);border-radius:10px;background:rgba(201,160,63,.07);color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app .app-preview-note strong{flex:0 0 auto;color:#d9aa3d;font-size:9px;letter-spacing:.6px}
+#hwc-app .app-member-card{position:relative;overflow:hidden;margin:0 0 12px;padding:14px;border:1px solid rgba(238,199,105,.65);border-radius:16px;background:radial-gradient(circle at 90% 0,rgba(231,184,75,.22),transparent 40%),linear-gradient(145deg,#202a2b,#101719 60%,#17150e);box-shadow:0 10px 24px rgba(0,0,0,.2);color:#fff}
+#hwc-app[data-theme="light"] .app-member-card{background:linear-gradient(145deg,#f8f2df,#fff 70%);color:#1d211e}
+#hwc-app .app-member-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hwc-app .app-member-kicker{font-size:9px;letter-spacing:2px;color:#e5c16e;font-weight:900}
+#hwc-app .app-member-title{margin-top:3px;font-size:14px;letter-spacing:1.2px;font-weight:900}
+#hwc-app .app-member-mark{width:37px;height:37px;display:grid;place-items:center;border:1px solid #f3d990;border-radius:50%;background:linear-gradient(145deg,#fff1ad,#d9a83b 60%,#80550e);color:#fff;font:900 25px Georgia,serif;text-shadow:0 2px 3px #714b0b}
+#hwc-app .app-member-status{display:flex;align-items:center;justify-content:space-between;margin:13px 0 10px;padding:7px 9px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(0,0,0,.18);font-size:9px;letter-spacing:.7px}
+#hwc-app .app-member-status strong{color:#f1c96b;font-size:9px}
+#hwc-app .app-member-name{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#d4d0c3;letter-spacing:.7px}
+#hwc-app .app-member-name b{color:inherit;font-size:10px}
+#hwc-app .app-member-number{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:9px;color:#d4d0c3}
+#hwc-app .app-member-number b{color:#f1c96b;letter-spacing:1px}
+#hwc-app .app-member-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#hwc-app .app-member-balances>div{min-width:0;padding:7px;border-radius:8px;background:rgba(255,255,255,.07);display:grid;gap:4px}
+#hwc-app .app-member-balances span{font-size:8px;color:#d4d0c3;white-space:nowrap}
+#hwc-app .app-member-balances b{font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
+#hwc-app .app-card-foot{margin-top:8px;text-align:center;color:#d6bd80;font-size:8px;letter-spacing:1px}
+#hwc-app .app-primary-btn{width:100%;min-height:39px;border:1px solid #e8c66f;border-radius:9px;background:linear-gradient(120deg,#f4d98c,#c18b26);color:#211708;font-size:11px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+#hwc-app .app-section-title{margin:14px 2px 9px;font-size:11px;font-weight:900;letter-spacing:1px;color:var(--app-text)}
+#hwc-app .app-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .app-action{min-width:0;min-height:54px;padding:8px 9px;display:flex;align-items:center;gap:8px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-panel);color:var(--app-text);text-align:start;font-size:10px;font-weight:800;cursor:pointer}
+#hwc-app .app-action-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:8px;background:rgba(72,171,117,.13);color:#58c58a;font-size:9px;font-weight:900}
+#hwc-app .app-action i{margin-inline-start:auto;color:var(--app-muted);font-size:17px;font-style:normal}
+#hwc-app .app-service-panel{padding:22px 16px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-panel);text-align:center}
+#hwc-app .app-service-mark{width:48px;height:48px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid var(--app-line);border-radius:14px;background:rgba(72,171,117,.12);color:#58c58a;font-weight:900}
+#hwc-app .app-service-panel h2{margin:0 0 8px;font-size:17px}
+#hwc-app .app-service-panel p{margin:0 0 13px;color:var(--app-muted);font-size:12px;line-height:1.7}
+#hwc-app .app-disabled-tag{display:inline-block;padding:6px 9px;border-radius:7px;background:rgba(217,170,61,.12);color:#d9aa3d;font-size:9px;font-weight:900;letter-spacing:.5px}
+#hwc-app .app-balance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+#hwc-app .app-balance-grid>div{padding:10px 7px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);display:grid;gap:6px}
+#hwc-app .app-balance-grid span{font-size:8px;color:var(--app-muted)}
+#hwc-app .app-balance-grid b{font-size:16px}
+#hwc-app .app-kyc-form{display:grid;gap:10px}
+#hwc-app .app-form-intro,#hwc-app .app-form-step{padding:12px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel)}
+#hwc-app .app-form-intro{display:grid;gap:4px;font-size:11px;color:var(--app-muted)}
+#hwc-app .app-form-intro strong{color:var(--app-text);font-size:12px}
+#hwc-app .app-form-step h3{margin:0 0 10px;color:#d9aa3d;font-size:10px;letter-spacing:.7px}
+#hwc-app .app-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#hwc-app .app-field{min-width:0;display:grid;gap:5px;color:var(--app-muted);font-size:10px;font-weight:700}
+#hwc-app .app-field input,#hwc-app .app-field select{width:100%;min-width:0;min-height:38px;padding:8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-bg);color:var(--app-text);font:inherit;font-size:11px}
+#hwc-app .app-field input[type="file"]{font-size:9px;padding:6px}
+#hwc-app .app-field-help{margin:0;color:var(--app-muted);font-size:9px;line-height:1.6}
+#hwc-app .app-confirm{display:flex;align-items:flex-start;gap:8px;color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app .app-confirm input{margin:1px 0 0;accent-color:#58c58a}
+@media(max-width:420px){#hwc-app .app-form-grid{grid-template-columns:1fr}#hwc-app .app-member-card{padding:12px}#hwc-app .app-action{min-height:50px;padding:7px}}
+
 #hwc-app .app-bottomnav{position:absolute;z-index:5;inset-inline:0;bottom:0;height:calc(67px + env(safe-area-inset-bottom));padding:5px 5px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--app-panel);border-top:1px solid var(--app-line)}
 #hwc-app .app-tab{min-width:0;border:0;background:transparent;color:var(--app-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 10px system-ui;cursor:pointer}
 #hwc-app .app-tab .tab-icon{width:27px;height:27px;display:grid;place-items:center;line-height:1}#hwc-app .app-tab .tab-icon svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -243,17 +291,61 @@ let active='home',stack=[];
 const currentLang=()=>labels[document.documentElement.lang]||labels.en;
 function titleFor(key){return currentLang()[key]||key;}
 function render(key,push){
- if(!['home','wallet','swap','support','profile','notifications'].includes(key))key='home';
+ const allowed=['home','wallet','swap','support','profile','notifications','staking','withdraw','send','deposit','transactions','referral','mining','binance','gift','ambassador','afn-wallet','kyc'];
+ if(!allowed.includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.theme=auth.dataset.theme||'dark';
  const nav=app.querySelectorAll('.app-tab');
  nav.forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===key?'page':'false');b.querySelector('[data-i18n]').textContent=titleFor(b.dataset.tab)});
- const title=key==='notifications'?titleFor('notice'):titleFor(key);
+ const titles={home:'Home',wallet:'Wallet',swap:'Swap',support:'Support',profile:'Profile',notifications:'Notifications',staking:'Staking',withdraw:'Withdraw',send:'Send Hewad',deposit:'Deposit',transactions:'Transactions',referral:'Referral',mining:'Mining',binance:'Binance UID',gift:'Gift',ambassador:'Ambassador', 'afn-wallet':'AFN Wallet',kyc:'KYC Verification'};
+ const title=titles[key]||titleFor(key);
  const showBack=key!=='home';
- const intro=key==='home'?titleFor('coming'):titleFor('coming');
- content.innerHTML='<section class="app-page">'+(showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+titleFor('back')+'">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'<h1 class="app-page-title" style="margin:5px 0 16px">'+title+'</h1>')+'<div class="app-empty">'+intro+'</div></section>';
+ const head=showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="Back">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'<h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>';
+ const serviceNote='<div class="app-preview-note"><strong>PREVIEW MODE</strong><span>Interface only — account and financial services are not connected here.</span></div>';
+ const home='<section class="app-page">'+head+
+ '<section class="app-member-card" aria-label="Gold Member Card"><div class="app-member-top"><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">GOLD MEMBER CARD</div></div><div class="app-member-mark">H</div></div>'+
+ '<div class="app-member-status"><span>MEMBER STATUS</span><strong>NOT VERIFIED</strong></div>'+
+ '<div class="app-member-name">MEMBER NAME <b>—</b></div><div class="app-member-number"><span>CARD NUMBER</span><b>PENDING KYC</b></div>'+
+ '<div class="app-member-balances"><div><span>USD</span><b>—</b></div><div><span>HEWAD COIN (HDC)</span><b>—</b></div><div><span>AFN</span><b>—</b></div></div>'+
+ '<button class="app-primary-btn" type="button" data-open="kyc">START KYC VERIFICATION</button><div class="app-card-foot">CARD ACTIVATION AFTER VERIFICATION</div></section>'+
+ serviceNote+'<div class="app-section-title">HOME OPTIONS</div><div class="app-action-grid">'+
+ [['staking','STAKING','ST'],['withdraw','WITHDRAW','WD'],['send','SEND HEWAD','SH'],['deposit','DEPOSIT','DP'],['swap','SWAP','SW'],['wallet','WALLET','WA'],['transactions','TRANSACTIONS','TR'],['referral','REFERRAL','RF'],['mining','MINING','MN'],['binance','BINANCE UID','BU'],['gift','GIFT','GF'],['ambassador','AMBASSADOR','AM'],['afn-wallet','AFN WALLET','AF']].map(x=>'<button class="app-action" type="button" data-open="'+x[0]+'"><span class="app-action-icon">'+x[2]+'</span><span>'+x[1]+'</span><i>›</i></button>').join('')+
+ '</div></section>';
+ const kyc='<section class="app-page">'+head+serviceNote+
+ '<form class="app-kyc-form" id="kyc-preview-form" novalidate>'+
+ '<div class="app-form-intro"><strong>IDENTITY VERIFICATION</strong><span>Complete the details below. This preview does not upload or submit documents.</span></div>'+
+ '<section class="app-form-step"><h3>01 · DOCUMENT TYPE</h3><label class="app-field">Document type<select id="kyc-doc-type" required><option value="tazkira">Electronic Tazkira</option><option value="passport">Passport</option></select></label></section>'+
+ '<section class="app-form-step"><h3>02 · PERSONAL INFORMATION</h3><div class="app-form-grid"><label class="app-field">Document number<input name="document_number" required maxlength="100" autocomplete="off"></label><label class="app-field">First name<input name="first_name" required maxlength="80" autocomplete="given-name"></label><label class="app-field">Last name<input name="last_name" required maxlength="80" autocomplete="family-name"></label><label class="app-field">Date of birth<input name="date_of_birth" type="date" required></label><label class="app-field passport-only" hidden>Passport expiry date<input name="passport_expiry_date" type="date"></label></div></section>'+
+ '<section class="app-form-step"><h3>03 · RESIDENCE</h3><div class="app-form-grid"><label class="app-field">Country<input name="country" required maxlength="100" autocomplete="country-name"></label><label class="app-field">Province / State<input name="province" required maxlength="100"></label><label class="app-field">District / City<input name="district" required maxlength="100"></label></div></section>'+
+ '<section class="app-form-step"><h3>04 · DOCUMENT PHOTOS</h3><div class="app-form-grid"><label class="app-field tazkira-only">Tazkira front side<input type="file" accept="image/jpeg,image/png,image/webp" required></label><label class="app-field tazkira-only">Tazkira back side<input type="file" accept="image/jpeg,image/png,image/webp" required></label><label class="app-field passport-only" hidden>Passport photo page<input type="file" accept="image/jpeg,image/png,image/webp"></label><label class="app-field">Live selfie<input type="file" accept="image/jpeg,image/png,image/webp" required></label></div><p class="app-field-help">JPG, PNG or WebP · Maximum 10 MB per image. Files remain on this preview page and are not uploaded.</p></section>'+
+ '<label class="app-confirm"><input type="checkbox" required> I confirm that the information shown is accurate.</label>'+
+ '<button class="app-primary-btn" type="submit">CHECK FORM</button><p class="app-field-help">Preview only. KYC submission will be connected after the internal system is approved.</p></form></section>';
+ let body='';
+ if(key==='home')body=home;
+ else if(key==='kyc')body=kyc;
+ else if(key==='wallet')body='<section class="app-page">'+head+serviceNote+'<div class="app-balance-grid"><div><span>USD BALANCE</span><b>—</b></div><div><span>HDC BALANCE</span><b>—</b></div><div><span>AFN BALANCE</span><b>—</b></div></div><div class="app-empty">Wallet data will appear when the internal account system is connected.</div></section>';
+ else if(key==='notifications')body='<section class="app-page">'+head+serviceNote+'<div class="app-empty">Notifications will appear here after the notification service is connected.</div></section>';
+ else if(key==='profile')body='<section class="app-page">'+head+serviceNote+'<div class="app-empty">Your member profile will appear here after the account system is connected.</div></section>';
+ else if(key==='support')body='<section class="app-page">'+head+serviceNote+'<div class="app-action-grid"><button class="app-action" type="button" data-demo><span class="app-action-icon">01</span><span>HELP CENTER</span><i>›</i></button><button class="app-action" type="button" data-demo><span class="app-action-icon">02</span><span>CONTACT SUPPORT</span><i>›</i></button></div></section>';
+ else body='<section class="app-page">'+head+serviceNote+'<div class="app-service-panel"><div class="app-service-mark">'+(titles[key]||title).slice(0,2).toUpperCase()+'</div><h2>'+title+'</h2><p>This page layout is prepared. No transaction, transfer, withdrawal, staking, deposit or account update is active in preview mode.</p><span class="app-disabled-tag">INTERNAL SYSTEM NOT CONNECTED</span></div></section>';
+ content.innerHTML=body;
  const back=content.querySelector('.app-back');if(back)back.addEventListener('click',goBack);
+ const docType=content.querySelector('#kyc-doc-type');
+ if(docType)docType.addEventListener('change',()=>{
+  const passport=docType.value==='passport';
+  content.querySelectorAll('.passport-only').forEach(el=>{el.hidden=!passport;const input=el.querySelector('input');if(input)input.required=passport;});
+  content.querySelectorAll('.tazkira-only').forEach(el=>{el.hidden=passport;const input=el.querySelector('input');if(input)input.required=!passport;});
+ });
+ const kycForm=content.querySelector('#kyc-preview-form');
+ if(kycForm)kycForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const files=[...kycForm.querySelectorAll('input[type="file"]')].filter(input=>!input.closest('[hidden]'));
+  const oversized=files.some(input=>input.files&&input.files[0]&&input.files[0].size>10*1024*1024);
+  if(oversized){window.alert('Each image must be 10 MB or smaller.');return;}
+  if(!kycForm.reportValidity())return;
+  window.alert('Form preview checked. No documents were uploaded and no KYC request was submitted.');
+ });
 }
 function goBack(){if(stack.length){history.back()}else render('home',false)}
 app.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>render(b.dataset.tab,true)));
