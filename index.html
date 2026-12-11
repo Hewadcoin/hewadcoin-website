@@ -201,7 +201,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .convert-currency-trigger:focus-visible,#hwc-app .convert-currency-option:focus-visible{outline:2px solid #e8c66f;outline-offset:2px}
 #hwc-app .convert-currency-chevron{font-size:12px;color:var(--app-muted);transition:transform .15s}
 #hwc-app .convert-currency-trigger[aria-expanded="true"] .convert-currency-chevron{transform:rotate(180deg)}
-#hwc-app .convert-currency-menu{position:absolute;top:calc(100% + 6px);right:0;left:0;padding:4px;background:var(--app-panel);border:1px solid var(--app-line);border-radius:10px;box-shadow:0 14px 30px #0009;display:none;z-index:30}
+#hwc-app .convert-currency-menu{position:absolute;top:calc(100% + 6px);right:0;left:auto;width:138px;max-width:48vw;padding:4px;background:var(--app-panel);border:1px solid var(--app-line);border-radius:10px;box-shadow:0 14px 30px #0009;display:none;z-index:30;transform-origin:top right}
 #hwc-app .convert-currency-menu.open{display:grid;gap:3px}
 #hwc-app .convert-currency-option{width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--app-text);display:flex;align-items:center;justify-content:space-between;font:700 13px system-ui;direction:ltr;text-align:left;cursor:pointer}
 #hwc-app .convert-currency-option[aria-selected="true"]{background:rgba(217,170,61,.15);color:#e8c66f}
@@ -434,7 +434,7 @@ function renderConvert(esc){
  const available=convertAvailable(convertState.from);
  const error=convertState.error?'<p class="convert-message error">'+esc(convertState.error)+'</p>':'';
  const msg=convertState.message?'<p class="convert-message '+(convertState.success?'success':'error')+'" role="status">'+esc(convertState.message)+'</p>':'';
- return '<section class="app-page convert-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(x.close)+'">‹</button><h1 class="app-page-title">'+x.title+'</h1></div>'+
+ return '<section class="app-page convert-page"><div class="app-page-head"><h1 class="app-page-title">'+x.title+'</h1></div>'+
  '<p class="convert-subtitle">'+x.subtitle+'</p>'+error+
  '<div class="convert-balance-card">'+x.available+': '+fmt(available,convertState.from)+' '+convertState.from+'</div>'+
  '<div class="convert-workspace"><div class="convert-card"><div class="convert-field-head"><label for="convert-from">'+x.send+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="'+amount+'" '+(convertState.busy?'disabled':'')+'>'+fromPicker+'</div></div>'+
@@ -474,7 +474,7 @@ function render(key,push){
  const nav=app.querySelectorAll('.app-tab');
  nav.forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===key?'page':'false');b.querySelector('[data-i18n]').textContent=titleFor(b.dataset.tab)});
  const title=key==='notifications'?titleFor('notice'):titleFor(key);
- const showBack=key!=='home';
+ const showBack=!['home','wallet','convert','support','profile'].includes(key);
  const intro=titleFor('coming');
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  if(key==='home'){
