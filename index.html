@@ -107,16 +107,18 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .app-member-title{margin-top:3px;font-size:13px;letter-spacing:1px;font-weight:900}
 #hwc-app .app-member-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid #f3d990;border-radius:50%;background:linear-gradient(145deg,#fff1ad,#d9a83b 60%,#80550e);color:#fff;font:900 25px Georgia,serif;text-shadow:0 2px 3px #714b0b}
 #hwc-app .app-member-chip{width:35px;height:25px;border:1px solid #f3d990;border-radius:6px;background:linear-gradient(135deg,#fff1ad,#d9a83b 60%,#80550e)}
-#hwc-app .app-member-profile{display:flex;align-items:center;gap:11px;margin:17px 0 13px}
+#hwc-app .app-member-profile{display:flex;align-items:center;gap:14px;margin:17px 0 13px}
+#hwc-app .app-member-photo-column{display:grid;justify-items:center;gap:4px;flex:0 0 84px;text-align:center}
+#hwc-app .app-member-photo-column span{font-size:9px;font-weight:900;line-height:1.3}
+#hwc-app .app-member-photo-column .is-verified{color:#38d879}
+#hwc-app .app-member-photo-column .is-pending{color:#e8c66f}
+#hwc-app .app-member-photo-column .is-unverified{color:#e7a05a}
+#hwc-app .app-member-photo-column small{font-size:10px;color:#d4d0c3;overflow-wrap:anywhere}
 #hwc-app .app-member-avatar,#hwc-app .app-member-avatar-fallback{width:64px;height:64px;flex:0 0 64px;border:2px solid #e8c66f;border-radius:50%;object-fit:cover;background:#26332e}
 #hwc-app .app-member-avatar-fallback{display:grid;place-items:center;color:#f7d77f;font-size:21px;font-weight:900}
 #hwc-app .app-member-profile-copy{display:grid;gap:4px;min-width:0}
 #hwc-app .app-member-profile-copy strong{font-size:14px;overflow-wrap:anywhere}
-#hwc-app .app-member-profile-copy span{font-size:10px;font-weight:900}
-#hwc-app .app-member-profile-copy .is-verified{color:#38d879}
-#hwc-app .app-member-profile-copy .is-pending{color:#e8c66f}
-#hwc-app .app-member-profile-copy .is-unverified{color:#e7a05a}
-#hwc-app .app-member-profile-copy small{font-size:11px;color:#d4d0c3}
+
 #hwc-app .app-member-number{display:flex;justify-content:space-between;gap:8px;margin:8px 0;font-size:9px;color:#d4d0c3}
 #hwc-app .app-member-number b{color:#f1c96b;letter-spacing:1px}
 #hwc-app .app-member-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
@@ -297,13 +299,15 @@ function render(key,push){
   const initials=fullName.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'H';
   const photo=avatar?'<img class="app-member-avatar" src="'+esc(avatar)+'" alt="Profile photo">':'<span class="app-member-avatar-fallback">'+esc(initials)+'</span>';
   const cardNumber=approved?(p.card_number||'—'):'PENDING KYC';
+  const dateValue=approved?(p.card_created_at||p.created_at):p.created_at;
+  const cardDate=dateValue&&!Number.isNaN(Date.parse(dateValue))?new Date(dateValue).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
   const statusText=approved?'Active KYC Verify':pending?'KYC Under Review':'KYC Not Verified';
   const buttonText=approved?'ACTIVE CARD':pending?'KYC UNDER REVIEW':'START KYC VERIFICATION';
   const card='<section class="app-member-card" aria-label="Gold Member Card"><div class="app-member-top"><div class="app-member-brand"><span class="app-member-mark" aria-hidden="true">H</span><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">GOLD MEMBER CARD</div></div></div><span class="app-member-chip" aria-hidden="true"></span></div>'+
-  '<div class="app-member-profile">'+photo+'<div class="app-member-profile-copy"><strong>'+esc(fullName)+'</strong><span class="'+(approved?'is-verified':pending?'is-pending':'is-unverified')+'">'+esc(statusText)+'</span><small>'+esc(country)+'</small></div></div>'+
+  '<div class="app-member-profile"><div class="app-member-photo-column">'+photo+'<span class="'+(approved?'is-verified':pending?'is-pending':'is-unverified')+'">'+esc(statusText)+'</span><small>'+esc(country)+'</small></div><div class="app-member-profile-copy"><strong>'+esc(fullName)+'</strong></div></div>'+
   '<div class="app-member-number"><span>CARD NUMBER</span><b>'+esc(cardNumber)+'</b></div>'+
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
-  '<button class="app-primary-btn '+(approved?'app-card-active':'')+'" type="button" data-open="kyc">'+buttonText+'</button><div class="app-card-foot">'+(approved?'MEMBER CARD ACTIVE':pending?'VERIFICATION IN REVIEW':'CARD ACTIVATION AFTER KYC APPROVAL')+'</div></section>';
+  '<button class="app-primary-btn '+(approved?'app-card-active':'')+'" type="button" data-open="kyc">'+buttonText+'</button><div class="app-card-foot">'+(approved?'MEMBER CARD ACTIVE':pending?'VERIFICATION IN REVIEW':'CARD ACTIVATION AFTER KYC APPROVAL')+(cardDate?'<small> · CARD CREATED '+esc(cardDate)+'</small>':'')+'</div></section>';
   content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'</section>';
  }else{
   content.innerHTML='<section class="app-page">'+(showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+titleFor('back')+'">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'')+'<div class="app-empty">'+intro+'</div></section>';
