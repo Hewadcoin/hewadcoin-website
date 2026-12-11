@@ -630,9 +630,12 @@ body{min-height:100vh}
           function coreDone(){
             corePending--;
             if(corePending===0){
+              /* Reveal once the embedded app, auth UI and main navigation are ready.
+                 All other feature bundles continue loading in the background and
+                 must never keep the Android splash screen stuck at 85%. */
+              window.__HWC_CORE_FEATURES_READY__=true;
               window.__HWC_LOADING_PROGRESS__=0.85;
-              /* Do not reveal the app yet. Main dashboard modules must finish
-                 loading before users can interact with their controls. */
+              completeStartup();
             }
           }
 
@@ -719,34 +722,13 @@ body{min-height:100vh}
               var completed=0;
               var total=featureScripts.length+1;
               var failures=[];
-              var requiredFailures=[];
-              var requiredFeatureFiles=new Set(featureScripts
-                .filter(function(entry){
-                  return entry[0]!=='hewad-ai-web-assistant' &&
-                    entry[0]!=='hewad-gold-welcome' &&
-                    entry[0]!=='hewad-live-enhancements' &&
-                    entry[0]!=='hewad-global-back-navigation';
-                })
-                .map(function(entry){return String(entry[1]).split('?')[0].split('/').pop();}));
-              /* Support styling is optional: it must never hold the app behind the splash screen. */
-              window.__HWC_CORE_FEATURES_READY__=false;
+              /* Feature bundles are intentionally non-blocking for first paint.
+                 Keep loading them in their original dependency order, but never
+                 make every dashboard/admin module a prerequisite for app reveal. */
+              window.__HWC_CORE_FEATURES_READY__=true;
               var nextFeatureIndex=0;
               function featureFinished(name,error){
-                var file=String(name||'').split('?')[0].split('/').pop();
                 if(error)failures.push(name+' ('+error+')');
-                if(requiredFeatureFiles.has(file)){
-                  if(error)requiredFailures.push(name+' ('+error+')');
-                  requiredFeatureFiles.delete(file);
-                  if(requiredFeatureFiles.size===0){
-                    if(requiredFailures.length){
-                      showBootError('Required application components could not load: '+requiredFailures.slice(0,8).join(', '));
-                    }else{
-                      window.__HWC_CORE_FEATURES_READY__=true;
-                      window.__HWC_LOADING_PROGRESS__=.99;
-                      completeStartup();
-                    }
-                  }
-                }
                 completed++;
                 window.__HWC_LOADING_PROGRESS__=Math.min(.99,.85+.14*(completed/total));
                 window.__HWC_FEATURE_MODULES_PENDING__=Math.max(0,total-completed);
