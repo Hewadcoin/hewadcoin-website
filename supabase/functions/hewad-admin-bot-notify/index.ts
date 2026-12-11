@@ -81,12 +81,12 @@ async function userDetails(userId: string) {
 
 
 async function transferUserDetails(userId: string) {
-  if (!userId) return { name: "—", email: "—", card: "—" };
+  if (!userId) return { name: "—", email: "—" };
   let profile: any = {};
   let email = "—";
   try {
     const rows = await rest("profiles?id=eq." + encodeURIComponent(userId) +
-      "&select=first_name,last_name,username,card_number");
+      "&select=first_name,last_name,username");
     profile = Array.isArray(rows) ? (rows[0] ?? {}) : {};
   } catch {}
   try {
@@ -97,8 +97,7 @@ async function transferUserDetails(userId: string) {
   } catch {}
   return {
     name: profile.username || [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "—",
-    email,
-    card: profile.card_number || "—"
+    email
   };
 }
 
@@ -317,10 +316,8 @@ async function buildMessage(event: any): Promise<any | null> {
         "🆔 <b>Internal Ledger Reference:</b> <code>" + esc(row.reference) + "</code>\\n" +
         "👤 <b>Sender:</b> " + esc(sender.name) + "\\n" +
         "📧 <b>Sender Email:</b> " + esc(sender.email) + "\\n" +
-        "💳 <b>Sender Card:</b> " + esc(sender.card) + "\\n" +
         "👤 <b>Recipient:</b> " + esc(recipient.name) + "\\n" +
         "📧 <b>Recipient Email:</b> " + esc(recipient.email) + "\\n" +
-        "💳 <b>Recipient Card:</b> " + esc(recipient.card) + "\\n" +
         "💰 <b>Gross Amount:</b> " + esc(gross.toFixed(8)) + " HDC\\n" +
         "💸 <b>Transfer Fee (1%):</b> " + esc(fee.toFixed(8)) + " HDC\\n" +
         "📥 <b>Recipient Received:</b> " + esc(net.toFixed(8)) + " HDC\\n" +

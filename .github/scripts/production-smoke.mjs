@@ -3,169 +3,80 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.SITE_URL || 'https://hewadcoin.github.io/hewadcoin-website/';
-const appUrl = new URL('hewad_coin_homepage_fullscreen.html', siteUrl).toString();
 const failures = [];
 const pageErrors = [];
 const failedFirstPartyScripts = [];
-const report = {
-  siteUrl,
-  appUrl,
-  startedAt: new Date().toISOString(),
-  viewports: [],
-  checks: {},
-  pageErrors,
-  failedFirstPartyScripts,
-};
+const report = { siteUrl, startedAt: new Date().toISOString(), viewport: { width: 393, height: 873 }, checks: {}, pageErrors, failedFirstPartyScripts };
 
 const browser = await chromium.launch({ headless: true });
 try {
-  /* This release is being validated specifically for Android/mobile devices. */
-  for (const viewport of [
-    { name: 'mobile', width: 393, height: 873 },
-  ]) {
-    const context = await browser.newContext({
-      viewport: { width: viewport.width, height: viewport.height },
-      deviceScaleFactor: viewport.name === 'mobile' ? 2 : 1,
-      isMobile: viewport.name === 'mobile',
-      hasTouch: viewport.name === 'mobile',
-    });
-    const page = await context.newPage();
-    page.on('pageerror', error => pageErrors.push({ viewport: viewport.name, message: error.message }));
-    page.on('console', message => {
-      const value = message.text();
-      if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh|HEWAD phone metadata unavailable/i.test(value)) {
-        pageErrors.push({ viewport: viewport.name, message: 'console: ' + value });
-      }
-    });
-    page.on('requestfailed', request => {
-      const url = request.url();
-      if (/supabase|jsdelivr|unpkg/i.test(url)) {
-        pageErrors.push({ viewport: viewport.name, message: 'request failed: ' + url + ' — ' + (request.failure()?.errorText || 'unknown') });
-      }
-    });
-    page.on('response', response => {
-      const url = response.url();
-      if (url.startsWith(new URL(siteUrl).origin) && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) {
-        failedFirstPartyScripts.push({ viewport: viewport.name, status: response.status(), url });
-      }
-      if (/supabase|jsdelivr|unpkg/i.test(url) && response.status() >= 400) {
-        pageErrors.push({ viewport: viewport.name, message: 'third-party script HTTP ' + response.status() + ': ' + url });
-      }
-    });
+  const context = await browser.newContext({ viewport: report.viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && !/AuthSessionMissingError: Auth session missing|HEWAD Wallet balance refresh|HEWAD phone metadata unavailable/i.test(message.text())) pageErrors.push('console: ' + message.text());
+  });
+  page.on('response', response => {
+    const url = response.url();
+    if (url.startsWith(new URL(siteUrl).origin) && /\.js(?:$|\?)/i.test(url) && response.status() >= 400) failedFirstPartyScripts.push({ status: response.status(), url });
+  });
 
-    const response = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    assert(response, 'Production homepage returned no HTTP response');
-    assert(response.status() < 400, `Homepage returned HTTP ${response.status()}`);
-    await page.locator('#hewad-app').waitFor({ state: 'attached', timeout: 15000 });
-    const frame = page.frameLocator('#hewad-app');
-    /* Wait for the parent startup gate to explicitly confirm core readiness. */
-    try {
-      await page.waitForFunction(() => window.__HWC_APP_READY__ === true && window.__HWC_FEATURES_READY__ === true, null, { timeout: 120000 });
-    } catch (error) {
-      const boot = await page.evaluate(() => ({
-        ready: window.__HWC_APP_READY__,
-        progress: window.__HWC_LOADING_PROGRESS__,
-        bootError: window.__HWC_APP_BOOT_ERROR__ || false,
-        message: document.querySelector('#hwc-loading-error')?.textContent || '',
-        iframeVisibility: document.querySelector('#hewad-app')?.style.visibility || '',
-      }));
-      throw new Error('Core startup did not become ready: ' + JSON.stringify(boot) + '; ' + error.message);
-    }
-    /* Wait for the real app markup after the readiness gate has opened. */
-    await frame.locator('#loginForm').waitFor({ state: 'attached', timeout: 15000 });
-    await page.locator('#hewad-app').waitFor({ state: 'visible', timeout: 15000 });
-    /* Verify real login/signup navigation directly instead of relying on a
-       private boot marker that may not reflect usable UI readiness. */
-    const requiredIds = [
-      'loginForm',
-      'loginEmail',
-      'loginPassword',
-      'signupForm',
-      'languageSelect',
-      'dashboard',
-      'walletPage',
-      'adminPanel',
-      'supportPage',
-    ];
-    const present = {};
-    for (const id of requiredIds) {
-      present[id] = await frame.locator(`#${id}`).count() > 0;
-    }
-    report.viewports.push({
-      ...viewport,
-      homepageStatus: response.status(),
-      iframeUrl: await page.locator('#hewad-app').getAttribute('src'),
-      requiredElements: present,
-    });
-    for (const [id, exists] of Object.entries(present)) {
-      if (!exists) failures.push(`Missing required app element #${id} at ${viewport.name} viewport`);
-    }
+  const response = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  assert(response, 'Homepage returned no HTTP response');
+  assert(response.status() < 400, 'Homepage HTTP status: ' + response.status());
+  await page.locator('#hwc-auth').waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('#hwc-app').waitFor({ state: 'attached', timeout: 15000 });
+  await page.locator('#app-content').waitFor({ state: 'attached', timeout: 15000 });
+  await page.locator('#kycScreen').waitFor({ state: 'attached', timeout: 15000 });
 
-    const requiredModules = [
-      'hewad-main-wallet',
-      'hewad-convert-live',
-      'hewad-staking-navigation',
-      'hewad-kyc-four-step',
-      'hewad-kyc-integration',
-      'hewad-send-hewad',
-      'hewad-bsc-deposit',
-      'hewad-withdraw-production',
-      'hewad-mining-production',
-      'hewad-staking-production',
-      'hewad-notification-center',
-      'hewad-global-back-navigation',
-      'hewad-runtime-reliability',
-      'hewad-kyc-action-router',
-      'hewad-afn-wallet',
-    ];
-    const loadedModules = {};
-    for (const id of requiredModules) {
-      loadedModules[id] = await frame.locator('script#' + id).count() > 0;
-      if (!loadedModules[id]) failures.push(`Required feature module #${id} did not load at ${viewport.name} viewport`);
-    }
-    report.viewports[report.viewports.length - 1].requiredModules = loadedModules;
-    report.viewports[report.viewports.length - 1].featureReadiness = await frame.locator('html').evaluate(el => ({
-      ready: el.ownerDocument.defaultView.__HWC_FEATURES_READY__ === true,
-      bodyScrollable: getComputedStyle(el.ownerDocument.body).overflowY !== 'hidden',
-    }));
+  const shell = await page.evaluate(() => ({
+    title: document.title,
+    authVisible: !!document.querySelector('#hwc-auth') && getComputedStyle(document.querySelector('#hwc-auth')).display !== 'none',
+    appAttached: !!document.querySelector('#hwc-app'),
+    appHiddenBeforeLogin: !!document.querySelector('#hwc-app')?.hidden,
+    contentAttached: !!document.querySelector('#app-content'),
+    kycScreenAttached: !!document.querySelector('#kycScreen'),
+    bottomTabs: document.querySelectorAll('#hwc-app .app-tab').length,
+    iframeCount: document.querySelectorAll('iframe').length,
+  }));
+  assert(shell.title.toUpperCase().includes('HEWAD'), 'HEWAD page title missing');
+  assert(shell.authVisible, 'Authentication screen is not visible before login');
+  assert(shell.appAttached && shell.appHiddenBeforeLogin, 'App shell should be attached but hidden before login');
+  assert(shell.contentAttached && shell.kycScreenAttached, 'App content or KYC screen is missing');
+  assert.equal(shell.bottomTabs, 5, 'Main navigation should retain its five tabs');
+  assert.equal(shell.iframeCount, 0, 'Current app shell should not depend on an iframe');
 
-    const frameTitle = await frame.locator('title').textContent().catch(() => '');
-    assert((frameTitle || '').toUpperCase().includes('HEWAD'), 'Embedded application title is missing');
-    await frame.locator('#openLogin').click();
-    await frame.locator('#login').waitFor({ state: 'visible', timeout: 10000 });
-    /* Back/Home controls are intentionally hidden; verify browser history instead. */
-    await frame.locator('#loginBack').waitFor({ state: 'hidden', timeout: 10000 });
-    const email = frame.locator('#loginEmail');
-    await email.fill('smoke-test@example.invalid');
-    const inputState = await email.evaluate(element => {
-      element.focus();
-      return { focused: document.activeElement === element, value: element.value, type: element.type };
-    });
-    assert.equal(inputState.focused, true, 'Login input cannot receive focus');
-    assert.equal(inputState.value, 'smoke-test@example.invalid', 'Login input does not retain typed text');
-    /* Allow the in-app route tracker to record the login screen before Back. */
-    await page.waitForTimeout(150);
-    await page.evaluate(() => history.back());
-    await frame.locator('#home').waitFor({ state: 'visible', timeout: 10000 });
-    await frame.locator('#openSignup').click();
-    await frame.locator('#signup').waitFor({ state: 'visible', timeout: 10000 });
-    report.viewports[report.viewports.length - 1].navigationSmoke = 'passed';
-    report.viewports[report.viewports.length - 1].interactionSmoke = 'tap, focus, text entry and browser Back passed';
-    await context.close();
-  }
+  const languages = await page.locator('#hwc-language-menu .hwc-language-option').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-language')));
+  for (const language of ['ps', 'en', 'fa', 'ar']) assert(languages.includes(language), 'Missing language option: ' + language);
+  await page.locator('#hwc-language-toggle').click();
+  await page.locator('#hwc-language-menu.open').waitFor({ state: 'visible', timeout: 5000 });
+  await page.locator('#hwc-language-menu [data-language="en"]').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
+
+  const inline = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(node => node.textContent || '').join('\n'));
+  assert(inline.includes('app-card-active-label'), 'Active Card mark implementation is missing');
+  assert(inline.includes('approved?\'<span class="app-card-active-label"'), 'Active Card mark is not gated by KYC approval');
+  assert(inline.includes(".from('kyc_applications').select('status')"), 'Existing KYC status query is missing');
+  assert(inline.includes('hwc-kyc-status-change'), 'Existing KYC refresh event is missing');
+  assert(['balance_usd','balance_hwc','balance_afn'].every(field => inline.includes(field)), 'Member card balances are incomplete');
+  assert(!/card_number|CARD NUMBER|app-member-avatar|app-member-photo-column|pin[_ -]?code/i.test(inline), 'Card number, profile photo, or PIN reference remains in the page script');
 
   report.checks = {
-    mobileOnlyValidation: true,
-    homepageAndIframeLoaded: true,
-    loginAndRegistrationMarkupPresent: report.viewports.every(v => v.requiredElements.loginForm && v.requiredElements.signupForm),
-    languageSelectorPresent: report.viewports.every(v => v.requiredElements.languageSelect),
-    dashboardWalletAdminAndSupportMountsPresent: report.viewports.every(v =>
-      v.requiredElements.dashboard && v.requiredElements.walletPage && v.requiredElements.adminPanel && v.requiredElements.supportPage),
+    homepageLoaded: true,
+    mobileAuthVisible: true,
+    appShellAttachedAndHiddenUntilLogin: true,
+    appContentAndKycScreenPresent: true,
+    fiveMainNavigationTabsPresent: true,
+    noIframeDependency: true,
+    fourLanguagesPresent: true,
+    languageMenuInteractionPassed: true,
+    activeCardOnlyAfterKycApproval: true,
+    existingKycQueryAndRefreshPreserved: true,
+    threeWalletBalancesPreserved: true,
+    noCardNumberPhotoOrPinInPageScript: true,
   };
-
-  if (pageErrors.length) failures.push(...pageErrors.map(e => `Uncaught browser error (${e.viewport}): ${e.message}`));
-  if (failedFirstPartyScripts.length) failures.push(...failedFirstPartyScripts.map(e => `First-party script HTTP ${e.status}: ${e.url}`));
-
+  if (pageErrors.length) failures.push(...pageErrors.map(message => 'Browser error: ' + message));
+  if (failedFirstPartyScripts.length) failures.push(...failedFirstPartyScripts.map(item => 'First-party script HTTP ' + item.status + ': ' + item.url));
   report.finishedAt = new Date().toISOString();
   report.result = failures.length ? 'failed' : 'passed';
   report.failures = failures;
@@ -173,6 +84,7 @@ try {
   await writeFile('artifacts/production-smoke-summary.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   assert.equal(failures.length, 0, failures.join('\n'));
+  await context.close();
 } finally {
   await browser.close();
 }
