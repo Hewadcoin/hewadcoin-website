@@ -60,7 +60,7 @@ try {
     const frame = page.frameLocator('#hewad-app');
     /* Wait for the parent startup gate to explicitly confirm core readiness. */
     try {
-      await page.waitForFunction(() => window.__HWC_APP_READY__ === true, null, { timeout: 60000 });
+      await page.waitForFunction(() => window.__HWC_APP_READY__ === true && window.__HWC_FEATURES_READY__ === true, null, { timeout: 120000 });
     } catch (error) {
       const boot = await page.evaluate(() => ({
         ready: window.__HWC_APP_READY__,
@@ -100,6 +100,34 @@ try {
     for (const [id, exists] of Object.entries(present)) {
       if (!exists) failures.push(`Missing required app element #${id} at ${viewport.name} viewport`);
     }
+
+    const requiredModules = [
+      'hewad-main-wallet',
+      'hewad-convert-live',
+      'hewad-staking-navigation',
+      'hewad-kyc-four-step',
+      'hewad-kyc-integration',
+      'hewad-send-hewad',
+      'hewad-bsc-deposit',
+      'hewad-withdraw-production',
+      'hewad-mining-production',
+      'hewad-staking-production',
+      'hewad-notification-center',
+      'hewad-global-back-navigation',
+      'hewad-runtime-reliability',
+      'hewad-kyc-action-router',
+      'hewad-afn-wallet',
+    ];
+    const loadedModules = {};
+    for (const id of requiredModules) {
+      loadedModules[id] = await frame.locator('script#' + id).count() > 0;
+      if (!loadedModules[id]) failures.push(`Required feature module #${id} did not load at ${viewport.name} viewport`);
+    }
+    report.viewports[report.viewports.length - 1].requiredModules = loadedModules;
+    report.viewports[report.viewports.length - 1].featureReadiness = await frame.locator('html').evaluate(el => ({
+      ready: el.ownerDocument.defaultView.__HWC_FEATURES_READY__ === true,
+      bodyScrollable: getComputedStyle(el.ownerDocument.body).overflowY !== 'hidden',
+    }));
 
     const frameTitle = await frame.locator('title').textContent().catch(() => '');
     assert((frameTitle || '').toUpperCase().includes('HEWAD'), 'Embedded application title is missing');
