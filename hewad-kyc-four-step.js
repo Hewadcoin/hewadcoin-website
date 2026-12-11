@@ -52,7 +52,7 @@
       const latest=result.data;
       let current=latest&&latest.status;
       if(!current){const profileStatus=await hwcSupabase.from('profiles').select('kyc_status').eq('id',hwcCurrentUser.id).maybeSingle();if(profileStatus.error)throw profileStatus.error;current=profileStatus.data&&profileStatus.data.kyc_status||window.HEWAD_KYC_STATUS||'not_verified';}
-      window.HEWAD_KYC_STATUS=current;
+      window.HEWAD_KYC_STATUS=current;window.dispatchEvent(new Event('hwc-kyc-status-change'));
       if(current==='approved'||current==='pending'){renderStatus(current,latest&&latest.rejection_reason);return;}
       if(current==='rejected'){renderStatus('rejected',latest&&latest.rejection_reason);return;}
       state.type='';state.step=1;state.values={};clearKycFiles();state.editing=false;renderChoice();
@@ -190,7 +190,7 @@
       saved=true;
       // Do not publish country/name to the member card before admin approval.
       // The database review trigger copies the verified identity details only on approval.
-      window.HEWAD_KYC_STATUS='pending';
+      window.HEWAD_KYC_STATUS='pending';window.dispatchEvent(new Event('hwc-kyc-status-change'));
       try{if(typeof loadHwcProfile==='function')await loadHwcProfile(hwcCurrentUser);}catch(refreshError){console.warn('KYC saved; profile refresh will retry later:',refreshError);}
       renderStatus('pending','');
     }catch(error){
