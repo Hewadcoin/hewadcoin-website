@@ -181,7 +181,7 @@ body{min-height:100vh}
 <script>
 (function(){
   var frame=document.getElementById('hewad-app');
-  var release='20261210-mobile-runtime-observer-repair-1';
+  var release='20261211-safe-back-controller-1';
   var params=window.location.search.slice(1);
   var hash=window.location.hash||'';
   frame.addEventListener('load',function(){
@@ -650,12 +650,12 @@ body{min-height:100vh}
             window.__HWC_LOADING_PROGRESS__=0.85;
             coreDone();
             var featureScripts=[
-              ['hewad-kyc-four-step','hewad-kyc-four-step.js'],
+              ['hewad-kyc-four-step','hewad-kyc-four-step.js?v=20261211-safe-back-1'],
               ['hewad-kyc-integration-member-card-full-restore-20261202-5','hewad-kyc-integration.js'],
               ['hewad-admin-gift-control-20261203-restore','hewad-admin-control-panel.js?v=20261203-restore-menu-1'],
-              ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261208-two-actions-1'],
+              ['hewad-user-management-upgrade','hewad-user-management-upgrade.js?v=20261210-back-history-2'],
               ['hewad-admin-management','hewad-admin-management.js?v=20261208-admin-activity-notifications-3'],
-              ['hewad-referral-management','hewad-referral-system.js?v=20261209-referral-link-wrap-equal-buttons-1'],
+              ['hewad-referral-management','hewad-referral-system.js?v=20261210-referral-back-history-2'],
               ['hewad-site-control-center','hewad-site-control.js?release=20261208-batch-config-1'],
               ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
               ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
@@ -668,7 +668,7 @@ body{min-height:100vh}
               ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3'],
               ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
               ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
-              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261203-wallet-return-3'],
+              ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261211-afn-back-step-1'],
               ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
               ['hewad-admin-deposit-management','hewad-admin-deposit-management.js?v=20261202-afn-detail-three-sections-1'],
               ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
