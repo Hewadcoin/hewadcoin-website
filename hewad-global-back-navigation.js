@@ -25,7 +25,7 @@
     } catch (_) { return false; }
   }
 
-  function signature() {
+  function signature(stateOverride) {
     var screen = doc.querySelector('.screen.active');
     if (screen && screen.id !== 'dashboard') return screen.id || 'auth';
     var dashboard = doc.getElementById('dashboard');
@@ -36,7 +36,8 @@
       'dashboardMain','walletPage','supportPage','profilePage','adminPanel',
       'notificationsPage','modulePage','hwcAfnWallet','hwcAfnManualDeposit',
       'hwcAdminDepositPage','hwcWalletHome','hwcWalletHdcPage','hwcWalletHistoryPage',
-      'hwcPositionManagementView','hwcFeatureModal','hwcSendHewadModal'
+      'hwcPositionManagementView','hwcFeatureModal','hwcSendHewadModal',
+      'hewadProfileDetail','hwcChangePasswordPage','kycScreen'
     ];
     ids.forEach(function (id) {
       var el = doc.getElementById(id);
@@ -49,14 +50,26 @@
         parts.push(value);
       }
     });
-    doc.querySelectorAll('#dashboard .dash-subpage.active, #dashboard .admin-view, #dashboard .admin-page')
+    doc.querySelectorAll('#dashboard .dash-subpage.active, #dashboard .admin-view, #dashboard .admin-page, #dashboard .hwc-admin-page, #hewadProfileDetail, #hwcChangePasswordPage.open, #hwcAfnManualDeposit.amd-open, #kycScreen:not([hidden])')
       .forEach(function (el) {
         if (!visible(el)) return;
         var value = el.id || String(el.className || '').trim().replace(/\s+/g, '.');
         if (value && parts.indexOf(value) < 0) parts.push(value);
+        var state = stateOverride || getState();
+        var route = el.getAttribute('data-hwc-back-route') || '';
+        if (!route && !state.hwcReferralPage) {
+          var heading = el.querySelector('.hwcp-title,.hwc-page-title,h1,h2');
+          route = heading ? String(heading.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        }
+        if (route) parts.push('view:' + (el.id || value) + ':' + route.slice(0, 100));
       });
+    var externalState = stateOverride || getState();
+    if (externalState && externalState.hwcReferralPage) {
+      parts.push('referral:' + externalState.hwcReferralPage + ':' +
+        String(externalState.level || '') + ':' + String(externalState.memberId || ''));
+    }
     ['.hwc-feature-modal','.modal.show','.popup.show','dialog[open]',
-      '#hwcNoticeModal','#hwcConfirmModal'].forEach(function (selector) {
+      '#hwcNoticeModal','#hwcConfirmModal','#hwcRecoveryModal.open'].forEach(function (selector) {
       var el = doc.querySelector(selector);
       if (visible(el)) parts.push('overlay:' + (el.id || selector));
     });
@@ -67,12 +80,15 @@
     try { return host.history.state || {}; } catch (_) { return {}; }
   }
 
-  function writeState(sig, index, replace) {
+  function writeState(sig, index, replace, extraState) {
     try {
       var old = getState();
       var next = {};
       if (old && typeof old === 'object') {
         Object.keys(old).forEach(function (key) { next[key] = old[key]; });
+      }
+      if (extraState && typeof extraState === 'object') {
+        Object.keys(extraState).forEach(function (key) { next[key] = extraState[key]; });
       }
       next[navKey] = { version: 2, index: index, signature: sig };
       if (replace) host.history.replaceState(next, '', host.location.href);
@@ -95,6 +111,9 @@
   /* Feature modules call these hooks directly. This avoids relying only on a
      delayed MutationObserver inside the iframe for Android/iOS Back history. */
   function recordStandaloneOpen() {
+    /* A Back event restores the previous screen by invoking the feature's
+       normal close action. Do not create a fresh history entry during restore. */
+    if (suppress) return;
     var next = signature();
     if (!isStandaloneFeature(next) || next === lastSignature) return;
     lastSignature = next;
@@ -104,6 +123,13 @@
   function recordStandaloneClose() {
     var previous = lastSignature;
     var next = signature();
+    /* popstate already consumed the feature entry. The close callback runs
+       inside restoreSignature(); calling history.back() again would skip the
+       actual previous in-app page (or leave the website). */
+    if (suppress) {
+      lastSignature = next;
+      return;
+    }
     if (!isStandaloneFeature(previous) || isStandaloneFeature(next)) return;
     lastSignature = next;
     if (currentIndex > 0) {
@@ -113,6 +139,24 @@
   }
   window.hwcRecordStandaloneOpen = recordStandaloneOpen;
   window.hwcRecordStandaloneClose = recordStandaloneClose;
+  function pushBackEntry(extraState) {
+    var nextState = {};
+    var oldState = getState();
+    if (oldState && typeof oldState === 'object') {
+      Object.keys(oldState).forEach(function (key) { nextState[key] = oldState[key]; });
+    }
+    if (extraState && typeof extraState === 'object') {
+      Object.keys(extraState).forEach(function (key) { nextState[key] = extraState[key]; });
+    }
+    var nextIndex = currentIndex + 1;
+    var nextSignature = signature(nextState);
+    if (!writeState(nextSignature, nextIndex, false, extraState)) return false;
+    currentIndex = nextIndex;
+    lastSignature = nextSignature;
+    return true;
+  }
+  host.hwcPushBackEntry = pushBackEntry;
+  window.hwcPushBackEntry = pushBackEntry;
 
   function clickFirst(selectors, root) {
     root = root || doc;
@@ -127,11 +171,11 @@
   }
 
   function closeOverlay() {
-    var overlays = doc.querySelectorAll('.hwc-feature-modal, .modal.show, .popup.show, dialog[open], #hwcNoticeModal, #hwcConfirmModal');
+    var overlays = doc.querySelectorAll('.hwc-feature-modal, .modal.show, .popup.show, dialog[open], #hwcNoticeModal, #hwcConfirmModal, #hwcRecoveryModal.open');
     var overlay = Array.prototype.find.call(overlays, visible);
     if (!overlay) return false;
     if (clickFirst(['.hwc-feature-close','.btn-close','[data-bs-dismiss="modal"]',
-      '[data-dismiss="modal"]','[data-close]','[aria-label="Close"]'], overlay)) return true;
+      '[data-dismiss="modal"]','[data-close]','.hwc-recovery-close','[aria-label="Close"]'], overlay)) return true;
     if (overlay.tagName === 'DIALOG' && typeof overlay.close === 'function') {
       overlay.close();
       return true;
@@ -200,6 +244,10 @@
   }
 
   function goBackInApp(expected) {
+    if (typeof window.hwcKycBack === 'function' && window.hwcKycBack()) return;
+    if (typeof window.hwcChangePasswordBack === 'function' && window.hwcChangePasswordBack()) return;
+    if (typeof window.hwcAfnManualDepositBack === 'function' && window.hwcAfnManualDepositBack()) return;
+
     if (hasOverlay(signature()) && !hasOverlay(expected)) {
       if (closeOverlay()) return;
     }
@@ -225,18 +273,23 @@
     }
 
     var pageCandidates = doc.querySelectorAll(
-      '#modulePage.active, #hwcAfnManualDeposit.afnw-open, #hwcAfnWallet.afnw-open, ' +
-      '#hwcAdminDepositPage, #hwcPositionManagementView, #dashboard .dash-subpage.active'
+      '#modulePage.active, #hwcAfnManualDeposit.amd-open, #hwcAfnManualDeposit.afnw-open, #hwcAfnWallet.afnw-open, ' +
+      '#hwcAdminDepositPage, #hwcPositionManagementView, #hwcSiteControl, #hwcAdminManagement, ' +
+      '#hewadProfileDetail, #hwcChangePasswordPage.open, #kycScreen:not([hidden]), #dashboard .dash-subpage.active, ' +
+      '#dashboard .admin-view:not([hidden]), #dashboard .admin-page:not([hidden]), #dashboard .hwc-admin-page:not([hidden])'
     );
     var activePage = Array.prototype.find.call(pageCandidates, visible);
     var backSelectors = [
       '#hwcStakeBack','#hd-back','#hwcWithdrawBack','#hwcSupportHomeBack',
-      '#websiteSupportBack','.support-back','.afnw-back','.hwc-wallet-back',
+      '#websiteSupportBack','#hwcNotificationsBack','#amdBackOne','#amdBackTwo','.amd-back','.hwc-lb-back',
+      '.sc-back','.hm-back','.hdm-back','.admin-back','.hwcp-back','[data-hwcp-back]',
+      '.hwc-kyc-back-results','[data-kyc-back-to-results]','.ref-back','[data-ref-profile-back]',
+      '[data-ref-admin-home]','[data-um-home]','[data-um-back]','[data-um-return-profile]','[data-um-return-positions]','.support-back','.afnw-back','.hwc-wallet-back',
       '[data-wd-back]','[data-wd-back-home]','[data-wd-back-list]',
       '[data-hwc-wallet-back]','[data-deposit-action="back"]','.hdm-back',
       '[data-ref-member-back]','[data-ref-admin-home]','[data-admin-kyc-back]',
       '[data-hwc-admin-back]','[data-hwc-staking-back]','.hwc-admin-back',
-      '.hwc-pm-back','.dash-back-home','[data-back]','button.back',
+      '.hwc-pm-back','.hwc-admin-back','.dash-back-home','[data-back]','button.back',
       '[data-admin-home]','[data-hwc-page="home"]'
     ];
     if (activePage && clickFirst(backSelectors, activePage)) {
@@ -342,7 +395,7 @@
     scanTimer = window.setTimeout(function () {
       scanTimer = 0;
       recordTransition();
-    }, 70);
+    }, 120);
   }
 
   /* Hide redundant in-page Back/Home controls. They remain in the DOM so the
@@ -364,22 +417,25 @@
       }
     }
     var markedSelector = '#hwcStakeBack,#hd-back,#hwcWithdrawBack,#hwcSupportHomeBack,' +
-      '#websiteSupportBack,#hwcNotificationsBack,#hwcSendBackHome,' +
+      '#websiteSupportBack,#hwcNotificationsBack,#hwcSendBackHome,#hwcCpBack,' +
+      '#amdBack,#amdBackOne,#amdBackTwo,.amd-back,.hwc-lb-back,.sc-back,.hm-back,.hdm-back,.admin-back,' +
+      '.hwcp-back,[data-hwcp-back],.hwc-kyc-back-results,[data-kyc-back-to-results],.hwc-kyc-back,[data-kyc-back],.hwc-kyc-home,[data-kyc-home],[data-um-home],[data-um-back],[data-um-return-profile],[data-um-return-positions],.ref-back,[data-ref-profile-back],' +
       '.dash-back-home,.hwc-page-home-button,.hwc-admin-back,.hwc-pm-back,' +
       '.afnw-back,.hwc-wallet-back,.support-back,[data-back],[data-back-home],' +
       '[data-hwc-home-return],[data-wd-back],[data-wd-back-home],[data-wd-back-list],' +
       '[data-ref-member-back],[data-ref-admin-home],[data-admin-kyc-back],' +
       '[data-hwc-admin-back],[data-hwc-wallet-back],[data-deposit-action="back"],' +
-      '[data-hwc-staking-back],[data-hwc-page="home"]';
+      '[data-hwc-staking-back],[data-hwc-page="home"],[data-ref-admin-home]';
     Array.prototype.forEach.call(candidates, function (node) {
       /* Prevent our own hide mutations from being re-applied by MutationObserver. */
       if (node.hasAttribute('data-hwc-system-back-hidden')) return;
       if (node.closest('.dash-bottom-nav,.dash-top,.dash-nav,.dash-tile,.hwc-mobile-nav,.hwc-stake-bottom')) return;
       if (node.hasAttribute('data-tab') || node.hasAttribute('data-nav') || node.hasAttribute('data-hwc-nav-action')) return;
+      if (node.matches('[data-um-page]')) return; /* Previous/Next table pagination is not page navigation. */
       var label = String(node.getAttribute('aria-label') || node.getAttribute('title') ||
         node.value || node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var marked = node.matches(markedSelector);
-      var isReturn = /^(?:[←‹↩↶]\s*)?(?:back|go\s+back|return|previous(?:\s+page|\s+screen)?|(?:go\s+)?back\s+to\s+(?:home|dashboard|wallet|login|signup)|return\s+to\s+(?:home|dashboard|wallet|login|signup)|home(?:\s+(?:page|screen))?|dashboard(?:\s+(?:page|screen))?)$/i.test(label);
+      var isReturn = /^(?:[←‹↩↶]\s*)?(?:back|go\s+back|return|previous\s+(?:page|screen)|(?:go\s+)?back\s+to\s+(?:home|dashboard|wallet|login|signup|your\s+account|results|control\s+panel|site\s+control|deposit\s+management)|return\s+to\s+(?:home|dashboard|wallet|login|signup|your\s+account)|home(?:\s+(?:page|screen))?|dashboard(?:\s+(?:page|screen))?|level\s+\d+\s+details)$/i.test(label);
       if (!marked && !isReturn) return;
       node.setAttribute('data-hwc-system-back-hidden', '1');
       node.hidden = true;
@@ -397,10 +453,10 @@
   }
   routeStates[currentIndex] = lastSignature;
 
-  /* Batch the expensive control scan. The previous observer rescanned every
-     button synchronously for every class/style/hidden mutation across the full
-     document. A single tap can trigger many such mutations on mobile. */
-  var pendingControlRoots = [];
+  /* Keep the observer cheap: route changes are detected after user actions,
+     while the observer only handles newly inserted controls. It does not watch
+     every class/style/hidden/text mutation across the whole dashboard. */
+  var pendingControlRoots = new Set();
   var hideControlsQueued = false;
   function scheduleHideRedundantControls(root) {
     if (root) {
@@ -412,52 +468,63 @@
       if (!root || root === doc.body || root === doc.documentElement) return;
       if (root.matches && root.matches(controlSelector) ||
           root.querySelector && root.querySelector(controlSelector)) {
-        pendingControlRoots.push(root);
+        pendingControlRoots.add(root);
       } else {
         return;
       }
     } else {
-      pendingControlRoots.push(doc);
+      pendingControlRoots.add(doc);
     }
     if (hideControlsQueued) return;
     hideControlsQueued = true;
     var run = function () {
       hideControlsQueued = false;
-      var roots = pendingControlRoots.splice(0);
-      /* Skip nested roots when an ancestor is already queued. */
-      roots.forEach(function (root, index) {
-        if (roots.some(function (other, otherIndex) {
-          return otherIndex !== index && other !== doc && other.contains && other.contains(root);
-        })) return;
+      var roots = Array.from(pendingControlRoots);
+      pendingControlRoots.clear();
+      var queuedRoots = new Set(roots);
+      roots.forEach(function (root) {
+        if (root !== doc) {
+          for (var parent = root.parentNode; parent && parent !== doc; parent = parent.parentNode) {
+            if (queuedRoots.has(parent)) return;
+          }
+        }
         hideRedundantControls(root);
       });
     };
-    if (typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(run);
-    } else {
-      window.setTimeout(run, 32);
-    }
+    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(run);
+    else window.setTimeout(run, 32);
   }
 
-  var observer = new MutationObserver(function (records) {
+  var lastUserActionAt = 0;
+  function noteUserAction() {
+    lastUserActionAt = Date.now();
     scheduleScan();
+  }
+  doc.addEventListener('click', noteUserAction, true);
+  doc.addEventListener('submit', noteUserAction, true);
+
+  var routeMutationSelector = '.screen,.dash-subpage,.admin-view,.admin-page,' +
+    '.hwc-admin-page,.hwc-feature-modal,.modal,.popup,dialog,#hwcSendHewadModal';
+  var observer = new MutationObserver(function (records) {
     records.forEach(function (record) {
-      if (record.type === 'childList') {
-        if (record.target && record.target.closest && record.target.closest(controlSelector)) {
-          scheduleHideRedundantControls(record.target);
+      if (record.type !== 'childList') return;
+      var target = record.target && record.target.nodeType === 1
+        ? record.target : (record.target && record.target.parentElement);
+      var routeStructureChanged = !!(target && target.matches && target.matches(routeMutationSelector));
+      Array.prototype.forEach.call(record.addedNodes || [], function (node) {
+        scheduleHideRedundantControls(node);
+        var element = node && node.nodeType === 1 ? node : (node && node.parentElement);
+        if (element && element.matches && element.matches(routeMutationSelector)) {
+          routeStructureChanged = true;
+        } else if (element && element.querySelector && element.querySelector(routeMutationSelector)) {
+          routeStructureChanged = true;
         }
-        Array.prototype.forEach.call(record.addedNodes || [], scheduleHideRedundantControls);
-      } else if (record.type === 'characterData') {
-        scheduleHideRedundantControls(record.target);
-      } else if (record.type === 'attributes') {
-        scheduleHideRedundantControls(record.target);
-      }
+      });
+      if (routeStructureChanged && lastUserActionAt &&
+          Date.now() - lastUserActionAt < 3000) scheduleScan();
     });
   });
-  if (doc.body) observer.observe(doc.body, {
-    subtree: true, childList: true, characterData: true, attributes: true,
-    attributeFilter: ['title','aria-label']
-  });
+  if (doc.body) observer.observe(doc.body, { subtree: true, childList: true });
   hideRedundantControls();
   host.addEventListener('popstate', onHostPopState);
   /* Screen changes are often class-only updates, which MutationObserver does

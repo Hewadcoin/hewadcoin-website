@@ -6,6 +6,14 @@ on:
     paths:
       - "hewad-admin-management.js"
       - "index.html"
+      - "hewad_coin_homepage_fullscreen.html"
+      - "hewad-global-back-navigation.js"
+      - "hewad-afn-manual-deposit.js"
+      - "hewad-afn-wallet.js"
+      - "hewad-change-password.js"
+      - "hewad-kyc-four-step.js"
+      - "hewad-referral-system.js"
+      - "hewad-user-management-upgrade.js"
       - "supabase/migrations/**"
       - ".github/scripts/production-smoke.mjs"
       - ".github/workflows/admin-activity-validation.yml"
@@ -25,6 +33,15 @@ jobs:
         run: node --check hewad-admin-management.js
       - name: Check production smoke script syntax
         run: node --check .github/scripts/production-smoke.mjs
+      - name: Check Back navigation and route modules
+        run: |
+          node --check hewad-global-back-navigation.js
+          node --check hewad-afn-manual-deposit.js
+          node --check hewad-afn-wallet.js
+          node --check hewad-change-password.js
+          node --check hewad-kyc-four-step.js
+          node --check hewad-referral-system.js
+          node --check hewad-user-management-upgrade.js
       - name: Check patch whitespace
         run: git diff --check
       - name: Parse Supabase migration SQL
