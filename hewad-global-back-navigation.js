@@ -503,17 +503,25 @@
   doc.addEventListener('click', noteUserAction, true);
   doc.addEventListener('submit', noteUserAction, true);
 
+  var routeMutationSelector = '.screen,.dash-subpage,.admin-view,.admin-page,' +
+    '.hwc-admin-page,.hwc-feature-modal,.modal,.popup,dialog,#hwcSendHewadModal';
   var observer = new MutationObserver(function (records) {
     records.forEach(function (record) {
       if (record.type !== 'childList') return;
+      var target = record.target && record.target.nodeType === 1
+        ? record.target : (record.target && record.target.parentElement);
+      var routeStructureChanged = !!(target && target.matches && target.matches(routeMutationSelector));
       Array.prototype.forEach.call(record.addedNodes || [], function (node) {
         scheduleHideRedundantControls(node);
         var element = node && node.nodeType === 1 ? node : (node && node.parentElement);
-        if (lastUserActionAt && Date.now() - lastUserActionAt < 3000 &&
-            element && element.closest && element.closest('#dashboard')) {
-          scheduleScan();
+        if (element && element.matches && element.matches(routeMutationSelector)) {
+          routeStructureChanged = true;
+        } else if (element && element.querySelector && element.querySelector(routeMutationSelector)) {
+          routeStructureChanged = true;
         }
       });
+      if (routeStructureChanged && lastUserActionAt &&
+          Date.now() - lastUserActionAt < 3000) scheduleScan();
     });
   });
   if (doc.body) observer.observe(doc.body, { subtree: true, childList: true });
