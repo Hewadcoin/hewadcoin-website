@@ -429,7 +429,7 @@ body{min-height:100vh}
           if(previous&&previous.parentNode)previous.parentNode.removeChild(previous);
           var script=doc.createElement('script');
           script.id='hewad-bsc-deposit-retry';
-          script.src='hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3';
+          script.src='hewad-bsc-deposit.js?v=20261208-dashboard-actions-1';
           script.onload=function(){
             var retry=win.openHwcDepositPage;
             if(typeof retry==='function')Promise.resolve().then(retry).catch(function(err){
@@ -469,7 +469,7 @@ body{min-height:100vh}
             if(oldDepositScript&&oldDepositScript.parentNode)oldDepositScript.parentNode.removeChild(oldDepositScript);
             var depositScript=doc.createElement('script');
             depositScript.id='hewad-bsc-deposit-retry';
-            depositScript.src='hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3';
+            depositScript.src='hewad-bsc-deposit.js?v=20261208-dashboard-actions-1';
             depositScript.onload=function(){
               var retryOpen=doc.defaultView.openHwcDepositPage;
               if(typeof retryOpen==='function')Promise.resolve(retryOpen()).catch(function(err){console.error('Deposit failed to open:',err);if(typeof doc.defaultView.showNotice==='function')doc.defaultView.showNotice('Deposit could not open. Please refresh and try again.');});
@@ -513,7 +513,7 @@ body{min-height:100vh}
             if(!retry){
               retry=doc.createElement('script');
               retry.id='hewad-staking-click-recovery';
-              retry.src='hewad-staking-production.js?v=20261207-compact-overview-1';
+              retry.src='hewad-staking-production.js?v=20261208-dashboard-actions-1';
               retry.onload=function(){
                 var fn=win.openHwcStakingPage;
                 if(typeof fn==='function')Promise.resolve().then(fn).catch(function(err){
@@ -660,13 +660,13 @@ body{min-height:100vh}
               ['hewad-admin-bot-management-three-hubs-20261203-2','hewad-admin-bot-management.js?v=20261203-three-hubs-2'],
               ['hewad-staking-production-20261203-final-ui-1','hewad-staking-production.js?v=20261207-compact-overview-1'],
               ['hewad-position-management-20261206-admin-suite-1','hewad-position-management.js?v=20261209-remove-position-stats-1'],
-              ['hewad-mining-production','hewad-mining-production.js'],
+              ['hewad-mining-production','hewad-mining-production.js?v=20261208-dashboard-actions-1'],
               ['hewad-send-hewad-internal-page-20261208','hewad-send-hewad.js?v=20261210-dashboard-flow-layout-2'],
               ['hewad-gift-telegram-internal-page-20261208','hewad-gift-telegram.js?v=20261210-dashboard-flow-layout-2'],
               ['hewad-gift-admin-claims-4','hewad-gift-admin.js'],
               ['hewad-dashboard-card-visibility','hewad-dashboard-card-visibility.js'],
-              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261205-usdt-metrics-fullwidth-3'],
-              ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261129-fee-rate-fix-1'],
+              ['hewad-bsc-deposit','hewad-bsc-deposit.js?v=20261208-dashboard-actions-1'],
+              ['hewad-withdraw-production','hewad-withdraw-production.js?v=20261208-dashboard-actions-1'],
               ['hewad-binance-uid-dashboard','hewad-binance-uid-dashboard.js'],
               ['hewad-afn-manual-deposit','hewad-afn-manual-deposit.js?v=20261211-afn-back-step-1'],
               ['hewad-afn-wallet','hewad-afn-wallet.js?v=20261206-pashto-afn-emblem-1'],
@@ -674,9 +674,9 @@ body{min-height:100vh}
               ['hewad-runtime-reliability','hewad-runtime-reliability.js'],
               ['hewad-kyc-action-router','hewad-kyc-action-router.js?release=20261208-profile-dedupe-1'],
               ['hewad-leaderboard','hewad-leaderboard.js'],
-              ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261203-compact-corners-ai-fix-1'],
-              ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261204-wallet-syntax-fix-2'],
-              ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261206-rounded-header-controls-2'],
+              ['hewad-ai-web-assistant','hewad-ai-web-assistant.js?v=20261205-restore-ai-support-1'],
+              ['hewad-main-wallet-20261203','hewad-main-wallet.js?v=20261206-transaction-theme-fix-1'],
+              ['hewad-dashboard-language-button','hewad-dashboard-language-button.js?v=20261207-language-stability-4'],
               ['hewad-home-header-polish','hewad-home-header-polish.js?v=20261207-global-home-dedupe-compact-layout-3'],
               ['hewad-page-layout-unifier','hewad-page-layout-unifier.js?v=20261208-shared-header-layout-cleanup-3']
             ];
