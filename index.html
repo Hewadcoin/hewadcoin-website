@@ -95,10 +95,15 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 </main></section>
 <script>
 (function(){'use strict';
-const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');let page='login',lang='en';
-history.replaceState({hwcPage:'login'},'','#login');
-function goBack(){if(page!=='login'){history.back();}}
-window.addEventListener('popstate',function(){page='login';render();});
+const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');
+const validLanguages=['en','ps','fa','ar'];let lang='en';
+try{const savedLanguage=localStorage.getItem('hwc-language');if(validLanguages.includes(savedLanguage))lang=savedLanguage;}catch(e){}
+const hashPage=location.hash==='#create'?'create':'login';
+let page=history.state&&['login','create'].includes(history.state.hwcPage)?history.state.hwcPage:hashPage;
+if(page==='create'&&(!history.state||history.state.hwcPage!=='create')){history.replaceState({hwcPage:'login'},'','#login');history.pushState({hwcPage:'create'},'','#create');}
+else{history.replaceState({hwcPage:page},'','#'+page);}
+function goBack(){if(page!=='login')history.back();}
+window.addEventListener('popstate',function(event){const next=event.state&&['login','create'].includes(event.state.hwcPage)?event.state.hwcPage:(location.hash==='#create'?'create':'login');page=next;render();});
 const w={
 en:{login:'Login',create:'Create Account',welcome:'Welcome Back!',sublogin:'Login to your HEWAD COIN account',subcreate:'Join HEWAD COIN and create your account',email:'Email Address',emailph:'Enter your email address',password:'Password',passph:'Enter your password',forgot:'Forgot Password?',new:'Don’t have an account?',already:'Already have an account?',full:'Full Name',fullph:'Enter your full name',ref:'Referral Code',refph:'Enter referral code',confirm:'Confirm Password',confirmph:'Confirm your password',back:'Back',dark:'Dark',light:'Light',wait:'Authentication is not connected yet. Your information has not been submitted.'},
 ps:{login:'ننوتل',create:'اکاونټ جوړول',welcome:'بېرته ښه راغلاست!',sublogin:'خپل HEWAD COIN اکاونټ ته ننوځئ',subcreate:'له HEWAD COIN سره خپل اکاونټ جوړ کړئ',email:'برېښنالیک',emailph:'خپل برېښنالیک ولیکئ',password:'پټ نوم',passph:'خپل پټ نوم ولیکئ',forgot:'پټ نوم مو هېر شوی؟',new:'اکاونټ نه لرئ؟',already:'مخکې اکاونټ لرئ؟',full:'بشپړ نوم',fullph:'خپل بشپړ نوم ولیکئ',ref:'Referral Code',refph:'د بلنې کوډ ولیکئ',confirm:'پټ نوم تایید کړئ',confirmph:'پټ نوم بیا ولیکئ',back:'شاته',dark:'تیاره',light:'روښانه',wait:'د حساب اتصال لا نه دی تنظیم شوی؛ معلومات مو نه دي لېږل شوي.'},
@@ -112,7 +117,7 @@ document.getElementById('switch').onclick=()=>{const next=page==='login'?'create
 document.getElementById('account-form').onsubmit=e=>{e.preventDefault();let m=document.getElementById('auth-message');if(page==='create'&&document.getElementById('password').value!==document.getElementById('confirm-password').value){m.textContent='Passwords do not match.';return}m.textContent=t.wait};
 const forgot=document.getElementById('forgot');if(forgot)forgot.onclick=()=>document.getElementById('auth-message').textContent=t.wait}
 document.getElementById('hwc-language-toggle').onclick=()=>document.getElementById('hwc-language-menu').classList.toggle('open');
-document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{lang=b.dataset.language;document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
+document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const selected=b.dataset.language;if(!validLanguages.includes(selected))return;lang=selected;try{localStorage.setItem('hwc-language',lang)}catch(e){}document.getElementById('hwc-current-language').textContent=b.textContent;document.getElementById('hwc-language-menu').classList.remove('open');render()});
 document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';document.getElementById('hwc-theme-label').textContent=w[lang][root.dataset.theme==='light'?'light':'dark']};
 render()})();
 </script></body>
