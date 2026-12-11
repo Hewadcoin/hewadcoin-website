@@ -294,7 +294,7 @@ function render(key,push){
   const approved=status==='approved',pending=status==='pending';
   const avatarRaw=p.avatar_url||meta.avatar_url||meta.picture||'';
   let avatar='';try{const u=new URL(avatarRaw,location.href);if(['https:','http:'].includes(u.protocol))avatar=u.href;}catch(_){}
-  const initials=fullName.split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'H';
+  const initials=fullName.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'H';
   const photo=avatar?'<img class="app-member-avatar" src="'+esc(avatar)+'" alt="Profile photo">':'<span class="app-member-avatar-fallback">'+esc(initials)+'</span>';
   const cardNumber=approved?(p.card_number||'—'):'PENDING KYC';
   const statusText=approved?'Active KYC Verify':pending?'KYC Under Review':'KYC Not Verified';
