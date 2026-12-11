@@ -237,31 +237,33 @@ async function buildMessage(event: any): Promise<any | null> {
   }
 
   if (table === "deposit_requests") {
-    const asset = String(row.asset ?? "").toUpperCase();
-    const isUsdt = asset === "USDT";
-    const title = event.type === "INSERT" ? (isUsdt ? "USDT Deposit Request" : "Deposit Request") :
-      status === "approved" ? (isUsdt ? "USDT Deposit Approved" : "Deposit Approved") :
-      status === "rejected" ? (isUsdt ? "USDT Deposit Rejected" : "Deposit Rejected") :
-      (isUsdt ? "USDT Deposit Status Updated" : "Deposit Status Updated");
-    const details = isUsdt
-      ? "<b>Amount:</b> " + esc(row.amount) + " USDT" +
-        "\n<b>Network:</b> " + esc(row.network) +
-        "\n<b>Deposit Account:</b> <code>" + esc(row.deposit_address) + "</code>" +
-        "\n<b>Transaction ID:</b> <code>" + esc(row.reference) + "</code>" +
-        "\n<b>Payment Method:</b> " + esc(row.payment_method) +
-        "\n<b>Confirmations:</b> " + esc(row.confirmations) +
-        "\n<b>Status:</b> " + esc(status) +
-        (row.credited_at ? "\n<b>Credited At:</b> " + esc(row.credited_at) : "") +
-        "\n<b>Submitted:</b> " + esc(row.created_at) +
-        "\n\n" + user
-      : "<b>Amount:</b> " + esc(row.amount) + " " + esc(row.asset) +
-        "\n<b>Network:</b> " + esc(row.network) +
-        "\n<b>Payment Method:</b> " + esc(row.payment_method) +
-        "\n<b>Reference:</b> " + esc(row.reference) +
-        "\n<b>Status:</b> " + esc(status) +
-        "\n<b>Submitted:</b> " + esc(row.created_at) +
-        "\n\n" + user;
-    return { permission: "deposit_management", text: "<b>" + title + "</b>\n\n" + details };
+    // Only USDT deposits are reported by the Control Bot. The website's
+    // deposit flow remains automatic; this notification has no approval actions.
+    const asset = String(row.asset ?? "").trim().toUpperCase();
+    if (asset !== "USDT") return null;
+
+    const title = event.type === "INSERT" ? "USDT Deposit Received" :
+      status === "approved" ? "USDT Deposit Credited" :
+      status === "rejected" ? "USDT Deposit Rejected" :
+      "USDT Deposit Status Updated";
+    const details = [
+      "<b>Amount:</b> " + esc(row.amount) + " USDT",
+      "<b>Network:</b> " + esc(row.network),
+      "<b>Deposit Account:</b> <code>" + esc(row.deposit_address) + "</code>",
+      "<b>Transaction ID:</b> <code>" + esc(row.reference) + "</code>",
+      "<b>Payment Method:</b> " + esc(row.payment_method),
+      "<b>Confirmations:</b> " + esc(row.confirmations),
+      "<b>Status:</b> " + esc(status),
+      ...(row.credited_at ? ["<b>Credited At:</b> " + esc(row.credited_at)] : []),
+      "<b>Submitted:</b> " + esc(row.created_at),
+      "",
+      user
+    ].filter((line, index, lines) => line !== "" || (index > 0 && lines[index - 1] !== ""));
+    return {
+      permission: "deposit_management",
+      text: "<b>" + title + "</b>\n\n" + details.join("\n"),
+      keyboard: undefined
+    };
   }
 
   if (table === "kyc_applications") {
@@ -357,13 +359,6 @@ async function buildMessage(event: any): Promise<any | null> {
       "\\n<b>Stake Amount:</b> " + esc(row.stake_amount) + " HDC" +
       "\\n<b>Commission:</b> " + esc(row.commission_amount) + " HDC" +
       "\\n\\n" + user };
-  }
-
-  if (table === "profiles" && event.type === "INSERT") {
-    return { permission: "user_management", text:
-      "<b>New Account Created</b>\\n\\n" + user +
-      "\\n<b>Referral Code:</b> " + esc(row.referral_code) +
-      "\\n<b>Joined:</b> " + esc(row.created_at) };
   }
 
   return null;
