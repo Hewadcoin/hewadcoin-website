@@ -833,6 +833,29 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .stake-view-positions .stake-card,#hwc-app .stake-view-history .stake-card{width:100%;padding:15px}
 @media(max-width:380px){#hwc-app .stake-overview-hero,#hwc-app .stake-green-card{padding:14px}#hwc-app .stake-choice{min-height:52px}#hwc-app .stake-overview-stats{padding:11px;gap:8px}#hwc-app .stake-overview-stats>div{padding:9px}}
 
+/* HEWAD COIN staking: neutral grey surfaces; green is reserved for text accents only. */
+#hwc-app .stake-overview-hero,#hwc-app .stake-green-card{background:#292d32!important;color:#e5e7eb!important;border:1px solid #555b62!important;box-shadow:none!important}
+#hwc-app .stake-overview-hero:after,#hwc-app .stake-green-intro:after{display:none!important}
+#hwc-app .stake-overview-mark{background:#454b52!important;color:#d1d5db!important;box-shadow:none!important}
+#hwc-app .stake-overview-hero h2,#hwc-app .stake-green-card h2,#hwc-app .stake-overview-hero p,#hwc-app .stake-green-card>p{color:#e5e7eb!important}
+#hwc-app .stake-overview-hero>strong,#hwc-app .stake-green-card>strong,#hwc-app .stake-overview-stats small,#hwc-app .stake-overview-stats b span,#hwc-app .stake-green-balance b,#hwc-app .stake-choice-green{color:#54d6a0!important;text-shadow:none!important}
+#hwc-app .stake-risk-card{background:#30343a!important;border:1px solid #555b62!important;box-shadow:none!important}
+#hwc-app .stake-risk-card strong,#hwc-app .stake-risk-card p{color:#e5e7eb!important}
+#hwc-app .stake-overview-stats{background:#292d32!important;border:1px solid #555b62!important;box-shadow:none!important;color:#e5e7eb!important}
+#hwc-app .stake-overview-stats>div{background:#383d43!important;border:1px solid #555b62!important}
+#hwc-app .stake-overview-stats b{color:#f3f4f6!important;text-shadow:none!important}
+#hwc-app .stake-choice,#hwc-app .stake-choice-red,#hwc-app .stake-choice-green,#hwc-app .stake-choice-yellow{background:#383d43!important;border:1px solid #555b62!important;color:#54d6a0!important;box-shadow:none!important;text-shadow:none!important}
+#hwc-app .stake-form-card{background:#292d32!important;border:1px solid #555b62!important;box-shadow:none!important}
+#hwc-app .stake-form-card h2,#hwc-app .stake-form-card>p,#hwc-app .stake-form-card .stake-plan strong,#hwc-app .stake-form-card .stake-plan small,#hwc-app .stake-form-card .stake-muted{color:#d1d5db!important}
+#hwc-app .stake-form-card .stake-plan{background:#383d43!important;border:1px solid #555b62!important}
+#hwc-app .stake-amount-wrap{border:1px solid #626970!important;box-shadow:none!important}
+#hwc-app .stake-amount-wrap input{background:#e5e7eb!important;color:#202328!important}
+#hwc-app .stake-max-btn{background:#555b62!important;border-inline-start:1px solid #737980!important;color:#fff!important}
+#hwc-app .stake-form-card .stake-submit{background:#555b62!important;color:#54d6a0!important;border:1px solid #737980!important;box-shadow:none!important;text-shadow:none!important}
+#hwc-app .home-options-grid>.home-stake-open{background:#383d43!important;border:1px solid #555b62!important;color:#54d6a0!important;box-shadow:none!important}
+#hwc-app .home-stake-open .home-stake-icon{color:#54d6a0!important}
+#hwc-app[data-theme="light"] .stake-overview-hero,#hwc-app[data-theme="light"] .stake-green-card,#hwc-app[data-theme="light"] .stake-risk-card,#hwc-app[data-theme="light"] .stake-overview-stats,#hwc-app[data-theme="light"] .stake-form-card{background:#e5e7eb!important;color:#30343a!important}
+#hwc-app[data-theme="light"] .stake-overview-hero h2,#hwc-app[data-theme="light"] .stake-green-card h2,#hwc-app[data-theme="light"] .stake-overview-hero p,#hwc-app[data-theme="light"] .stake-green-card>p,#hwc-app[data-theme="light"] .stake-risk-card strong,#hwc-app[data-theme="light"] .stake-risk-card p,#hwc-app[data-theme="light"] .stake-form-card h2{color:#30343a!important}
 </style>
 </head>
 <body>
