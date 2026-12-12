@@ -2,9 +2,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigin = "https://hewadcoin.github.io";
-const adminUserId = "752b5b84-b89b-4608-9146-85c8fbb4dc3d";
 const adminEmail = "hewadcoin@gmail.com";
-const attempts = new Map<string, { count: number; resetAt: number }>();
+import { createFixedWindowLimiter } from "./attempt-limiter.ts";
+const allowAttempt = createFixedWindowLimiter(8, 900_000, 5_000);
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-recovery-key",
@@ -25,12 +25,15 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   if (req.headers.get("origin") !== allowedOrigin) return json({ error: "Request origin is not allowed." }, 403);
 
-  const ip = req.headers.get("x-forwarded-for") ?? "unknown";
-  const now = Date.now();
-  const prior = attempts.get(ip);
-  if (prior && prior.resetAt > now && prior.count >= 8) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
-  if (!prior || prior.resetAt <= now) attempts.set(ip, { count: 1, resetAt: now + 900000 });
-  else attempts.set(ip, { count: prior.count + 1, resetAt: prior.resetAt });
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const ip = req.headers.get("cf-connecting-ip")?.trim()
+    || req.headers.get("x-real-ip")?.trim()
+    || forwarded
+    || "unknown";
+  if (!allowAttempt(ip)) return json({ error: "Too many attempts. Please wait 15 minutes and try again." }, 429);
+
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > 8_192) return json({ error: "Invalid request." }, 413);
 
   const recoverySecret = Deno.env.get("HEWAD_ADMIN_RECOVERY_KEY") ?? "";
   const suppliedSecret = req.headers.get("x-admin-recovery-key") ?? "";
@@ -38,7 +41,15 @@ Deno.serve(async (req: Request) => {
   if (!equalSecret(suppliedSecret, recoverySecret)) return json({ error: "The administrator recovery key is incorrect." }, 401);
 
   let body: { email?: unknown; password?: unknown };
-  try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  try {
+    const rawBody = await req.text();
+    if (rawBody.length > 8_192) return json({ error: "Invalid request." }, 413);
+    const parsed: unknown = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "Invalid request." }, 400);
+    body = parsed as { email?: unknown; password?: unknown };
+  } catch {
+    return json({ error: "Invalid request." }, 400);
+  }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
   if (email !== adminEmail || password.length < 8 || password.length > 128) return json({ error: "The administrator details or password are invalid." }, 400);
@@ -48,9 +59,14 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey) return json({ error: "The secure password service is not configured." }, 503);
 
   const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: adminUserId, error: ownerLookupError } = await admin.rpc("hwc_get_hewad_owner_user_id");
+  if (ownerLookupError || typeof adminUserId !== "string") {
+    console.error("Admin account lookup failed:", ownerLookupError?.message ?? "Owner account was not found");
+    return json({ error: "The administrator account could not be verified." }, 500);
+  }
   const current = await admin.auth.admin.getUserById(adminUserId);
   if (current.error || !current.data.user || current.data.user.email?.toLowerCase() !== adminEmail) {
-    console.error("Admin account verification failed:", current.error?.message ?? "Admin email does not match the fixed account ID");
+    console.error("Admin account verification failed:", current.error?.message ?? "Admin email does not match the configured owner account");
     return json({ error: "The administrator account could not be verified." }, 500);
   }
   const updated = await admin.auth.admin.updateUserById(adminUserId, { password });
