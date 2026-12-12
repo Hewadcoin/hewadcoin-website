@@ -25,7 +25,9 @@ Deno.serve(async (req: Request) => {
     const jwt = authHeader.replace(/^Bearer\s+/i, "").trim();
     if (!jwt) return reply(401, { error: "Sign in again before continuing." });
 
-    const userClient = createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
+    const userClient = createClient(URL, ANON, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const { data: currentData, error: currentError } = await userClient.auth.getUser(jwt);
     if (currentError || !currentData.user) return reply(401, { error: "Your session is not valid. Sign in again." });
 
@@ -39,23 +41,41 @@ Deno.serve(async (req: Request) => {
     if (!/^\d{6,8}$/.test(otp)) return reply(400, { error: "Enter the email verification code." });
     if (password.length < 1) return reply(400, { error: "Enter your current password." });
 
-    const verificationClient = createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: otpData, error: otpError } = await verificationClient.auth.verifyOtp({ email, token: otp, type: "email" });
+    const verificationClient = createClient(URL, ANON, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: otpData, error: otpError } = await verificationClient.auth.verifyOtp({
+      email,
+      token: otp,
+      type: "email",
+    });
     if (otpError || !otpData.user || otpData.user.id !== currentData.user.id) {
       return reply(400, { error: "The email code is invalid, expired, or belongs to another account." });
     }
 
-    const passwordClient = createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: passwordData, error: passwordError } = await passwordClient.auth.signInWithPassword({ email, password });
+    const passwordClient = createClient(URL, ANON, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: passwordData, error: passwordError } = await passwordClient.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (passwordError || !passwordData.user || passwordData.user.id !== currentData.user.id) {
       return reply(400, { error: "The current password is incorrect." });
     }
 
-    const admin = createClient(URL, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: requestData, error: requestError } = await admin.rpc("hwc_account_deletion_create_request", {
-      p_user_id: currentData.user.id,
+    const admin = createClient(URL, SERVICE, {
+      auth: { persistSession: false, autoRefreshToken: false },
     });
-    if (requestError) return reply(400, { error: requestError.message || "Could not register the deletion request." });
+    const { data: requestData, error: requestError } = await admin.rpc(
+      "hwc_account_deletion_create_request",
+      { p_user_id: currentData.user.id },
+    );
+    if (requestError) {
+      const message = requestError.message || "Could not register the deletion request.";
+      return reply(400, { error: message });
+    }
+
     return reply(200, { ok: true, request: requestData });
   } catch (_error) {
     return reply(500, { error: "The deletion request could not be completed. Please try again." });
