@@ -1546,7 +1546,7 @@ function render(key,push,fromHomeDeposit){
   const cardActive=approved&&hasBalance;
   const activeCardLabel=cardActive?'<button class="app-card-active-label" id="member-card-toggle" type="button" aria-expanded="false" aria-controls="member-card-balances"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg>'+cw.activeCard+'</button>':approved?'<span class="app-card-active-label app-card-not-active">'+cw.notActive+'</span>':'';
   const actionButton=approved?'':'<button class="app-primary-btn" type="button" data-open="kyc"'+(pending?' disabled':'')+'>'+(pending?cw.underReview:cw.startKyc)+'</button>';
-  const footerText=approved?cw.cardActive:pending?cw.reviewing:cw.activateAfter;
+  const footerText=cardActive?cw.cardActive:approved?cw.notActive:pending?cw.reviewing:cw.activateAfter;
   const card='<section class="app-member-card" aria-label="Gold Member Card"><div class="app-member-top"><div class="app-member-brand"><span class="app-member-mark" aria-hidden="true"></span><div><div class="app-member-kicker">HEWAD COIN</div><div class="app-member-title">'+cw.memberCard+'</div></div></div><span class="app-member-chip" aria-hidden="true"></span></div>'+
   '<div class="app-member-profile"><div class="app-member-profile-copy"><strong>'+esc(fullName)+'</strong><small>'+esc(cw.referralCode)+': '+esc(p.referral_code||'—')+'</small></div></div>'+
   '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
