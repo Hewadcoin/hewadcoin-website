@@ -1299,7 +1299,7 @@ window.addEventListener('hwc-kyc-status-change',()=>loadMemberCard().finally(()=
 if(window.supabase&&window.supabase.createClient){
  const c=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.hwcSupabase=c;window.hwcCurrentUser=null;
- c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;if(session&&['SIGNED_IN','INITIAL_SESSION','TOKEN_REFRESHED'].includes(event))show(session.user);});
+ c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;});
  c.auth.getSession().then(({data})=>{if(data&&data.session){window.hwcCurrentUser=data.session.user;show(data.session.user);}}).catch(()=>{});
 }
 })();
