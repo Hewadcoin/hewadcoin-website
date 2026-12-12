@@ -1,6 +1,6 @@
 -- Member-facing Referral Center read model.
 -- Read-only: does not change referral rates, commission schedules, or wallet balances.
-create or replace function public.hwc_referral_dashboard()
+create or replace function private.hwc_referral_dashboard_internal()
 returns jsonb
 language plpgsql
 stable
@@ -119,6 +119,20 @@ begin
 
   return v_result;
 end;
+$function$;
+
+revoke all on function private.hwc_referral_dashboard_internal() from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.hwc_referral_dashboard_internal() to authenticated;
+
+create or replace function public.hwc_referral_dashboard()
+returns jsonb
+language sql
+stable
+security invoker
+set search_path to ''
+as $function$
+  select private.hwc_referral_dashboard_internal();
 $function$;
 
 revoke all on function public.hwc_referral_dashboard() from public, anon;
