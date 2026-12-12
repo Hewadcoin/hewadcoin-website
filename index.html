@@ -515,6 +515,45 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
  #hwc-app[data-page="mining"] .mining-h-mark{width:78px;height:78px;font-size:57px}
 }
 
+
+/* Mining: keep reward feedback out of document flow and make the four key stats easier to read. */
+#hwc-app[data-page="mining"] .mining-message.success{
+ position:fixed;
+ top:calc(66px + env(safe-area-inset-top));
+ left:12px;
+ right:12px;
+ z-index:1105;
+ width:auto;
+ max-width:496px;
+ margin:0 auto;
+ box-shadow:0 8px 24px #0008;
+ pointer-events:none;
+}
+#hwc-app[data-page="mining"] .mining-stats-grid{gap:10px}
+#hwc-app[data-page="mining"] .mining-stat{
+ min-height:88px;
+ padding:14px 12px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ gap:5px;
+ border-radius:14px;
+}
+#hwc-app[data-page="mining"] .mining-stat small{
+ font-size:11px;
+ line-height:1.35;
+ margin:0;
+}
+#hwc-app[data-page="mining"] .mining-stat strong{
+ font-size:18px;
+ line-height:1.3;
+}
+@media(max-height:720px){
+ #hwc-app[data-page="mining"] .mining-stat{min-height:80px;padding:11px 10px}
+ #hwc-app[data-page="mining"] .mining-stat small{font-size:10px}
+ #hwc-app[data-page="mining"] .mining-stat strong{font-size:16px}
+}
+
 </style>
 </head>
 <body>
