@@ -661,6 +661,12 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .referral-profile-row strong.financial{color:#55d18b;direction:ltr}
 #hwc-app[data-theme="light"] .referral-member-profile-card{background:#fff}
 
+
+/* Mining stats cards: smaller footprint to reduce page scrolling. */
+#hwc-app[data-page="mining"] .mining-stats-grid{gap:5px}
+#hwc-app[data-page="mining"] .mining-stat{min-height:50px;padding:5px 7px;border-radius:9px;gap:2px}
+#hwc-app[data-page="mining"] .mining-stat small{font-size:8px;line-height:1.15}
+#hwc-app[data-page="mining"] .mining-stat strong{font-size:11px;line-height:1.15;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
