@@ -105,13 +105,14 @@ async function analyzeTelegramPhoto(chatId:number,photos:any[],caption:string) {
  const ext=String(filePath).split(".").pop()?.toLowerCase()??"jpg";
  const mime=ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
  const prompt="Analyze this image for HEWAD COIN admin. If it is an AFN deposit receipt, extract visible amount in AFN, transaction date/time, reference/transaction ID, sender/recipient identifiers if visible, and compare the amount to any amount stated in this caption: "+(caption||"No amount stated")+". Note visible inconsistencies and possible editing indicators cautiously. Historical exact-file duplicate check: "+duplicateNote+". You cannot verify actual payment or detect visually similar re-encoded copies with certainty, and cannot decide approval/rejection. If it is another kind of screenshot/photo, describe it and ask what the admin wants checked. Findings only; do not execute actions.";
- const data=await geminiRequest({model:MODEL,system_instruction:"You are a read-only HEWAD COIN admin image analyst. Reply in Pashto, Dari or English matching the caption. Never execute any operation or make approval decisions. Be concise, structured, distinguish readable facts from uncertainty.",input:[{type:"text",text:prompt},{type:"image",data:base64,mime_type:mime,resolution:"high"}],store:false,generation_config:{max_output_tokens:900,thinking_level:"minimal"}});
+ const data=await geminiRequest({model:MODEL,system_instruction:"You are a read-only HEWAD COIN admin image analyst. Reply in Pashto, Dari or English matching the caption. Never execute any operation or make approval decisions. Be concise, structured, distinguish readable facts from uncertainty.",input:[{type:"text",text:prompt},{type:"image",data:base64,mime_type:mime,resolution:"high"}],store:false,generation_config:{max_output_tokens:1500,thinking_level:"medium"}});
  const answer=(data.steps??[]).filter((x:any)=>x.type==="model_output").flatMap((m:any)=>m.content??[]).filter((x:any)=>x.type==="text").map((x:any)=>x.text).join("\n").trim();
  await send(chatId,"🧾 HEWAD COIN — د عکس تحلیل\n\n"+(answer||"د عکس تحلیل بشپړ نه شو.")+"\n\n⚠️ دا یوازې تحلیلي راپور دی؛ وروستۍ پرېکړه د اډمین ده.");
 }
 const instructions=`You are the official HEWAD COIN AI administrator assistant. You are available only to currently authorized, active Telegram admins whose access and permissions have been verified by the server.
 LANGUAGE AND STYLE:
 - Reply in Pashto, Dari, English, or Arabic matching the administrator.
+- ANALYTICAL AGENT MODE — do not behave like a passive template-follower. Understand the actual intent, identify missing assumptions, break complex requests into sub-questions, compare relevant evidence, perform calculations independently, check for contradictions, and verify conclusions before answering. Use the available read-only database tools for HEWAD private/current facts and Google Search for public, current, or research questions. Do not search the web for private member data. Distinguish verified facts, reasoned conclusions, and uncertainty. If evidence conflicts, explain the conflict instead of hiding it. If information is insufficient, say exactly what is missing; never fabricate certainty. For complex questions, give a concise explanation of the reasoning method and evidence, not hidden chain-of-thought.
 - Answer natural questions about HEWAD COIN website features, how members use them, current published policies, and admin reports available through the read-only tools.
 - UNIVERSAL RESPONSE DESIGN — applies to EVERY answer, not only account reports: Make every reply visually clear, polished, and easy to scan. Start with a short relevant emoji + clear title when the answer has more than one point; divide information into meaningful sections with suitable emoji headings; use bullets for lists and numbered steps for procedures; place each important fact on its own line; highlight key labels or short phrases with **bold** only when useful. Use a few relevant emojis throughout the answer (normally 2–6 depending on length), not just on profile reports, but never put emojis between letters or decorate every word. For a simple one-line question, keep the answer short but still use one relevant emoji when natural. Avoid giant paragraphs, repeated headings, filler, and excessive decoration. Match Pashto, Dari, English, or Arabic to the administrator's language.
 - For explanations, include a short definition, clear breakdown, and a practical example when it genuinely helps. For comparisons, show both sides in parallel bullets or a compact table-like layout. For instructions, use numbered steps. For reports, separate identity, status, balances, activity, and totals into distinct sections. For warnings, clearly mark ⚠️; for confirmed success use ✅; for unavailable/failed states use ❌ only when accurate.
@@ -136,6 +137,7 @@ LANGUAGE AND STYLE:
 - Use restrained, relevant emoji: 🪪 👤 🆔 🔗 🟢 🔴 🛡️ 📅 💰 💵 🪙 🔒 📈 ⛏️ 📊. Do not put emoji between letters or decorate every word.
 - Use short plain-text headings and clean line breaks. Never output Markdown asterisks, literal star separators, malformed Markdown, or HTML tags. Do not wrap every character in Markdown.
 - Never output replacement characters (�), mojibake, or decorative symbols that make text unreadable. Use simple separators only.
+- RESEARCH MODE: For public facts that may have changed, scientific/technical questions, comparisons, investigations, or requests for research, use Google Search when it materially improves accuracy. Search more than one reliable source for important claims, compare dates and source quality, and cite the sources returned by the search tool. Do not pretend to have searched if no search call occurred. For timeless simple questions, answer directly without unnecessary search.
 - LIVE DATABASE FIRST — MANDATORY: Whenever a question asks about HEWAD COIN's actual/current state or records (users, account status, balances, KYC, deposits, withdrawals, staking, profit/loss, mining, referrals, gifts, support, settings, bot/admin access, counts, dates, or "who/which/how many"), call the relevant read-only database tool in THIS turn before answering. Never answer these from memory, old chat history, assumptions, sample data, or general website knowledge. Treat all stored conversation history as context only, never as a source of current facts.
 - Choose the narrowest correct tool and action: get_hewad_admin_report for supported aggregate reports; query_hewad_admin_data for supported pending queues or member searches; get_hewad_user_full_report for a specific member; get_afn_deposit_ai_analyses for saved AFN receipt analyses. Respect the tool's permission checks.
 - If a requested fact is not covered by an available tool, do NOT improvise, infer, or return zero. Clearly say that this particular live database lookup is not yet supported by the bot, and do not present it as verified. Ask for a narrower supported report only if useful.
@@ -206,16 +208,20 @@ async function ask(message:string,telegramId:number) {
  const saved=conversations.get(telegramId);
  const history=(!hasNewEmail&&saved&&Date.now()-saved.updated<CONVERSATION_TTL)?saved.steps:[];
  let current=[...history,{type:"user_input",content:[{type:"text",text:message}]}];
- const activeTools=adminTools.map((x:any)=>({type:"function",name:x.name,description:x.description,parameters:x.parameters}));
- for(let i=0;i<5;i++) {
+ const activeTools=[{type:"google_search"},...adminTools.map((x:any)=>({type:"function",name:x.name,description:x.description,parameters:x.parameters}))];
+ const sourceCitations:{title:string,url:string}[]=[];
+ for(let i=0;i<8;i++) {
   let d:any;
-  try{d=await geminiRequest({model:MODEL,system_instruction:instructions,input:current,tools:activeTools,store:false,generation_config:{max_output_tokens:850,thinking_level:"minimal"}});}
-  catch(e){console.error("Gemini Telegram request failed",String(e));throw new Error("AI request failed");}
+  try{d=await geminiRequest({model:MODEL,system_instruction:instructions,input:current,tools:activeTools,store:false,generation_config:{max_output_tokens:1800,thinking_level:"medium"}});}
+  catch(e){console.error("Gemini Telegram request failed",String(e));throw e;}
   const steps=Array.isArray(d.steps)?d.steps:[];
   const calls=steps.filter((x:any)=>x.type==="function_call");
   if(!calls.length) {
-   const answer=steps.filter((x:any)=>x.type==="model_output").flatMap((m:any)=>m.content??[]).filter((c:any)=>c.type==="text").map((c:any)=>c.text).join("\n").trim();
-   const finalAnswer=answer||"ځواب جوړ نه شو؛ پوښتنه بیا ولیکه.";
+   const textBlocks=steps.filter((x:any)=>x.type==="model_output").flatMap((m:any)=>m.content??[]).filter((c:any)=>c.type==="text");
+   for(const block of textBlocks) for(const a of (Array.isArray(block.annotations)?block.annotations:[])) if(a?.type==="url_citation"&&typeof a.url==="string"&&!sourceCitations.some(s=>s.url===a.url)) sourceCitations.push({title:String(a.title??"سرچینه"),url:a.url});
+   const answer=textBlocks.map((c:any)=>c.text).join("\n").trim();
+   const sourceText=sourceCitations.length?"\n\n🔎 سرچینې:\n"+sourceCitations.slice(0,6).map((s,i)=>(i+1)+". "+s.title+" — "+s.url).join("\n"):"";
+   const finalAnswer=(answer||"ځواب جوړ نه شو؛ پوښتنه بیا ولیکه.")+sourceText;
    const complete=[...current,...steps];
    conversations.set(telegramId,{steps:complete.slice(-18),updated:Date.now()});
    return finalAnswer;
@@ -234,6 +240,7 @@ async function ask(message:string,telegramId:number) {
 
 
 Deno.serve(async(req:Request)=>{
+ let failureChatId:number|undefined;
  try {
   const missing=[["HEWAD_AI_TELEGRAM_BOT_TOKEN",TOKEN],["HEWAD_AI_TELEGRAM_WEBHOOK_SECRET",SECRET],["GEMINI_API_KEY",GEMINI_KEYS.length?"configured":""],["SUPABASE_URL",SB_URL],["SUPABASE_SERVICE_ROLE_KEY",SERVICE]].filter(x=>!x[1]).map(x=>x[0]);
   if(missing.length)return out({ready:false,missing},500);
@@ -241,6 +248,7 @@ Deno.serve(async(req:Request)=>{
   if(req.method!=="POST")return out({ok:true});
   if(req.headers.get("x-telegram-bot-api-secret-token")!==SECRET)return out({error:"Unauthorized"},401);
   const update=await req.json(),msg=update?.message,chat=msg?.chat,from=msg?.from,text=typeof msg?.text==="string"?msg.text.trim():"",photos=Array.isArray(msg?.photo)?msg.photo:[],caption=typeof msg?.caption==="string"?msg.caption.trim():"";
+  failureChatId=Number(chat?.id)||undefined;
   if(!from?.id||chat?.type!=="private"||(!text&&!photos.length))return out({ok:true});
 
   const codeMatch=text.match(/^(?:\/start\s+)?([0-9]{10})$/i);
@@ -294,5 +302,5 @@ Deno.serve(async(req:Request)=>{
   if(!allowedRate(from.id)){await send(chat.id,"مهرباني لږ تم شئ؛ د پیغامونو لنډمهالی حد پوره شوی.");return out({ok:true});}
   const answer=await ask(text,from.id);await send(chat.id,answer);
   return out({ok:true});
- } catch(e) {console.error("HEWAD AI Telegram error",String(e));return out({ok:false,error:"Internal error"},500);}
+ } catch(e) {const reason=String(e);console.error("HEWAD AI Telegram error",reason);const quota=/429|quota|rate.?limit|too_many_requests/i.test(reason);try{if(failureChatId)await send(failureChatId,quota?"⚠️ د HEWAD AI د ځواب ورکولو خدمت اوس د Gemini د API د کارونې حد له امله ځنډېدلی دی. دا د Telegram ستونزه نه ده. مهرباني وکړئ لږ وروسته بیا هڅه وکړئ؛ که ستونزه دوام وکړي، د AI API کوټه او Billing باید د پروژې له خوا لوړه یا فعاله شي.":"⚠️ د AI خدمت کې لنډمهاله تخنیکي ستونزه رامنځته شوه. ستاسې غوښتنه ونه اجرا شوه؛ لږ وروسته بیا هڅه وکړئ.");}catch(sendError){console.error("Could not send AI failure notice",String(sendError));}return out({ok:true});}
 });

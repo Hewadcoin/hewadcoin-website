@@ -24,13 +24,18 @@ Deno.serve(async (req: Request) => {
   try { parsed = JSON.parse(rawBody); } catch { return reply(400, { error: "Invalid worker request." }); }
   if (parsed.action !== "process") return reply(400, { error: "Unsupported worker action." });
 
-  const admin = createClient(URL, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+  const admin = createClient(URL, SERVICE, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const canonicalBody = '{"action":"process"}';
   const authorization = await admin.rpc("hwc_account_deletion_worker_authorized", {
     p_timestamp: timestamp,
-    p_body: '{"action":"process"}',
+    p_body: canonicalBody,
     p_signature: signature,
   });
-  if (authorization.error || authorization.data !== true) return reply(401, { error: "Worker authentication failed." });
+  if (authorization.error || authorization.data !== true) {
+    return reply(401, { error: "Worker authentication failed." });
+  }
 
   const dueResult = await admin.rpc("hwc_account_deletion_due");
   if (dueResult.error) return reply(500, { error: "Could not load due deletion requests." });
@@ -55,13 +60,16 @@ Deno.serve(async (req: Request) => {
 
       const userId = String(prepared.data.user_id);
       const objects = Array.isArray(prepared.data.objects) ? prepared.data.objects : [];
+
       const authLookup = await admin.auth.admin.getUserById(userId);
       if (authLookup.error) {
         const missing = authLookup.error.status === 404 || /not found|does not exist/i.test(authLookup.error.message || "");
         if (!missing) throw authLookup.error;
       } else if (authLookup.data?.user) {
         const deletion = await admin.auth.admin.deleteUser(userId);
-        if (deletion.error && !/not found|does not exist/i.test(deletion.error.message || "")) throw deletion.error;
+        if (deletion.error && !/not found|does not exist/i.test(deletion.error.message || "")) {
+          throw deletion.error;
+        }
       }
 
       const grouped = new Map<string, string[]>();
@@ -80,7 +88,9 @@ Deno.serve(async (req: Request) => {
       }
 
       const finalized = await admin.rpc("hwc_account_deletion_finalize", { p_request_id: requestId });
-      if (finalized.error || finalized.data !== true) throw finalized.error || new Error("Deletion finalization could not be confirmed.");
+      if (finalized.error || finalized.data !== true) {
+        throw finalized.error || new Error("Deletion finalization could not be confirmed.");
+      }
       completed++;
       outcomes.push({ reference, status: "deleted" });
     } catch (error) {
@@ -90,5 +100,6 @@ Deno.serve(async (req: Request) => {
       outcomes.push({ reference, status: "retry: " + message.slice(0, 120) });
     }
   }
+
   return reply(200, { ok: true, due: due.length, completed, failed, outcomes });
 });
