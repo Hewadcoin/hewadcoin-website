@@ -380,11 +380,27 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app[data-theme="light"] .mining-stat-remaining strong{color:#245ba6}
 #hwc-app[data-theme="light"] .mining-progress-head,#hwc-app[data-theme="light"] .mining-totals{color:#555}
 @media(max-width:360px){#hwc-app .mining-tap-btn{width:145px;height:145px}#hwc-app .mining-h-mark{width:96px;height:96px;font-size:70px}}
-/* Mining uses the full device viewport; only its own back control remains visible. */
-#hwc-app[data-page="mining"] .app-topbar,#hwc-app[data-page="mining"] .app-bottomnav{display:none!important}
-#hwc-app[data-page="mining"] .app-content{top:0!important;bottom:0!important;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))!important}
-#hwc-app[data-page="mining"] .mining-page{width:100%;max-width:none;min-height:100%;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}
-#hwc-app[data-page="mining"] .mining-page .app-page-head{margin:0 0 4px}
+/* Mining content stays inside the shared fixed header/footer viewport. */
+#hwc-app[data-page="mining"] .mining-page{width:100%;max-width:720px;margin:0 auto;min-height:0;display:grid;align-content:start;gap:9px}
+#hwc-app[data-page="mining"] .mining-page .app-page-head{margin:0 0 3px}
+#hwc-app[data-page="mining"] .mining-hero{padding:12px;border-radius:16px;box-shadow:0 7px 16px #0003}
+#hwc-app[data-page="mining"] .mining-hero h2{font-size:17px;margin:3px 0}
+#hwc-app[data-page="mining"] .mining-hero p{font-size:10px;line-height:1.35}
+#hwc-app[data-page="mining"] .mining-level-pill{padding:5px 7px;font-size:9px}
+#hwc-app[data-page="mining"] .mining-tap-area{padding:9px 0 2px}
+#hwc-app[data-page="mining"] .mining-tap-btn{width:126px;height:126px}
+#hwc-app[data-page="mining"] .mining-h-mark{width:84px;height:84px;font-size:62px}
+#hwc-app[data-page="mining"] .mining-tap-caption{margin-top:7px;font-size:11px}
+#hwc-app[data-page="mining"] .mining-reward-range{font-size:10px;margin-top:3px}
+#hwc-app[data-page="mining"] .mining-stats-grid{gap:8px}
+#hwc-app[data-page="mining"] .mining-stat{padding:9px;border-radius:11px}
+#hwc-app[data-page="mining"] .mining-stat small{font-size:9px;margin-bottom:3px}
+#hwc-app[data-page="mining"] .mining-stat strong{font-size:14px}
+#hwc-app[data-page="mining"] .mining-progress-card{padding:10px;border-radius:12px}
+#hwc-app[data-page="mining"] .mining-progress-head{font-size:10px;margin-bottom:6px}
+#hwc-app[data-page="mining"] .mining-progress-track{height:7px}
+#hwc-app[data-page="mining"] .mining-totals{font-size:9px;margin-top:7px}
+@media(max-height:720px){#hwc-app[data-page="mining"] .mining-hero{padding:9px}#hwc-app[data-page="mining"] .mining-tap-btn{width:108px;height:108px}#hwc-app[data-page="mining"] .mining-h-mark{width:72px;height:72px;font-size:54px}#hwc-app[data-page="mining"] .mining-stats-grid{gap:6px}#hwc-app[data-page="mining"] .mining-stat{padding:7px}#hwc-app[data-page="mining"] .mining-progress-card{padding:8px}}
 
 #hwc-app .gift-panel{border:1px solid rgba(217,170,61,.34);border-radius:20px;padding:17px;background:linear-gradient(145deg,#172b25,#111720 72%);margin:12px 0;box-shadow:0 12px 28px #0003}
 #hwc-app .gift-hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
