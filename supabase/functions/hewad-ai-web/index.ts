@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { createSlidingWindowLimiter } from "./rate-limit.ts";
 
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
 const PUBLISHABLE_KEYS=(()=>{try{return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")??"{}");}catch{return {};}})();
@@ -20,7 +21,7 @@ async function geminiRequest(payload:any){
 }
 const cors={"access-control-allow-origin":"*","access-control-allow-headers":"authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version","access-control-allow-methods":"POST, OPTIONS","access-control-max-age":"86400","vary":"Origin","content-type":"application/json"};
 const out=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
-const rate=new Map<string,number[]>();
+const limited=createSlidingWindowLimiter(12,60_000,10_000);
 const instructions=`You are the official HEWAD COIN website help assistant.
 LANGUAGE AND SCOPE:
 - Reply in the user's language: Pashto, Dari, English, or Arabic.
@@ -59,7 +60,7 @@ STYLE:
 - Answer only what was asked, usually in 1-4 short bullets.
 - If the current website differs from this guide, the live website's displayed instructions take priority.`;;
 const supabase=(token:string)=>createClient(SB_URL,PUBLIC_KEY,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
-function limited(uid:string){const now=Date.now(),a=(rate.get(uid)??[]).filter(x=>now-x<60000);if(a.length>=12)return false;a.push(now);rate.set(uid,a);return true;}
+
 
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
