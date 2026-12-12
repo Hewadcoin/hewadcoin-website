@@ -330,6 +330,42 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 
 
 /* Daily Gift section only */
+
+/* HDC Mining — scoped to the authenticated app */
+#hwc-app .mining-shell{display:grid;gap:13px;color:inherit}
+#hwc-app .mining-hero{position:relative;overflow:hidden;border:1px solid #4c684f;border-radius:22px;padding:17px;background:radial-gradient(circle at 50% 0%,#315f46 0,#172a26 45%,#111820 100%);box-shadow:0 12px 28px #0005}
+#hwc-app .mining-hero-head{display:flex;justify-content:space-between;gap:9px;align-items:flex-start}
+#hwc-app .mining-eyebrow{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#70ddb2}
+#hwc-app .mining-hero h2{font-size:21px;margin:5px 0;color:#f7f4e9}
+#hwc-app .mining-hero p{font-size:12px;color:#aebbb8;margin:0;line-height:1.5}
+#hwc-app .mining-level-pill{border:1px solid #58d8a366;background:#0d382b;color:#79e4ba;padding:7px 9px;border-radius:999px;font-size:10px;font-weight:900;white-space:nowrap}
+#hwc-app .mining-tap-area{display:grid;justify-items:center;padding:19px 0 5px}
+#hwc-app .mining-tap-btn{width:158px;height:158px;border-radius:50%;border:1px solid #f8df8a;background:radial-gradient(circle at 33% 25%,#fff0b0 0,#e8bd45 18%,#a66d13 52%,#50340c 76%,#1a1b18 100%);box-shadow:inset 0 5px 12px #fff8,inset 0 -14px 22px #301c0a99,0 0 0 8px #e7b94017,0 12px 30px #0008;display:grid;place-items:center;color:#17130a;cursor:pointer;touch-action:manipulation;user-select:none}
+#hwc-app .mining-tap-btn:active{transform:scale(.95)}
+#hwc-app .mining-tap-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.3)}
+#hwc-app .mining-h-mark{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff0a0;box-shadow:inset 0 0 0 5px #7b4d0b,inset 0 0 22px #fff6;background:linear-gradient(145deg,#ffe9a0,#d49b22 48%,#81510b);font:900 77px/1 Georgia,serif;color:#2b1b06;text-shadow:0 2px 0 #fff8,0 5px 3px #5b390b}
+#hwc-app .mining-tap-caption{margin-top:12px;color:#f1d37a;font-size:12px;font-weight:900}
+#hwc-app .mining-reward-range{font-size:11px;color:#aab8b1;margin-top:5px;text-align:center}
+#hwc-app .mining-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#hwc-app .mining-stat{border:1px solid #2c4540;border-radius:15px;padding:12px;background:linear-gradient(145deg,#172a2b,#151b25);min-width:0}
+#hwc-app .mining-stat small{display:block;color:#a2adb8;font-size:10px;margin-bottom:5px}
+#hwc-app .mining-stat strong{display:block;color:#f5f2e9;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+#hwc-app .mining-stat strong.green{color:#5bd8a9}
+#hwc-app .mining-progress-card{border:1px solid #2a3541;border-radius:16px;padding:14px;background:#151b25}
+#hwc-app .mining-progress-head{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#aab3bf;margin-bottom:9px}
+#hwc-app .mining-progress-track{height:9px;border-radius:999px;background:#252d38;overflow:hidden}
+#hwc-app .mining-progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#18a878,#80e2b5);transition:width .2s ease}
+#hwc-app .mining-totals{display:flex;justify-content:space-between;gap:10px;color:#aab3bf;font-size:11px;margin-top:10px}
+#hwc-app .mining-totals b{color:#65d9ac}
+#hwc-app .mining-message{padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;border:1px solid #51472a;background:#292619;color:#e5d29c}
+#hwc-app .mining-message.success{border-color:#286c4d;background:#102b20;color:#7be0ae}
+#hwc-app .mining-message.error{border-color:#793b3b;background:#321919;color:#ffaaaa}
+#hwc-app .mining-note{border:1px solid #51472a;background:#292619;border-radius:13px;padding:11px;color:#d6c48b;font-size:11px;line-height:1.55}
+#hwc-app[data-theme="light"] .mining-stat,#hwc-app[data-theme="light"] .mining-progress-card{background:#f5f5f1;color:#222;border-color:#d8d4c7}
+#hwc-app[data-theme="light"] .mining-stat strong{color:#222}
+#hwc-app[data-theme="light"] .mining-progress-head,#hwc-app[data-theme="light"] .mining-totals{color:#555}
+@media(max-width:360px){#hwc-app .mining-tap-btn{width:145px;height:145px}#hwc-app .mining-h-mark{width:96px;height:96px;font-size:70px}}
+
 #hwc-app .gift-panel{border:1px solid rgba(217,170,61,.34);border-radius:20px;padding:17px;background:linear-gradient(145deg,#172b25,#111720 72%);margin:12px 0;box-shadow:0 12px 28px #0003}
 #hwc-app .gift-hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #hwc-app .gift-kicker{font-size:10px;letter-spacing:1.7px;color:#e8c45f;font-weight:900}
@@ -479,10 +515,10 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',gift:'Gift',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',gift:'ډالۍ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',gift:'هدیه',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',gift:'هدية',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',gift:'Gift',mining:'Mining',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',gift:'ډالۍ',mining:'مایننګ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',gift:'هدیه',mining:'ماینینگ',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',gift:'هدية',mining:'التعدين',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 const walletText={
  en:{title:'My Wallet',subtitle:'Your unique deposit addresses',choose:'Choose a deposit method',bank:'Bank Card',bankSub:'Visa / Mastercard',update:'Under update',bep:'BEP20',bepSub:'USDT Deposit · Send to your address',azad:'AZAD',azadSub:'AZAD Deposit · Members send to your email',afn:'AFN Wallet',afnSub:'HesabPay & agents',usd:'Tether USD',usdSub:'BEP20 · BSC',address:'Deposit Address',copy:'Copy address',copied:'Address copied',qr:'Scan to deposit',qrNote:'QR code is generated securely on this device from your personal address.',warning:'Only send USDT using BEP20 (BSC). Sending assets through another network may result in permanent loss.',loading:'Preparing your personal deposit address…',retry:'Try again',qrUnavailable:'QR code could not be created. Please reload this page.'},
@@ -721,6 +757,62 @@ ps:{title:'ورځنۍ ډالۍ',subtitle:'د نن ورځې د ډالۍ کوډ د
 fa:{title:'هدیه روزانه',subtitle:'کد هدیه امروز را وارد کنید و سکه‌های HDC را مستقیماً در کیف پول خود دریافت کنید.',balance:'موجودی HDC',code:'کد هدیه',placeholder:'کد هدیه را وارد کنید',redeem:'دریافت هدیه',note:'هر حساب روزانه فقط یک هدیه دریافت می‌کند. پاداش موفق به‌صورت خودکار به کیف پول HDC شما افزوده می‌شود.',history:'تاریخچه اخیر هدایا',empty:'هنوز هدیه‌ای دریافت نکرده‌اید.',loading:'اطلاعات هدیه بارگذاری می‌شود…',success:'هدیه با موفقیت دریافت شد!',invalid:'یک کد هدیه معتبر وارد کنید.',failed:'سرور هدیه HDC را تأیید نکرد.'},
 ar:{title:'الهدية اليومية',subtitle:'أدخل رمز هدية اليوم واحصل على عملات HDC مباشرة في محفظتك.',balance:'رصيد HDC المتاح',code:'رمز الهدية',placeholder:'أدخل رمز الهدية',redeem:'استرداد الهدية',note:'يمكن لكل حساب استلام هدية واحدة يومياً. تُضاف المكافآت الناجحة تلقائياً إلى محفظة HDC.',history:'سجل الهدايا الأخير',empty:'لم تستلم أي هدية بعد.',loading:'جارٍ تحميل مكافآتك…',success:'تم استرداد الهدية بنجاح!',invalid:'أدخل رمز هدية صالحاً.',failed:'لم يؤكد الخادم مكافأة HDC صالحة.'}
 };
+
+const miningState={loading:false,loaded:false,busy:false,status:null,message:'',messageType:''};
+const miningText={
+ en:{title:'HDC Free Mining',subtitle:'Tap the H coin to earn HDC directly into your wallet.',level:'DAILY MINING',tap:'TAP TO MINE',limit:'Daily limit reached',reward:'Fixed reward per tap: 0.1 HDC',clicks:'Taps today',remaining:'Taps remaining',earned:'Earned today',balance:'HDC wallet balance',progress:'Daily mining progress',totalTaps:'All-time taps',totalMined:'Total HDC mined',cycle:'Completed daily cycles',window:'Daily cycle resets at 08:00 Afghanistan time.',note:'Mining requires an active account, verified email and approved KYC. Each eligible tap is confirmed by the server and credits exactly 0.1 HDC.',loading:'Loading mining status…',success:'Mining reward credited:',failed:'The server did not confirm a valid HDC mining reward.'},
+ ps:{title:'وړیا HDC مایننګ',subtitle:'د H نښه کېکاږئ او HDC مستقیم خپل والټ ته ترلاسه کړئ.',level:'ورځنی مایننګ',tap:'مایننګ پیل کړئ',limit:'د نن ورځې حد پوره شوی',reward:'د هر ټپ ثابت انعام: 0.1 HDC',clicks:'د نن ورځې ټپونه',remaining:'پاتې ټپونه',earned:'نن ترلاسه شوي',balance:'د HDC والټ بیلانس',progress:'د نن ورځې پرمختګ',totalTaps:'ټول ټپونه',totalMined:'ټول ترلاسه شوي HDC',cycle:'بشپړ شوي ورځني دورې',window:'ورځنی مایننګ د افغانستان پر وخت سهار ۰۸:۰۰ بجې نوي کېږي.',note:'مایننګ فعال حساب، تایید شوي ایمیل او منظور شوي KYC ته اړتیا لري. هر منل شوی ټپ د سرور له خوا تاییدېږي او دقیقاً 0.1 HDC والټ ته زیاتوي.',loading:'د مایننګ معلومات لوډ کېږي…',success:'د مایننګ انعام اضافه شو:',failed:'سرور د HDC مایننګ انعام تایید نه کړ.'},
+ fa:{title:'استخراج رایگان HDC',subtitle:'نشان H را لمس کنید تا HDC مستقیماً به کیف پول شما اضافه شود.',level:'استخراج روزانه',tap:'شروع استخراج',limit:'حد روزانه تکمیل شده است',reward:'پاداش ثابت هر لمس: 0.1 HDC',clicks:'لمس‌های امروز',remaining:'لمس‌های باقی‌مانده',earned:'دریافتی امروز',balance:'موجودی کیف پول HDC',progress:'پیشرفت استخراج امروز',totalTaps:'مجموع لمس‌ها',totalMined:'مجموع HDC استخراج‌شده',cycle:'دوره‌های روزانه تکمیل‌شده',window:'چرخه روزانه ساعت ۰۸:۰۰ به وقت افغانستان بازنشانی می‌شود.',note:'استخراج به حساب فعال، ایمیل تأییدشده و KYC تأییدشده نیاز دارد. هر لمس واجد شرایط توسط سرور تأیید شده و دقیقاً 0.1 HDC به کیف پول اضافه می‌کند.',loading:'در حال بارگذاری وضعیت استخراج…',success:'پاداش استخراج اضافه شد:',failed:'سرور پاداش معتبر HDC را تأیید نکرد.'},
+ ar:{title:'تعدين HDC المجاني',subtitle:'اضغط على شعار H للحصول على HDC مباشرة في محفظتك.',level:'التعدين اليومي',tap:'ابدأ التعدين',limit:'تم بلوغ الحد اليومي',reward:'المكافأة الثابتة لكل ضغطة: 0.1 HDC',clicks:'ضغطات اليوم',remaining:'الضغطات المتبقية',earned:'المكتسب اليوم',balance:'رصيد محفظة HDC',progress:'تقدم التعدين اليومي',totalTaps:'إجمالي الضغطات',totalMined:'إجمالي HDC المكتسب',cycle:'الدورات اليومية المكتملة',window:'تبدأ الدورة اليومية من جديد الساعة 08:00 بتوقيت أفغانستان.',note:'يتطلب التعدين حساباً نشطاً وبريداً إلكترونياً مؤكداً وKYC معتمداً. يؤكد الخادم كل ضغطة مؤهلة ويضيف 0.1 HDC بالضبط إلى المحفظة.',loading:'جارٍ تحميل حالة التعدين…',success:'تمت إضافة مكافأة التعدين:',failed:'لم يؤكد الخادم مكافأة تعدين HDC صالحة.'}
+};
+function renderMiningPage(esc){
+ const x=miningText[document.documentElement.lang]||miningText.en,s=miningState.status||{};
+ const clicks=Number(s.clicks_today||0),max=Number(s.max_clicks||250),remaining=Number(s.remaining_clicks==null?Math.max(0,max-clicks):s.remaining_clicks);
+ const progress=Math.max(0,Math.min(100,max?clicks/max*100:0));
+ const fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
+ const msg=miningState.message?'<p class="mining-message '+esc(miningState.messageType)+'" role="status">'+esc(miningState.message)+'</p>':'';
+ const error=miningState.error?'<p class="mining-message error" role="alert">'+esc(miningState.error)+'</p>':'';
+ const loading=miningState.loading?'<p class="mining-message">'+esc(x.loading)+'</p>':'';
+ return '<section class="app-page mining-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div>'+loading+error+msg+
+ '<section class="mining-hero"><div class="mining-hero-head"><div><div class="mining-eyebrow">HEWAD COIN · HDC REWARDS</div><h2>'+esc(x.level)+'</h2><p>'+esc(x.subtitle)+'</p></div><span class="mining-level-pill">250 TAPS / DAY</span></div><div class="mining-tap-area"><button type="button" class="mining-tap-btn" id="hwcMiningTap" '+(remaining<=0||miningState.busy||!s.max_clicks?'disabled':'')+' aria-label="'+esc(x.tap)+'"><span class="mining-h-mark">H</span></button><div class="mining-tap-caption">'+esc(remaining>0?x.tap:x.limit)+'</div><div class="mining-reward-range">'+esc(x.reward)+'</div></div></section>'+
+ '<section class="mining-stats-grid"><article class="mining-stat"><small>'+esc(x.clicks)+'</small><strong>'+clicks+' / '+max+'</strong></article><article class="mining-stat"><small>'+esc(x.remaining)+'</small><strong>'+remaining+'</strong></article><article class="mining-stat"><small>'+esc(x.earned)+'</small><strong class="green">'+fmt(s.earned_today)+' HDC</strong></article><article class="mining-stat"><small>'+esc(x.balance)+'</small><strong class="green">'+fmt(s.balance_hdc)+' HDC</strong></article></section>'+
+ '<section class="mining-progress-card"><div class="mining-progress-head"><span>'+esc(x.progress)+'</span><b>'+clicks+' / '+max+'</b></div><div class="mining-progress-track"><div class="mining-progress-fill" style="width:'+progress+'%"></div></div><div class="mining-totals"><span>'+esc(x.totalTaps)+': <b>'+fmt(s.total_taps)+'</b></span><span>'+esc(x.totalMined)+': <b>'+fmt(s.total_mined)+' HDC</b></span></div><div class="mining-totals"><span>'+esc(x.cycle)+': <b>'+fmt(s.completed_cycles)+'</b></span><span>0.1 HDC / TAP</span></div></section>'+
+ '<div class="mining-note">'+esc(x.note)+'<br>'+esc(x.window)+'</div></section>';
+}
+async function loadMiningData(force){
+ if(miningState.loading||(!force&&miningState.loaded))return;
+ const client=window.hwcSupabase,user=window.hwcCurrentUser;
+ if(!client||!user){miningState.error='Please sign in again.';miningState.loaded=true;if(active==='mining')render('mining',false);return;}
+ const requestUserId=user.id;miningState.loading=true;miningState.error='';
+ try{
+  const {data,error}=await client.rpc('hwc_mining_status',{});
+  if(error)throw error;
+  if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==requestUserId)return;
+  if(!data||typeof data!=='object'||!Number.isFinite(Number(data.max_clicks)))throw new Error('Mining status response is incomplete.');
+  miningState.status=data;
+ }catch(error){miningState.error=String(error&&error.message||'Could not load mining status.');}
+ finally{if(window.hwcCurrentUser&&window.hwcCurrentUser.id===requestUserId){miningState.loading=false;miningState.loaded=true;if(active==='mining')render('mining',false);}}
+}
+async function mineHdcTap(event){
+ event.preventDefault();if(miningState.busy)return;
+ const client=window.hwcSupabase,user=window.hwcCurrentUser,x=miningText[document.documentElement.lang]||miningText.en;
+ if(!client||!user)return;
+ miningState.busy=true;miningState.message='';miningState.error='';
+ if(active==='mining')render('mining',false);
+ const requestUserId=user.id;
+ try{
+  const {data,error}=await client.rpc('hwc_mining_click',{});
+  if(error)throw error;
+  const result=data&&typeof data==='object'?data:null;
+  if(!result||!result.click_id||result.asset!=='HDC'||Number(result.reward)!==0.1||!Number.isFinite(Number(result.clicks_today))||!Number.isFinite(Number(result.balance_hdc)))throw new Error(x.failed);
+  if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==requestUserId)return;
+  miningState.status={...(miningState.status||{}),...result,total_taps:Number(miningState.status&&miningState.status.total_taps||0)+1,total_mined:Number(miningState.status&&miningState.status.total_mined||0)+0.1};
+  miningState.message=x.success+' +0.1 HDC';miningState.messageType='success';
+  await loadMemberCard();
+ }catch(error){if(window.hwcCurrentUser&&window.hwcCurrentUser.id===requestUserId){miningState.error=String(error&&error.message||'Mining tap failed.');}}
+ finally{if(window.hwcCurrentUser&&window.hwcCurrentUser.id===requestUserId){miningState.busy=false;if(active==='mining')render('mining',false);}}
+}
+
 function renderGiftPage(esc){
  const x=giftText[document.documentElement.lang]||giftText.en;
  const history=giftState.claims.length?giftState.claims.map(c=>'<article class="gift-history-item"><div><b>Daily Gift Reward</b><small>'+esc(c.created_at?new Date(c.created_at).toLocaleString():'')+'</small></div><strong>+'+esc(Number(c.amount||0).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC</strong></article>').join(''):'<p class="gift-empty">'+esc(x.empty)+'</p>';
@@ -764,7 +856,7 @@ async function redeemGift(event){
 }
 
 function render(key,push){
- if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw','gift'].includes(key))key='home';
+ if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw','gift','mining'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.theme=auth.dataset.theme||'dark';
@@ -797,7 +889,7 @@ function render(key,push){
   '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
   actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
-  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button><button class="app-primary-btn home-withdraw-open" id="home-withdraw-open" type="button"><span aria-hidden="true">↗</span>'+esc(titleFor('withdraw'))+'</button><button class="app-primary-btn home-gift-open" id="home-gift-open" type="button"><span aria-hidden="true">🎁</span>'+esc(titleFor('gift'))+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>render('withdraw',true));const giftOpen=content.querySelector('#home-gift-open');if(giftOpen)giftOpen.addEventListener('click',()=>render('gift',true));
+  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button><button class="app-primary-btn home-withdraw-open" id="home-withdraw-open" type="button"><span aria-hidden="true">↗</span>'+esc(titleFor('withdraw'))+'</button><button class="app-primary-btn home-gift-open" id="home-gift-open" type="button"><span aria-hidden="true">🎁</span>'+esc(titleFor('gift'))+'</button><button class="app-primary-btn home-mining-open" id="home-mining-open" type="button"><span aria-hidden="true">⛏</span>'+esc(titleFor('mining'))+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>render('withdraw',true));const giftOpen=content.querySelector('#home-gift-open');if(giftOpen)giftOpen.addEventListener('click',()=>render('gift',true));const miningOpen=content.querySelector('#home-mining-open');if(miningOpen)miningOpen.addEventListener('click',()=>render('mining',true));
  }else if(key==='wallet'){
   const x=walletText[document.documentElement.lang]||walletText.en;
   const address=depositState.address;
@@ -855,6 +947,11 @@ function render(key,push){
   const copyButton=content.querySelector('#deposit-copy');if(copyButton)copyButton.addEventListener('click',copyDepositAddress);
   const retryButton=content.querySelector('#deposit-retry');if(retryButton)retryButton.addEventListener('click',()=>{depositState.loaded=false;loadDepositData(true);});
   if(!depositState.loaded&&!depositState.loading)loadDepositData(false);
+ }else if(key==='mining'){
+  content.innerHTML=renderMiningPage(esc);
+  const miningTap=content.querySelector('#hwcMiningTap');
+  if(miningTap)miningTap.addEventListener('click',mineHdcTap);
+  if(!miningState.loaded&&!miningState.loading)loadMiningData(false);
  }else if(key==='gift'){
   content.innerHTML=renderGiftPage(esc);
   const giftForm=content.querySelector('#hwcGiftRedeemForm');
