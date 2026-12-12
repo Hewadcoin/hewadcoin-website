@@ -554,6 +554,13 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
  #hwc-app[data-page="mining"] .mining-stat strong{font-size:16px}
 }
 
+
+/* Mining layout refinement: no success toast, compact stats above the mining panel. */
+#hwc-app[data-page="mining"] .mining-stats-grid{gap:6px}
+#hwc-app[data-page="mining"] .mining-stat{min-height:64px;padding:7px 8px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#hwc-app[data-page="mining"] .mining-stat small{font-size:8px;line-height:1.25;margin:0}
+#hwc-app[data-page="mining"] .mining-stat strong{font-size:12px;line-height:1.2}
+#hwc-app[data-page="mining"] .mining-hero{margin-top:1px}
 </style>
 </head>
 <body>
@@ -998,12 +1005,11 @@ function renderMiningPage(esc){
  const clicks=Number(s.clicks_today||0),max=Number(s.max_clicks||250),remaining=Number(s.remaining_clicks==null?Math.max(0,max-clicks):s.remaining_clicks);
  const progress=Math.max(0,Math.min(100,max?clicks/max*100:0));
  const fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
- const msg=miningState.message?'<p class="mining-message '+esc(miningState.messageType)+'" role="status">'+esc(miningState.message)+'</p>':'';
  const error=miningState.error?'<p class="mining-message error" role="alert">'+esc(miningState.error)+'</p>':'';
  const loading=miningState.loading?'<p class="mining-message">'+esc(x.loading)+'</p>':'';
- return '<section class="app-page mining-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div>'+loading+error+msg+
- '<section class="mining-hero"><div class="mining-hero-head"><div><div class="mining-eyebrow">HEWAD COIN · HDC REWARDS</div><h2>'+esc(x.level)+'</h2><p>'+esc(x.subtitle)+'</p></div><span class="mining-level-pill">250 TAPS / DAY</span></div><div class="mining-tap-area"><button type="button" class="mining-tap-btn" id="hwcMiningTap" '+(remaining<=0||miningState.busy||!s.max_clicks?'disabled':'')+' aria-label="'+esc(x.tap)+'"><span class="mining-h-mark">H</span></button><div class="mining-tap-caption">'+esc(remaining>0?x.tap:x.limit)+'</div><div class="mining-reward-range">'+esc(x.reward)+'</div></div></section>'+
+ return '<section class="app-page mining-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div>'+loading+error+
  '<section class="mining-stats-grid"><article class="mining-stat mining-stat-clicks"><small>'+esc(x.clicks)+'</small><strong>'+clicks+' / '+max+'</strong></article><article class="mining-stat mining-stat-remaining"><small>'+esc(x.remaining)+'</small><strong>'+remaining+'</strong></article><article class="mining-stat"><small>'+esc(x.earned)+'</small><strong class="green">'+fmt(s.earned_today)+' HDC</strong></article><article class="mining-stat"><small>'+esc(x.balance)+'</small><strong class="green">'+fmt(s.balance_hdc)+' HDC</strong></article></section>'+
+ '<section class="mining-hero"><div class="mining-hero-head"><div><div class="mining-eyebrow">HEWAD COIN · HDC REWARDS</div><h2>'+esc(x.level)+'</h2><p>'+esc(x.subtitle)+'</p></div><span class="mining-level-pill">250 TAPS / DAY</span></div><div class="mining-tap-area"><button type="button" class="mining-tap-btn" id="hwcMiningTap" '+(remaining<=0||miningState.busy||!s.max_clicks?'disabled':'')+' aria-label="'+esc(x.tap)+'"><span class="mining-h-mark">H</span></button><div class="mining-tap-caption">'+esc(remaining>0?x.tap:x.limit)+'</div><div class="mining-reward-range">'+esc(x.reward)+'</div></div></section>'+
  '<section class="mining-progress-card"><div class="mining-progress-head"><span>'+esc(x.progress)+'</span><b>'+clicks+' / '+max+'</b></div><div class="mining-progress-track"><div class="mining-progress-fill" style="width:'+progress+'%"></div></div><div class="mining-totals"><span>'+esc(x.totalTaps)+': <b>'+fmt(s.total_taps)+'</b></span><span>'+esc(x.totalMined)+': <b>'+fmt(s.total_mined)+' HDC</b></span></div><div class="mining-totals"><span>'+esc(x.cycle)+': <b>'+fmt(s.completed_cycles)+'</b></span><span>0.1 HDC / TAP</span></div></section>'+
  '</section>';
 }
