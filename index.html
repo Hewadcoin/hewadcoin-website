@@ -328,6 +328,30 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .withdraw-empty{margin:0;padding:12px 0;color:var(--app-muted);text-align:center;font-size:11px}
 @media(max-width:360px){#hwc-app .withdraw-options{gap:7px}#hwc-app .withdraw-option{padding:10px}}
 
+
+/* Daily Gift section only */
+#hwc-app .gift-panel{border:1px solid rgba(217,170,61,.34);border-radius:20px;padding:17px;background:linear-gradient(145deg,#172b25,#111720 72%);margin:12px 0;box-shadow:0 12px 28px #0003}
+#hwc-app .gift-hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#hwc-app .gift-kicker{font-size:10px;letter-spacing:1.7px;color:#e8c45f;font-weight:900}
+#hwc-app .gift-hero h2{font-size:23px;margin:7px 0;color:#fff}
+#hwc-app .gift-hero p,#hwc-app .gift-note{font-size:12px;line-height:1.55;color:#b8c5c1;margin:0}
+#hwc-app .gift-mark{width:64px;height:64px;flex:0 0 64px;border-radius:19px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#ffe49a,#c28c22 55%,#68470c);box-shadow:inset 0 2px 3px #fff8,0 8px 20px #0006}
+#hwc-app .gift-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #294d43;border-radius:15px;padding:14px 15px;background:linear-gradient(110deg,#102c27,#171c27);margin:12px 0 17px}
+#hwc-app .gift-balance small{display:block;color:#a4aaaf;font-size:11px}
+#hwc-app .gift-balance strong{display:block;color:#54d6a4;font-size:19px;margin-top:4px}
+#hwc-app .gift-form-card{border:1px solid #34473f;border-radius:18px;padding:16px;background:linear-gradient(145deg,#171e27,#11151c)}
+#hwc-app .gift-form-card label{display:block;color:var(--app-text);font-size:12px;font-weight:700;margin:12px 0}
+#hwc-app .gift-code-input{display:block;width:100%;height:54px;margin-top:7px;border:1px solid rgba(217,170,61,.4);border-radius:12px;background:#0d1218;color:var(--app-text);padding:0 12px;text-align:center;font-size:18px;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+#hwc-app .gift-redeem-btn{width:100%;min-height:52px;border:0;border-radius:13px;background:linear-gradient(110deg,#f4c34d,#d89a20);color:#211805;font-size:15px;font-weight:900}
+#hwc-app .gift-redeem-btn:disabled{opacity:.55}
+#hwc-app .gift-history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #29323c;border-radius:13px;background:#171d27;margin-top:9px}
+#hwc-app .gift-history-item small{display:block;color:#9da6b2;font-size:11px;margin-top:4px}
+#hwc-app .gift-history-item strong{color:#54d6a4;white-space:nowrap}
+#hwc-app .gift-message{padding:10px 12px;border-radius:11px;font-size:12px;margin:10px 0}
+#hwc-app .gift-message.error{background:#7f1d1d33;color:#ff9b9b}
+#hwc-app .gift-message.success{background:#14532d44;color:#78e3a7}
+#hwc-app .gift-empty{padding:12px 0;color:var(--app-muted);font-size:12px;text-align:center}
+@media(max-width:390px){#hwc-app .gift-panel{padding:14px}#hwc-app .gift-mark{width:54px;height:54px;flex-basis:54px;font-size:29px}}
 </style>
 </head>
 <body>
@@ -455,10 +479,10 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',gift:'Gift',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',gift:'ډالۍ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',gift:'هدیه',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',gift:'هدية',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 const walletText={
  en:{title:'My Wallet',subtitle:'Your unique deposit addresses',choose:'Choose a deposit method',bank:'Bank Card',bankSub:'Visa / Mastercard',update:'Under update',bep:'BEP20',bepSub:'USDT Deposit · Send to your address',azad:'AZAD',azadSub:'AZAD Deposit · Members send to your email',afn:'AFN Wallet',afnSub:'HesabPay & agents',usd:'Tether USD',usdSub:'BEP20 · BSC',address:'Deposit Address',copy:'Copy address',copied:'Address copied',qr:'Scan to deposit',qrNote:'QR code is generated securely on this device from your personal address.',warning:'Only send USDT using BEP20 (BSC). Sending assets through another network may result in permanent loss.',loading:'Preparing your personal deposit address…',retry:'Try again',qrUnavailable:'QR code could not be created. Please reload this page.'},
@@ -689,8 +713,58 @@ async function loadWithdrawData(force){
  finally{if((window.hwcCurrentUser&&window.hwcCurrentUser.id||null)===requestUserId){withdrawState.loading=false;withdrawState.loaded=true;if(active==='withdraw')render('withdraw',false);}}
 }
 
+
+const giftState={loading:false,loaded:false,busy:false,balance:0,claims:[],error:'',message:'',messageType:''};
+const giftText={
+en:{title:'Daily Gift',subtitle:'Redeem today’s gift code and receive HDC coins directly in your wallet.',balance:'Available HDC Balance',code:'Gift Code',placeholder:'PASTE GIFT CODE',redeem:'REDEEM GIFT',note:'One gift claim per account each day. Successful rewards are added to your HDC balance automatically.',history:'Recent Gift History',empty:'No gift claims yet. Redeem a valid daily gift code to receive HDC.',loading:'Loading your gift rewards…',success:'Gift redeemed successfully!',invalid:'Enter a valid gift code.',failed:'The server did not confirm a valid HDC gift reward.'},
+ps:{title:'ورځنۍ ډالۍ',subtitle:'د نن ورځې د ډالۍ کوډ داخل کړئ او HDC سکې په خپل والټ کې ترلاسه کړئ.',balance:'د HDC موجوده بیلانس',code:'د ډالۍ کوډ',placeholder:'د ډالۍ کوډ ولیکئ',redeem:'ډالۍ ترلاسه کړئ',note:'هر حساب په ورځ کې یوازې یوه ډالۍ ترلاسه کولای شي. بریالۍ ډالۍ په اتومات ډول ستاسو HDC والټ ته اضافه کېږي.',history:'د ډالیو وروستی تاریخ',empty:'تر اوسه مو ډالۍ نه ده ترلاسه کړې.',loading:'ستاسو د ډالیو معلومات لوډ کېږي…',success:'ډالۍ په بریالیتوب ترلاسه شوه!',invalid:'یو سم د ډالۍ کوډ ولیکئ.',failed:'سرور د HDC ډالۍ تایید نه کړه.'},
+fa:{title:'هدیه روزانه',subtitle:'کد هدیه امروز را وارد کنید و سکه‌های HDC را مستقیماً در کیف پول خود دریافت کنید.',balance:'موجودی HDC',code:'کد هدیه',placeholder:'کد هدیه را وارد کنید',redeem:'دریافت هدیه',note:'هر حساب روزانه فقط یک هدیه دریافت می‌کند. پاداش موفق به‌صورت خودکار به کیف پول HDC شما افزوده می‌شود.',history:'تاریخچه اخیر هدایا',empty:'هنوز هدیه‌ای دریافت نکرده‌اید.',loading:'اطلاعات هدیه بارگذاری می‌شود…',success:'هدیه با موفقیت دریافت شد!',invalid:'یک کد هدیه معتبر وارد کنید.',failed:'سرور هدیه HDC را تأیید نکرد.'},
+ar:{title:'الهدية اليومية',subtitle:'أدخل رمز هدية اليوم واحصل على عملات HDC مباشرة في محفظتك.',balance:'رصيد HDC المتاح',code:'رمز الهدية',placeholder:'أدخل رمز الهدية',redeem:'استرداد الهدية',note:'يمكن لكل حساب استلام هدية واحدة يومياً. تُضاف المكافآت الناجحة تلقائياً إلى محفظة HDC.',history:'سجل الهدايا الأخير',empty:'لم تستلم أي هدية بعد.',loading:'جارٍ تحميل مكافآتك…',success:'تم استرداد الهدية بنجاح!',invalid:'أدخل رمز هدية صالحاً.',failed:'لم يؤكد الخادم مكافأة HDC صالحة.'}
+};
+function renderGiftPage(esc){
+ const x=giftText[document.documentElement.lang]||giftText.en;
+ const history=giftState.claims.length?giftState.claims.map(c=>'<article class="gift-history-item"><div><b>Daily Gift Reward</b><small>'+esc(c.created_at?new Date(c.created_at).toLocaleString():'')+'</small></div><strong>+'+esc(Number(c.amount||0).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC</strong></article>').join(''):'<p class="gift-empty">'+esc(x.empty)+'</p>';
+ const message=giftState.message?'<p class="gift-message '+(giftState.messageType==='success'?'success':'error')+'" role="status">'+esc(giftState.message)+'</p>':'';
+ const error=giftState.error?'<p class="gift-message error" role="alert">'+esc(giftState.error)+'</p>':'';
+ const loading=giftState.loading?'<p class="gift-empty">'+esc(x.loading)+'</p>':'';
+ return '<section class="app-page gift-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><section class="gift-panel gift-hero"><div><div class="gift-kicker">HEWAD COIN REWARDS</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.subtitle)+'</p></div><div class="gift-mark" aria-hidden="true">🎁</div></section><div class="gift-balance"><div><small>'+esc(x.balance)+'</small><strong>'+esc(Number(giftState.balance||0).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC</strong></div><span aria-hidden="true">✦</span></div><section class="gift-form-card"><div class="gift-kicker">YOUR DAILY REWARD</div><h2 style="margin:6px 0;font-size:19px">Have a Gift Code?</h2><p class="gift-note">'+esc(x.subtitle)+'</p><form id="hwcGiftRedeemForm"><label>'+esc(x.code)+'<input class="gift-code-input" name="code" type="text" minlength="4" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="'+esc(x.placeholder)+'" required></label><button class="gift-redeem-btn" type="submit" '+(giftState.busy?'disabled':'')+'>'+(giftState.busy?'…':esc(x.redeem))+'</button></form><p class="gift-note">'+esc(x.note)+'</p>'+message+error+loading+'</section><section style="margin-top:18px"><h2 style="font-size:17px;margin:0 0 9px">'+esc(x.history)+'</h2>'+history+'</section></section>';
+}
+async function loadGiftData(force){
+ if(giftState.loading||(!force&&giftState.loaded))return;
+ const client=window.hwcSupabase,user=window.hwcCurrentUser;
+ if(!client||!user){giftState.error='Please sign in again.';giftState.loaded=true;if(active==='gift')render('gift',false);return;}
+ giftState.loading=true;giftState.error='';
+ try{
+  const [walletResult,claimsResult]=await Promise.all([
+   client.from('wallets').select('balance_hwc').eq('user_id',user.id).maybeSingle(),
+   client.from('gift_claims').select('id,amount,asset,created_at,claim_date').eq('user_id',user.id).order('created_at',{ascending:false}).limit(8)
+  ]);
+  if(walletResult.error)throw walletResult.error;
+  giftState.balance=Number(walletResult.data&&walletResult.data.balance_hwc||0);
+  if(claimsResult.error)throw claimsResult.error;
+  giftState.claims=claimsResult.data||[];
+ }catch(error){giftState.error=String(error&&error.message||'Could not load gift rewards.');}
+ finally{giftState.loading=false;giftState.loaded=true;if(active==='gift')render('gift',false);}
+}
+async function redeemGift(event){
+ event.preventDefault();if(giftState.busy)return;
+ const form=event.currentTarget,code=String(new FormData(form).get('code')||'').trim().toUpperCase();
+ const client=window.hwcSupabase,user=window.hwcCurrentUser,x=giftText[document.documentElement.lang]||giftText.en;
+ if(!client||!user){giftState.message='Please sign in again.';giftState.messageType='error';render('gift',false);return;}
+ if(!/^[A-Z0-9-]{4,32}$/.test(code)){giftState.message=x.invalid;giftState.messageType='error';render('gift',false);return;}
+ giftState.busy=true;giftState.message='';giftState.error='';render('gift',false);
+ try{
+  const {data,error}=await client.rpc('hwc_redeem_gift_code',{p_code:code});if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result||Number(result.amount)<=0||result.asset!=='HDC')throw new Error(x.failed);
+  giftState.message=x.success+' +'+Number(result.amount).toLocaleString('en-US',{maximumFractionDigits:8})+' HDC.';giftState.messageType='success';
+  await loadMemberCard();giftState.loaded=false;await loadGiftData(true);
+ }catch(error){giftState.message=String(error&&error.message||'Gift redemption failed.');giftState.messageType='error';}
+ finally{giftState.busy=false;if(active==='gift')render('gift',false);}
+}
+
 function render(key,push){
- if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw'].includes(key))key='home';
+ if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw','gift'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.theme=auth.dataset.theme||'dark';
@@ -723,7 +797,7 @@ function render(key,push){
   '<div class="app-member-number" aria-live="polite">'+activeCardLabel+'</div>'+
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
   actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
-  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button><button class="app-primary-btn home-withdraw-open" id="home-withdraw-open" type="button"><span aria-hidden="true">↗</span>'+esc(titleFor('withdraw'))+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>render('withdraw',true));
+  content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button><button class="app-primary-btn home-withdraw-open" id="home-withdraw-open" type="button"><span aria-hidden="true">↗</span>'+esc(titleFor('withdraw'))+'</button><button class="app-primary-btn home-gift-open" id="home-gift-open" type="button"><span aria-hidden="true">🎁</span>'+esc(titleFor('gift'))+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>render('withdraw',true));const giftOpen=content.querySelector('#home-gift-open');if(giftOpen)giftOpen.addEventListener('click',()=>render('gift',true));
  }else if(key==='wallet'){
   const x=walletText[document.documentElement.lang]||walletText.en;
   const address=depositState.address;
@@ -781,6 +855,11 @@ function render(key,push){
   const copyButton=content.querySelector('#deposit-copy');if(copyButton)copyButton.addEventListener('click',copyDepositAddress);
   const retryButton=content.querySelector('#deposit-retry');if(retryButton)retryButton.addEventListener('click',()=>{depositState.loaded=false;loadDepositData(true);});
   if(!depositState.loaded&&!depositState.loading)loadDepositData(false);
+ }else if(key==='gift'){
+  content.innerHTML=renderGiftPage(esc);
+  const giftForm=content.querySelector('#hwcGiftRedeemForm');
+  if(giftForm)giftForm.addEventListener('submit',redeemGift);
+  if(!giftState.loaded&&!giftState.loading)loadGiftData(false);
  }else{
   content.innerHTML='<section class="app-page">'+(showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+titleFor('back')+'">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'')+'<div class="app-empty">'+intro+'</div></section>';
  }
