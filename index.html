@@ -614,6 +614,18 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
  #hwc-app[data-page="mining"] .mining-stat{min-height:62px;padding:7px}
  #hwc-app[data-page="mining"] .mining-progress-card{padding:13px;min-height:112px}
 }
+
+/* Referral page color refinements */
+#hwc-app .referral-hero .referral-kicker,
+#hwc-app .referral-hero h2,
+#hwc-app .referral-hero p{color:#55d18b}
+#hwc-app .referral-total.referral-earned small,
+#hwc-app .referral-total.referral-earned strong{color:#55d18b}
+#hwc-app .referral-total.referral-pending small,
+#hwc-app .referral-total.referral-pending strong{color:#f2d47a}
+#hwc-app .referral-commission-card{border-color:#e8c66f}
+#hwc-app .referral-commission-card>h2{color:#e8c66f}
+#hwc-app .referral-level b{color:#55d18b}
 </style>
 </head>
 <body>
@@ -1136,7 +1148,7 @@ function renderReferralPage(esc){
  const levels=Array.isArray(d.commission_levels)?d.commission_levels:[];
  const levelRows=levels.map(v=>'<div class="referral-level"><strong>'+esc(x.level)+' '+Number(v.level)+'</strong><b>'+fmt(v.percent)+'%</b><small>'+esc(x.earned)+': '+fmt(v.earned)+' HDC · '+esc(x.pending)+': '+fmt(v.pending)+' HDC'+(v.enabled?'':' · '+esc(x.disabled))+'</small></div>').join('');
  const error=referralState.error?'<p class="send-message error" role="alert">'+esc(referralState.error)+'</p>':'',loading=referralState.loading?'<p class="referral-empty">'+esc(x.loading)+'</p>':'',message=referralState.message?'<p class="referral-message" role="status">'+esc(referralState.message)+'</p>':'';
- return '<section class="app-page referral-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><section class="referral-hero"><div class="referral-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.subtitle)+'</p><div class="referral-total"><small>'+esc(x.earnings)+'</small><strong>'+fmt(d.commission_total)+' HDC</strong></div><div class="referral-total"><small>'+esc(x.pending)+'</small><strong>'+fmt(d.pending_commission)+' HDC</strong></div></section><div class="referral-stats"><div class="referral-stat"><small>'+esc(x.invited)+'</small><strong>'+Number(d.total_members||0)+'</strong></div><div class="referral-stat"><small>'+esc(x.active)+'</small><strong>'+Number(d.active_members||0)+'</strong></div><div class="referral-stat"><small>'+esc(x.inactive)+'</small><strong>'+Number(d.inactive_members||0)+'</strong></div></div><section class="referral-card"><h2>'+esc(x.code)+'</h2><div class="referral-code-row"><strong>'+esc(code)+'</strong><button class="referral-copy" id="referral-copy-code" type="button">'+esc(x.copyCode)+'</button></div><h2 style="margin-top:14px">'+esc(x.link)+'</h2><div class="referral-link-row"><input id="referral-invite-link" readonly value="'+esc(link)+'"><button class="referral-copy" id="referral-copy-link" type="button">'+esc(x.copyLink)+'</button></div></section><section class="referral-card"><h2>'+esc(x.levels)+'</h2><div class="referral-levels">'+(levelRows||'<p class="referral-empty">—</p>')+'</div></section>'+loading+error+message+'</section>';
+ return '<section class="app-page referral-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><section class="referral-hero"><div class="referral-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.subtitle)+'</p><div class="referral-total referral-earned"><small>'+esc(x.earnings)+'</small><strong>'+fmt(d.commission_total)+' HDC</strong></div><div class="referral-total referral-pending"><small>'+esc(x.pending)+'</small><strong>'+fmt(d.pending_commission)+' HDC</strong></div></section><div class="referral-stats"><div class="referral-stat"><small>'+esc(x.invited)+'</small><strong>'+Number(d.total_members||0)+'</strong></div><div class="referral-stat"><small>'+esc(x.active)+'</small><strong>'+Number(d.active_members||0)+'</strong></div><div class="referral-stat"><small>'+esc(x.inactive)+'</small><strong>'+Number(d.inactive_members||0)+'</strong></div></div><section class="referral-card"><h2>'+esc(x.code)+'</h2><div class="referral-code-row"><strong>'+esc(code)+'</strong><button class="referral-copy" id="referral-copy-code" type="button">'+esc(x.copyCode)+'</button></div><h2 style="margin-top:14px">'+esc(x.link)+'</h2><div class="referral-link-row"><input id="referral-invite-link" readonly value="'+esc(link)+'"><button class="referral-copy" id="referral-copy-link" type="button">'+esc(x.copyLink)+'</button></div></section><section class="referral-card referral-commission-card"><h2>'+esc(x.levels)+'</h2><div class="referral-levels">'+(levelRows||'<p class="referral-empty">—</p>')+'</div></section>'+loading+error+message+'</section>';
 }
 async function loadReferralData(force){
  if(referralState.loading||(!force&&referralState.loaded))return;
