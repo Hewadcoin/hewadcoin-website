@@ -28,10 +28,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Prepare static website artifact
+        run: |
+          rm -rf dist
+          mkdir -p dist/assets
+          cp index.html hewad-kyc-four-step.js .nojekyll dist/
+          if [ -d assets ]; then cp -R assets/. dist/assets/; fi
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
           name: github-pages-${{ github.run_attempt }}
       - name: Deploy website
         id: deployment
