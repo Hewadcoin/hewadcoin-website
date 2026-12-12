@@ -633,6 +633,34 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .referral-hero p{color:#fff}
 #hwc-app .referral-total.referral-pending small,
 #hwc-app .referral-total.referral-pending strong{color:#55d18b}
+
+/* Referral Center drill-down pages. App chrome remains fixed by the existing viewport shell. */
+#hwc-app .referral-level{width:100%;text-align:start;cursor:pointer;font:inherit}
+#hwc-app .referral-level:focus-visible,#hwc-app .referral-member-row:focus-visible{outline:2px solid #55d18b;outline-offset:2px}
+#hwc-app .referral-level-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#hwc-app .referral-level-summary>div{min-width:0;padding:11px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-panel)}
+#hwc-app .referral-level-summary small{display:block;color:var(--app-muted);font-size:10px;line-height:1.4}
+#hwc-app .referral-level-summary strong{display:block;margin-top:5px;color:var(--app-text);font-size:14px;overflow-wrap:anywhere}
+#hwc-app .referral-member-list{display:grid;gap:7px}
+#hwc-app .referral-member-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-bg);color:var(--app-text);text-align:start;cursor:pointer}
+#hwc-app .referral-member-main{display:grid;gap:4px;min-width:0}
+#hwc-app .referral-member-main strong{font-size:13px;overflow-wrap:anywhere}
+#hwc-app .referral-member-main small{color:var(--app-muted);font-size:10px;direction:ltr;text-align:start}
+#hwc-app .referral-member-side{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#hwc-app .referral-member-side>b{font-size:22px;color:var(--app-muted)}
+#hwc-app .referral-member-profile-card{padding:14px;border:1px solid var(--app-line);border-radius:16px;background:var(--app-panel);box-shadow:0 8px 22px #0002}
+#hwc-app .referral-member-profile-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-width:0}
+#hwc-app .referral-member-profile-head>div:nth-child(2){min-width:0;flex:1}
+#hwc-app .referral-member-profile-head h2{margin:0 0 4px;font-size:16px;color:var(--app-text);overflow-wrap:anywhere}
+#hwc-app .referral-member-profile-head small{color:var(--app-muted);font-size:10px;direction:ltr}
+#hwc-app .referral-member-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #55d18b66;border-radius:50%;background:#55d18b18;color:#55d18b;font-size:19px;font-weight:900}
+#hwc-app .referral-profile-details{display:grid;gap:0}
+#hwc-app .referral-profile-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 2px;border-top:1px solid var(--app-line)}
+#hwc-app .referral-profile-row span{color:var(--app-muted);font-size:11px}
+#hwc-app .referral-profile-row strong{max-width:62%;color:var(--app-text);font-size:12px;text-align:end;overflow-wrap:anywhere}
+#hwc-app .referral-profile-row strong.financial{color:#55d18b;direction:ltr}
+#hwc-app[data-theme="light"] .referral-member-profile-card{background:#fff}
+
 </style>
 </head>
 <body>
@@ -985,11 +1013,18 @@ async function loadWithdrawData(force){
 
 const giftState={loading:false,loaded:false,busy:false,balance:0,claims:[],error:'',message:'',messageType:''};
 const referralState={loading:false,loaded:false,data:null,error:'',message:''};
+const referralDetailState={level:null,levelData:null,levelLoading:false,levelError:'',selectedMember:null};
 const referralText={
  en:{title:'Referral Center',subtitle:'Invite members and track your six-level HDC referral network.',earnings:'Total earned commission',pending:'Pending commission',invited:'Total invited',active:'Active members',inactive:'Inactive members',code:'Your referral code',link:'Your personal invitation link',copyCode:'Copy code',copyLink:'Copy link',levels:'Commission levels',earned:'Earned',members:'Referral network',emptyMembers:'No invited members yet. Share your referral link to invite members.',history:'Recent commission history',emptyHistory:'No referral commissions have been paid yet.',joined:'Joined',level:'Level',staked:'Active HDC staked',memberEarned:'Commission earned',statusActive:'Active',statusInactive:'Inactive',loading:'Loading your referral information…',copiedCode:'Referral code copied.',copiedLink:'Referral link copied.',copyFailed:'Copy failed. Please copy manually.',disabled:'Disabled'},
  ps:{title:'د ریفرل مرکز',subtitle:'غړي راوبلئ او د HDC شپږ پوړیزه ریفرل شبکه وګورئ.',earnings:'ټول ترلاسه شوی کمېشن',pending:'پاتې کمېشن',invited:'ټول رابلل شوي غړي',active:'فعال غړي',inactive:'غیرفعال غړي',code:'ستاسو د ریفرل کوډ',link:'ستاسو د بلنې ځانګړی لینک',copyCode:'کوډ کاپي',copyLink:'لینک کاپي',levels:'د کمېشن کچې',earned:'ترلاسه شوی',members:'د ریفرل شبکه',emptyMembers:'تر اوسه مو څوک نه دي رابللي. د بلنې لینک شریک کړئ.',history:'د کمېشن وروستی تاریخ',emptyHistory:'تر اوسه کمېشن نه دی درکړل شوی.',joined:'د یوځای کېدو نېټه',level:'کچه',staked:'فعال HDC سټېک',memberEarned:'ترلاسه شوی کمېشن',statusActive:'فعال',statusInactive:'غیرفعال',loading:'ستاسو د ریفرل معلومات لوډ کېږي…',copiedCode:'د ریفرل کوډ کاپي شو.',copiedLink:'د ریفرل لینک کاپي شو.',copyFailed:'کاپي نه شو؛ مهرباني وکړئ په لاس یې کاپي کړئ.',disabled:'غیرفعال'},
  fa:{title:'مرکز معرفی',subtitle:'اعضا را دعوت کنید و شبکه شش‌سطحی HDC خود را پیگیری کنید.',earnings:'مجموع کمیسیون دریافت‌شده',pending:'کمیسیون در انتظار',invited:'مجموع اعضای دعوت‌شده',active:'اعضای فعال',inactive:'اعضای غیرفعال',code:'کد معرفی شما',link:'پیوند دعوت اختصاصی شما',copyCode:'کپی کد',copyLink:'کپی پیوند',levels:'سطوح کمیسیون',earned:'دریافت‌شده',members:'شبکه معرفی',emptyMembers:'هنوز عضوی دعوت نکرده‌اید. پیوند دعوت خود را شریک سازید.',history:'تاریخچه اخیر کمیسیون',emptyHistory:'هنوز کمیسیونی پرداخت نشده است.',joined:'تاریخ عضویت',level:'سطح',staked:'HDC فعال استیک‌شده',memberEarned:'کمیسیون دریافت‌شده',statusActive:'فعال',statusInactive:'غیرفعال',loading:'اطلاعات معرفی شما بارگذاری می‌شود…',copiedCode:'کد معرفی کپی شد.',copiedLink:'پیوند معرفی کپی شد.',copyFailed:'کپی نشد؛ لطفاً دستی کپی کنید.',disabled:'غیرفعال'},
  ar:{title:'مركز الإحالة',subtitle:'ادعُ الأعضاء وتابع شبكة إحالات HDC ذات المستويات الستة.',earnings:'إجمالي العمولة المستلمة',pending:'العمولة قيد الانتظار',invited:'إجمالي الأعضاء المدعوين',active:'الأعضاء النشطون',inactive:'الأعضاء غير النشطين',code:'رمز الإحالة الخاص بك',link:'رابط الدعوة الشخصي',copyCode:'نسخ الرمز',copyLink:'نسخ الرابط',levels:'مستويات العمولة',earned:'المكتسب',members:'شبكة الإحالات',emptyMembers:'لم تدعُ أي أعضاء بعد. شارك رابط الدعوة.',history:'سجل العمولات الأخير',emptyHistory:'لم تُدفع أي عمولات إحالة بعد.',joined:'تاريخ الانضمام',level:'المستوى',staked:'HDC المودع النشط',memberEarned:'العمولة المكتسبة',statusActive:'نشط',statusInactive:'غير نشط',loading:'جارٍ تحميل معلومات الإحالة…',copiedCode:'تم نسخ رمز الإحالة.',copiedLink:'تم نسخ رابط الإحالة.',copyFailed:'تعذر النسخ. يرجى النسخ يدوياً.',disabled:'معطل'}
+};
+const referralDetailText={
+ en:{levelMembers:'Level members',noLevelMembers:'No members in this level yet.',levelLoading:'Loading level members…',profileTitle:'Member Profile',profileName:'Name',profileEmail:'Email',profileCountry:'Country',profilePositions:'Positions',profileInvited:'Invited Members',profileActive:'Active Invited Members',profileJoined:'Join Date',profileStaked:'Staked Coins',profileCommission:'Commission',profilePending:'Pending Commission',active:'Active',inactive:'Inactive',unavailable:'Member information is unavailable.'},
+ ps:{levelMembers:'د دې کچې غړي',noLevelMembers:'په دې کچه کې تر اوسه غړي نشته.',levelLoading:'د دې کچې غړي لوډ کېږي…',profileTitle:'د غړي پروفایل',profileName:'نوم',profileEmail:'ایمیل',profileCountry:'هېواد',profilePositions:'پوزېشنونه',profileInvited:'رابلل شوي کسان',profileActive:'فعال رابلل شوي کسان',profileJoined:'د راتګ نېټه',profileStaked:'سټېک شوې سکې',profileCommission:'کمېشن',profilePending:'پاتې کمېشن',active:'فعال',inactive:'غیرفعال',unavailable:'د غړي معلومات شتون نه لري.'},
+ fa:{levelMembers:'اعضای این سطح',noLevelMembers:'در این سطح هنوز عضوی وجود ندارد.',levelLoading:'اعضای این سطح بارگذاری می‌شوند…',profileTitle:'پروفایل عضو',profileName:'نام',profileEmail:'ایمیل',profileCountry:'کشور',profilePositions:'پوزیشن‌ها',profileInvited:'اعضای دعوت‌شده',profileActive:'اعضای دعوت‌شده فعال',profileJoined:'تاریخ پیوستن',profileStaked:'سکه‌های استیک‌شده',profileCommission:'کمیسیون',profilePending:'کمیسیون باقی‌مانده',active:'فعال',inactive:'غیرفعال',unavailable:'اطلاعات عضو در دسترس نیست.'},
+ ar:{levelMembers:'أعضاء هذا المستوى',noLevelMembers:'لا يوجد أعضاء في هذا المستوى بعد.',levelLoading:'جارٍ تحميل أعضاء المستوى…',profileTitle:'الملف الشخصي للعضو',profileName:'الاسم',profileEmail:'البريد الإلكتروني',profileCountry:'البلد',profilePositions:'المراكز',profileInvited:'الأعضاء المدعوون',profileActive:'الأعضاء المدعوون النشطون',profileJoined:'تاريخ الانضمام',profileStaked:'العملات المكدسة',profileCommission:'العمولة',profilePending:'العمولة المتبقية',active:'نشط',inactive:'غير نشط',unavailable:'معلومات العضو غير متاحة.'}
 };
 const giftText={
 en:{title:'Daily Gift',subtitle:'Redeem today’s gift code and receive HDC coins directly in your wallet.',balance:'Available HDC Balance',code:'Gift Code',placeholder:'PASTE GIFT CODE',redeem:'REDEEM GIFT',note:'One gift claim per account each day. Successful rewards are added to your HDC balance automatically.',history:'Recent Gift History',empty:'No gift claims yet. Redeem a valid daily gift code to receive HDC.',loading:'Loading your gift rewards…',success:'Gift redeemed successfully!',invalid:'Enter a valid gift code.',failed:'The server did not confirm a valid HDC gift reward.'},
@@ -1153,7 +1188,7 @@ function renderReferralPage(esc){
  const code=d.referral_code||'—',link=window.location.origin+window.location.pathname+'?ref='+encodeURIComponent(code==='—'?'':code);
  const fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
  const levels=Array.isArray(d.commission_levels)?d.commission_levels:[];
- const levelRows=levels.map(v=>'<div class="referral-level"><strong>'+esc(x.level)+' '+Number(v.level)+'</strong><b>'+fmt(v.percent)+'%</b><small>'+esc(x.earned)+': '+fmt(v.earned)+' HDC · '+esc(x.pending)+': '+fmt(v.pending)+' HDC'+(v.enabled?'':' · '+esc(x.disabled))+'</small></div>').join('');
+ const levelRows=levels.map(v=>'<button class="referral-level referral-level-open" type="button" data-referral-level="'+Number(v.level)+'"><strong>'+esc(x.level)+' '+Number(v.level)+'</strong><b>'+fmt(v.percent)+'%</b><small>'+esc(x.earned)+': '+fmt(v.earned)+' HDC · '+esc(x.pending)+': '+fmt(v.pending)+' HDC'+(v.enabled?'':' · '+esc(x.disabled))+'</small></button>').join('');
  const error=referralState.error?'<p class="send-message error" role="alert">'+esc(referralState.error)+'</p>':'',loading=referralState.loading?'<p class="referral-empty">'+esc(x.loading)+'</p>':'',message=referralState.message?'<p class="referral-message" role="status">'+esc(referralState.message)+'</p>':'';
  return '<section class="app-page referral-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><section class="referral-hero"><div class="referral-kicker">HEWAD COIN · REFERRAL CENTER</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.subtitle)+'</p><div class="referral-total referral-earned"><small>'+esc(x.earnings)+'</small><strong>'+fmt(d.commission_total)+' HDC</strong></div><div class="referral-total referral-pending"><small>'+esc(x.pending)+'</small><strong>'+fmt(d.pending_commission)+' HDC</strong></div></section><div class="referral-stats"><div class="referral-stat"><small>'+esc(x.invited)+'</small><strong>'+Number(d.total_members||0)+'</strong></div><div class="referral-stat"><small>'+esc(x.active)+'</small><strong>'+Number(d.active_members||0)+'</strong></div><div class="referral-stat"><small>'+esc(x.inactive)+'</small><strong>'+Number(d.inactive_members||0)+'</strong></div></div><section class="referral-card"><h2>'+esc(x.code)+'</h2><div class="referral-code-row"><strong>'+esc(code)+'</strong><button class="referral-copy" id="referral-copy-code" type="button">'+esc(x.copyCode)+'</button></div><h2 style="margin-top:14px">'+esc(x.link)+'</h2><div class="referral-link-row"><input id="referral-invite-link" readonly value="'+esc(link)+'"><button class="referral-copy" id="referral-copy-link" type="button">'+esc(x.copyLink)+'</button></div></section><section class="referral-card referral-commission-card"><h2>'+esc(x.levels)+'</h2><div class="referral-levels">'+(levelRows||'<p class="referral-empty">—</p>')+'</div></section>'+loading+error+message+'</section>';
 }
@@ -1173,8 +1208,59 @@ async function copyReferralValue(value,kind){
  catch(error){referralState.message=x.copyFailed;}
  if(active==='referral')render('referral',false);
 }
+
+function renderReferralLevelPage(esc){
+ const x=referralText[document.documentElement.lang]||referralText.en,t=referralDetailText[document.documentElement.lang]||referralDetailText.en,d=referralDetailState.levelData||{};
+ const members=Array.isArray(d.members)?d.members:[];
+ const fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
+ const rows=members.map(m=>'<button class="referral-member-row" type="button" data-referral-member="'+esc(m.user_id)+'"><span class="referral-member-main"><strong>'+esc(m.full_name||m.referral_code||'Member')+'</strong><small>'+esc(m.referral_code||'—')+'</small></span><span class="referral-member-side"><small class="referral-status'+(m.is_active?'':' inactive')+'">'+esc(m.is_active?t.active:t.inactive)+'</small><b>›</b></span></button>').join('');
+ const loading=referralDetailState.levelLoading?'<p class="referral-empty">'+esc(t.levelLoading)+'</p>':'';
+ const error=referralDetailState.levelError?'<p class="send-message error" role="alert">'+esc(referralDetailState.levelError)+'</p>':'';
+ return '<section class="app-page referral-level-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(x.back||t.profileTitle)+'">‹</button><h1 class="app-page-title">'+esc(x.levels)+' · '+esc(x.level)+' '+Number(referralDetailState.level||1)+'</h1></div><div class="referral-level-summary"><div><small>'+esc(x.invited)+'</small><strong>'+Number(d.total_accounts||0)+'</strong></div><div><small>'+esc(x.active)+'</small><strong>'+Number(d.active_accounts||0)+'</strong></div><div><small>'+esc(x.earned)+'</small><strong>'+fmt(d.received_commission)+' HDC</strong></div><div><small>'+esc(x.pending)+'</small><strong>'+fmt(d.pending_commission)+' HDC</strong></div></div><section class="referral-card"><h2>'+esc(t.levelMembers)+'</h2><div class="referral-member-list">'+(rows||(!referralDetailState.levelLoading?'<p class="referral-empty">'+esc(t.noLevelMembers)+'</p>':''))+ '</div>'+loading+error+'</section></section>';
+}
+function renderReferralMemberPage(esc){
+ const x=referralText[document.documentElement.lang]||referralText.en,t=referralDetailText[document.documentElement.lang]||referralDetailText.en,m=referralDetailState.selectedMember||{};
+ const fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
+ const date=m.joined_date&&!Number.isNaN(Date.parse(m.joined_date))?new Date(m.joined_date).toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'}):'—';
+ const rows=[
+  [t.profileStaked,fmt(m.active_staked_hdc)+' HDC','financial'],
+  [t.profileCommission,fmt(m.commission_total)+' HDC','financial'],
+  [t.profilePending,fmt(m.pending_commission)+' HDC','financial'],
+  [t.profileName,m.full_name||'—'],
+  [t.profileEmail,m.email||'—'],
+  [t.profileCountry,m.country||'—'],
+  [t.profilePositions,Number(m.total_positions||0)],
+  [t.profileInvited,Number(m.invited_members||0)],
+  [t.profileActive,Number(m.active_invited_members||0)],
+  [t.profileJoined,date]
+ ];
+ const detailRows=rows.map(([label,value,type])=>'<div class="referral-profile-row"><span>'+esc(label)+'</span><strong'+(type==='financial'?' class="financial"':'')+'>'+esc(value)+'</strong></div>').join('');
+ return '<section class="app-page referral-member-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(t.profileTitle)+'">‹</button><h1 class="app-page-title">'+esc(t.profileTitle)+'</h1></div><section class="referral-member-profile-card"><div class="referral-member-profile-head"><div class="referral-member-avatar" aria-hidden="true">H</div><div><h2>'+esc(m.full_name||'Member')+'</h2><small>'+esc(m.referral_code||'—')+'</small></div><span class="referral-status'+(m.is_active?'':' inactive')+'">'+esc(m.is_active?t.active:t.inactive)+'</span></div><div class="referral-profile-details">'+detailRows+'</div></section></section>';
+}
+async function loadReferralLevelDetails(level){
+ if(referralDetailState.levelLoading)return;
+ const client=window.hwcSupabase,user=window.hwcCurrentUser;
+ if(!client||!user){referralDetailState.levelError='Please sign in again.';if(active==='referral-level')render('referral-level',false);return;}
+ referralDetailState.levelLoading=true;referralDetailState.levelError='';const requestUserId=user.id;
+ if(active==='referral-level')render('referral-level',false);
+ try{
+  const {data,error}=await client.rpc('hwc_referral_center_level_details',{p_level:level});
+  if(error)throw error;
+  if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==requestUserId||referralDetailState.level!==level)return;
+  if(!data||typeof data!=='object')throw new Error('Referral level information is unavailable.');
+  referralDetailState.levelData=data;
+ }catch(error){
+  if(window.hwcCurrentUser&&window.hwcCurrentUser.id===requestUserId&&referralDetailState.level===level)referralDetailState.levelError=String(error&&error.message||'Unable to load referral members.');
+ }finally{
+  if(window.hwcCurrentUser&&window.hwcCurrentUser.id===requestUserId&&referralDetailState.level===level){
+   referralDetailState.levelLoading=false;
+   if(active==='referral-level')render('referral-level',false);
+  }
+ }
+}
+
 function render(key,push,fromHomeDeposit){
- if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw','gift','mining','send','referral'].includes(key))key='home';
+ if(!['home','wallet','convert','support','profile','notifications','deposit','withdraw','gift','mining','send','referral','referral-level','referral-member'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.page=key;
@@ -1282,9 +1368,22 @@ function render(key,push,fromHomeDeposit){
   if(!miningState.loaded&&!miningState.loading)loadMiningData(false);
  }else if(key==='referral'){
   content.innerHTML=renderReferralPage(esc);
+  content.querySelectorAll('[data-referral-level]').forEach(button=>button.addEventListener('click',()=>{referralDetailState.level=Number(button.dataset.referralLevel);referralDetailState.levelData=null;referralDetailState.levelError='';referralDetailState.levelLoading=false;referralDetailState.selectedMember=null;render('referral-level',true);}));
   const copyCode=content.querySelector('#referral-copy-code');if(copyCode)copyCode.addEventListener('click',()=>copyReferralValue((referralState.data||{}).referral_code||'','code'));
   const copyLink=content.querySelector('#referral-copy-link');if(copyLink){const code=(referralState.data||{}).referral_code||'';const link=window.location.origin+window.location.pathname+'?ref='+encodeURIComponent(code);copyLink.addEventListener('click',()=>copyReferralValue(link,'link'));}
   if(!referralState.loaded&&!referralState.loading)loadReferralData(false);
+ }else if(key==='referral-level'){
+  content.innerHTML=renderReferralLevelPage(esc);
+  if(!referralDetailState.levelData&&!referralDetailState.levelLoading&&!referralDetailState.levelError)loadReferralLevelDetails(referralDetailState.level);
+  content.querySelectorAll('[data-referral-member]').forEach(button=>button.addEventListener('click',()=>{
+   const id=button.dataset.referralMember;
+   const member=(referralDetailState.levelData&&referralDetailState.levelData.members||[]).find(item=>item.user_id===id);
+   if(!member)return;
+   referralDetailState.selectedMember=member;
+   render('referral-member',true);
+  }));
+ }else if(key==='referral-member'){
+  content.innerHTML=renderReferralMemberPage(esc);
  }else if(key==='send'){
   content.innerHTML=renderSendPage(esc);
   const sendForm=content.querySelector('#hwcSendForm');if(sendForm)sendForm.addEventListener('submit',submitSend);
@@ -1338,7 +1437,7 @@ window.addEventListener('popstate',e=>{
  }
 });
 window.addEventListener('hwc-authenticated',event=>{if(event.detail)show(event.detail);});
- function show(user){if(user){window.hwcCurrentUser=user;miningState.loading=false;miningState.loaded=false;miningState.busy=false;miningState.status=null;miningState.message='';miningState.messageType='';miningState.error='';depositState.loaded=false;depositState.address='';depositState.info=null;depositState.error='';depositState.history=[];depositState.historyError='';withdrawState.loading=false;withdrawState.loaded=false;withdrawState.busy=false;withdrawState.wallet=null;withdrawState.policy=null;withdrawState.history=[];withdrawState.error='';withdrawState.historyError='';withdrawState.amount='';withdrawState.destination='';withdrawState.message='';withdrawState.messageType='';sendState.loading=false;sendState.loaded=false;sendState.busy=false;sendState.available=0;sendState.history=[];sendState.error='';sendState.message='';sendState.messageType='';referralState.loading=false;referralState.loaded=false;referralState.data=null;referralState.error='';referralState.message='';}auth.style.display='none';app.hidden=false;app.style.display='block';stack=[];active='home';render('home',false);loadMemberCard().then(()=>{if(active==='home')render('home',false);});}
+ function show(user){if(user){window.hwcCurrentUser=user;miningState.loading=false;miningState.loaded=false;miningState.busy=false;miningState.status=null;miningState.message='';miningState.messageType='';miningState.error='';depositState.loaded=false;depositState.address='';depositState.info=null;depositState.error='';depositState.history=[];depositState.historyError='';withdrawState.loading=false;withdrawState.loaded=false;withdrawState.busy=false;withdrawState.wallet=null;withdrawState.policy=null;withdrawState.history=[];withdrawState.error='';withdrawState.historyError='';withdrawState.amount='';withdrawState.destination='';withdrawState.message='';withdrawState.messageType='';sendState.loading=false;sendState.loaded=false;sendState.busy=false;sendState.available=0;sendState.history=[];sendState.error='';sendState.message='';sendState.messageType='';referralState.loading=false;referralState.loaded=false;referralState.data=null;referralState.error='';referralState.message='';referralDetailState.level=null;referralDetailState.levelData=null;referralDetailState.levelLoading=false;referralDetailState.levelError='';referralDetailState.selectedMember=null;}auth.style.display='none';app.hidden=false;app.style.display='block';stack=[];active='home';render('home',false);loadMemberCard().then(()=>{if(active==='home')render('home',false);});}
 window.hwcOpenAuthenticatedApp=show;
 async function loadMemberCard(){const user=window.hwcCurrentUser;if(!user||!window.hwcSupabase)return;try{const [profile,wallet,kyc]=await Promise.all([window.hwcSupabase.from('profiles').select('first_name,last_name,country,kyc_country,kyc_status,created_at,card_created_at').eq('id',user.id).maybeSingle(),window.hwcSupabase.from('wallets').select('balance_usd,balance_hwc,balance_afn').eq('user_id',user.id).maybeSingle(),window.hwcSupabase.from('kyc_applications').select('status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle()]);if(!profile.error)memberProfile=profile.data||{};if(!wallet.error)memberWallet=wallet.data||{};window.HEWAD_KYC_STATUS=(!kyc.error&&kyc.data&&kyc.data.status)||memberProfile&&memberProfile.kyc_status||'not_verified';}catch(error){console.warn('Member card data could not be loaded:',error);}}
 window.addEventListener('hwc-kyc-status-change',()=>loadMemberCard().finally(()=>{if(active==='home')render('home',false);}));
