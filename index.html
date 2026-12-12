@@ -1150,7 +1150,7 @@ function render(key,push,fromHomeDeposit){
  }else{
   content.innerHTML='<section class="app-page">'+(showBack?'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+titleFor('back')+'">‹</button><h1 class="app-page-title">'+title+'</h1></div>':'')+'<div class="app-empty">'+intro+'</div></section>';
  }
- const back=content.querySelector('.app-back');if(back)back.addEventListener('click',goBack);
+ const back=content.querySelector('.app-back');if(back&&!back.classList.contains('wallet-method-back'))back.addEventListener('click',goBack);
 }
 function goBack(){if(stack.length){history.back()}else render('home',false)}
 app.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>{walletMethod='';render(b.dataset.tab,true,false);}));
