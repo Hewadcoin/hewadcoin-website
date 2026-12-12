@@ -1,9 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { createFixedWindowLimiter } from "./attempt-limiter.ts";
 
 const allowedOrigin = "https://hewadcoin.github.io";
 const adminEmail = "hewadcoin@gmail.com";
-import { createFixedWindowLimiter } from "./attempt-limiter.ts";
 const allowAttempt = createFixedWindowLimiter(8, 900_000, 5_000);
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
