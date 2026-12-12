@@ -236,6 +236,34 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .home-deposit-open{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:12px;font-size:13px}
 #hwc-app .home-deposit-open span{font-size:20px;line-height:1}
 #hwc-app .deposit-page{max-width:620px}
+#hwc-app .wallet-page{max-width:650px}
+#hwc-app .wallet-subtitle{margin:-7px 0 14px;color:var(--app-muted);font-size:12px;text-align:center;line-height:1.7}
+#hwc-app .wallet-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+#hwc-app .wallet-method{min-width:0;min-height:88px;padding:12px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel);color:var(--app-text);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;text-align:start}
+#hwc-app button.wallet-method{cursor:pointer}
+#hwc-app .wallet-method.active{border-color:#28b96b;box-shadow:0 0 0 1px rgba(40,185,107,.16);background:linear-gradient(145deg,rgba(32,150,82,.15),var(--app-panel))}
+#hwc-app .wallet-method:disabled{opacity:.78;cursor:default}
+#hwc-app .wallet-method strong{font-size:13px}
+#hwc-app .wallet-method small{color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app .wallet-method .wallet-method-mark{font-size:18px;color:#39cf7b;font-weight:900}
+#hwc-app .wallet-address-panel{padding:15px;border:1px solid rgba(40,185,107,.55);border-radius:16px;background:var(--app-panel);box-shadow:0 8px 22px #0002}
+#hwc-app .wallet-address-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#hwc-app .wallet-address-head strong{font-size:13px}
+#hwc-app .wallet-network-tag{padding:5px 8px;border:1px solid rgba(40,185,107,.4);border-radius:20px;color:#39cf7b;font-size:10px;font-weight:850;direction:ltr}
+#hwc-app .wallet-address-value{display:block;padding:11px;border:1px dashed rgba(40,185,107,.55);border-radius:10px;background:var(--app-bg);color:var(--app-text);font:12px/1.8 ui-monospace,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere;user-select:text}
+#hwc-app .wallet-copy{width:100%;min-height:42px;margin-top:9px;border:1px solid #28b96b;border-radius:9px;background:rgba(40,185,107,.1);color:#39cf7b;font-size:12px;font-weight:850;cursor:pointer}
+#hwc-app .wallet-qr-wrap{width:min(100%,270px);margin:17px auto 8px;display:grid;justify-items:center;gap:8px}
+#hwc-app .wallet-qr-ring{width:250px;height:250px;max-width:100%;position:relative;display:grid;place-items:center}
+#hwc-app .wallet-qr-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:wallet-ring-turn 24s linear infinite}
+#hwc-app .wallet-qr-ring text{fill:#39cf7b;font-size:10.5px;font-weight:900;letter-spacing:2px}
+#hwc-app .wallet-qr-code{width:174px;height:174px;padding:8px;border:1px solid rgba(40,185,107,.5);border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
+#hwc-app .wallet-qr-code img,#hwc-app .wallet-qr-code canvas{display:block!important;width:158px!important;height:158px!important;max-width:100%}
+#hwc-app .wallet-qr-caption{color:var(--app-muted);font-size:10px;text-align:center;line-height:1.6}
+#hwc-app .wallet-warning{margin-top:12px;padding:10px 12px;border:1px solid rgba(217,170,61,.35);border-radius:10px;background:rgba(217,170,61,.07);color:var(--app-muted);font-size:10px;line-height:1.8}
+#hwc-app[data-theme="light"] .wallet-address-value{background:#fff;color:#171717}
+@keyframes wallet-ring-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#hwc-app .wallet-qr-ring svg{animation:none}}
+@media(max-width:360px){#hwc-app .wallet-methods{gap:7px}#hwc-app .wallet-method{padding:10px}#hwc-app .wallet-qr-ring{width:225px;height:225px}#hwc-app .wallet-qr-code{width:160px;height:160px}#hwc-app .wallet-qr-code img,#hwc-app .wallet-qr-code canvas{width:142px!important;height:142px!important}}
 #hwc-app .deposit-subtitle{margin:-7px 0 14px;color:var(--app-muted);font-size:12px;text-align:center;line-height:1.7}
 #hwc-app .deposit-panel{padding:15px;border:1px solid var(--app-line);border-radius:15px;background:var(--app-panel);margin:0 0 12px}
 #hwc-app .deposit-network{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -414,6 +442,7 @@ const observer=new MutationObserver(attach);observer.observe(area,{childList:tru
 })();
 </script>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
 <script>
 (function(){
 'use strict';
@@ -426,10 +455,16 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'المحفظة',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USD Withdraw',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د ډالرو ویډرا',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت دلار',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب الدولار',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+};
+const walletText={
+ en:{title:'My Wallet',subtitle:'Your unique deposit addresses',choose:'Choose a deposit method',bank:'Bank Card',bankSub:'Visa / Mastercard',update:'Under update',bep:'BEP20',bepSub:'USDT Deposit · Send to your address',azad:'AZAD',azadSub:'AZAD Deposit · Members send to your email',afn:'AFN Wallet',afnSub:'HesabPay & agents',usd:'Tether USD',usdSub:'BEP20 · BSC',address:'Deposit Address',copy:'Copy address',copied:'Address copied',qr:'Scan to deposit',qrNote:'QR code is generated securely on this device from your personal address.',warning:'Only send USDT using BEP20 (BSC). Sending assets through another network may result in permanent loss.',loading:'Preparing your personal deposit address…',retry:'Try again',qrUnavailable:'QR code could not be created. Please reload this page.'},
+ ps:{title:'زما والټ',subtitle:'ستاسو ځانګړي ډیپازېټ ادرسونه',choose:'د ډیپازېټ لاره وټاکئ',bank:'بانکي کارت',bankSub:'ویزا / ماسټرکارډ',update:'تر جوړېدو لاندې',bep:'BEP20',bepSub:'د USDT ډیپازېټ · خپل ادرس ته یې ولېږئ',azad:'AZAD',azadSub:'AZAD ډیپازېټ · غړي یې ستاسو برېښنالیک ته لېږي',afn:'AFN والټ',afnSub:'حساب‌پې او استازي',usd:'ټېتر ډالر',usdSub:'BEP20 · BSC',address:'د ډیپازېټ ادرس',copy:'ادرس کاپي کړئ',copied:'ادرس کاپي شو',qr:'د ډیپازېټ لپاره یې سکین کړئ',qrNote:'QR کوډ په همدې وسیله ستاسو له ځانګړي ادرس څخه جوړېږي.',warning:'یوازې USDT د BEP20 (BSC) شبکې له لارې ولېږئ. د بلې شبکې کارول د شتمنۍ د دایمي ضایع کېدو لامل کېدای شي.',loading:'ستاسو ځانګړی ډیپازېټ ادرس چمتو کېږي…',retry:'بیا هڅه',qrUnavailable:'QR کوډ جوړ نه شو. مهرباني وکړئ پاڼه بیا پورته کړئ.'},
+ fa:{title:'کیف پول من',subtitle:'آدرس‌های اختصاصی واریز شما',choose:'روش واریز را انتخاب کنید',bank:'کارت بانکی',bankSub:'ویزا / مسترکارت',update:'در حال آماده‌سازی',bep:'BEP20',bepSub:'واریز USDT · به آدرس خود ارسال کنید',azad:'AZAD',azadSub:'واریز AZAD · اعضا به ایمیل شما ارسال می‌کنند',afn:'کیف پول AFN',afnSub:'حساب‌پی و نمایندگان',usd:'تتر دلار',usdSub:'BEP20 · BSC',address:'آدرس واریز',copy:'کپی آدرس',copied:'آدرس کپی شد',qr:'برای واریز اسکن کنید',qrNote:'کد QR در همین دستگاه و از آدرس اختصاصی شما ساخته می‌شود.',warning:'فقط USDT را از شبکه BEP20 (BSC) ارسال کنید. ارسال از شبکه دیگر ممکن است باعث از دست رفتن دائمی دارایی شود.',loading:'در حال آماده‌سازی آدرس اختصاصی واریز…',retry:'تلاش دوباره',qrUnavailable:'ساخت کد QR ممکن نشد. لطفاً صفحه را بارگذاری مجدد کنید.'},
+ ar:{title:'محفظتي',subtitle:'عناوين الإيداع الخاصة بك',choose:'اختر طريقة الإيداع',bank:'بطاقة مصرفية',bankSub:'فيزا / ماستركارد',update:'قيد التجهيز',bep:'BEP20',bepSub:'إيداع USDT · أرسل إلى عنوانك',azad:'AZAD',azadSub:'إيداع AZAD · يرسل الأعضاء إلى بريدك الإلكتروني',afn:'محفظة AFN',afnSub:'حساب‌بي والوكلاء',usd:'تيثر بالدولار',usdSub:'BEP20 · BSC',address:'عنوان الإيداع',copy:'نسخ العنوان',copied:'تم نسخ العنوان',qr:'امسح للإيداع',qrNote:'يتم إنشاء رمز QR على هذا الجهاز من عنوانك الشخصي.',warning:'أرسل USDT فقط عبر شبكة BEP20 (BSC). قد يؤدي الإرسال عبر شبكة أخرى إلى فقدان الأصول نهائياً.',loading:'جارٍ تجهيز عنوان الإيداع الشخصي…',retry:'إعادة المحاولة',qrUnavailable:'تعذر إنشاء رمز QR. يرجى إعادة تحميل الصفحة.'}
 };
 let active='home',stack=[];
 const currentLang=()=>labels[document.documentElement.lang]||labels.en;
@@ -567,7 +602,7 @@ async function confirmConvert(){
   if(depositState.loading)return;
   if(depositState.loaded&&!force)return;
   depositState.loading=true;depositState.error='';depositState.historyError='';
-  if(active==='deposit')render('deposit',false);
+  if(['deposit','wallet'].includes(active))render(active,false);
   try{
    const client=window.hwcSupabase,user=window.hwcCurrentUser;
    if(!client||!user)throw new Error('Please sign in again.');
@@ -585,7 +620,7 @@ async function confirmConvert(){
    if(historyResult.error)depositState.historyError=historyResult.error.message||'History unavailable.';
    else depositState.history=historyResult.data||[];
   }catch(error){depositState.error=error&&error.message||'Deposit address request failed.';}
-  finally{depositState.loading=false;depositState.loaded=true;if(active==='deposit')render('deposit',false);}
+  finally{depositState.loading=false;depositState.loaded=true;if(['deposit','wallet'].includes(active))render(active,false);}
  }
  async function copyDepositAddress(){
   if(!depositState.address)return;
@@ -689,6 +724,19 @@ function render(key,push){
   '<div class="app-member-balances"><div><span>USD</span><b>'+esc(w.balance_usd==null?'—':Number(w.balance_usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div><div><span>HEWAD COIN (HDC)</span><b>'+esc(w.balance_hwc==null?'—':Number(w.balance_hwc).toLocaleString('en-US',{maximumFractionDigits:8}))+'</b></div><div><span>AFN</span><b>'+esc(w.balance_afn==null?'—':Number(w.balance_afn).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</b></div></div>'+
   actionButton+'<div class="app-card-foot">'+footerText+(cardDate?'<small> · '+cw.created+' '+esc(cardDate)+'</small>':'')+'</div></section>'
   content.innerHTML='<section class="app-page"><h1 class="app-page-title" style="margin:5px 0 14px">Home</h1>'+card+'<button class="app-primary-btn home-deposit-open" id="home-deposit-open" type="button"><span aria-hidden="true">↓</span>'+esc((depositText[document.documentElement.lang]||depositText.en).entry)+'</button><button class="app-primary-btn home-withdraw-open" id="home-withdraw-open" type="button"><span aria-hidden="true">↗</span>'+esc(titleFor('withdraw'))+'</button></section>';const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>render('withdraw',true));
+ }else if(key==='wallet'){
+  const x=walletText[document.documentElement.lang]||walletText.en;
+  const address=depositState.address;
+  const error=depositState.error?'<p class="deposit-message error" role="alert">'+esc(depositState.error)+'</p>':'';
+  const loading=depositState.loading?'<p class="deposit-message">'+esc(x.loading)+'</p>':'';
+  const addressPanel=address?'<section class="wallet-address-panel"><div class="wallet-address-head"><strong>'+esc(x.address)+'</strong><span class="wallet-network-tag">BEP20 · BSC</span></div><code class="wallet-address-value">'+esc(address)+'</code><button class="wallet-copy" id="deposit-copy" type="button">'+esc(x.copy)+'</button><div class="wallet-qr-wrap"><div class="wallet-qr-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><defs><path id="wallet-qr-circle" d="M125,125 m-105,0 a105,105 0 1,1 210,0 a105,105 0 1,1 -210,0"/></defs><text><textPath href="#wallet-qr-circle">HEWAD COIN • SECURE BEP20 DEPOSIT • </textPath></text></svg><div class="wallet-qr-code" id="wallet-qr-code" role="img" aria-label="Personal BEP20 deposit QR code"></div></div><div class="wallet-qr-caption">'+esc(x.qr)+'</div></div><p class="wallet-qr-caption">'+esc(x.qrNote)+'</p><div class="wallet-warning">'+esc(x.warning)+'</div></section>':'';
+  const retry=depositState.error?'<button class="app-primary-btn deposit-retry" id="deposit-retry" type="button">'+esc(x.retry)+'</button>':'';
+  content.innerHTML='<section class="app-page wallet-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc((labels[document.documentElement.lang]||labels.en).back)+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><p class="wallet-subtitle">'+esc(x.subtitle)+'</p><div class="deposit-panel"><b>'+esc(x.choose)+'</b><div class="wallet-methods"><button class="wallet-method" type="button" disabled><span class="wallet-method-mark">▤</span><strong>'+esc(x.bank)+'</strong><small>'+esc(x.bankSub)+' · '+esc(x.update)+'</small></button><button class="wallet-method active" type="button" aria-current="true"><span class="wallet-method-mark">₮</span><strong>'+esc(x.bep)+'</strong><small>'+esc(x.bepSub)+'</small></button><button class="wallet-method" type="button" disabled><span class="wallet-method-mark">A</span><strong>'+esc(x.azad)+'</strong><small>'+esc(x.azadSub)+' · '+esc(x.update)+'</small></button><button class="wallet-method" type="button" disabled><span class="wallet-method-mark">AF</span><strong>'+esc(x.afn)+'</strong><small>'+esc(x.afnSub)+' · '+esc(x.update)+'</small></button></div><div class="wallet-address-head"><strong>'+esc(x.usd)+'</strong><span class="wallet-network-tag">'+esc(x.usdSub)+'</span></div>'+loading+error+retry+'</div>'+addressPanel+'</section>';
+  const copyButton=content.querySelector('#deposit-copy');if(copyButton)copyButton.addEventListener('click',copyDepositAddress);
+  const retryButton=content.querySelector('#deposit-retry');if(retryButton)retryButton.addEventListener('click',()=>{depositState.loaded=false;loadDepositData(true);});
+  if(address&&window.QRCode){const qrHost=content.querySelector('#wallet-qr-code');if(qrHost){qrHost.innerHTML='';new QRCode(qrHost,{text:address,width:158,height:158,colorDark:'#101010',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}}
+  else if(address){const qrHost=content.querySelector('#wallet-qr-code');if(qrHost)qrHost.textContent=x.qrUnavailable;}
+  if(!depositState.loaded&&!depositState.loading)loadDepositData(false);
  }else if(key==='convert'){
   content.innerHTML=renderConvert(esc);
   const amount=content.querySelector('#convert-amount');
