@@ -1,0 +1,27 @@
+name: Supabase Edge Function validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/supabase-functions-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/supabase-functions-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rate-limit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+      - name: Test AI web rate limiter
+        run: deno test supabase/functions/hewad-ai-web/rate-limit.test.ts
