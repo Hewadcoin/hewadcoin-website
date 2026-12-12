@@ -795,25 +795,25 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .stake-overview-stats small{font-size:10px;color:#e5ffed}
 #hwc-app .stake-overview-stats b{font-size:clamp(12px,3.5vw,17px);line-height:1.25;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #hwc-app .stake-overview-stats b span{font-size:10px;white-space:nowrap}
-#hwc-app .stake-overview-actions{display:grid;gap:8px}
+#hwc-app .stake-overview-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}
 #hwc-app .stake-choice{width:100%;min-height:45px;border:1px solid;border-radius:12px;background:var(--app-panel);font-size:14px;font-weight:850;cursor:pointer}
-#hwc-app .stake-choice-red{border-color:#dc5555;color:#e56a6a}
+#hwc-app .stake-choice-red{border-color:#25bd85;color:#70efbd;background:linear-gradient(110deg,rgba(8,91,65,.34),rgba(9,28,22,.92));box-shadow:0 0 16px rgba(24,201,139,.20),inset 0 0 18px rgba(24,201,139,.08)}
 #hwc-app .stake-choice-green{border-color:#239b61;color:#35b878}
 #hwc-app .stake-choice-yellow{border-color:#d5a52b;color:#dfb944}
 #hwc-app .stake-green-card{display:grid;gap:7px}
 #hwc-app .stake-green-intro{text-align:center;justify-items:center}
 #hwc-app .stake-green-balance small{font-size:11px;color:#e5ffed}
-#hwc-app .stake-green-balance b{font-size:22px;color:#fff;direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+#hwc-app .stake-green-balance b{font-size:24px;color:#55e6a7;direction:ltr;text-align:start;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(42,230,157,.42),0 0 22px rgba(23,184,122,.22)}
 #hwc-app .stake-green-form h2{margin:0;color:#fff;font-size:15px}
 #hwc-app .stake-green-form>p{margin:0;color:#e5ffed;font-size:10px}
 #hwc-app .stake-green-form .stake-plans{gap:6px}
 #hwc-app .stake-green-form .stake-plan{padding:8px;background:rgba(0,0,0,.12);border-color:rgba(255,255,255,.28)}
 #hwc-app .stake-green-form .stake-plan strong,#hwc-app .stake-green-form .stake-plan small{color:#fff}
-#hwc-app .stake-amount-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
-#hwc-app .stake-amount-wrap input{width:100%;min-width:0;height:42px;border:1px solid rgba(255,255,255,.7);border-radius:9px;background:#fff;color:#17251f;padding:0 10px;font:700 13px system-ui;direction:ltr;text-align:left}
-#hwc-app .stake-max-btn{height:42px;padding:0 12px;border:1px solid #fff;border-radius:9px;background:#e7fff0;color:#176b42;font-size:11px;font-weight:900;cursor:pointer}
+#hwc-app .stake-amount-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center;direction:ltr;border:1px solid rgba(80,231,165,.58);border-radius:10px;overflow:hidden;box-shadow:0 0 12px rgba(25,190,128,.12)}
+#hwc-app .stake-amount-wrap input{width:100%;min-width:0;height:42px;border:0;border-radius:0;background:#fff;color:#17251f;padding:0 10px;font:700 13px system-ui;direction:ltr;text-align:left}
+#hwc-app .stake-max-btn{height:42px;padding:0 14px;border:0;border-inline-start:1px solid #a8e8c5;border-radius:0;background:linear-gradient(135deg,#d9ffea,#a8f3ca);color:#075c3b;font-size:11px;font-weight:950;cursor:pointer;white-space:nowrap}
 #hwc-app .stake-green-form .stake-muted{margin:0;color:#effff3;font-size:9px;line-height:1.45}
-#hwc-app .stake-green-form .stake-submit{min-height:42px;margin:0;background:#fff;color:#176b42;border:1px solid #fff;border-radius:9px;font-size:12px}
+#hwc-app .stake-green-form .stake-submit{min-height:48px;margin:4px 0 0;background:linear-gradient(115deg,#20d99a 0%,#0b9d70 48%,#087451 100%);color:#fff;border:1px solid #55e9b4;border-radius:12px;font-size:14px;font-weight:950;letter-spacing:.2px;box-shadow:0 0 10px rgba(37,226,157,.62),0 0 24px rgba(19,190,128,.38),0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .16s,box-shadow .16s}#hwc-app .stake-green-form .stake-submit:not(:disabled):active{transform:translateY(1px);box-shadow:0 0 8px rgba(37,226,157,.45),inset 0 2px 5px rgba(0,0,0,.18)}
 #hwc-app .stake-green-form .stake-submit:disabled,#hwc-app .stake-max-btn:disabled{opacity:.55;cursor:not-allowed}
 #hwc-app .stake-history-totals{display:grid;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--app-line);font-size:11px;color:var(--app-muted)}
 #hwc-app .stake-view-positions .stake-card,#hwc-app .stake-view-history .stake-card{padding:12px}
@@ -1470,10 +1470,10 @@ const stakeText={
 const stakeState={loading:false,loaded:false,busy:false,userId:null,plans:[],positions:[],history:[],wallet:{},error:'',message:'',messageType:'',view:'overview',globalTotal:null,globalInvestors:null};
 function stakeAvailable(){const w=stakeState.wallet||{};return Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0));}
 const stakeUiText={
- en:{islamic:'Islamic Staking',mudarabah:'Mudarabah',notice:'No guaranteed returns. Both profit and loss are possible.',totalStaked:'Total Staked',investors:'Total Investors',stake:'Stake',positions:'My Positions',history:'Profit History',balance:'Available Balance',amount:'Stake Amount',minimum:'Minimum Stake',placeholder:'Enter HDC amount',max:'MAX',submit:'Islamic Stake ☪',working:'Processing securely…',emptyStats:'—',success:'Your HDC staking position was created successfully.',plan:'Select plan',duration:'360 days',back:'Back'},
- ps:{islamic:'اسلامي سټېکینګ',mudarabah:'مضاربت',notice:'تضمین شوې ګټه نشته؛ ګټه او تاوان دواړه ممکن دي.',totalStaked:'ټول سټېک شوي',investors:'ټول پانګه‌وال',stake:'سټېک',positions:'زما پوزیشنونه',history:'د ګټې تاریخچه',balance:'شته بیلانس',amount:'د سټېک اندازه',minimum:'لږ تر لږه سټېک',placeholder:'د HDC اندازه ولیکئ',max:'ټول',submit:'اسلامي سټېک ☪',working:'په خوندي ډول پروسس کېږي…',emptyStats:'—',success:'ستاسو د HDC سټېک پوزیشن په بریالیتوب جوړ شو.',plan:'پلان وټاکئ',duration:'۳۶۰ ورځې',back:'شاته'},
- fa:{islamic:'استیک اسلامی',mudarabah:'مضاربه',notice:'سود تضمین‌شده نیست؛ سود و زیان هر دو ممکن است.',totalStaked:'مجموع استیک‌شده',investors:'مجموع سرمایه‌گذاران',stake:'استیک',positions:'موقعیت‌های من',history:'تاریخچه سود',balance:'موجودی قابل استفاده',amount:'مقدار استیک',minimum:'حداقل استیک',placeholder:'مقدار HDC را وارد کنید',max:'حداکثر',submit:'استیک اسلامی ☪',working:'در حال پردازش امن…',emptyStats:'—',success:'موقعیت استیک HDC شما با موفقیت ایجاد شد.',plan:'انتخاب طرح',duration:'۳۶۰ روز',back:'بازگشت'},
- ar:{islamic:'التخزين الإسلامي',mudarabah:'المضاربة',notice:'لا توجد أرباح مضمونة؛ فالربح والخسارة كلاهما محتمل.',totalStaked:'إجمالي المخزون',investors:'إجمالي المستثمرين',stake:'تخزين',positions:'مراكزي',history:'سجل الأرباح',balance:'الرصيد المتاح',amount:'مبلغ التخزين',minimum:'الحد الأدنى للتخزين',placeholder:'أدخل مبلغ HDC',max:'الحد الأقصى',submit:'التخزين الإسلامي ☪',working:'جارٍ التنفيذ بأمان…',emptyStats:'—',success:'تم إنشاء مركز تخزين HDC بنجاح.',plan:'اختر الخطة',duration:'360 يوماً',back:'رجوع'}
+ en:{islamic:'Islamic Staking',mudarabah:'Mudarabah',notice:'No guaranteed returns. Both profit and loss are possible.',totalStaked:'Total Stake Coins',investors:'Total Investment Miner',stake:'Stake Hewad Coin',positions:'My Positions',history:'Profit History',balance:'Available Balance',amount:'Stake Amount',minimum:'Minimum Stake',placeholder:'Enter HDC amount',max:'MAX',submit:'Activate Stake',working:'Processing securely…',emptyStats:'—',success:'Your HDC staking position was created successfully.',plan:'Select plan',duration:'360 days',back:'Back'},
+ ps:{islamic:'اسلامي سټېکینګ',mudarabah:'مضاربت',notice:'تضمین شوې ګټه نشته؛ ګټه او تاوان دواړه ممکن دي.',totalStaked:'ټول سټېک شوي کواینونه',investors:'ټول پانګه‌وال',stake:'سټېک هیواډ کواین',positions:'زما پوزیشنونه',history:'د ګټې تاریخچه',balance:'شته بیلانس',amount:'د سټېک اندازه',minimum:'لږ تر لږه سټېک',placeholder:'د HDC اندازه ولیکئ',max:'ټول',submit:'سټېک فعال کړئ',working:'په خوندي ډول پروسس کېږي…',emptyStats:'—',success:'ستاسو د HDC سټېک پوزیشن په بریالیتوب جوړ شو.',plan:'پلان وټاکئ',duration:'۳۶۰ ورځې',back:'شاته'},
+ fa:{islamic:'استیک اسلامی',mudarabah:'مضاربه',notice:'سود تضمین‌شده نیست؛ سود و زیان هر دو ممکن است.',totalStaked:'مجموع کوین‌های استیک‌شده',investors:'مجموع سرمایه‌گذاران',stake:'استیک هیوا کوین',positions:'موقعیت‌های من',history:'تاریخچه سود',balance:'موجودی قابل استفاده',amount:'مقدار استیک',minimum:'حداقل استیک',placeholder:'مقدار HDC را وارد کنید',max:'حداکثر',submit:'فعال‌سازی استیک',working:'در حال پردازش امن…',emptyStats:'—',success:'موقعیت استیک HDC شما با موفقیت ایجاد شد.',plan:'انتخاب طرح',duration:'۳۶۰ روز',back:'بازگشت'},
+ ar:{islamic:'التخزين الإسلامي',mudarabah:'المضاربة',notice:'لا توجد أرباح مضمونة؛ فالربح والخسارة كلاهما محتمل.',totalStaked:'إجمالي العملات المخزنة',investors:'إجمالي المستثمرين',stake:'تخزين HEWAD COIN',positions:'مراكزي',history:'سجل الأرباح',balance:'الرصيد المتاح',amount:'مبلغ التخزين',minimum:'الحد الأدنى للتخزين',placeholder:'أدخل مبلغ HDC',max:'الحد الأقصى',submit:'تفعيل التخزين',working:'جارٍ التنفيذ بأمان…',emptyStats:'—',success:'تم إنشاء مركز تخزين HDC بنجاح.',plan:'اختر الخطة',duration:'360 يوماً',back:'رجوع'}
 };
 function renderStakePage(esc){
  const lang=document.documentElement.lang||'en',t=stakeUiText[lang]||stakeUiText.en,x=stakeText[lang]||stakeText.en,w=stakeState.wallet||{},fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
