@@ -25,10 +25,10 @@ Deno.test("keeps different members' limits separate", () => {
   assert(!limited("member-1", 1), "first member should remain limited");
 });
 
-Deno.test("bounds the number of retained member entries", () => {
+Deno.test("fails closed at the memory cap and recovers after expiry", () => {
   const limited = createSlidingWindowLimiter(12, 60_000, 2);
   assert(limited("member-1", 0), "first member should pass");
   assert(limited("member-2", 0), "second member should pass");
-  assert(limited("member-3", 0), "third member should pass after oldest eviction");
-  assert(limited("member-1", 0), "evicted oldest member should no longer occupy memory");
+  assert(!limited("member-3", 0), "new member should be rejected while the map is full");
+  assert(limited("member-3", 60_000), "new member should pass after old entries expire");
 });

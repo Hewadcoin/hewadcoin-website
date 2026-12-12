@@ -6,14 +6,18 @@ export function createSlidingWindowLimiter(
   const requests = new Map<string, number[]>();
   let lastSweep = 0;
 
+  function sweep(now: number): void {
+    for (const [storedKey, timestamps] of requests) {
+      const recent = timestamps.filter((timestamp) => now >= timestamp && now - timestamp < windowMs);
+      if (recent.length) requests.set(storedKey, recent);
+      else requests.delete(storedKey);
+    }
+    lastSweep = now;
+  }
+
   return function limited(key: string, now = Date.now()): boolean {
-    if (now - lastSweep >= windowMs) {
-      for (const [storedKey, timestamps] of requests) {
-        const recent = timestamps.filter((timestamp) => now >= timestamp && now - timestamp < windowMs);
-        if (recent.length) requests.set(storedKey, recent);
-        else requests.delete(storedKey);
-      }
-      lastSweep = now;
+    if (now - lastSweep >= windowMs || (!requests.has(key) && requests.size >= maxEntries)) {
+      sweep(now);
     }
 
     const recent = (requests.get(key) ?? []).filter(
@@ -24,15 +28,10 @@ export function createSlidingWindowLimiter(
       return false;
     }
 
-    recent.push(now);
-    requests.delete(key);
-    requests.set(key, recent);
+    if (!requests.has(key) && requests.size >= maxEntries) return false;
 
-    while (requests.size > maxEntries) {
-      const oldest = requests.keys().next().value;
-      if (oldest === undefined) break;
-      requests.delete(oldest);
-    }
+    recent.push(now);
+    requests.set(key, recent);
     return true;
   };
 }
