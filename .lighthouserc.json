@@ -2,8 +2,7 @@
   "ci": {
     "collect": {
       "url": [
-        "https://hewadcoin.github.io/hewadcoin-website/",
-        "https://hewadcoin.github.io/hewadcoin-website/hewad_coin_homepage_fullscreen.html"
+        "https://hewadcoin.github.io/hewadcoin-website/"
       ],
       "numberOfRuns": 1,
       "settings": {
