@@ -75,8 +75,8 @@ async function loadUserData(force){
  db.from('wallets').select('balance_usd,reserved_usd,staked_usd').eq('user_id',uid).maybeSingle(),
  db.rpc('hwc_get_withdrawal_policy',{p_asset:'USDT'}),
  db.from('withdrawal_requests').select('id,amount,status,created_at,network,fee_amount,net_amount').eq('user_id',uid).eq('asset','USD').order('created_at',{ascending:false}).limit(20)
- ]);if(!u()||u().id!==uid)return;var bad=rs.find(function(x){return x&&x.error;});if(bad)throw bad.error;
- S.profile=rs[0].data||{};S.wallet=rs[1].data||{};S.policy=Array.isArray(rs[2].data)?rs[2].data[0]:rs[2].data;if(!S.policy)throw new Error(t('loadError'));S.history=rs[3].data||[];
+ ]);if(!u()||u().id!==uid)return;var bad=rs.slice(0,3).find(function(x){return x&&x.error;});if(bad)throw bad.error;
+ S.profile=rs[0].data||{};S.wallet=rs[1].data||{};S.policy=Array.isArray(rs[2].data)?rs[2].data[0]:rs[2].data;if(!S.policy)throw new Error(t('loadError'));S.history=rs[3].error?[]:(rs[3].data||[]);if(rs[3].error)S.historyError=rs[3].error.message||t('historyError');
  }catch(e){if(u()&&u().id===uid){S.message=String(e.message||t('loadError'));S.messageType='error';S.historyError=S.message;}}
  finally{if(u()&&u().id===uid){S.loading=false;S.loaded=true;if(S.open&&S.view==='user')render();}}
 }
