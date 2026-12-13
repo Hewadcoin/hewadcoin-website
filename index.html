@@ -1123,12 +1123,14 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-warning span{color:var(--app-muted);font-size:10px;line-height:1.6}
 @media(max-width:380px){#hwc-app .admin-control-detail-grid{grid-template-columns:1fr}}
 
-#hwc-app .admin-control-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--app-line);border-radius:10px}
-#hwc-app .admin-control-table{width:100%;min-width:580px;border-collapse:collapse;font-size:10px}
-#hwc-app .admin-control-table th,#hwc-app .admin-control-table td{padding:9px 10px;border-bottom:1px solid var(--app-line);text-align:left;white-space:nowrap}
-#hwc-app .admin-control-table th{background:var(--app-bg);color:var(--app-muted);font-size:9px}
-#hwc-app .admin-control-table td{color:var(--app-text)}
-#hwc-app .admin-control-table tr:last-child td{border-bottom:0}
+#hwc-app .admin-control-record-list{width:100%;display:grid;gap:9px;min-width:0}
+#hwc-app .admin-control-record-card{width:100%;min-width:0;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);display:grid;gap:9px}
+#hwc-app .admin-control-record-head{display:flex;align-items:center;justify-content:space-between;color:var(--app-text);font-size:10px}
+#hwc-app .admin-control-record-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .admin-control-record-field{min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;gap:4px}
+#hwc-app .admin-control-record-field span{color:var(--app-muted);font-size:9px}
+#hwc-app .admin-control-record-field strong{color:var(--app-text);font-size:10px;line-height:1.5;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:360px){#hwc-app .admin-control-record-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-status-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:rgba(217,170,61,.12);color:#d9aa3d;font-size:9px;font-weight:800;text-transform:capitalize}
 #hwc-app .admin-control-status-pill.approved,#hwc-app .admin-control-status-pill.completed,#hwc-app .admin-control-status-pill.active,#hwc-app .admin-control-status-pill.resolved{background:rgba(38,170,95,.13);color:#49c987}
 #hwc-app .admin-control-status-pill.rejected,#hwc-app .admin-control-status-pill.closed{background:rgba(210,55,55,.13);color:#e77b7b}
@@ -1140,6 +1142,18 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-action,#hwc-app .admin-control-action-row button,#hwc-app .admin-control-bulk button{padding:7px 10px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
 #hwc-app .admin-control-action-row button.danger,#hwc-app .admin-control-bulk button.danger{border-color:rgba(210,70,70,.35);background:rgba(210,70,70,.08);color:#e77b7b}
 #hwc-app .admin-control-action-list{display:grid;gap:7px}
+#hwc-app .admin-control-withdraw-list{display:grid;gap:9px;min-width:0}
+#hwc-app .admin-control-withdraw-card{display:grid;gap:9px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);min-width:0}
+#hwc-app .admin-control-withdraw-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hwc-app .admin-control-withdraw-head strong{font-size:11px;color:var(--app-text);overflow-wrap:anywhere}
+#hwc-app .admin-control-withdraw-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#hwc-app .admin-control-withdraw-summary>div,#hwc-app .admin-control-detail-fields>div{min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;gap:4px}
+#hwc-app .admin-control-withdraw-summary small,#hwc-app .admin-control-detail-fields span{font-size:9px;color:var(--app-muted)}
+#hwc-app .admin-control-withdraw-summary strong,#hwc-app .admin-control-detail-fields strong{font-size:10px;color:var(--app-text);overflow-wrap:anywhere;white-space:normal}
+#hwc-app .admin-control-withdraw-details{padding-top:7px;border-top:1px solid var(--app-line)}
+#hwc-app .admin-control-withdraw-details summary{cursor:pointer;color:#4bc985;font-size:10px;font-weight:850}
+#hwc-app .admin-control-detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+@media(max-width:360px){#hwc-app .admin-control-withdraw-summary,#hwc-app .admin-control-detail-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-action-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg)}
 #hwc-app .admin-control-action-row strong{flex:1 1 100%;font-size:10px;color:var(--app-text);overflow-wrap:anywhere}
 #hwc-app .admin-control-info{padding:10px;border:1px solid var(--app-line);border-radius:9px;color:var(--app-muted);font-size:10px;line-height:1.6}
@@ -1148,6 +1162,8 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-metrics small{color:var(--app-muted);font-size:9px}
 #hwc-app .admin-control-metrics strong{font-size:12px;color:var(--app-text);overflow-wrap:anywhere}
 #hwc-app .admin-control-level-form{display:grid;gap:8px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
+#hwc-app .admin-control-level-list{display:grid;gap:9px;min-width:0}
+#hwc-app .admin-control-level-form>strong{font-size:11px;color:var(--app-text)}
 #hwc-app .admin-control-level-form label{display:grid;gap:5px;font-size:10px;color:var(--app-muted)}
 #hwc-app .admin-control-level-form input{min-height:36px;padding:7px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text)}
 #hwc-app .admin-control-activity-list,#hwc-app .admin-control-doc-list,#hwc-app .admin-control-messages{display:grid;gap:8px}
@@ -1162,6 +1178,25 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-select input{width:16px;height:16px}
 #hwc-app .admin-control-bulk{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--app-text)}
 #hwc-app .admin-control-doc-list a{padding:9px;border:1px solid var(--app-line);border-radius:8px;color:#48bd7f;font-size:10px;text-decoration:none}
+#hwc-app .admin-control-kyc-card{display:grid;gap:10px;padding:11px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-bg);min-width:0}
+#hwc-app .admin-control-kyc-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:start}
+#hwc-app .admin-control-kyc-image{min-width:0;display:grid;align-content:start;gap:6px;padding:7px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel)}
+#hwc-app .admin-control-kyc-preview{display:block;width:100%;height:104px;overflow:hidden;border-radius:6px;background:var(--app-bg)}
+#hwc-app .admin-control-kyc-preview img{display:block;width:100%;height:100%;object-fit:cover}
+#hwc-app .admin-control-kyc-image>strong{font-size:9px;color:var(--app-text)}
+#hwc-app .admin-control-kyc-image>span{font-size:9px;color:var(--app-muted)}
+#hwc-app .admin-control-kyc-image.is-empty,#hwc-app .admin-control-kyc-image.is-locked{min-height:120px;align-content:center;justify-items:center;text-align:center}
+#hwc-app .admin-control-kyc-image.is-empty strong,#hwc-app .admin-control-kyc-image.is-locked strong{font-size:9px;color:var(--app-muted);overflow-wrap:anywhere}
+#hwc-app .admin-control-kyc-info{min-width:0;padding:9px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;align-content:start}
+#hwc-app .admin-control-kyc-info h4{margin:0 0 8px;font-size:11px;color:var(--app-text)}
+#hwc-app .admin-control-kyc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#hwc-app .admin-control-kyc-fields>div{min-width:0;display:grid;gap:4px;padding:6px;border:1px solid var(--app-line);border-radius:7px}
+#hwc-app .admin-control-kyc-fields span{font-size:9px;color:var(--app-muted)}
+#hwc-app .admin-control-kyc-fields strong{font-size:10px;color:var(--app-text);overflow-wrap:anywhere;white-space:normal}
+#hwc-app .admin-control-kyc-actions{display:flex;flex-wrap:wrap;gap:8px}
+#hwc-app .admin-control-kyc-actions button{padding:8px 13px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
+#hwc-app .admin-control-kyc-actions button.danger{border-color:rgba(210,70,70,.35);background:rgba(210,70,70,.08);color:#e77b7b}
+@media(max-width:700px){#hwc-app .admin-control-kyc-images{grid-template-columns:repeat(3,minmax(0,1fr))}#hwc-app .admin-control-kyc-preview{height:82px}}@media(max-width:420px){#hwc-app .admin-control-kyc-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-candidate{display:grid;gap:5px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
 #hwc-app .admin-control-candidate strong{font-size:11px}
 #hwc-app .admin-control-candidate small{font-size:9px;color:var(--app-muted)}
@@ -1291,11 +1326,11 @@ let memberProfile=null,memberWallet=null;
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
 let adminControlModule='',adminControlOption='',adminControlSelectedActivity=null;
 const adminControlModules=[
-{id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['All Withdrawal Requests','Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Processing Withdrawals','Completed Withdrawals','Withdrawal History','Withdrawal Limits & Settings','Manual Withdrawal Review']},
-{id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Create Staking Plan','Edit Staking Plan','Active Stakings','Pending Stakings','Completed Stakings','Staking History','Profit Management','Staking Settings']},
-{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Price Management','USD Rate Management','AFN Exchange Rate','Buy & Sell Rates','Rate History','Automatic Rate Settings','Manual Rate Control']},
-{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','All Referral Members','Referral Network','Commission Levels','Pending Commissions','Approved Commissions','Commission History','Commission Settings']},
-{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['All KYC Applications','Pending Verification','Approved KYC','Rejected KYC','Under Review','KYC Documents','KYC History','KYC Settings']},
+{id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Withdrawal History','Withdrawal Limits & Settings']},
+{id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Edit Staking Plan','Completed Stakings','Staking History','Profit Management','Staking Settings']},
+{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Price Management','Buy & Sell Rates','Rate History']},
+{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','Commission Levels','Commission History','Commission Settings']},
+{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC','KYC Documents','KYC History']},
 {id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
 {id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:[],requiresAdmin:true,icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
 {id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:[],requiresAdmin:true,icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
@@ -1314,7 +1349,7 @@ function adminControlDate(value){return value?new Date(value).toLocaleString('en
 function adminControlNum(value,digits){return Number(value||0).toLocaleString('en-US',{maximumFractionDigits:digits==null?4:digits});}
 function adminControlTable(columns,rows){
  if(!rows||!rows.length)return '<div class="admin-control-empty">No records found.</div>';
- return '<div class="admin-control-table-wrap"><table class="admin-control-table"><thead><tr>'+columns.map(c=>'<th>'+adminControlEsc(c.label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(c=>'<td>'+adminControlEsc(row[c.key]===undefined?'—':row[c.key])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ return '<div class="admin-control-record-list">'+rows.map((row,index)=>'<article class="admin-control-record-card"><div class="admin-control-record-head"><strong>'+adminControlEsc(row[columns[0].key]||'Record '+(index+1))+'</strong></div><div class="admin-control-record-fields">'+columns.map(c=>'<div class="admin-control-record-field"><span>'+adminControlEsc(c.label)+'</span><strong>'+adminControlEsc(row[c.key]===undefined||row[c.key]===null||row[c.key]===''?'—':row[c.key])+'</strong></div>').join('')+'</div></article>').join('')+'</div>';
 }
 function adminControlPanel(title,description,body){
  return '<section class="admin-control-live-panel"><div class="admin-control-live-head"><div><h3>'+adminControlEsc(title)+'</h3><p>'+adminControlEsc(description||'')+'</p></div><button type="button" class="admin-control-refresh" data-admin-refresh>Refresh</button></div>'+body+'</section>';
@@ -1341,20 +1376,21 @@ async function adminControlLoadOption(module,option,root){
    }
    let q=client.from('withdrawal_requests').select('id,user_id,asset,amount,status,withdrawal_method,network,destination,binance_uid,binance_account_name,fee_amount,net_amount,created_at,approved_at,rejected_at,completed_at,tx_hash,admin_note').order('created_at',{ascending:false}).limit(100);
    if(option==='Pending Withdrawals')q=q.eq('status','pending');
-   else if(option==='Approved Withdrawals'||option==='Processing Withdrawals')q=q.eq('status','approved');
+   else if(option==='Approved Withdrawals')q=q.in('status',['approved','completed']);
    else if(option==='Rejected Withdrawals')q=q.eq('status','rejected');
-   else if(option==='Manual Withdrawal Review')q=q.eq('status','pending');
-   else if(option==='Completed Withdrawals')q=q.eq('status','completed');
-   else if(option==='Completed Withdrawals')q=q.eq('status','completed');
    const data=await rows(q);
    const ids=[...new Set(data.map(x=>x.user_id).filter(Boolean))];
-   const profiles=ids.length?await rows(client.from('profiles').select('id,first_name,last_name,kyc_status,account_status,referral_code').in('id',ids)):[];
+   const profiles=ids.length?await rows(client.from('profiles').select('id,first_name,last_name,kyc_status').in('id',ids)):[];
    const pmap={};profiles.forEach(p=>pmap[p.id]=p);
-   const records=data.map(x=>{const p=pmap[x.user_id]||{};return Object.assign({},x,{member:[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member',kyc:p.kyc_status||'—',created:adminControlDate(x.created_at),amount:adminControlNum(x.amount,8)+' '+(x.asset||''),fee:adminControlNum(x.fee_amount,8),net:adminControlNum(x.net_amount,8),status:x.status});});
-   const table=adminControlTable([{key:'member',label:'Member'},{key:'amount',label:'Amount'},{key:'status',label:'Status'},{key:'network',label:'Network'},{key:'created',label:'Date'},{key:'fee',label:'Fee'},{key:'net',label:'Net Amount'}],records);
-   const actions=data.map(x=>'<div class="admin-control-action-row"><strong>'+adminControlEsc(x.id.slice(0,8))+' · '+adminControlEsc(x.status)+' · '+adminControlEsc(x.destination||([x.binance_account_name,x.binance_uid].filter(Boolean).join(' / '))||'Payout destination')+'</strong>'+(x.status==='pending'?'<button type="button" data-wd-approve="'+adminControlEsc(x.id)+'">Approve</button><button type="button" class="danger" data-wd-reject="'+adminControlEsc(x.id)+'">Reject</button>':x.status==='approved'?'<button type="button" data-wd-complete="'+adminControlEsc(x.id)+'">Complete Payout</button>':'')+'</div>').join('');
-   set(adminControlPanel(option,'Secure withdrawal requests from Supabase. Payout details are shown only in this authorized workspace.',table+(actions?'<div class="admin-control-action-list">'+actions+'</div>':'')));
-   root.querySelectorAll('[data-wd-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this withdrawal for manual payout?'))return;try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdApprove,p_decision:'approved',p_admin_note:'Accepted for manual payout; waiting for transaction reference.'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Approval failed.');}});
+   const cards=data.map(x=>{
+    const p=pmap[x.user_id]||{},member=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
+    const destination=x.destination||[x.binance_account_name,x.binance_uid].filter(Boolean).join(' / ')||'—';
+    const details=[['Request ID',x.id],['Member',member],['Member ID',x.user_id],['Withdrawal Method',x.withdrawal_method||'—'],['Network',x.network||'—'],['Payout Destination',destination],['Binance UID',x.binance_uid||'—'],['Binance Account Name',x.binance_account_name||'—'],['Submitted',adminControlDate(x.created_at)],['Approved',adminControlDate(x.approved_at)],['Rejected',adminControlDate(x.rejected_at)],['Completed',adminControlDate(x.completed_at)],['Transaction Hash',x.tx_hash||'—'],['Admin Note',x.admin_note||'—'],['KYC Status',p.kyc_status||'—']];
+    const action=x.status==='pending'?'<button type="button" data-wd-approve="'+adminControlEsc(x.id)+'">Approve</button><button type="button" class="danger" data-wd-reject="'+adminControlEsc(x.id)+'">Reject</button>':x.status==='approved'?'<button type="button" data-wd-complete="'+adminControlEsc(x.id)+'">Complete Payout</button>':'';
+    return '<article class="admin-control-withdraw-card"><div class="admin-control-withdraw-head"><strong>'+adminControlEsc(member)+'</strong><span class="admin-control-status-pill '+adminControlEsc(x.status)+'">'+adminControlEsc(x.status)+'</span></div><div class="admin-control-withdraw-summary"><div><small>Amount</small><strong>'+adminControlEsc(adminControlNum(x.amount,8)+' '+(x.asset||''))+'</strong></div><div><small>Network</small><strong>'+adminControlEsc(x.network||'—')+'</strong></div><div><small>Date</small><strong>'+adminControlEsc(adminControlDate(x.created_at))+'</strong></div><div><small>Fee</small><strong>'+adminControlEsc(adminControlNum(x.fee_amount,8))+'</strong></div><div><small>Net Amount</small><strong>'+adminControlEsc(adminControlNum(x.net_amount,8))+'</strong></div></div><details class="admin-control-withdraw-details"><summary>View Full Details</summary><div class="admin-control-detail-fields">'+details.map(d=>'<div><span>'+adminControlEsc(d[0])+'</span><strong>'+adminControlEsc(d[1])+'</strong></div>').join('')+'</div></details>'+(action?'<div class="admin-control-action-row">'+action+'</div>':'')+'</article>';
+   }).join('');
+   set(adminControlPanel(option,'Secure withdrawal requests from Supabase. Approved requests stay in Approved Withdrawals until payout completion. Rejected requests stay in Rejected Withdrawals.',cards?'<div class="admin-control-withdraw-list">'+cards+'</div>':'<div class="admin-control-empty">No withdrawal requests found.</div>'));
+   root.querySelectorAll('[data-wd-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this withdrawal request? It will appear under Approved Withdrawals.'))return;try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdApprove,p_decision:'approved',p_admin_note:'Accepted for manual payout; waiting for transaction reference.'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Approval failed.');}});
    root.querySelectorAll('[data-wd-reject]').forEach(b=>b.onclick=async()=>{const note=prompt('Enter a rejection reason:');if(note===null)return;if(!note.trim())return alert('A rejection reason is required.');try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdReject,p_decision:'rejected',p_admin_note:note.trim()});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Rejection failed.');}});
    root.querySelectorAll('[data-wd-complete]').forEach(b=>b.onclick=async()=>{const tx=prompt('Enter the transaction hash or payout reference:');if(tx===null||!tx.trim())return;try{await rpc('hwc_admin_complete_withdrawal',{p_request_id:b.dataset.wdComplete,p_tx_hash:tx.trim()});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Payout completion failed.');}});
    return;
@@ -1418,45 +1454,91 @@ async function adminControlLoadOption(module,option,root){
    return;
   }
   if(module.id==='rates'){
-   if(option==='Rate History'){const history=await rows(client.from('exchange_rate_history').select('base_asset,quote_asset,old_rate,new_rate,changed_by_email,changed_at').order('changed_at',{ascending:false}).limit(100));set(adminControlPanel(option,'Historical exchange-rate changes.',adminControlTable([{key:'pair',label:'Pair'},{key:'old',label:'Previous'},{key:'new',label:'New'},{key:'by',label:'Changed By'},{key:'date',label:'Date'}],history.map(x=>({pair:x.base_asset+'/'+x.quote_asset,old:adminControlNum(x.old_rate,8),new:adminControlNum(x.new_rate,8),by:x.changed_by_email||'Admin',date:adminControlDate(x.changed_at)})))));return;}
-   const rates=await rows(client.from('exchange_rates').select('base_asset,quote_asset,rate,active,updated_at').order('base_asset').order('quote_asset'));
-   const table=adminControlTable([{key:'pair',label:'Pair'},{key:'rate',label:'Rate'},{key:'active',label:'Active'},{key:'date',label:'Updated'}],rates.map(x=>({pair:x.base_asset+'/'+x.quote_asset,rate:adminControlNum(x.rate,10),active:x.active?'Yes':'No',date:adminControlDate(x.updated_at)})));
-   let form='';
-   if(option==='Manual Rate Control'||option==='USD Rate Management'||option==='AFN Exchange Rate'||option==='HDC Price Management'){const defaultQuote=option==='AFN Exchange Rate'?'AFN':'USD';form='<form id="admin-rate-form" class="admin-control-form"><label>Quote currency<select name="quote"><option value="USD" '+(defaultQuote==='USD'?'selected':'')+'>USD</option><option value="AFN" '+(defaultQuote==='AFN'?'selected':'')+'>AFN</option></select></label><label>New HDC exchange rate<input name="rate" type="number" min="0.00000001" step="0.00000001" required></label><button class="admin-control-action" type="submit">Update Rate</button></form>';}
-   set(adminControlPanel(option,'Live exchange rates from the existing Supabase rate table.',table+form+(option==='Automatic Rate Settings'?'<div class="admin-control-info">No automatic rate provider is configured in this workspace. Existing live rates remain unchanged.</div>':'')));
-   const f=root.querySelector('#admin-rate-form');if(f)f.onsubmit=async e=>{e.preventDefault();const rate=Number(f.elements.rate.value);if(!Number.isFinite(rate)||rate<=0)return alert('Enter a valid positive rate.');if(!confirm('Update the '+f.elements.quote.value+' exchange rate?'))return;try{await rpc('admin_set_exchange_rate',{p_quote_asset:f.elements.quote.value,p_rate:rate});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Rate update failed.');}};
+   const rates=await rows(client.from('exchange_rates').select('base_asset,quote_asset,rate,buy_rate,sell_rate,active,updated_at').order('base_asset').order('quote_asset'));
+   const afn=rates.find(x=>x.base_asset==='HDC'&&x.quote_asset==='AFN')||{};
+   const usd=rates.find(x=>x.base_asset==='HDC'&&x.quote_asset==='USD')||{};
+   if(option==='Rate History'){
+    const history=await rows(client.from('exchange_rate_history').select('base_asset,quote_asset,old_rate,new_rate,old_buy_rate,new_buy_rate,old_sell_rate,new_sell_rate,changed_by_email,changed_at').order('changed_at',{ascending:false}).limit(100));
+    const historyRows=history.map(x=>({pair:'HDC / '+x.quote_asset,previous:x.old_rate==null?'—':adminControlNum(x.old_rate,10),current:x.new_rate==null?'—':adminControlNum(x.new_rate,10),buy:x.new_buy_rate==null?'—':adminControlNum(x.new_buy_rate,10),sell:x.new_sell_rate==null?'—':adminControlNum(x.new_sell_rate,10),by:x.changed_by_email||'Admin',date:adminControlDate(x.changed_at)}));
+    set(adminControlPanel(option,'History of HDC prices and Buy & Sell rate changes.',adminControlTable([{key:'pair',label:'Currency'},{key:'previous',label:'Previous HDC Price'},{key:'current',label:'New HDC Price'},{key:'buy',label:'Buy Rate'},{key:'sell',label:'Sell Rate'},{key:'by',label:'Changed By'},{key:'date',label:'Date'}],historyRows)));
+    return;
+   }
+   const current='<div class="admin-control-metrics"><div><small>HDC / AFN</small><strong>'+adminControlEsc(adminControlNum(afn.rate,10))+' AFN</strong></div><div><small>HDC / USD</small><strong>'+adminControlEsc(adminControlNum(usd.rate,10))+' USD</strong></div></div>';
+   if(option==='HDC Price Management'){
+    const form='<form id="admin-hdc-price-form" class="admin-control-form"><label>Price of 1 HDC in AFN<input name="afn" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(afn.rate||'')+'" required></label><label>Price of 1 HDC in USD<input name="usd" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(usd.rate||'')+'" required></label><button class="admin-control-action" type="submit">Save HDC Prices</button></form>';
+    set(adminControlPanel('HDC Price Management','Set the value of one HDC coin in Afghanis and US dollars.',current+form));
+    const formEl=root.querySelector('#admin-hdc-price-form');
+    formEl.onsubmit=async e=>{e.preventDefault();const afnValue=Number(formEl.elements.afn.value),usdValue=Number(formEl.elements.usd.value);if(!Number.isFinite(afnValue)||afnValue<=0||!Number.isFinite(usdValue)||usdValue<=0)return alert('Enter valid positive AFN and USD prices.');if(!confirm('Save both HDC prices?'))return;const button=formEl.querySelector('button');button.disabled=true;try{await rpc('hwc_admin_set_hdc_prices',{p_afn_rate:afnValue,p_usd_rate:usdValue});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'HDC prices could not be saved.');button.disabled=false;}};
+    return;
+   }
+   if(option==='Buy & Sell Rates'){
+    const form='<form id="admin-buy-sell-form" class="admin-control-form"><strong>AFN Rates</strong><label>Buy Rate — 1 HDC in AFN<input name="afnBuy" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(afn.buy_rate||'')+'" required></label><label>Sell Rate — 1 HDC in AFN<input name="afnSell" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(afn.sell_rate||'')+'" required></label><strong>USD Rates</strong><label>Buy Rate — 1 HDC in USD<input name="usdBuy" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(usd.buy_rate||'')+'" required></label><label>Sell Rate — 1 HDC in USD<input name="usdSell" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(usd.sell_rate||'')+'" required></label><button class="admin-control-action" type="submit">Save Buy & Sell Rates</button></form>';
+    set(adminControlPanel(option,'Set separate HDC Buy and Sell rates in AFN and USD. These values are stored separately from the main HDC price.',form));
+    const formEl=root.querySelector('#admin-buy-sell-form');
+    formEl.onsubmit=async e=>{e.preventDefault();const vals=['afnBuy','afnSell','usdBuy','usdSell'].map(k=>Number(formEl.elements[k].value));if(vals.some(v=>!Number.isFinite(v)||v<=0))return alert('All four Buy & Sell rates must be greater than zero.');if(!confirm('Save the four Buy & Sell rates?'))return;const button=formEl.querySelector('button');button.disabled=true;try{await rpc('hwc_admin_save_buy_sell_rates',{p_afn_buy:vals[0],p_afn_sell:vals[1],p_usd_buy:vals[2],p_usd_sell:vals[3]});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Buy & Sell rates could not be saved.');button.disabled=false;}};
+    return;
+   }
+   set(adminControlLiveError('Select an available Rate Management option.'));
    return;
   }
   if(module.id==='referral'){
-   if(option==='Referral Overview'){const stats=await rpc('hwc_admin_referral_stats',{p_period:'all'});set(adminControlPanel(option,'Referral network and commission summary.','<div class="admin-control-metrics">'+[['Total Leaders',stats.total_leaders],['Referral Members',stats.referral_members],['Active Referrals',stats.active_referrals],['Paid Commission',adminControlNum(stats.paid_commission,8)],['Pending Commission',adminControlNum(stats.pending_commission,8)]].map(x=>'<div><small>'+adminControlEsc(x[0])+'</small><strong>'+adminControlEsc(x[1]||0)+'</strong></div>').join('')+'</div>'));return;}
-   if(option==='Commission Levels'||option==='Commission Settings'){const settings=await rpc('hwc_admin_referral_get_settings',{});const levels=settings.levels||[];const forms=levels.map(l=>'<form class="admin-control-level-form" data-level="'+adminControlEsc(l.level)+'"><strong>Level '+adminControlEsc(l.level)+'</strong><label>Commission (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="'+adminControlEsc(l.percent)+'"></label><label class="admin-control-check"><input name="enabled" type="checkbox" '+(l.enabled?'checked':'')+'> Enabled</label><button type="submit" class="admin-control-action">Save Level</button></form>').join('');const globalForm=option==='Commission Settings'?'<form id="admin-referral-settings" class="admin-control-form"><label class="admin-control-check"><input type="checkbox" name="system" '+(settings.system_enabled?'checked':'')+'> Referral system enabled</label><label class="admin-control-check"><input type="checkbox" name="distribution" '+(settings.distribution_enabled?'checked':'')+'> Commission distribution enabled</label><label>Distribution days<input name="days" type="number" min="1" max="360" value="'+adminControlEsc(settings.distribution_days)+'"></label><button type="submit" class="admin-control-action">Save Referral Settings</button></form>':'';set(adminControlPanel(option,'Current referral commission configuration.', '<div class="admin-control-metrics"><div><small>System</small><strong>'+(settings.system_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution</small><strong>'+(settings.distribution_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution Days</small><strong>'+adminControlEsc(settings.distribution_days)+'</strong></div></div>'+globalForm+forms));root.querySelectorAll('.admin-control-level-form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(!confirm('Save this referral commission level?'))return;try{await rpc('hwc_admin_referral_save_level',{p_level:Number(f.dataset.level),p_percent:Number(f.elements.percent.value),p_enabled:f.elements.enabled.checked});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral level.');}});const gf=root.querySelector('#admin-referral-settings');if(gf)gf.onsubmit=async e=>{e.preventDefault();if(!confirm('Save global referral settings?'))return;try{await rpc('hwc_admin_referral_save_settings',{p_system_enabled:gf.elements.system.checked,p_distribution_enabled:gf.elements.distribution.checked,p_days:Number(gf.elements.days.value)});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral settings.');}};return;}
-   if(option==='All Referral Members'||option==='Referral Network'){const members=await rpc('hwc_admin_referral_all_members',{p_search:null,p_level:null});const arr=Array.isArray(members)?members:(members&&members.records)||[];set(adminControlPanel(option,'Referral members and network totals.',adminControlTable([{key:'name',label:'Member'},{key:'email',label:'Email'},{key:'code',label:'Referral Code'},{key:'level',label:'Level'},{key:'direct',label:'Direct'},{key:'network',label:'Network'},{key:'staked',label:'Active Staked HDC'}],arr.map(x=>({name:[x.first_name,x.last_name].filter(Boolean).join(' ')||'Member',email:x.email||'—',code:x.referral_code||'—',level:x.level_no,direct:x.direct_referrals,network:x.total_network_referrals,staked:adminControlNum(x.active_staked_hdc,8)})))));return;}
-   if(option==='Pending Commissions'){const levels=await Promise.all([1,2,3,4,5,6].map(level=>rpc('hwc_admin_referral_level_details',{p_level:level})));const pending=levels.map(x=>({level:'Level '+x.level,members:x.total_accounts,active:x.active_accounts,pending:adminControlNum(x.pending_profit,8)}));set(adminControlPanel(option,'Pending referral commission amounts by level.',adminControlTable([{key:'level',label:'Level'},{key:'members',label:'Members'},{key:'active',label:'Active'},{key:'pending',label:'Pending Commission'}],pending)));return;}
-   const history=await rpc('hwc_admin_referral_history',{p_limit:100});const arr=Array.isArray(history)?history:(history&&history.records)||[];set(adminControlPanel(option,'Paid referral commission history.',adminControlTable([{key:'date',label:'Date'},{key:'level',label:'Level'},{key:'amount',label:'Amount'},{key:'staker',label:'Member'}],arr.map(x=>({date:adminControlDate(x.date),level:x.level||'—',amount:adminControlNum(x.amount,8),staker:x.staker_name||'Member'})))));return;
+   if(option==='Referral Overview'){const stats=await rpc('hwc_admin_referral_stats',{p_period:'all'});set(adminControlPanel(option,'Referral commission summary.','<div class="admin-control-metrics">'+[['Total Leaders',stats.total_leaders],['Referral Members',stats.referral_members],['Active Referrals',stats.active_referrals],['Paid Commission',adminControlNum(stats.paid_commission,8)],['Pending Commission',adminControlNum(stats.pending_commission,8)]].map(x=>'<div><small>'+adminControlEsc(x[0])+'</small><strong>'+adminControlEsc(x[1]||0)+'</strong></div>').join('')+'</div>'));return;}
+   if(option==='Commission Levels'||option==='Commission Settings'){
+    const settings=await rpc('hwc_admin_referral_get_settings',{});
+    const levels=Array.isArray(settings.levels)?settings.levels:[];
+    const forms=levels.map(l=>'<form class="admin-control-level-form" data-level="'+adminControlEsc(l.level)+'"><strong>Level '+adminControlEsc(l.level)+'</strong><label>Commission (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="'+adminControlEsc(l.percent)+'" required></label><label class="admin-control-check"><input name="enabled" type="checkbox" '+(l.enabled?'checked':'')+'> Enabled</label><button type="submit" class="admin-control-action">Save Level</button></form>').join('');
+    const globalForm=option==='Commission Settings'?'<form id="admin-referral-settings" class="admin-control-form"><label class="admin-control-check"><input type="checkbox" name="system" '+(settings.system_enabled?'checked':'')+'> Referral system enabled</label><label class="admin-control-check"><input type="checkbox" name="distribution" '+(settings.distribution_enabled?'checked':'')+'> Commission distribution enabled</label><label>Distribution days<input name="days" type="number" min="1" max="360" value="'+adminControlEsc(settings.distribution_days)+'"></label><button type="submit" class="admin-control-action">Save Referral Settings</button></form>':'';
+    const addButton='<button type="button" class="admin-control-action" data-referral-add-level>+ Add Level</button>';
+    set(adminControlPanel(option,'Current referral commission configuration. Add another level when needed.', '<div class="admin-control-metrics"><div><small>System</small><strong>'+(settings.system_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution</small><strong>'+(settings.distribution_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution Days</small><strong>'+adminControlEsc(settings.distribution_days)+'</strong></div></div>'+globalForm+'<div id="admin-referral-level-list" class="admin-control-level-list">'+forms+'</div>'+addButton));
+    const bindLevelForm=form=>{form.onsubmit=async e=>{e.preventDefault();const level=Number(form.dataset.level),percent=Number(form.elements.percent.value);if(!Number.isInteger(level)||level<1||level>100||!Number.isFinite(percent)||percent<0||percent>100)return alert('Enter a valid level and commission percentage.');if(!confirm('Save Level '+level+' commission?'))return;const button=form.querySelector('button[type="submit"]');button.disabled=true;try{await rpc('hwc_admin_referral_save_level',{p_level:level,p_percent:percent,p_enabled:form.elements.enabled.checked});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral level.');button.disabled=false;}};};
+    root.querySelectorAll('.admin-control-level-form').forEach(bindLevelForm);
+    const add=root.querySelector('[data-referral-add-level]');
+    add.onclick=()=>{const maxLevel=levels.reduce((max,l)=>Math.max(max,Number(l.level)||0),0),nextLevel=maxLevel+1;if(nextLevel>100)return alert('The maximum supported level is 100.');if(root.querySelector('[data-level="'+nextLevel+'"]'))return;const form=document.createElement('form');form.className='admin-control-level-form';form.dataset.level=String(nextLevel);form.innerHTML='<strong>Level '+nextLevel+'</strong><label>Commission (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="0" required></label><label class="admin-control-check"><input name="enabled" type="checkbox" checked> Enabled</label><button type="submit" class="admin-control-action">Save Level</button>';root.querySelector('#admin-referral-level-list').appendChild(form);bindLevelForm(form);form.scrollIntoView({behavior:'smooth',block:'nearest'});};
+    const gf=root.querySelector('#admin-referral-settings');
+    if(gf)gf.onsubmit=async e=>{e.preventDefault();if(!confirm('Save global referral settings?'))return;try{await rpc('hwc_admin_referral_save_settings',{p_system_enabled:gf.elements.system.checked,p_distribution_enabled:gf.elements.distribution.checked,p_days:Number(gf.elements.days.value)});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral settings.');}};
+    return;
+   }
+   if(option==='Commission History'){const history=await rpc('hwc_admin_referral_history',{p_limit:100}),arr=Array.isArray(history)?history:(history&&history.records)||[];set(adminControlPanel(option,'Referral commission history.',adminControlTable([{key:'date',label:'Date'},{key:'level',label:'Level'},{key:'amount',label:'Amount'},{key:'member',label:'Member'}],arr.map(x=>({date:adminControlDate(x.date),level:x.level||'—',amount:adminControlNum(x.amount,8),member:x.staker_name||'Member'})))));return;}
+   set(adminControlLiveError('Select an available Referral Management option.'));
+   return;
   }
   if(module.id==='kyc'){
-   if(option==='KYC Settings'){set(adminControlPanel(option,'KYC review is governed by the existing identity-verification workflow. No KYC rules were changed.','<div class="admin-control-info">KYC document uploads remain private in Supabase Storage. Review access is enforced by the existing kyc_management permission.</div>'));return;}
-   const statusFilter=option==='Pending Verification'||option==='Under Review'?'pending':option==='Approved KYC'?'approved':option==='Rejected KYC'?'rejected':null;
-   const documentFields=option==='KYC Documents'&&adminControlIsOwner?',front_document_path,back_document_path,selfie_document_path':'';
-   let q=client.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,document_type,status,created_at,reviewed_at'+documentFields).order('created_at',{ascending:false}).limit(100);
-   if(statusFilter)q=q.eq('status',statusFilter);
-   const applications=await rows(q);
-   let docs='';
-   if(option==='KYC Documents'){
-    if(!adminControlIsOwner){
-     docs='<div class="admin-control-info">The existing Supabase Storage policy reserves private KYC document access for the Super Admin. Staff administrators can review application status and permitted metadata only.</div>';
-    }else{
-     const requests=[];applications.slice(0,25).forEach(a=>[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].forEach(item=>{if(item[1])requests.push({app:a,type:item[0],path:item[1]});}));
-     const signedResults=await Promise.all(requests.map(async item=>{const signed=await client.storage.from('kyc-documents').createSignedUrl(item.path,300);return !signed.error&&signed.data&&signed.data.signedUrl?{name:[item.app.first_name,item.app.last_name].filter(Boolean).join(' ')||'Member',type:item.type,url:signed.data.signedUrl}:null;}));
-     const links=signedResults.filter(Boolean);
-     docs='<div class="admin-control-doc-list">'+links.map(x=>'<a target="_blank" rel="noopener" href="'+adminControlEsc(x.url)+'">'+adminControlEsc(x.name)+' · '+adminControlEsc(x.type)+' document ↗</a>').join('')+'</div>';
+   const statusFilter=option==='Pending Verification'?'pending':option==='Approved KYC'?'approved':option==='Rejected KYC'?'rejected':null;
+   const canReviewKyc=adminControlPermissions.includes('kyc_management');
+   const documentFields=canReviewKyc?',front_document_path,back_document_path,selfie_document_path':'';
+   let kycQuery=client.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,district,document_type,national_id_number,date_of_birth,mobile_number,passport_expiry_date,status,rejection_reason,created_at,reviewed_at'+documentFields).order('created_at',{ascending:false}).limit(100);
+   if(statusFilter)kycQuery=kycQuery.eq('status',statusFilter);
+   const applications=await rows(kycQuery);
+   if(option==='Pending Verification'||option==='KYC Documents'){
+    let fileItems=[];
+    if(canReviewKyc)applications.forEach(a=>[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].forEach(item=>{if(item[1])fileItems.push({appId:a.id,type:item[0],path:item[1]});}));
+    const viewMap={},downloadMap={};
+    if(fileItems.length){
+     const storage=client.storage.from('kyc-documents'),paths=fileItems.map(x=>x.path);
+     const [viewResult,downloadResult]=await Promise.all([storage.createSignedUrls(paths,300),storage.createSignedUrls(paths,300,{download:true})]);
+     (viewResult.data||[]).forEach(x=>{if(x.path&&x.signedUrl)viewMap[x.path]=x.signedUrl;});
+     (downloadResult.data||[]).forEach(x=>{if(x.path&&x.signedUrl)downloadMap[x.path]=x.signedUrl;});
     }
+    const cards=applications.map(a=>{
+     const name=[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member';
+     const imageSlots=[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].map(item=>{
+      const path=item[1],view=path&&viewMap[path],download=path&&downloadMap[path];
+      if(!canReviewKyc)return '<div class="admin-control-kyc-image is-locked"><span>'+item[0]+' Document</span><strong>KYC permission required</strong></div>';
+      if(!path||!view)return '<div class="admin-control-kyc-image is-empty"><span>'+item[0]+' Document</span><strong>Not submitted</strong></div>';
+      return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(download||view)+'" download="'+adminControlEsc(name+'-'+item[0]+'-KYC')+'" target="_blank" rel="noopener" aria-label="Download '+adminControlEsc(item[0])+' document"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><span>Tap image to download</span></div>';
+     }).join('');
+     const info=[['Applicant',name],['Country',a.country],['Province',a.province],['District',a.district],['Document Type',a.document_type],['National ID',a.national_id_number],['Date of Birth',a.date_of_birth],['Mobile',a.mobile_number],['Passport Expiry',a.passport_expiry_date],['Status',a.status],['Submitted',adminControlDate(a.created_at)],['Rejection Reason',a.rejection_reason]].map(d=>'<div><span>'+adminControlEsc(d[0])+'</span><strong>'+adminControlEsc(d[1]||'—')+'</strong></div>').join('');
+     const actions=a.status==='pending'?'<div class="admin-control-kyc-actions"><button type="button" data-kyc-approve="'+adminControlEsc(a.id)+'">Approve</button><button type="button" class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject</button></div>':'';
+     return '<article class="admin-control-kyc-card"><div class="admin-control-kyc-images">'+imageSlots+'</div><section class="admin-control-kyc-info"><h4>Applicant Information</h4><div class="admin-control-kyc-fields">'+info+'</div></section>'+actions+'</article>';
+    }).join('');
+    const intro=option==='Pending Verification'?'All KYC applications waiting for verification. Review the three submitted images and applicant details before approving or rejecting.':'Private KYC documents and applicant records. Image access is restricted by the existing Supabase Storage policy.';
+    set(adminControlPanel(option,intro,cards||'<div class="admin-control-empty">No KYC applications found.</div>'));
+    root.querySelectorAll('[data-kyc-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this KYC application? The existing database workflow will update the member verification status and card.'))return;try{const up=await client.from('kyc_applications').update({status:'approved',rejection_reason:null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycApprove).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC approval failed.');}});
+    root.querySelectorAll('[data-kyc-reject]').forEach(b=>b.onclick=async()=>{const reason=prompt('Enter the rejection reason:');if(reason===null||!reason.trim())return;try{const up=await client.from('kyc_applications').update({status:'rejected',rejection_reason:reason.trim(),reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycReject).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC rejection failed.');}});
+    return;
    }
-   const table=adminControlTable([{key:'name',label:'Applicant'},{key:'country',label:'Country'},{key:'document',label:'Document'},{key:'status',label:'Status'},{key:'submitted',label:'Submitted'}],applications.map(a=>({name:[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member',country:a.country,document:a.document_type||'—',status:a.status,submitted:adminControlDate(a.created_at)})));
-   const actions=applications.filter(a=>a.status==='pending').map(a=>'<div class="admin-control-action-row"><strong>'+adminControlEsc([a.first_name,a.last_name].filter(Boolean).join(' ')||'Member')+' · '+adminControlEsc(a.country)+'</strong><button data-kyc-approve="'+adminControlEsc(a.id)+'">Approve</button><button class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject</button></div>').join('');
-   set(adminControlPanel(option,'Applicant information is limited to fields required for verification.',table+docs+(actions?'<div class="admin-control-action-list">'+actions+'</div>':'')));
-   root.querySelectorAll('[data-kyc-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this KYC application? This activates the member card through the existing database trigger.'))return;try{const up=await client.from('kyc_applications').update({status:'approved',rejection_reason:null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycApprove).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC approval failed.');}});
-   root.querySelectorAll('[data-kyc-reject]').forEach(b=>b.onclick=async()=>{const reason=prompt('Enter the rejection reason:');if(reason===null||!reason.trim())return;try{const up=await client.from('kyc_applications').update({status:'rejected',rejection_reason:reason.trim(),reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycReject).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC rejection failed.');}});
+   const table=adminControlTable([{key:'name',label:'Applicant'},{key:'country',label:'Country'},{key:'document',label:'Document'},{key:'status',label:'Status'},{key:'submitted',label:'Submitted'},{key:'reviewed',label:'Reviewed'}],applications.map(a=>({name:[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member',country:a.country,document:a.document_type||'—',status:a.status,submitted:adminControlDate(a.created_at),reviewed:adminControlDate(a.reviewed_at)})));
+   set(adminControlPanel(option,'Applicant verification history. Only the information required for KYC review is displayed.',table));
    return;
   }
   if(module.id==='admins'){
