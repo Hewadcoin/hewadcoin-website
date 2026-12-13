@@ -1524,26 +1524,87 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 @media(max-width:380px){#hwc-app .home-options-grid{gap:8px!important}#hwc-app .home-options-grid>.app-primary-btn{min-height:96px;padding:9px 3px;border-radius:14px;font-size:10px}#hwc-app .home-options-grid .home-option-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:20px}#hwc-app .home-options-grid .home-coming-label{font-size:8px}}
 </style>
 <style id="hwc-profile-v2-styles">
-#hwc-app .profile-page,.profile-detail-page{display:grid;gap:12px}
-#hwc-app .profile-identity-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--app-line);border-radius:15px;background:var(--app-panel)}
-#hwc-app .profile-avatar{width:62px;height:62px;flex:0 0 62px;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:rgba(38,170,95,.14);border:1px solid rgba(38,170,95,.35);color:var(--app-text);font-size:19px;font-weight:850}
+/* Premium, full-width member Profile experience */
+#hwc-app .profile-page,#hwc-app .profile-detail-page,#hwc-app .telegram-page{display:grid;align-content:start;gap:16px;width:100%;max-width:none;min-height:100%;margin:0;padding:14px 14px 24px}
+#hwc-app .profile-page,#hwc-app .profile-detail-page,#hwc-app .telegram-page{background:radial-gradient(ellipse at 88% 0%,rgba(217,170,61,.10),transparent 38%),linear-gradient(160deg,rgba(255,255,255,.018),transparent 45%)}
+#hwc-app .profile-page .app-page-head,#hwc-app .profile-detail-page .app-page-head,#hwc-app .telegram-page .app-page-head{width:100%;margin:0 0 2px;padding:4px 0 13px;border-bottom:1px solid var(--app-line)}
+#hwc-app .profile-detail-page .app-back,#hwc-app .telegram-page .app-back{width:44px;height:44px;flex:0 0 44px;border:1px solid #c99b37;border-radius:13px;background:linear-gradient(145deg,#3b2d12,#17130b);color:#ffe29a;font-size:26px;box-shadow:0 5px 14px #0005}
+#hwc-app .profile-page .app-page-title,#hwc-app .profile-detail-page .app-page-title,#hwc-app .telegram-page .app-page-title{font-size:clamp(20px,5vw,24px);font-weight:950;letter-spacing:.1px}
+#hwc-app .profile-identity-card{display:flex;align-items:center;gap:16px;width:100%;padding:20px;border:1px solid rgba(231,190,91,.58);border-radius:20px;background:linear-gradient(125deg,#2c2414 0%,#17150f 58%,#14241b 100%);box-shadow:0 12px 28px #0005,inset 0 1px 0 #fff2}
+#hwc-app .profile-avatar{width:72px;height:72px;flex:0 0 72px;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#d9aa3d,#7e5a16);border:2px solid #f4d47e;color:#fff;font-size:22px;font-weight:950;box-shadow:0 0 0 5px #d9aa3d22,0 5px 16px #0006}
 #hwc-app .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-#hwc-app .profile-avatar-large{width:76px;height:76px;flex-basis:76px}
-#hwc-app .profile-identity-copy{min-width:0;display:grid;gap:5px}
-#hwc-app .profile-identity-copy strong{font-size:16px;overflow-wrap:anywhere}
-#hwc-app .profile-identity-copy small{font-size:12px;color:var(--app-muted);overflow-wrap:anywhere}
-#hwc-app .profile-status{font-size:11px;color:var(--app-muted)}
-#hwc-app .profile-options-list{display:grid;gap:9px}
-#hwc-app .profile-option-card{padding:12px;border-radius:12px}
-#hwc-app .profile-option-icon{background:rgba(38,170,95,.12);color:#2bc978}
-#hwc-app .profile-photo-edit-row,.profile-leader-row{display:flex;align-items:center;gap:13px}
-#hwc-app .profile-photo-actions{min-width:0;display:grid;gap:6px}
-#hwc-app .profile-photo-actions small,.profile-readonly-note{font-size:11px;color:var(--app-muted)}
-#hwc-app .profile-edit-panel{gap:13px}
-#hwc-app .profile-permission.allowed{color:#27c875}
-#hwc-app .profile-permission.locked{color:#df7373}
-#hwc-app .profile-invited-count{font-size:27px;font-weight:900;color:#27c875;direction:ltr;text-align:start}
-#hwc-app .profile-detail-page .app-page-head{margin-bottom:2px}
+#hwc-app .profile-avatar-large{width:88px;height:88px;flex-basis:88px}
+#hwc-app .profile-identity-copy{min-width:0;display:grid;gap:7px}
+#hwc-app .profile-identity-copy strong{font-size:clamp(17px,4.5vw,21px);font-weight:950;color:#ffe4a1;overflow-wrap:anywhere}
+#hwc-app .profile-identity-copy small{font-size:14px;font-weight:650;color:#e5d8b8;overflow-wrap:anywhere}
+#hwc-app .profile-status{width:max-content;max-width:100%;padding:5px 11px;border:1px solid #55d18b77;border-radius:999px;background:#1b8e4b25;color:#77e7a6;font-size:12px;font-weight:850}
+#hwc-app .profile-options-list{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
+#hwc-app .profile-option-card{width:100%;min-height:78px;padding:15px 16px;display:flex;align-items:center;gap:14px;border:1px solid rgba(217,170,61,.36);border-radius:17px;background:linear-gradient(110deg,#1b1c1e,#121316 70%,#19170f);color:#fff;text-align:start;box-shadow:0 7px 18px #0004,inset 0 1px 0 #ffffff0b;transition:transform .16s,border-color .16s,box-shadow .16s}
+#hwc-app .profile-option-card:active{transform:scale(.985);border-color:#f2ca69;box-shadow:0 0 18px #d9aa3d25}
+#hwc-app .profile-option-card:nth-child(1){border-color:#4d9fdf66;background:linear-gradient(110deg,#102b42,#171923 75%)}
+#hwc-app .profile-option-card:nth-child(2){border-color:#b88bdf66;background:linear-gradient(110deg,#302044,#171923 75%)}
+#hwc-app .profile-option-card:nth-child(3){border-color:#48c98b66;background:linear-gradient(110deg,#123b2c,#171923 75%)}
+#hwc-app .profile-option-card:nth-child(4){border-color:#36a9d866;background:linear-gradient(110deg,#10394b,#171923 75%)}
+#hwc-app .profile-option-card:nth-child(5){border-color:#d9aa3d77;background:linear-gradient(110deg,#443313,#171923 75%)}
+#hwc-app .profile-option-icon{width:50px;height:50px;flex:0 0 50px;display:grid;place-items:center;border-radius:15px;background:#ffffff16;color:#ffe19a;font-size:24px;font-weight:950;box-shadow:inset 0 1px 0 #ffffff33}
+#hwc-app .profile-option-copy{min-width:0;flex:1;display:grid;gap:5px}
+#hwc-app .profile-option-copy strong{font-size:16px;font-weight:900;color:#fff}
+#hwc-app .profile-option-copy small{font-size:13px;line-height:1.55;color:#d5d5d5}
+#hwc-app .profile-option-arrow{font-size:27px;color:#f0ca70}
+#hwc-app .profile-detail-page .telegram-panel,#hwc-app .telegram-page .telegram-panel{width:100%;gap:15px;padding:19px;border:1px solid rgba(217,170,61,.42);border-radius:19px;background:linear-gradient(145deg,#1d1c18 0%,#141518 75%);box-shadow:0 9px 24px #0004,inset 0 1px 0 #ffffff0a}
+#hwc-app[data-theme="light"] .profile-detail-page .telegram-panel,#hwc-app[data-theme="light"] .telegram-page .telegram-panel{background:linear-gradient(145deg,#fffdf6,#f2f7f4);border-color:#d7b765;box-shadow:0 8px 22px #82601b18}
+#hwc-app .profile-detail-page .telegram-panel>strong,#hwc-app .telegram-page .telegram-panel>strong{font-size:17px;font-weight:950;color:var(--app-text)}
+#hwc-app .profile-photo-edit-row,.profile-leader-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#hwc-app .profile-photo-actions{min-width:0;flex:1;display:grid;gap:10px}
+#hwc-app .profile-photo-actions>strong{font-size:16px;font-weight:900}
+#hwc-app .profile-photo-actions small,.profile-readonly-note{font-size:13px;line-height:1.7;color:var(--app-muted)}
+#hwc-app .profile-edit-panel{gap:16px}
+#hwc-app .profile-detail-page .field-label{font-size:14px;font-weight:850;color:var(--app-text)}
+#hwc-app .profile-detail-page .app-text-input{width:100%;min-height:50px;padding:12px 14px;border:1px solid #b58b35;border-radius:13px;background:var(--app-bg);color:var(--app-text);font-size:16px}
+#hwc-app .profile-detail-page .telegram-meta-row,#hwc-app .telegram-page .telegram-meta-row{min-height:51px;align-items:center;padding:14px 2px;border-top:1px solid var(--app-line);font-size:14px;line-height:1.5}
+#hwc-app .profile-detail-page .telegram-meta-row span,#hwc-app .telegram-page .telegram-meta-row span{font-size:13px;font-weight:700;color:var(--app-muted)}
+#hwc-app .profile-detail-page .telegram-meta-row strong,#hwc-app .telegram-page .telegram-meta-row strong{font-size:14px;font-weight:850}
+#hwc-app .profile-detail-page .telegram-help,#hwc-app .telegram-page .telegram-help{font-size:14px;line-height:1.8}
+#hwc-app .profile-permission.allowed{color:#27c875;font-size:15px;font-weight:950}
+#hwc-app .profile-permission.locked{color:#ed7777;font-size:15px;font-weight:950}
+#hwc-app .profile-invited-count{font-size:clamp(34px,9vw,44px);font-weight:950;color:#27c875;direction:ltr;text-align:start}
+#hwc-app .telegram-status-head{align-items:center;flex-wrap:wrap;gap:12px}
+#hwc-app .telegram-status-head>strong{font-size:17px;font-weight:950}
+#hwc-app .telegram-status-pill{padding:8px 13px;font-size:13px;font-weight:900}
+#hwc-app .telegram-code{padding:20px 14px;border:1px dashed #d9aa3d;border-radius:17px;background:linear-gradient(135deg,#35280e55,#1d392755);box-shadow:inset 0 0 24px #d9aa3d0d}
+#hwc-app .telegram-code strong{display:block;margin:12px 0;font-size:clamp(34px,9vw,42px);font-weight:950;letter-spacing:.28em;color:#ffe19a;direction:ltr}
+#hwc-app .telegram-actions{display:grid;grid-template-columns:1fr;gap:11px;width:100%}
+#hwc-app .profile-detail-page .app-primary-btn,#hwc-app .telegram-page .app-primary-btn{width:100%;min-width:0;min-height:52px;padding:13px 18px;border:1px solid #f4d47e;border-radius:14px;background:linear-gradient(115deg,#f3cf70,#bd8622 58%,#8b5c12);color:#17120a;font-size:15px;font-weight:950;line-height:1.3;box-shadow:0 7px 16px #0004,inset 0 1px 0 #fff9;text-shadow:none}
+#hwc-app .profile-detail-page .app-primary-btn:active,#hwc-app .telegram-page .app-primary-btn:active{transform:translateY(1px);filter:brightness(1.08)}
+#hwc-app #profile-photo-button,#hwc-app #profile-name-save{background:linear-gradient(115deg,#67e6a0,#18a65e 60%,#087b43);border-color:#8bf0b6;color:#062c19}
+#hwc-app #telegram-generate{background:linear-gradient(115deg,#79c9ff,#258bd5 60%,#1554a5);border-color:#9cddff;color:#071d32}
+#hwc-app #telegram-copy{background:linear-gradient(115deg,#d8b5ff,#9860dc 60%,#6330a9);border-color:#e4ceff;color:#211032}
+#hwc-app #telegram-connect,#hwc-app #telegram-refresh{background:linear-gradient(115deg,#76e5aa,#16a66b 60%,#08734a);border-color:#9af2c2;color:#052b1a}
+#hwc-app #telegram-open-bot{background:linear-gradient(115deg,#8ce4f7,#20a8c7 60%,#087a9a);border-color:#a9f0ff;color:#052630}
+#hwc-app #telegram-unlink{background:linear-gradient(115deg,#ffaaa5,#e14b4b 60%,#a51d31);border-color:#ffc2bd;color:#3a090d}
+#hwc-app .telegram-message{padding:13px 15px;border-radius:13px;font-size:14px;line-height:1.75}
+#hwc-app .profile-detail-page .app-back,#hwc-app .telegram-page .app-back{cursor:pointer}
+#hwc-app[data-theme="light"] .profile-identity-card{background:linear-gradient(125deg,#fff7dc,#f4f8ef 65%,#eaf7ef);box-shadow:0 8px 20px #82601b18}
+#hwc-app[data-theme="light"] .profile-identity-copy strong{color:#68480a}
+#hwc-app[data-theme="light"] .profile-identity-copy small{color:#53645b}
+#hwc-app[data-theme="light"] .profile-option-card{color:#17201a;box-shadow:0 5px 15px #82601b13}
+#hwc-app[data-theme="light"] .profile-option-copy strong{color:#17201a}
+#hwc-app[data-theme="light"] .profile-option-copy small{color:#4c5c54}
+#hwc-app[data-theme="light"] .profile-option-arrow{color:#8b6415}
+#hwc-app[data-theme="light"] .profile-detail-page .telegram-code strong{color:#805b10}
+#hwc-app .profile-theme-page .telegram-panel{display:grid;gap:12px}
+@media(min-width:700px){
+ #hwc-app .profile-page,#hwc-app .profile-detail-page,#hwc-app .telegram-page{padding:22px 28px 30px;gap:19px}
+ #hwc-app .profile-options-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hwc-app .profile-option-card{min-height:94px}
+ #hwc-app .profile-detail-page .telegram-panel,#hwc-app .telegram-page .telegram-panel{padding:24px}
+}
+@media(max-width:380px){
+ #hwc-app .profile-page,#hwc-app .profile-detail-page,#hwc-app .telegram-page{padding:11px 10px 20px;gap:13px}
+ #hwc-app .profile-option-card{padding:13px;min-height:72px}
+ #hwc-app .profile-option-copy strong{font-size:15px}
+ #hwc-app .profile-option-copy small{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -3148,7 +3209,7 @@ if(key==='profile'){
  (async()=>{if(!client||!user)return;try{const q=await client.from('kyc_applications').select('created_at,reviewed_at,updated_at,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;const d=q.data||{},fmt=v=>v?new Date(v).toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'}):'—',meta=content.querySelector('#profile-kyc-meta');if(meta&&active==='profile-kyc')meta.innerHTML='<div class="telegram-meta-row"><span>'+esc(t.requestDate)+'</span><strong>'+esc(fmt(d.created_at))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.approvalDate)+'</span><strong>'+esc(fmt(d.reviewed_at||(d.status==='approved'?d.updated_at:null)))+'</strong></div>';}catch(error){const meta=content.querySelector('#profile-kyc-meta');if(meta&&active==='profile-kyc')meta.textContent=t.notAvailable;}})();
 }else if(key==='profile-theme'){
  const t=profileT(),theme=auth.dataset.theme||'dark';
- content.innerHTML='<section class="app-page">'+profileBack(t.theme)+'<div class="telegram-panel"><button class="app-primary-btn" id="profile-theme-light" type="button">'+esc(t.light)+'</button><button class="app-primary-btn" id="profile-theme-dark" type="button">'+esc(t.dark)+'</button><p class="telegram-help">'+esc(theme==='light'?t.light:t.dark)+'</p></div></section>';
+ content.innerHTML='<section class="app-page profile-detail-page profile-theme-page">'+profileBack(t.theme)+'<div class="telegram-panel"><button class="app-primary-btn" id="profile-theme-light" type="button">'+esc(t.light)+'</button><button class="app-primary-btn" id="profile-theme-dark" type="button">'+esc(t.dark)+'</button><p class="telegram-help">'+esc(theme==='light'?t.light:t.dark)+'</p></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
  content.querySelector('#profile-theme-light').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(auth.dataset.theme!=='light'&&toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'light';render('profile-theme',false);});
  content.querySelector('#profile-theme-dark').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(auth.dataset.theme!=='dark'&&toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'dark';render('profile-theme',false);});
