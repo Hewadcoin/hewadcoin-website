@@ -158,7 +158,7 @@ async function loadMemberChatView(root,client,user){
  stopMemberRealtime();
  const p=await client.from('profiles').select('first_name,last_name,avatar_url').eq('id',user.id).maybeSingle();memberProfile=p.data||{};
  root.innerHTML=chatMarkup('HEWAD COIN Support','Usually replies as soon as possible','Back');
- $(root,'[data-chat-back]').addEventListener('click',()=>{memberView='menu';stopMemberRealtime();renderMember(root,client,user);});
+ $(root,'[data-chat-back]').addEventListener('click',()=>{if(history.state&&history.state.sportChat){history.back();return;}memberView='menu';stopMemberRealtime();renderMember(root,client,user);});
  wireComposer(root,client,user,false);const latest=await client.from('support_tickets').select('id,subject,status,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(latest.error)throw latest.error;memberTicket=latest.data||null;
  if(memberTicket){await loadMemberChat(root,client,user);subscribeMemberRealtime(root,client,user);}
  else $(root,'[data-chat-thread]').innerHTML='<div class="sport-chat-empty">Welcome to HEWAD COIN Support. Send us a message and our team will reply here.</div>';
@@ -166,7 +166,7 @@ async function loadMemberChatView(root,client,user){
 async function renderMember(root,client,user){
  styles();if(memberView==='chat'){await loadMemberChatView(root,client,user);return;}root.innerHTML=menuMarkup(memberSettings||{});
  root.querySelectorAll('[data-sport-action]').forEach(btn=>btn.addEventListener('click',async()=>{
-  const action=btn.dataset.sportAction;if(action==='ai'){alert('AI Sport is coming soon.');return;}if(action==='website'){memberView='chat';await renderMember(root,client,user);return;}
+  const action=btn.dataset.sportAction;if(action==='ai'){alert('AI Sport is coming soon.');return;}if(action==='website'){memberView='chat';history.pushState({hwcApp:true,appPage:'support',sportChat:true},'','#app-support-chat');await renderMember(root,client,user);return;}
   try{const s=await getSettings(client,true);if(action==='email'){const email=String(s.support_email||'').trim();if(!email){alert('Email Support has not been configured yet.');return;}window.location.href='mailto:'+email;return;}
    if(action==='telegram'){const value=String(s.telegram_contact_value||'').trim();if(!value){alert('Telegram Support has not been configured yet.');return;}const url=s.telegram_contact_type==='phone'?'https://t.me/+'+value.replace(/[^\d]/g,''):'https://t.me/'+value.replace(/^@/,'');window.open(url,'_blank','noopener,noreferrer');}
   }catch(err){alert(err.message||'Support contact settings could not be loaded.');}
@@ -186,13 +186,14 @@ async function loadAdminChat(root,client,ticket,user){
  if(r.error){const t=$(root,'[data-chat-thread]');if(t)t.innerHTML='<div class="sport-chat-empty">'+esc(r.error.message)+'</div>';return;}
  adminMessages=r.data||[];const unread=adminMessages.filter(m=>m.sender_role==='member'&&!m.read_at).map(m=>m.id);if(unread.length)await client.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unread);await renderMessages(root,client,adminMessages,user);
 }
-async function adminChat(root,client,user,ticket,member){
+async function adminChat(root,client,user,ticket,member,pushHistory=true){
+ if(pushHistory)history.pushState({hwcApp:true,appPage:'admin-control',adminModule:'support',adminOption:'Website Support',sportAdminChat:true},'','#app-admin-control-support-chat-'+ticket.id);
  adminTicket=ticket;stopAdminRealtime();rootForAdmin=root;const name=[member.first_name,member.last_name].filter(Boolean).join(' ')||ticket.user_email||'Member';
  root.innerHTML=chatMarkup(name,ticket.user_email||'Member Support','Back',member.avatar_url||'');
  const statusBar=document.createElement('div');statusBar.className='sport-admin-statusbar';statusBar.innerHTML='<span>Status: '+esc(ticket.status)+'</span><span><button class="sport-admin-refresh" data-ticket-status="resolved">Resolve</button> <button class="sport-admin-refresh" data-ticket-status="closed">Close</button></span>';
  $(root,'[data-chat-thread]').before(statusBar);
- $(root,'[data-chat-back]').addEventListener('click',()=>{stopAdminRealtime();adminTicket=null;window.hwcSupportAdminLoadOption({root,option:'Website Support',client,user});});
- root.querySelectorAll('[data-ticket-status]').forEach(b=>b.addEventListener('click',async()=>{const up=await client.from('support_tickets').update({status:b.dataset.ticketStatus,updated_at:new Date().toISOString()}).eq('id',ticket.id);if(up.error){alert(up.error.message);return;}ticket.status=b.dataset.ticketStatus;await adminChat(root,client,user,ticket,member);}));
+ $(root,'[data-chat-back]').addEventListener('click',()=>{if(history.state&&history.state.sportAdminChat){history.back();return;}stopAdminRealtime();adminTicket=null;window.hwcSupportAdminLoadOption({root,option:'Website Support',client,user});});
+ root.querySelectorAll('[data-ticket-status]').forEach(b=>b.addEventListener('click',async()=>{const up=await client.from('support_tickets').update({status:b.dataset.ticketStatus,updated_at:new Date().toISOString()}).eq('id',ticket.id);if(up.error){alert(up.error.message);return;}ticket.status=b.dataset.ticketStatus;await adminChat(root,client,user,ticket,member,false);}));
  wireComposer(root,client,user,true);await loadAdminChat(root,client,ticket,user);
  adminChannel=client.channel('hwc-sport-admin-'+ticket.id).on('postgres_changes',{event:'*',schema:'public',table:'support_messages',filter:'ticket_id=eq.'+ticket.id},()=>loadAdminChat(root,client,ticket,user)).subscribe();
 }
@@ -219,6 +220,7 @@ async function settingsForm(root,client,user,kind){
   const up=await client.from('support_settings').update(payload).eq('id',true);if(up.error){alert(up.error.message||'Settings could not be saved.');return;}memberSettings=null;alert('Support settings saved.');
  });
 }
+window.hwcSupportHandlePopstate=function(){if(memberView!=='chat')return false;const content=document.querySelector('#hwc-app[data-page="support"] #app-content');if(!content)return false;memberView='menu';stopMemberRealtime();renderMember(content,window.hwcSupabase,window.hwcCurrentUser);return true;};
 window.hwcSupportAdminLoadOption=async function({root,option,client,user}){
  styles();if(!root||!client||!user)return;
  if(option!=='Website Support'){stopAdminRealtime();adminTicket=null;}
