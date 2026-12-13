@@ -3159,7 +3159,7 @@ function renderTransactionsPage(esc){
 }
 function render(key,push,fromHomeDeposit){
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
- if(!['home','wallet','convert','support','sport','profile','profile-my','profile-invite','profile-kyc','profile-theme','telegram','profile-settings','profile-security','profile-notifications','profile-language','profile-about','profile-terms','profile-privacy','profile-logout','profile-delete','notifications','transactions','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
+ if(!['home','wallet','convert','support','sport','profile','profile-my','profile-invite','profile-kyc','profile-theme','telegram','profile-settings','profile-security','profile-notifications','profile-language','profile-support','profile-about','profile-terms','profile-privacy','profile-logout','profile-delete','notifications','transactions','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.page=key;
@@ -3229,7 +3229,7 @@ if(key==='profile'){
  const avatar=p.avatar_url&&/^https?:\/\//i.test(String(p.avatar_url))?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span>'+esc(profileInitials(name))+'</span>';
  content.innerHTML='<section class="app-page profile-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(t.back)+'">‹</button><h1 class="app-page-title">'+esc(titleFor('profile'))+'</h1></div>'+
  '<div class="profile-identity-card"><div class="profile-avatar" id="profile-home-avatar">'+avatar+'</div><div class="profile-identity-copy"><strong>'+esc(name)+'</strong><small>'+esc(user&&user.email||'')+'</small><span class="profile-status">'+esc(status)+'</span></div></div>'+
- '<div class="profile-options-list">'+profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('↗',t.invite,t.inviteDesc,'profile-invite')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+profileCard('⚙',pm.settings,pm.settingsDesc,'profile-settings')+profileCard('⌑',pm.security,pm.securityDesc,'profile-security')+profileCard('▤',pm.notifications,pm.notificationsDesc,'profile-notifications')+profileCard('文',pm.language,pm.languageDesc,'profile-language')+profileCard('?',pm.support,pm.supportDesc,'support')+profileCard('ⓘ',pm.about,pm.aboutDesc,'profile-about')+profileCard('§',pm.terms,pm.termsDesc,'profile-terms')+profileCard('◌',pm.privacy,pm.privacyDesc,'profile-privacy')+profileCard('↪',pm.logout,pm.logoutDesc,'profile-logout')+profileCard('×',pm.delete,pm.deleteDesc,'profile-delete')+'</div></section>';
+ '<div class="profile-options-list">'+profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('↗',t.invite,t.inviteDesc,'profile-invite')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+profileCard('⚙',pm.settings,pm.settingsDesc,'profile-settings')+profileCard('⌑',pm.security,pm.securityDesc,'profile-security')+profileCard('▤',pm.notifications,pm.notificationsDesc,'profile-notifications')+profileCard('文',pm.language,pm.languageDesc,'profile-language')+profileCard('?',pm.support,pm.supportDesc,'profile-support')+profileCard('ⓘ',pm.about,pm.aboutDesc,'profile-about')+profileCard('§',pm.terms,pm.termsDesc,'profile-terms')+profileCard('◌',pm.privacy,pm.privacyDesc,'profile-privacy')+profileCard('↪',pm.logout,pm.logoutDesc,'profile-logout')+profileCard('×',pm.delete,pm.deleteDesc,'profile-delete')+'</div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
  content.querySelectorAll('[data-profile-route]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.profileRoute,true)));
  if(p.avatar_url&&!/^https?:\/\//i.test(String(p.avatar_url)))profileSignedAvatar(p.avatar_url).then(url=>{const node=content.querySelector('#profile-home-avatar');if(url&&node&&active==='profile')node.innerHTML='<img src="'+esc(url)+'" alt="">';});
@@ -3366,12 +3366,13 @@ if(key==='profile'){
   draw();loadStatus();
 
  }else if(key==='profile-settings'){
+ const t=profileT();
  const rows=profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+profileCard('文',pm.language,pm.languageDesc,'profile-language')+profileCard('⌑',pm.security,pm.securityDesc,'profile-security');
  content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.settings)+'<div class="profile-options-list">'+rows+'</div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
  content.querySelectorAll('[data-profile-route]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.profileRoute,true)));
  }else if(key==='profile-security'){
- const user=window.hwcCurrentUser,client=window.hwcSupabase,email=user&&user.email||'';
+ const t=profileT(),user=window.hwcCurrentUser,client=window.hwcSupabase,email=user&&user.email||'';
  content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.security)+'<div class="telegram-panel"><strong>'+esc(pm.security)+'</strong><div class="telegram-meta-row"><span>'+esc(t.email)+'</span><strong>'+esc(email||'—')+'</strong></div><p class="telegram-help">'+esc(pm.resetHelp)+'</p><button class="app-primary-btn" id="profile-password-reset" type="button">'+esc(pm.resetPassword)+'</button><p class="telegram-message" id="profile-security-message" role="status"></p></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
  content.querySelector('#profile-password-reset').addEventListener('click',async()=>{
@@ -3394,6 +3395,11 @@ if(key==='profile'){
   const option=app.querySelector('[data-app-language="'+button.dataset.profileLanguage+'"]');
   if(option)option.click();
  }));
+ }else if(key==='profile-support'){
+ const t=profileT();
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.support)+'<div class="telegram-panel"><strong>'+esc(pm.support)+'</strong><p class="telegram-help">'+esc(pm.supportDesc)+'</p><button class="app-primary-btn" id="profile-open-support" type="button">'+esc(pm.support)+'</button></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-open-support').addEventListener('click',()=>render('support',true));
  }else if(key==='profile-about'){
  content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.about)+'<div class="telegram-panel"><div class="profile-about-brand"><strong>HEWAD COIN</strong><span>'+esc(pm.aboutTagline)+'</span></div><div class="telegram-meta-row"><span>'+esc(pm.about)+'</span><strong>HEWAD COIN</strong></div></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
@@ -3412,7 +3418,7 @@ if(key==='profile'){
   catch(error){button.disabled=false;window.alert(String(error&&error.message||'Logout failed.'));}
  });
  }else if(key==='profile-delete'){
- const user=window.hwcCurrentUser,client=window.hwcSupabase,email=user&&user.email||'';
+ const t=profileT(),user=window.hwcCurrentUser,client=window.hwcSupabase,email=user&&user.email||'';
  let otpSent=false;
  content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.delete)+'<div class="telegram-panel"><strong>'+esc(pm.delete)+'</strong><p class="telegram-help">'+esc(pm.deleteIntro)+'</p><label class="field-label" for="profile-delete-email">'+esc(pm.deleteEmail)+'</label><input class="app-text-input" id="profile-delete-email" type="email" value="'+esc(email)+'" readonly><label class="field-label" for="profile-delete-otp">'+esc(pm.otp)+'</label><input class="app-text-input" id="profile-delete-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><button class="app-primary-btn" id="profile-delete-send-otp" type="button">'+esc(pm.sendOtp)+'</button><label class="field-label" for="profile-delete-password">'+esc(pm.password)+'</label><input class="app-text-input" id="profile-delete-password" type="password" autocomplete="current-password"><label class="profile-delete-confirm"><input id="profile-delete-confirm" type="checkbox"><span>'+esc(pm.confirmDelete)+'</span></label><button class="app-primary-btn" id="profile-delete-submit" type="button">'+esc(pm.submitDelete)+'</button><p class="telegram-message" id="profile-delete-message" role="status"></p><div id="profile-delete-result"></div></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
