@@ -29,7 +29,7 @@ async function chat(){
  const showContext=bubble=>{
   if(contextMenu)contextMenu.remove();
   const own=bubble.dataset.own==='1',id=bubble.dataset.mid,menu=document.createElement('div');
-  menu.className='sport-context-menu';
+  menu.className='sport-context-menu';const theme=getComputedStyle($('#hwc-app'));['--app-panel','--app-line','--app-text'].forEach(k=>menu.style.setProperty(k,theme.getPropertyValue(k)));
   menu.innerHTML='<button data-context="copy">'+t.copy+'</button>'+(own?'<button data-context="edit">'+t.edit+'</button><button data-context="delete">'+t.del+'</button>':'');
   const rect=bubble.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-145,rect.left))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-135,rect.bottom))+'px';
   document.body.appendChild(menu);contextMenu=menu;
