@@ -2245,7 +2245,14 @@ function render(key,push,fromHomeDeposit){
    workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="module">‹ Back to '+esc(selectedModule.title)+'</button><span class="admin-control-breadcrumb"> / '+esc(adminControlOption)+'</span></div><div id="admin-control-live-content"><div class="admin-control-loading">Loading secure Supabase records…</div></div>';
   }else if(selectedModule){
    if(selectedAllowed){
-    workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="dashboard">‹ Back to Admin Control</button></div><div class="admin-control-module-head"><span class="admin-control-module-icon">'+esc(selectedModule.icon)+'</span><div><h2>'+esc(selectedModule.title)+'</h2><p>'+esc(selectedModule.desc)+'</p></div><span class="admin-control-access">ACCESS GRANTED</span></div><div class="admin-control-option-grid">'+selectedModule.options.map((option,index)=>'<button type="button" class="admin-control-option" data-admin-option="'+index+'"><span>'+esc(option)+'</span><b>›</b></button>').join('')+'</div>';
+    const moduleOptions=selectedModule.options.filter(option=>{
+     if(selectedModule.id==='admins'&&!adminControlIsOwner)return !['Add New Admin','Delete Admin','Role Management','Admin Activity','Admin Access Control'].includes(option);
+     if(selectedModule.id==='admin-notices'&&!adminControlIsOwner)return option!=='Select All & Delete All (Super Admin Only)';
+     if(selectedModule.id==='staking'&&!adminControlPermissions.includes('position_management'))return ['All Staking Plans','Staking Settings'].includes(option);
+     if(selectedModule.id==='staking'&&!adminControlPermissions.includes('staking_management'))return !['All Staking Plans','Staking Settings'].includes(option);
+     return true;
+    });
+    workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="dashboard">‹ Back to Admin Control</button></div><div class="admin-control-module-head"><span class="admin-control-module-icon">'+esc(selectedModule.icon)+'</span><div><h2>'+esc(selectedModule.title)+'</h2><p>'+esc(selectedModule.desc)+'</p></div><span class="admin-control-access">ACCESS GRANTED</span></div><div class="admin-control-option-grid">'+moduleOptions.map((option,index)=>'<button type="button" class="admin-control-option" data-admin-option="'+selectedModule.options.indexOf(option)+'"><span>'+esc(option)+'</span><b>›</b></button>').join('')+'</div>';
    }else{
     workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="dashboard">‹ Back to Admin Control</button></div><section class="admin-control-detail"><span class="admin-control-detail-mark">'+esc(selectedModule.icon)+'</span><h2>'+esc(selectedModule.title)+'</h2><p>'+esc(selectedModule.desc)+'</p><div class="admin-control-denied"><strong>Permission required</strong><span>Your account does not currently have the specific permission for this module. Existing permissions have not been changed.</span></div></section>';
    }
