@@ -42,6 +42,7 @@ function renderUser(){
   '<label>'+esc(t('address'))+'<input id="hwcu-address" type="text" minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="'+esc(t('addressPh'))+'" value="'+esc(S.address)+'" autocomplete="off" spellcheck="false" required '+(gate||S.busy?'disabled':'')+'></label>'+
   '<div class="hwcu-summary"><div class="hwcu-row"><span>'+esc(t('fee')+' ('+fmt(feeRate(),2)+'%)')+'</span><b id="hwcu-fee">'+fmt(fee(a),8)+' USDT</b></div><div class="hwcu-row"><span>'+esc(t('receive'))+'</span><b id="hwcu-net">'+fmt(net(a),8)+' USDT</b></div></div><p class="hwcu-note">'+esc(t('warning'))+'</p>'+
   (S.message?'<p class="hwcu-message '+esc(S.messageType)+'" role="status">'+esc(S.message)+'</p>':'')+
+  (S.messageType==='error'?'<button class="hwcu-secondary" id="hwcu-retry" type="button">'+esc(t('retry'))+'</button>':'')+
   '<button class="hwcu-primary hwcu-submit" type="submit" '+(gate||!S.loaded||S.loading||S.busy||available()<minimum()?'disabled':'')+'>'+esc(t('submit'))+'</button></form>';
  }
  html+='<section class="hwcu-card hwcu-history-panel"><h2>'+esc(t('history'))+'</h2>'+historyHtml()+(S.historyError?'<p class="hwcu-message error">'+esc(t('historyError'))+'</p>':'')+'</section></section>';
@@ -56,7 +57,7 @@ function wireUser(){
  var back=host.querySelector('[data-hwcu-back]');if(back)back.onclick=function(){if(S.step==='review'){S.step='form';render();}else history.back();};
  var edit=host.querySelector('[data-hwcu-edit]');if(edit)edit.onclick=function(){S.step='form';render();};
  var confirm=host.querySelector('[data-hwcu-confirm]');if(confirm)confirm.onclick=submitUser;
- var again=host.querySelector('[data-hwcu-again]');if(again)again.onclick=function(){S.step='form';render();};
+ var again=host.querySelector('[data-hwcu-again]');if(again)again.onclick=function(){S.step='form';render();};var retry=host.querySelector('#hwcu-retry');if(retry)retry.onclick=function(){S.loaded=false;S.message='';S.messageType='';loadUserData(true);};
 }
 function requestKey(){try{if(crypto.randomUUID)return crypto.randomUUID();}catch(e){}try{var b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var h=Array.from(b,function(v){return v.toString(16).padStart(2,'0');}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}catch(e){return null;}}
 async function submitUser(){
@@ -64,7 +65,7 @@ async function submitUser(){
  S.busy=true;render();var uid=me.id;
  try{var q=await db.rpc('hwc_create_withdrawal_request',{p_asset:'USDT',p_amount:Number(S.amount),p_withdrawal_method:'BEP20',p_destination:S.address,p_request_key:requestKey()});if(q.error)throw q.error;if(!u()||u().id!==uid)return;S.requestId=q.data;S.step='success';S.message=t('success');S.messageType='success';await loadUserData(true);S.step='success';render();}
  catch(e){if(u()&&u().id===uid){S.step='form';S.message=String(e.message||t('error'));S.messageType='error';render();}}
- finally{if(u()&&u().id===uid)S.busy=false;}
+ finally{if(u()&&u().id===uid){S.busy=false;if(S.open&&S.view==='user')render();}}
 }
 async function loadUserData(force){
  if(S.loading||(!force&&S.loaded))return;var db=c(),me=u();if(!db||!me){S.loaded=true;S.message=t('authError');render();return;}
