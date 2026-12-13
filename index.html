@@ -1350,7 +1350,7 @@ function adminControlDate(value){return value?new Date(value).toLocaleString('en
 function adminControlNum(value,digits){return Number(value||0).toLocaleString('en-US',{maximumFractionDigits:digits==null?4:digits});}
 function adminControlTable(columns,rows){
  if(!rows||!rows.length)return '<div class="admin-control-empty">No records found.</div>';
- return '<div class="admin-control-record-list">'+rows.map((row,index)=>'<article class="admin-control-record-card"><div class="admin-control-record-head"><strong>Record '+(index+1)+'</strong></div><div class="admin-control-record-fields">'+columns.map(c=>'<div class="admin-control-record-field"><span>'+adminControlEsc(c.label)+'</span><strong>'+adminControlEsc(row[c.key]===undefined||row[c.key]===null||row[c.key]===''?'—':row[c.key])+'</strong></div>').join('')+'</div></article>').join('')+'</div>';
+ return '<div class="admin-control-record-list">'+rows.map((row,index)=>'<article class="admin-control-record-card"><div class="admin-control-record-head"><strong>'+adminControlEsc(row[columns[0].key]||'Record '+(index+1))+'</strong></div><div class="admin-control-record-fields">'+columns.map(c=>'<div class="admin-control-record-field"><span>'+adminControlEsc(c.label)+'</span><strong>'+adminControlEsc(row[c.key]===undefined||row[c.key]===null||row[c.key]===''?'—':row[c.key])+'</strong></div>').join('')+'</div></article>').join('')+'</div>';
 }
 function adminControlPanel(title,description,body){
  return '<section class="admin-control-live-panel"><div class="admin-control-live-head"><div><h3>'+adminControlEsc(title)+'</h3><p>'+adminControlEsc(description||'')+'</p></div><button type="button" class="admin-control-refresh" data-admin-refresh>Refresh</button></div>'+body+'</section>';
@@ -1377,7 +1377,7 @@ async function adminControlLoadOption(module,option,root){
    }
    let q=client.from('withdrawal_requests').select('id,user_id,asset,amount,status,withdrawal_method,network,destination,binance_uid,binance_account_name,fee_amount,net_amount,created_at,approved_at,rejected_at,completed_at,tx_hash,admin_note').order('created_at',{ascending:false}).limit(100);
    if(option==='Pending Withdrawals')q=q.eq('status','pending');
-   else if(option==='Approved Withdrawals')q=q.eq('status','approved');
+   else if(option==='Approved Withdrawals')q=q.in('status',['approved','completed']);
    else if(option==='Rejected Withdrawals')q=q.eq('status','rejected');
    const data=await rows(q);
    const ids=[...new Set(data.map(x=>x.user_id).filter(Boolean))];
@@ -1525,7 +1525,7 @@ async function adminControlLoadOption(module,option,root){
       const path=item[1],view=path&&viewMap[path],download=path&&downloadMap[path];
       if(!adminControlIsOwner)return '<div class="admin-control-kyc-image is-locked"><span>'+item[0]+' Document</span><strong>Super Admin access only</strong></div>';
       if(!path||!view)return '<div class="admin-control-kyc-image is-empty"><span>'+item[0]+' Document</span><strong>Not submitted</strong></div>';
-      return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(view)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><a class="admin-control-kyc-download" href="'+adminControlEsc(download||view)+'" target="_blank" rel="noopener">Download</a></div>';
+      return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(download||view)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><a class="admin-control-kyc-download" href="'+adminControlEsc(download||view)+'" target="_blank" rel="noopener">Download</a></div>';
      }).join('');
      const info=[['Applicant',name],['Country',a.country],['Province',a.province],['District',a.district],['Document Type',a.document_type],['National ID',a.national_id_number],['Date of Birth',a.date_of_birth],['Mobile',a.mobile_number],['Passport Expiry',a.passport_expiry_date],['Status',a.status],['Submitted',adminControlDate(a.created_at)],['Rejection Reason',a.rejection_reason]].map(d=>'<div><span>'+adminControlEsc(d[0])+'</span><strong>'+adminControlEsc(d[1]||'—')+'</strong></div>').join('');
      const actions=a.status==='pending'?'<div class="admin-control-kyc-actions"><button type="button" data-kyc-approve="'+adminControlEsc(a.id)+'">Approve</button><button type="button" class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject</button></div>':'';
