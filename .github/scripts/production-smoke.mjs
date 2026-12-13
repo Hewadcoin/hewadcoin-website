@@ -64,7 +64,7 @@ try {
   assert(!profileCode.includes('mobile_number:'), 'Profile edit must not change the member phone number');
   assert(!profileCode.includes('active_members'), 'Invite User must not expose active-member counts');
   assert(!profileCode.includes('invited_users'), 'Invite User must not expose an invited-users list');
-  assert(profileCode.includes("['Staking',t.staking]") && profileCode.includes("['Gift',t.gift]"), 'KYC service permission list is incomplete');
+  assert(inline.includes("services=[['Mining',t.mining],['Deposit',t.deposit],['Withdraw',t.withdraw],['Staking',t.staking],['Gift',t.gift]]"), 'KYC service permission list is incomplete');
   assert(inline.includes('profileExtraCopy') && ['ps','fa','en','ar'].every(language => inline.includes(language+':{')), 'Profile translations must cover all four site languages');
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
   assert(inline.includes('const cardActive=approved&&accountActive;'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
