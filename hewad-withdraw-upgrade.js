@@ -87,8 +87,7 @@ async function loadPermissions(){
  S.permissionsLoaded=true;ensureTile();
 }
 function ensureTile(){
- if(!hasPermission())return;var grid=host.querySelector('.home-options-grid');if(!grid||grid.querySelector('#hwcu-admin-open'))return;
- var b=document.createElement('button');b.id='hwcu-admin-open';b.type='button';b.className='app-primary-btn';b.innerHTML='<span class="home-option-icon">⚙</span><span>'+esc(t('settings'))+'</span>';grid.appendChild(b);
+ var tile=host.querySelector('#hwcu-admin-open');if(tile)tile.remove();
 }
 function renderAdmin(){
  if(!hasPermission()){host.innerHTML='<div class="hwc-withdraw-upgrade"><section class="hwcu-page">'+head(t('adminTitle'))+'<p class="hwcu-message error">'+esc(t('noPermission'))+'</p></section></div>';return;}
