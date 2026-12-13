@@ -941,6 +941,56 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .stake-form-card .stake-submit:disabled,
 #hwc-app .stake-max-btn:disabled{opacity:.5}
 
+
+/* Islamic Staking redesign: interface only; retain all existing Supabase/RPC behavior. */
+#hwc-app .stake-title-green,#hwc-app .stake-islamic-hero h2,#hwc-app .stake-position-islamic{color:#39b86a!important}
+#hwc-app .stake-islamic-hero{display:grid;gap:7px;padding:15px!important;border:1px solid rgba(57,184,106,.35)!important;border-radius:18px!important;background:linear-gradient(135deg,#142d20,#1b3e2b)!important;text-align:center}
+#hwc-app .stake-islamic-hero .stake-overview-mark{display:grid!important;place-items:center;margin:auto;width:42px;height:42px;border-radius:50%;background:#28764b;color:#fff;font-size:24px}
+#hwc-app .stake-islamic-hero h2{margin:0;font-size:22px}
+#hwc-app .stake-islamic-hero>strong{color:#d4e8da!important;font-size:12px}
+#hwc-app .stake-risk-yellow{padding:13px!important;border:1px solid #e0b84d!important;border-radius:14px!important;background:linear-gradient(135deg,#fff2c9,#f9e4a5)!important;color:#60460d!important}
+#hwc-app .stake-risk-yellow strong,#hwc-app .stake-risk-yellow p{color:#60460d!important}
+#hwc-app .stake-risk-yellow p{margin:6px 0 0;font-size:12px;line-height:1.55}
+#hwc-app .stake-total-green{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;padding:12px!important;border:1px solid #28764b!important;border-radius:17px!important;background:linear-gradient(135deg,#174c35,#28764b)!important}
+#hwc-app .stake-total-green>div{display:grid;gap:7px;padding:11px 9px!important;border:1px solid rgba(255,255,255,.6)!important;border-radius:12px!important;background:#fff!important;text-align:center}
+#hwc-app .stake-total-green small{color:#28764b!important;font-size:11px;font-weight:800}
+#hwc-app .stake-total-green b{color:#28764b!important;font-size:clamp(17px,4.5vw,23px)!important;overflow-wrap:anywhere}
+#hwc-app .stake-overview-actions{display:grid;grid-template-columns:1fr;gap:9px!important}
+#hwc-app .stake-choice{min-height:47px!important;padding:11px 14px!important;border:1px solid transparent!important;border-radius:13px!important;color:#fff!important;text-align:center!important;font-weight:850!important}
+#hwc-app .stake-choice-green{background:linear-gradient(120deg,#2b9957,#17663b)!important;border-color:#58c981!important;color:#fff!important}
+#hwc-app .stake-choice-blue{background:linear-gradient(120deg,#347ec0,#20518b)!important;border-color:#78b5ed!important;color:#fff!important}
+#hwc-app .stake-choice-red{background:linear-gradient(120deg,#d94c55,#a82c36)!important;border-color:#ef8990!important;color:#fff!important}
+#hwc-app .stake-welcome{padding:12px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel);text-align:center;font-size:13px;line-height:1.7}
+#hwc-app .stake-member-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hwc-app .stake-member-stats>div{display:grid;gap:5px;min-width:0;padding:11px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel)}
+#hwc-app .stake-member-stats small{font-size:10px;color:var(--app-muted)}
+#hwc-app .stake-member-stats b{font-size:15px;overflow-wrap:anywhere}
+#hwc-app .stake-green-balance{padding:13px!important;border:1px solid #28764b!important;border-radius:14px!important;background:linear-gradient(120deg,#174c35,#28764b)!important;color:#fff!important}
+#hwc-app .stake-green-balance small,#hwc-app .stake-green-balance b{color:#fff!important}
+#hwc-app .stake-form-card{padding:13px!important;border:1px solid var(--app-line)!important;border-radius:14px!important;background:var(--app-panel)!important}
+#hwc-app .stake-amount-wrap{display:flex;gap:7px;margin-top:12px}
+#hwc-app .stake-amount-wrap input{flex:1;min-width:0}
+#hwc-app .stake-position-list{display:grid;gap:11px}
+#hwc-app .stake-position-card{padding:12px;border:1px solid var(--app-line);border-radius:15px;background:var(--app-panel);overflow:hidden}
+#hwc-app .stake-position-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#hwc-app .stake-position-islamic{font-size:16px;font-weight:900}
+#hwc-app .stake-position-dates,#hwc-app .stake-position-values{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+#hwc-app .stake-position-dates>div,#hwc-app .stake-position-values>div{display:grid;gap:4px;min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg)}
+#hwc-app .stake-position-dates small,#hwc-app .stake-position-values small{font-size:9px;color:var(--app-muted)}
+#hwc-app .stake-position-dates b,#hwc-app .stake-position-values b{font-size:11px;overflow-wrap:anywhere}
+#hwc-app .stake-position-progress{padding:9px;border:1px solid var(--app-line);border-radius:10px}
+#hwc-app .stake-position-progress-head,#hwc-app .stake-position-days{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#hwc-app .stake-position-progress-head strong{font-size:10px}
+#hwc-app .stake-position-progress-head b{font-size:10px;color:#39b86a}
+#hwc-app .stake-position-progress .stake-progress{height:7px;margin:7px 0}
+#hwc-app .stake-position-progress .stake-progress span{background:#28764b}
+#hwc-app .stake-position-days small{font-size:9px;color:var(--app-muted)}
+#hwc-app .stake-position-locks{display:flex;justify-content:space-between;gap:7px;margin-top:8px}
+#hwc-app .stake-position-locks span{padding:5px 7px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-bg);font-size:9px;color:var(--app-muted)}
+#hwc-app .stake-history-intro{margin:0 0 10px;color:var(--app-muted);font-size:11px}
+#hwc-app[data-theme="light"] .stake-position-card,#hwc-app[data-theme="light"] .stake-welcome{background:#fff}
+#hwc-app[data-theme="light"] .stake-position-dates>div,#hwc-app[data-theme="light"] .stake-position-values>div,#hwc-app[data-theme="light"] .stake-position-progress,#hwc-app[data-theme="light"] .stake-position-locks span{background:#f7f7f7}
+@media(max-width:360px){#hwc-app .stake-total-green{gap:7px!important;padding:9px!important}#hwc-app .stake-total-green>div{padding:9px 6px!important}#hwc-app .stake-position-card{padding:9px}}
 </style>
 </head>
 <body>
@@ -1591,28 +1641,57 @@ const stakeUiText={
  ar:{islamic:'التخزين الإسلامي',mudarabah:'تخزين متوافق مع الشريعة',noticeTitle:'الأرباح والخسائر غير مضمونة',notice:'الربح والخسارة كلاهما محتمل؛ ولا يوجد عائد مضمون.',totalStaked:'إجمالي العملات المخزنة',investors:'إجمالي المستثمرين',stake:'تخزين HEWAD COIN',positions:'مراكزي',history:'سجل الأرباح',balance:'الرصيد المتاح',amount:'مبلغ التخزين',minimum:'الحد الأدنى للتخزين',placeholder:'أدخل مبلغ HDC',max:'الحد الأقصى',submit:'تفعيل التخزين',working:'جارٍ التنفيذ بأمان…',emptyStats:'—',success:'تم إنشاء مركز تخزين HDC بنجاح.',plan:'اختر الخطة',duration:'360 يوماً',back:'رجوع'}
 };
 function renderStakePage(esc){
- const lang=document.documentElement.lang||'en',t=stakeUiText[lang]||stakeUiText.en,x=stakeText[lang]||stakeText.en,w=stakeState.wallet||{},fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
- const profit=stakeState.history.filter(r=>r.result_type==='profit').reduce((a,r)=>a+Number(r.amount||0),0),loss=stakeState.history.filter(r=>r.result_type==='loss').reduce((a,r)=>a+Number(r.amount||0),0);
- const plans=stakeState.plans.length?stakeState.plans.map((p,i)=>'<label class="stake-plan"><input type="radio" name="stake_plan_id" value="'+esc(p.id)+'" data-min="'+esc(p.min_amount)+'" data-max="'+esc(p.max_amount)+'" '+(i===0?'checked':'')+' required><span><strong>'+esc(p.name)+'</strong><small>'+esc(p.duration_days||360)+' '+esc(lang==='ps'?'ورځې':lang==='fa'?'روز':lang==='ar'?'يوماً':'days')+'</small><small>'+esc(x.minimum)+': '+fmt(p.min_amount)+' HDC · '+esc(x.maximum)+': '+fmt(p.max_amount)+' HDC</small></span></label>').join(''):'<p class="stake-empty">'+esc(x.emptyPlans)+'</p>';
- const positions=stakeState.positions.length?stakeState.positions.map(p=>{const remaining=p.status==='active'?Math.max(0,Math.ceil((new Date(p.matures_at)-Date.now())/86400000)):0,elapsed=p.status==='active'?Math.min(360,360-remaining):360,status=p.status==='active'?x.activeStatus:x.closedStatus;return '<article class="stake-position-row"><div class="stake-record-main"><strong>'+esc(p.plan_name||t.islamic)+'</strong><small>'+fmt(p.principal)+' HDC · '+esc(status)+'</small><small>'+esc(p.started_at?new Date(p.started_at).toLocaleDateString(lang):'')+' · '+(p.status==='active'?remaining+' '+esc(x.daysLeft):esc(x.ended)+' '+esc(p.matures_at?new Date(p.matures_at).toLocaleDateString(lang):''))+'</small><div class="stake-progress"><span style="width:'+Math.max(0,Math.min(100,elapsed/360*100))+'%"></span></div></div><span class="stake-status">'+esc(status)+'</span></article>';}).join(''):'<p class="stake-empty">'+esc(x.emptyPositions)+'</p>';
- const history=stakeState.history.length?stakeState.history.map(r=>'<article class="stake-record"><div class="stake-record-main"><strong>'+esc(r.result_type==='profit'?x.dailyProfit:x.dailyLoss)+'</strong><small>'+esc(r.created_at?new Date(r.created_at).toLocaleString(lang):'')+' · '+Number(r.percent||0).toFixed(4)+'%</small></div><b class="'+(r.result_type==='profit'?'stake-profit':'stake-loss')+'">'+(r.result_type==='profit'?'+':'−')+fmt(r.amount)+' HDC</b></article>').join(''):'<p class="stake-empty">'+esc(x.emptyHistory)+'</p>';
- const loading=stakeState.loading?'<p class="stake-empty" role="status">'+esc(x.loading)+'</p>':'',error=stakeState.error?'<p class="stake-message" role="alert">'+esc(stakeState.error)+'</p>':'',message=stakeState.message?'<p class="stake-message '+(stakeState.messageType==='success'?'success':'')+'" role="status">'+esc(stakeState.message)+'</p>':'';
- const head='<div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(t.back)+'">‹</button><h1 class="app-page-title">'+esc(t.islamic)+'</h1></div>';
+ const lang=document.documentElement.lang||'en',t=stakeUiText[lang]||stakeUiText.en,x=stakeText[lang]||stakeText.en;
+ const c=({
+ en:{positions:'My Positions',history:'Profit History',stake:'Stake Now',capital:'Total Investment',coins:'Total Staked Coins',risk:'Risk Disclosure',riskText:'This system offers no guaranteed returns. Profit and loss are both possible.',welcome:'Dear brother, congratulations on joining Islamic Staking. May Allah bless your halal investment.',myCoins:'Your Staked Coins',active:'Active Positions',earned:'Profit Received',closed:'Unlocked Positions',balance:'Available Balance',amount:'Stake Amount',placeholder:'Enter HDC amount',max:'MAX',start:'Stake Start Date',expiry:'Stake End Date',principal:'Staked Coins',net:'Net Return',profit:'Profit',loss:'Loss',progress:'360-Day Progress',elapsed:'days elapsed',left:'days remaining',lock:'360 Days Lock',unlock:'360 Days Unlock',empty:'You do not have any staking positions yet.',daily:'Daily staking results and previous records.'},
+ ps:{positions:'زما پوزېشن',history:'پرافټ هیسټوري',stake:'سټیک کول',capital:'ټوله سرمایه ګذاري',coins:'ټول سټیک شوي کوین',risk:'Risk Disclosure',riskText:'This system offers no guaranteed returns. Profit and loss are both possible.',welcome:'ګرانه وروره! د اسلامي سټیکینګ سیستم ته مو راتګ مبارک شه. الله دې ستاسې په حلاله سرمایه کې برکت واچوي.',myCoins:'ستاسې سټیک شوي کوین',active:'فعال پوزېشن',earned:'ترلاسه شوې ګټه',closed:'خلاص شوي پوزېشن',balance:'شته بیلانس',amount:'د سټیک مقدار',placeholder:'د HDC مقدار ولیکئ',max:'MAX',start:'سټیک فعالېدو نېټه',expiry:'سټیک ختمېدو نېټه',principal:'سټیک شوي کوین',net:'خالصه پایله',profit:'ګټه',loss:'تاوان',progress:'د ۳۶۰ ورځو پرمختګ',elapsed:'ورځې تېرې',left:'ورځې پاتې',lock:'۳۶۰ ورځو لاک',unlock:'۳۶۰ ورځو خلاصول',empty:'تر اوسه مو کوم سټیک پوزېشن نه دی جوړ کړی.',daily:'د ورځنیو سټیک پایلو او پخوانیو ریکارډونو تاریخچه.'},
+ fa:{positions:'موقعیت‌های من',history:'تاریخچه سود',stake:'استیک کنید',capital:'مجموع سرمایه‌گذاری',coins:'مجموع کوین‌های استیک‌شده',risk:'Risk Disclosure',riskText:'This system offers no guaranteed returns. Profit and loss are both possible.',welcome:'برادر گرامی! ورود شما به سیستم استیک اسلامی مبارک باشد.',myCoins:'کوین‌های استیک‌شده شما',active:'موقعیت‌های فعال',earned:'سود دریافت‌شده',closed:'موقعیت‌های آزادشده',balance:'موجودی قابل استفاده',amount:'مقدار استیک',placeholder:'مقدار HDC را وارد کنید',max:'حداکثر',start:'تاریخ آغاز استیک',expiry:'تاریخ پایان استیک',principal:'کوین‌های استیک‌شده',net:'نتیجه خالص',profit:'سود',loss:'زیان',progress:'پیشرفت ۳۶۰ روزه',elapsed:'روز سپری‌شده',left:'روز باقی‌مانده',lock:'قفل ۳۶۰ روزه',unlock:'آزادسازی ۳۶۰ روزه',empty:'هنوز هیچ موقعیت استیکی ندارید.',daily:'نتایج روزانه و سوابق قبلی استیک.'},
+ ar:{positions:'مراكزي',history:'سجل الأرباح',stake:'ابدأ التخزين',capital:'إجمالي الاستثمار',coins:'إجمالي العملات المخزنة',risk:'Risk Disclosure',riskText:'This system offers no guaranteed returns. Profit and loss are both possible.',welcome:'أخي الكريم، نهنئك بانضمامك إلى التخزين الإسلامي.',myCoins:'عملاتك المخزنة',active:'المراكز النشطة',earned:'الأرباح المستلمة',closed:'المراكز المحررة',balance:'الرصيد المتاح',amount:'مبلغ التخزين',placeholder:'أدخل مبلغ HDC',max:'الحد الأقصى',start:'تاريخ بدء التخزين',expiry:'تاريخ انتهاء التخزين',principal:'العملات المخزنة',net:'صافي النتيجة',profit:'الربح',loss:'الخسارة',progress:'تقدم 360 يوماً',elapsed:'الأيام المنقضية',left:'الأيام المتبقية',lock:'قفل 360 يوماً',unlock:'تحرير 360 يوماً',empty:'ليس لديك أي مراكز تخزين بعد.',daily:'نتائج التخزين اليومية والسجلات السابقة.'}
+ })[lang]||null;
+ const z=c||{positions:'My Positions',history:'Profit History',stake:'Stake Now',capital:'Total Investment',coins:'Total Staked Coins',risk:'Risk Disclosure',riskText:'This system offers no guaranteed returns. Profit and loss are both possible.',welcome:'Dear brother, congratulations on joining Islamic Staking.',myCoins:'Your Staked Coins',active:'Active Positions',earned:'Profit Received',closed:'Unlocked Positions',balance:'Available Balance',amount:'Stake Amount',placeholder:'Enter HDC amount',max:'MAX',start:'Stake Start Date',expiry:'Stake End Date',principal:'Staked Coins',net:'Net Return',profit:'Profit',loss:'Loss',progress:'360-Day Progress',elapsed:'days elapsed',left:'days remaining',lock:'360 Days Lock',unlock:'360 Days Unlock',empty:'You do not have any staking positions yet.',daily:'Daily staking results and previous records.'};
+ const fmt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:8});
+ const profit=stakeState.history.filter(r=>r.result_type==='profit').reduce((a,r)=>a+Number(r.amount||0),0);
+ const loss=stakeState.history.filter(r=>r.result_type==='loss').reduce((a,r)=>a+Number(r.amount||0),0);
+ const headTitle=stakeState.view==='positions'?z.positions:stakeState.view==='history'?z.history:t.islamic;
+ const head='<div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(t.back)+'">‹</button><h1 class="app-page-title stake-title-green">'+esc(headTitle)+'</h1></div>';
+ const loading=stakeState.loading?'<p class="stake-empty" role="status">'+esc(x.loading)+'</p>':'';
+ const error=stakeState.error?'<p class="stake-message" role="alert">'+esc(stakeState.error)+'</p>':'';
+ const message=stakeState.message?'<p class="stake-message '+(stakeState.messageType==='success'?'success':'')+'" role="status">'+esc(stakeState.message)+'</p>':'';
+ const positionCards=stakeState.positions.length?stakeState.positions.map(p=>{
+  const end=p.matures_at?new Date(p.matures_at):null,start=p.started_at?new Date(p.started_at):null;
+  const left=p.status==='active'&&end?Math.max(0,Math.ceil((end.getTime()-Date.now())/86400000)):0;
+  const elapsed=p.status==='active'?Math.max(0,Math.min(360,360-left)):360,pct=Math.max(0,Math.min(100,elapsed/360*100));
+  const records=stakeState.history.filter(r=>r.position_id===p.id);
+  const gain=records.filter(r=>r.result_type==='profit').reduce((a,r)=>a+Number(r.amount||0),0);
+  const lossValue=records.filter(r=>r.result_type==='loss').reduce((a,r)=>a+Number(r.amount||0),0);
+  const net=gain-lossValue,date=v=>v&&!Number.isNaN(v.getTime())?v.toLocaleDateString(lang):'—';
+  return '<article class="stake-position-card"><div class="stake-position-heading"><strong class="stake-position-islamic">Islamic Staking ☪</strong><span class="stake-status">'+esc(p.status==='active'?x.activeStatus:x.closedStatus)+'</span></div>'+
+   '<div class="stake-position-dates"><div><small>'+esc(z.start)+'</small><b>'+esc(date(start))+'</b></div><div><small>'+esc(z.expiry)+'</small><b>'+esc(date(end))+'</b></div></div>'+
+   '<div class="stake-position-values"><div><small>'+esc(z.principal)+'</small><b>'+fmt(p.principal)+' HDC</b></div><div><small>'+esc(z.net)+'</small><b class="'+(net>=0?'stake-profit':'stake-loss')+'">'+(net>0?'+':'')+fmt(net)+' HDC</b></div><div><small>'+esc(z.profit)+'</small><b class="stake-profit">+'+fmt(gain)+' HDC</b></div><div><small>'+esc(z.loss)+'</small><b class="stake-loss">−'+fmt(lossValue)+' HDC</b></div></div>'+
+   '<div class="stake-position-progress"><div class="stake-position-progress-head"><strong>'+esc(z.progress)+'</strong><b>'+pct.toFixed(1)+'%</b></div><div class="stake-progress"><span style="width:'+pct.toFixed(2)+'%"></span></div><div class="stake-position-days"><small>'+elapsed+' '+esc(z.elapsed)+'</small><small>'+left+' '+esc(z.left)+'</small></div></div>'+
+   '<div class="stake-position-locks"><span>🔒 '+esc(z.lock)+'</span><span>🔓 '+esc(z.unlock)+'</span></div></article>';
+ }).join(''):'<p class="stake-empty">'+esc(z.empty)+'</p>';
+ const historyRows=stakeState.history.length?stakeState.history.map(r=>'<article class="stake-record"><div class="stake-record-main"><strong>'+esc(r.result_type==='profit'?x.dailyProfit:x.dailyLoss)+'</strong><small>'+esc(r.created_at?new Date(r.created_at).toLocaleString(lang):'')+' · '+Number(r.percent||0).toFixed(4)+'%</small></div><b class="'+(r.result_type==='profit'?'stake-profit':'stake-loss')+'">'+(r.result_type==='profit'?'+':'−')+fmt(r.amount)+' HDC</b></article>').join(''):'<p class="stake-empty">'+esc(x.emptyHistory)+'</p>';
  let body='';
  if(stakeState.view==='overview'){
-   body='<section class="stake-overview-hero"><div class="stake-overview-mark">☪</div><h2>'+esc(t.islamic)+'</h2><strong>'+esc(t.mudarabah)+'</strong></section>'+
-   '<section class="stake-risk-card"><strong>'+esc(t.noticeTitle)+'</strong><p>'+esc(t.notice)+'</p></section>'+
-   '<section class="stake-overview-stats"><div><small>'+esc(t.investors)+'</small><b>'+(stakeState.globalInvestors==null?esc(t.emptyStats):fmt(stakeState.globalInvestors))+'</b></div><div><small>'+esc(t.totalStaked)+'</small><b>'+(stakeState.globalTotal==null?esc(t.emptyStats):fmt(stakeState.globalTotal))+' <span>HDC</span></b></div></section>'+
-   '<section class="stake-overview-actions"><button type="button" class="stake-choice stake-choice-red" data-stake-view="stake">'+esc(t.stake)+'</button><button type="button" class="stake-choice stake-choice-green" data-stake-view="positions">'+esc(t.positions)+'</button><button type="button" class="stake-choice stake-choice-yellow" data-stake-view="history">'+esc(t.history)+'</button></section>';
-  }else if(stakeState.view==='stake'){
-   body='<section class="stake-green-card stake-green-intro"><div class="stake-overview-mark">☪</div><h2>'+esc(t.islamic)+'</h2><strong>'+esc(t.mudarabah)+'</strong></section>'+
-   '<section class="stake-risk-card"><strong>'+esc(t.noticeTitle)+'</strong><p>'+esc(t.notice)+'</p></section>'+
-   '<section class="stake-green-card stake-green-balance"><small>'+esc(t.balance)+'</small><b>'+fmt(stakeAvailable())+' HDC</b></section>'+
-   '<section class="stake-form-card"><h2>'+esc(t.amount)+'</h2><p>'+esc(t.minimum)+': '+fmt(stakeState.plans.length?Math.min(...stakeState.plans.map(p=>Number(p.min_amount)||5000)):5000)+' HDC</p><form id="hwcStakeForm">'+(stakeState.plans.length>1?'<div class="stake-plans">'+plans+'</div>':plans)+'<div class="stake-amount-wrap"><input name="amount" type="number" min="0.00000001" max="'+stakeAvailable()+'" step="0.00000001" inputmode="decimal" placeholder="'+esc(t.placeholder)+'" required '+(stakeState.busy||stakeAvailable()<=0?'disabled':'')+'><button type="button" class="stake-max-btn" id="hwcStakeMax" '+(stakeState.busy||stakeAvailable()<=0?'disabled':'')+'>'+esc(t.max)+'</button></div><p class="stake-muted">'+esc(x.rules)+'</p><button class="stake-submit" type="submit" '+(stakeState.busy||!stakeState.plans.length||stakeAvailable()<=0?'disabled':'')+'>'+(stakeState.busy?esc(t.working):esc(t.submit))+'</button></form></section>';
-  }else if(stakeState.view==='positions'){
-  body='<section class="stake-card"><h2>'+esc(t.positions)+' ('+stakeState.positions.filter(p=>p.status==='active').length+' '+esc(x.active)+')</h2><div class="stake-record-list">'+positions+'</div></section>';
+  body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark">☪</div><h2>Islamic Staking ☪</h2><strong>Sharia-compliant Mudarabah</strong></section>'+
+   '<section class="stake-risk-card stake-risk-yellow"><strong>⚠️ '+esc(z.risk)+'</strong><p>'+esc(z.riskText)+'</p></section>'+
+   '<section class="stake-overview-stats stake-total-green"><div><small>'+esc(z.capital)+'</small><b>'+(stakeState.globalTotal==null?'—':fmt(stakeState.globalTotal))+'</b></div><div><small>'+esc(z.coins)+'</small><b>'+(stakeState.globalTotal==null?'—':fmt(stakeState.globalTotal))+' <span>HDC</span></b></div></section>'+
+   '<section class="stake-overview-actions"><button type="button" class="stake-choice stake-choice-green" data-stake-view="stake">'+esc(z.stake)+'</button><button type="button" class="stake-choice stake-choice-blue" data-stake-view="positions">'+esc(z.positions)+'</button><button type="button" class="stake-choice stake-choice-red" data-stake-view="history">'+esc(z.history)+'</button></section>';
+ }else if(stakeState.view==='stake'){
+  const closed=stakeState.positions.filter(p=>p.status!=='active').length;
+  body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark">☪</div><h2>Islamic Staking ☪</h2><strong>Sharia-compliant Mudarabah</strong></section>'+
+   '<section class="stake-risk-card stake-risk-yellow"><strong>⚠️ '+esc(z.risk)+'</strong><p>'+esc(z.riskText)+'</p></section>'+
+   '<section class="stake-welcome">'+esc(z.welcome)+'</section>'+
+   '<section class="stake-member-stats"><div><small>'+esc(z.myCoins)+'</small><b>'+fmt(stakeState.wallet.staked_hwc||0)+' HDC</b></div><div><small>'+esc(z.active)+'</small><b>'+stakeState.positions.filter(p=>p.status==='active').length+'</b></div><div><small>'+esc(z.earned)+'</small><b class="stake-profit">+'+fmt(profit)+' HDC</b></div><div><small>'+esc(z.closed)+'</small><b>'+closed+'</b></div></section>'+
+   '<section class="stake-green-card stake-green-balance"><small>'+esc(z.balance)+'</small><b>'+fmt(stakeAvailable())+' HDC</b></section>'+
+   '<section class="stake-form-card"><h2>'+esc(z.amount)+'</h2><form id="hwcStakeForm">'+(stakeState.plans.length>1?'<div class="stake-plans">'+stakeState.plans.map((p,i)=>'<label class="stake-plan"><input type="radio" name="stake_plan_id" value="'+esc(p.id)+'" '+(i===0?'checked':'')+' required><span><strong>'+esc(p.name)+'</strong><small>360 days · '+fmt(p.min_amount)+'–'+fmt(p.max_amount)+' HDC</small></span></label>').join('')+'</div>':(stakeState.plans.length?'<input type="hidden" name="stake_plan_id" value="'+esc(stakeState.plans[0].id)+'">':'<p class="stake-empty">'+esc(x.emptyPlans)+'</p>'))+
+   '<div class="stake-amount-wrap"><input name="amount" type="number" min="0.00000001" max="'+stakeAvailable()+'" step="0.00000001" inputmode="decimal" placeholder="'+esc(z.placeholder)+'" required '+(stakeState.busy||stakeAvailable()<=0?'disabled':'')+'><button type="button" class="stake-max-btn" id="hwcStakeMax" '+(stakeState.busy||stakeAvailable()<=0?'disabled':'')+'>'+esc(z.max)+'</button></div>'+
+   '<button class="stake-submit" type="submit" '+(stakeState.busy||!stakeState.plans.length||stakeAvailable()<=0?'disabled':'')+'>'+(stakeState.busy?esc(x.working):esc(z.stake))+'</button></form></section>';
+ }else if(stakeState.view==='positions'){
+  body='<section class="stake-position-list">'+positionCards+'</section>';
  }else{
-  body='<section class="stake-card"><h2>'+esc(t.history)+'</h2><div class="stake-record-list">'+history+'</div><div class="stake-history-totals"><span>'+esc(x.profit)+': <b class="stake-profit">+'+fmt(profit)+' HDC</b></span><span>'+esc(x.loss)+': <b class="stake-loss">−'+fmt(loss)+' HDC</b></span></div></section>';
+  body='<section class="stake-card"><p class="stake-history-intro">'+esc(z.daily)+'</p><div class="stake-record-list">'+historyRows+'</div><div class="stake-history-totals"><span>'+esc(x.profit)+': <b class="stake-profit">+'+fmt(profit)+' HDC</b></span><span>'+esc(x.loss)+': <b class="stake-loss">−'+fmt(loss)+' HDC</b></span></div></section>';
  }
  return '<section class="app-page stake-page stake-view-'+esc(stakeState.view)+'">'+head+loading+error+message+body+'</section>';
 }
