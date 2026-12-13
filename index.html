@@ -1613,12 +1613,17 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .transaction-summary-card small{font-size:11px;color:var(--app-muted);line-height:1.35}
 #hwc-app .transaction-summary-card strong{font-size:16px;font-weight:750;overflow-wrap:anywhere;color:var(--app-text)}
 #hwc-app .transaction-filter-label{font-size:12px;font-weight:700;color:var(--app-muted);margin-top:4px}
-#hwc-app .transaction-filter{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-panel);color:var(--app-text);font:inherit}
+#hwc-app .transaction-filter{width:100%;min-height:44px;padding:0 12px;margin-bottom:9px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-panel);color:var(--app-text);font:inherit;cursor:pointer;appearance:auto;-webkit-appearance:menulist}
+#hwc-app .transaction-filter:focus{outline:2px solid var(--app-accent,var(--app-text));outline-offset:2px}
+#hwc-app .transaction-card:first-of-type{margin-top:5px}
 #hwc-app .transaction-card{border:1px solid var(--app-line);border-radius:14px;background:var(--app-panel);padding:13px;margin:0 0 10px;display:flex;flex-direction:column;gap:11px}
 #hwc-app .transaction-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 #hwc-app .transaction-card-heading{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 #hwc-app .transaction-card-heading>strong{font-size:14px;color:var(--app-text)}
 #hwc-app .transaction-card-amount{font-size:16px;text-align:end;overflow-wrap:anywhere;color:var(--app-text)}
+#hwc-app .transaction-card-amount.is-credit{color:#32c879}
+#hwc-app .transaction-card-amount.is-debit{color:#f07878}
+#hwc-app .transaction-card-amount.is-neutral{color:var(--app-text)}
 #hwc-app .transaction-status{font-size:10px;font-weight:700;border-radius:20px;padding:4px 8px;background:rgba(180,160,100,.13);color:var(--app-muted)}
 #hwc-app .transaction-status.is-success{background:rgba(35,170,95,.14);color:#39c77b}
 #hwc-app .transaction-status.is-pending{background:rgba(220,170,35,.14);color:#e5bd53}
@@ -3136,7 +3141,7 @@ async function loadTransactions(force){
    }
    if(lower.includes('staking principal locked')||profitIds.has(String(row.reference||'')))return;
    if(lower.includes('transfer sent')||lower.includes('transfer received')||lower.includes('transfer fee')||lower.includes('received after 1% transfer fee')){
-    add({id:'transfer-'+row.id,type:'transfer',amount:Math.abs(amount),asset,display:transactionNumber(Math.abs(amount))+' '+asset,status:row.status,date:row.created_at,details:[{label:x.amount,value:transactionNumber(Math.abs(amount))+' '+asset}]});return;
+    add({id:'transfer-'+row.id,type:'transfer',amount:Math.abs(amount),asset,display:(amount<0?'−':'+')+transactionNumber(Math.abs(amount))+' '+asset,status:row.status,date:row.created_at,details:[{label:x.amount,value:(amount<0?'−':'+')+transactionNumber(Math.abs(amount))+' '+asset}]});return;
    }
    if(type==='deposit'||lower.includes('deposit')){
     add({id:'deposit-'+row.id,type:'deposit',amount:Math.abs(amount),asset,display:'+'+transactionNumber(Math.abs(amount))+' '+asset,status:row.status,date:row.created_at,details:[{label:x.amount,value:transactionNumber(Math.abs(amount))+' '+asset}]});return;
@@ -3163,7 +3168,8 @@ function renderTransactionsPage(esc){
  const cards=filtered.map(item=>{
   const st=String(item.status||'unknown').toLowerCase(),cls=['completed','approved'].includes(st)?'is-success':['pending','processing'].includes(st)?'is-pending':['rejected','cancelled'].includes(st)?'is-danger':'';
   const details=(item.details||[]).map(d=>'<div class="transaction-detail-row"><span>'+esc(d.label)+'</span><strong>'+esc(d.value||'—')+'</strong></div>').join('');
-  return '<article class="transaction-card"><div class="transaction-card-top"><div class="transaction-card-heading"><strong>'+esc(transactionTypeName(item.type))+'</strong><span class="transaction-status '+cls+'">'+esc(transactionStatus(item.status))+'</span></div><strong class="transaction-card-amount">'+esc(item.display||transactionNumber(item.amount)+' '+(item.asset||''))+'</strong></div><button type="button" class="transaction-details-toggle" data-tx-toggle="'+esc(item.id)+'">'+esc(x.view)+'</button><div class="transaction-details" data-tx-details="'+esc(item.id)+'" hidden>'+details+'</div></article>';
+  const amountText=String(item.display||'');const amountClass=item.type==='deposit'?'is-credit':item.type==='withdraw'?'is-debit':(['transfer','profit'].includes(item.type)?(amountText.trim().startsWith('−')||amountText.trim().startsWith('-')?'is-debit':'is-credit'):'is-neutral');
+  return '<article class="transaction-card"><div class="transaction-card-top"><div class="transaction-card-heading"><strong>'+esc(transactionTypeName(item.type))+'</strong><span class="transaction-status '+cls+'">'+esc(transactionStatus(item.status))+'</span></div><strong class="transaction-card-amount '+amountClass+'">'+esc(item.display||transactionNumber(item.amount)+' '+(item.asset||''))+'</strong></div><button type="button" class="transaction-details-toggle" data-tx-toggle="'+esc(item.id)+'">'+esc(x.view)+'</button><div class="transaction-details" data-tx-details="'+esc(item.id)+'" hidden>'+details+'</div></article>';
  }).join('');
  return '<section class="app-page transactions-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc((labels[document.documentElement.lang]||labels.en).back)+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><div class="transaction-summary-grid">'+summary(x.totalValue,transactionNumber(totalValue)+' USD')+summary(x.totalTransactions,String(all.length))+summary(x.totalDeposit,transactionNumber(deposits)+' USD')+summary(x.totalWithdraw,transactionNumber(withdrawals)+' USD')+'</div><label class="transaction-filter-label" for="transaction-filter">'+esc(x.filter)+'</label><select class="transaction-filter" id="transaction-filter">'+options.map(o=>'<option value="'+esc(o[0])+'" '+(filter===o[0]?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'+(transactionsState.loading?'<div class="app-empty">'+esc(x.loading)+'</div>':transactionsState.error?'<div class="app-empty"><p>'+esc(x.error)+'</p><button type="button" class="app-primary-btn" id="transactions-retry">'+esc(x.retry)+'</button></div>':cards||'<div class="app-empty">'+esc(x.empty)+'</div>')+'</section>';
 }
