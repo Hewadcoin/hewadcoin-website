@@ -1510,6 +1510,28 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .stake-form-card .stake-submit:disabled{opacity:.58}
 
 </style>
+<style id="hwc-profile-v2-styles">
+#hwc-app .profile-page,.profile-detail-page{display:grid;gap:12px}
+#hwc-app .profile-identity-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--app-line);border-radius:15px;background:var(--app-panel)}
+#hwc-app .profile-avatar{width:62px;height:62px;flex:0 0 62px;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:rgba(38,170,95,.14);border:1px solid rgba(38,170,95,.35);color:var(--app-text);font-size:19px;font-weight:850}
+#hwc-app .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#hwc-app .profile-avatar-large{width:76px;height:76px;flex-basis:76px}
+#hwc-app .profile-identity-copy{min-width:0;display:grid;gap:5px}
+#hwc-app .profile-identity-copy strong{font-size:16px;overflow-wrap:anywhere}
+#hwc-app .profile-identity-copy small{font-size:12px;color:var(--app-muted);overflow-wrap:anywhere}
+#hwc-app .profile-status{font-size:11px;color:var(--app-muted)}
+#hwc-app .profile-options-list{display:grid;gap:9px}
+#hwc-app .profile-option-card{padding:12px;border-radius:12px}
+#hwc-app .profile-option-icon{background:rgba(38,170,95,.12);color:#2bc978}
+#hwc-app .profile-photo-edit-row,.profile-leader-row{display:flex;align-items:center;gap:13px}
+#hwc-app .profile-photo-actions{min-width:0;display:grid;gap:6px}
+#hwc-app .profile-photo-actions small,.profile-readonly-note{font-size:11px;color:var(--app-muted)}
+#hwc-app .profile-edit-panel{gap:13px}
+#hwc-app .profile-permission.allowed{color:#27c875}
+#hwc-app .profile-permission.locked{color:#df7373}
+#hwc-app .profile-invited-count{font-size:27px;font-weight:900;color:#27c875;direction:ltr;text-align:start}
+#hwc-app .profile-detail-page .app-page-head{margin-bottom:2px}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -2999,57 +3021,117 @@ function render(key,push,fromHomeDeposit){
  fa:{my:'پروفایل من',invite:'دعوت از دوستان',kyc:'تأیید KYC',telegram:'تلگرام',telegramDesc:'حساب تلگرام خود را وصل یا قطع کنید.',verified:'تأیید شده',pending:'در حال بررسی',unverified:'تأیید نشده',theme:'حالت روشن و تاریک',edit:'ویرایش پروفایل',save:'ذخیره تغییرات',cancel:'لغو',full:'نام کامل',phone:'شماره تلفن',email:'آدرس ایمیل',country:'کشور',code:'کد دعوت',joined:'تاریخ ثبت‌نام',loading:'پروفایل شما بارگذاری می‌شود…',saved:'پروفایل با موفقیت به‌روزرسانی شد.',saveError:'پروفایل به‌روزرسانی نشد.',inviteStats:'آمار دعوت',totalInvited:'مجموع دعوت‌شده‌ها',activeMembers:'اعضای فعال',totalStaking:'مجموع استیک',positions:'مجموع پوزیشن‌ها',yourCode:'کد دعوت شما',inviteLink:'پیوند دعوت شما',copy:'کپی',share:'اشتراک‌گذاری دعوت',leader:'اطلاعات معرف',leaderName:'نام معرف',leaderCode:'کد دعوت معرف',leaderInvited:'اعضای دعوت‌شده معرف',leaderCommission:'مجموع کمیسیون معرف (۳۶۰ روز)',requestDate:'تاریخ درخواست',approvalDate:'تاریخ تأیید',enabled:'فعال',disabled:'قفل',services:'خدمات فعال پس از KYC',status:'وضعیت KYC',light:'حالت روشن',dark:'حالت تاریک',back:'بازگشت',notAvailable:'در دسترس نیست',refresh:'تازه‌سازی',telegramAccount:'حساب تلگرام',connected:'متصل',notConnected:'متصل نیست',accountStatus:'وضعیت حساب',active:'فعال',disconnected:'قطع‌شده',username:'نام کاربری تلگرام',connectionDate:'تاریخ اتصال',refreshConnection:'تازه‌سازی وضعیت اتصال',connectTelegram:'اتصال تلگرام',codeHelp:'یک کد امن یک‌بارمصرف بسازید، آن را کپی کنید و برای تکمیل اتصال به ربات رسمی HEWAD COIN بفرستید. کد تا ۶۰ ثانیه اعتبار دارد.',connectionCode:'کد اتصال شما',expires:'انقضا',generateCode:'ایجاد کد',copyCode:'کپی کد',linkAccount:'اتصال حساب تلگرام',manageConnection:'مدیریت اتصال',connectedHelp:'حساب تلگرام شما به HEWAD COIN متصل است. هر زمان می‌توانید آن را قطع کنید.',unlink:'قطع اتصال تلگرام',pleaseSignIn:'لطفاً دوباره وارد شوید.',codeCopied:'کد اتصال کپی شد.',copyFailed:'کپی ناموفق بود؛ کد را دستی انتخاب و کپی کنید.',generating:'در حال ایجاد کد امن…',codeGenerated:'کد ایجاد شد. آن را کپی کرده و تا ۶۰ ثانیه به @Hewadcoinbot بفرستید.',disconnectedMessage:'حساب تلگرام قطع شد.',disconnectConfirm:'اتصال تلگرام از حساب HEWAD COIN شما قطع شود؟',disconnecting:'در حال قطع اتصال تلگرام…',loadError:'وضعیت اتصال تلگرام بارگذاری نشد.',generateError:'ایجاد کد اتصال تلگرام ممکن نشد.',unlinkError:'قطع اتصال تلگرام ممکن نشد. همچنین می‌توانید از دستور /unlink در ربات استفاده کنید.'},
  ar:{my:'ملفي الشخصي',invite:'دعوة مستخدم',kyc:'التحقق من KYC',telegram:'تيليجرام',telegramDesc:'اربط حساب تيليجرام أو افصله.',verified:'تم التحقق',pending:'قيد المراجعة',unverified:'لم يتم التحقق',theme:'الوضع الفاتح والداكن',edit:'تعديل الملف الشخصي',save:'حفظ التغييرات',cancel:'إلغاء',full:'الاسم الكامل',phone:'رقم الهاتف',email:'البريد الإلكتروني',country:'البلد',code:'رمز الإحالة',joined:'تاريخ التسجيل',loading:'جارٍ تحميل ملفك الشخصي…',saved:'تم تحديث الملف الشخصي بنجاح.',saveError:'تعذر تحديث الملف الشخصي.',inviteStats:'إحصاءات الدعوات',totalInvited:'إجمالي المدعوين',activeMembers:'الأعضاء النشطون',totalStaking:'إجمالي التخزين',positions:'إجمالي المراكز',yourCode:'رمز الإحالة الخاص بك',inviteLink:'رابط الدعوة الخاص بك',copy:'نسخ',share:'مشاركة الدعوة',leader:'معلومات القائد',leaderName:'اسم القائد',leaderCode:'رمز إحالة القائد',leaderInvited:'الأعضاء الذين دعاهم القائد',leaderCommission:'إجمالي عمولة القائد (360 يوماً)',requestDate:'تاريخ الطلب',approvalDate:'تاريخ الموافقة',enabled:'مفعّل',disabled:'مقفل',services:'الخدمات المتاحة بعد KYC',status:'حالة KYC',light:'الوضع الفاتح',dark:'الوضع الداكن',back:'رجوع',notAvailable:'غير متاح',refresh:'تحديث',telegramAccount:'حساب تيليجرام',connected:'متصل',notConnected:'غير متصل',accountStatus:'حالة الحساب',active:'نشط',disconnected:'غير متصل',username:'اسم مستخدم تيليجرام',connectionDate:'تاريخ الاتصال',refreshConnection:'تحديث حالة الاتصال',connectTelegram:'ربط تيليجرام',codeHelp:'أنشئ رمزاً آمناً لمرة واحدة، وانسخه، ثم أرسله إلى بوت HEWAD COIN الرسمي لإكمال الربط. تنتهي صلاحية الرمز بعد 60 ثانية.',connectionCode:'رمز الاتصال الخاص بك',expires:'ينتهي',generateCode:'إنشاء الرمز',copyCode:'نسخ الرمز',linkAccount:'ربط حساب تيليجرام',manageConnection:'إدارة الاتصال',connectedHelp:'حساب تيليجرام الخاص بك متصل بـ HEWAD COIN. يمكنك فصله هنا في أي وقت.',unlink:'فصل حساب تيليجرام',pleaseSignIn:'يرجى تسجيل الدخول مرة أخرى.',codeCopied:'تم نسخ رمز الاتصال.',copyFailed:'فشل النسخ. يرجى تحديد الرمز ونسخه يدوياً.',generating:'جارٍ إنشاء رمز آمن لمرة واحدة…',codeGenerated:'تم إنشاء الرمز. انسخه وأرسله إلى @Hewadcoinbot خلال 60 ثانية.',disconnectedMessage:'تم فصل حساب تيليجرام.',disconnectConfirm:'هل تريد فصل تيليجرام عن حساب HEWAD COIN؟',disconnecting:'جارٍ فصل تيليجرام…',loadError:'تعذر تحميل حالة اتصال تيليجرام.',generateError:'تعذر إنشاء رمز اتصال تيليجرام.',unlinkError:'تعذر فصل تيليجرام. يمكنك أيضاً استخدام الأمر /unlink في البوت.'}
 };
-const profileT=()=>profileCopy[document.documentElement.lang]||profileCopy.en;
+const profileExtraCopy={
+ en:{profileInfo:'Personal Information',accountName:'Account Name',changePhoto:'Change Profile Photo',saveName:'Save Account Name',nameSaved:'Account name updated successfully.',photoSaved:'Profile photo updated successfully.',nameError:'Could not update account name.',photoError:'Could not update profile photo.',readOnly:'View only',totalInvitedMembers:'Total Invited Members',noInvitingAdmin:'No inviting admin is linked to this account.',leaderLoadError:'Unable to load inviting admin information.',openBot:'Open Telegram Bot',mining:'Mining',deposit:'Deposit',withdraw:'Withdraw',staking:'Staking',gift:'Gift',yes:'Yes',no:'No',photoTypeError:'Choose a JPG, PNG or WebP image.',photoSizeError:'Image must be 5 MB or smaller.'},
+ ps:{profileInfo:'شخصي معلومات',accountName:'د حساب نوم',changePhoto:'د پروفایل عکس بدلول',saveName:'د حساب نوم خوندي کول',nameSaved:'د حساب نوم په بریالیتوب بدل شو.',photoSaved:'د پروفایل عکس په بریالیتوب بدل شو.',nameError:'د حساب نوم بدل نه شو.',photoError:'د پروفایل عکس بدل نه شو.',readOnly:'یوازې لیدل',totalInvitedMembers:'د دعوت شویو کسانو ټول شمېر',noInvitingAdmin:'له دې حساب سره دعوت کوونکی اډمین نشته.',leaderLoadError:'د دعوت کوونکي اډمین معلومات نه لوډېږي.',openBot:'د ټیلیګرام بوټ پرانیستل',mining:'مایننګ',deposit:'ډیپازېټ',withdraw:'ویډرا',staking:'سټیکینګ',gift:'ګیفت',yes:'هو',no:'نه',photoTypeError:'JPG، PNG یا WebP عکس وټاکئ.',photoSizeError:'د عکس اندازه باید تر ۵ MB زیاته نه وي.'},
+ fa:{profileInfo:'اطلاعات شخصی',accountName:'نام حساب',changePhoto:'تغییر عکس پروفایل',saveName:'ذخیره نام حساب',nameSaved:'نام حساب با موفقیت تغییر کرد.',photoSaved:'عکس پروفایل با موفقیت تغییر کرد.',nameError:'نام حساب تغییر نکرد.',photoError:'عکس پروفایل تغییر نکرد.',readOnly:'فقط مشاهده',totalInvitedMembers:'مجموع افراد دعوت‌شده',noInvitingAdmin:'برای این حساب معرف ثبت نشده است.',leaderLoadError:'اطلاعات معرف بارگذاری نشد.',openBot:'باز کردن ربات تلگرام',mining:'ماینینگ',deposit:'واریز',withdraw:'برداشت',staking:'استیکینگ',gift:'هدیه',yes:'بله',no:'خیر',photoTypeError:'یک تصویر JPG، PNG یا WebP انتخاب کنید.',photoSizeError:'حجم تصویر باید حداکثر ۵ مگابایت باشد.'},
+ ar:{profileInfo:'المعلومات الشخصية',accountName:'اسم الحساب',changePhoto:'تغيير صورة الملف الشخصي',saveName:'حفظ اسم الحساب',nameSaved:'تم تحديث اسم الحساب بنجاح.',photoSaved:'تم تحديث صورة الملف الشخصي بنجاح.',nameError:'تعذر تحديث اسم الحساب.',photoError:'تعذر تحديث صورة الملف الشخصي.',readOnly:'للعرض فقط',totalInvitedMembers:'إجمالي الأشخاص المدعوين',noInvitingAdmin:'لا يوجد مسؤول إحالة مرتبط بهذا الحساب.',leaderLoadError:'تعذر تحميل معلومات مسؤول الإحالة.',openBot:'فتح بوت تيليجرام',mining:'التعدين',deposit:'الإيداع',withdraw:'السحب',staking:'التخزين',gift:'هدية',yes:'نعم',no:'لا',photoTypeError:'اختر صورة JPG أو PNG أو WebP.',photoSizeError:'يجب ألا يتجاوز حجم الصورة ٥ ميجابايت.'}
+};
+const profileT=()=>Object.assign({},profileCopy[document.documentElement.lang]||profileCopy.en,profileExtraCopy[document.documentElement.lang]||profileExtraCopy.en);
+async function profileSignedAvatar(value){
+ if(!value)return '';
+ const source=String(value);
+ if(/^https?:\/\//i.test(source)||source.startsWith('data:'))return source;
+ const client=window.hwcSupabase;
+ if(!client)return '';
+ try{const result=await client.storage.from('profile-photos').createSignedUrl(source,3600);return !result.error&&result.data&&result.data.signedUrl?result.data.signedUrl:'';}catch(error){return '';}
+}
+function profileInitials(value){return String(value||'Member').trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]||'').join('').toUpperCase()||'M';}
 const profileCard=(icon,label,desc,id)=>'<button class="profile-option-card" type="button" data-profile-route="'+id+'"><span class="profile-option-icon" aria-hidden="true">'+icon+'</span><span class="profile-option-copy"><strong>'+label+'</strong><small>'+desc+'</small></span><span class="profile-option-arrow" aria-hidden="true">›</span></button>';
 const profileBack=(heading)=>'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(profileT().back)+'">‹</button><h1 class="app-page-title">'+esc(heading)+'</h1></div>';
 if(key==='profile'){
  const t=profileT(),user=window.hwcCurrentUser,p=memberProfile||{},name=[p.first_name,p.last_name].filter(Boolean).join(' ')||user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name)||'Member';
  const status=memberKycUnlocked()?t.verified:(String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='pending'?t.pending:t.unverified);
- const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(217,170,61,.16);color:var(--app-text);font-weight:800">'+esc(name.trim().split(/\\s+/).map(v=>v[0]||'').slice(0,2).join('').toUpperCase())+'</span>';
- const identity='<div class="telegram-panel" style="display:flex;align-items:center;gap:12px">'+avatar+'<div style="min-width:0;flex:1"><strong style="display:block;overflow-wrap:anywhere">'+esc(name)+'</strong><small style="display:block;color:var(--app-muted);overflow-wrap:anywhere">'+esc(user&&user.email||'')+'</small><small style="display:block;color:var(--app-muted)">'+esc(status)+'</small></div></div>';
- content.innerHTML='<section class="app-page"><div class="app-page-head"><h1 class="app-page-title">'+esc(titleFor('profile'))+'</h1></div>'+identity+'<div style="display:grid;gap:10px">'+
- profileCard('👤',t.my,t.edit,'profile-my')+
- profileCard('↗',t.invite,t.inviteLink,'profile-invite')+
- profileCard('✓',t.kyc,t.services,'profile-kyc')+
- profileCard('➤',t.telegram,t.telegramDesc,'telegram')+
- profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+
- '</div></section>';
- content.querySelectorAll('[data-profile-route]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.profileRoute,true)));
+ const avatar=p.avatar_url&&/^https?:\/\//i.test(String(p.avatar_url))?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span>'+esc(profileInitials(name))+'</span>';
+ content.innerHTML='<section class="app-page profile-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(t.back)+'">‹</button><h1 class="app-page-title">'+esc(titleFor('profile'))+'</h1></div>'+
+ '<div class="profile-identity-card"><div class="profile-avatar" id="profile-home-avatar">'+avatar+'</div><div class="profile-identity-copy"><strong>'+esc(name)+'</strong><small>'+esc(user&&user.email||'')+'</small><span class="profile-status">'+esc(status)+'</span></div></div>'+
+ '<div class="profile-options-list">'+profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('↗',t.invite,t.inviteLink,'profile-invite')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+'</div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelectorAll('[data-profile-route]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.profileRoute,true)));
+ if(p.avatar_url&&!/^https?:\/\//i.test(String(p.avatar_url)))profileSignedAvatar(p.avatar_url).then(url=>{const node=content.querySelector('#profile-home-avatar');if(url&&node&&active==='profile')node.innerHTML='<img src="'+esc(url)+'" alt="">';});
 }else if(key==='profile-my'){
  const t=profileT(),user=window.hwcCurrentUser,client=window.hwcSupabase,p=memberProfile||{};
  const full=[p.first_name,p.last_name].filter(Boolean).join(' ')||user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name)||'';
  const date=p.registration_date||p.created_at||user&&user.created_at||'';
  const dateText=date&&!Number.isNaN(Date.parse(date))?new Date(date).toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'}):'—';
+ const avatar=p.avatar_url&&/^https?:\/\//i.test(String(p.avatar_url))?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span>'+esc(profileInitials(full))+'</span>';
  const row=(label,value)=>'<div class="telegram-meta-row"><span>'+esc(label)+'</span><strong>'+esc(value||'—')+'</strong></div>';
- content.innerHTML='<section class="app-page">'+profileBack(t.my)+'<div class="telegram-panel"><label class="field-label" for="profile-full-name">'+esc(t.full)+'</label><input id="profile-full-name" class="app-text-input" value="'+esc(full)+'" maxlength="100"><label class="field-label" for="profile-phone">'+esc(t.phone)+'</label><input id="profile-phone" class="app-text-input" value="'+esc(p.mobile_number||'')+'" maxlength="30" inputmode="tel"><div class="telegram-meta">'+row(t.email,user&&user.email)+row(t.country,p.country)+row(t.code,p.referral_code)+row(t.joined,dateText)+'</div><div class="telegram-actions"><button class="app-primary-btn" id="profile-edit-save" type="button">'+esc(t.save)+'</button><button class="app-primary-btn" id="profile-edit-cancel" type="button">'+esc(t.cancel)+'</button></div><p class="telegram-message" id="profile-edit-message" role="status"></p></div></section>';
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(t.my)+'<div class="telegram-panel profile-edit-panel">'+
+ '<div class="profile-photo-edit-row"><div class="profile-avatar profile-avatar-large" id="profile-edit-avatar">'+avatar+'</div><div class="profile-photo-actions"><strong>'+esc(t.changePhoto)+'</strong><small>'+esc(t.readOnly)+'</small><button class="app-primary-btn" id="profile-photo-button" type="button">'+esc(t.changePhoto)+'</button><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div>'+
+ '<label class="field-label" for="profile-account-name">'+esc(t.accountName)+'</label><input id="profile-account-name" class="app-text-input" value="'+esc(full)+'" maxlength="100" autocomplete="name"><button class="app-primary-btn" id="profile-name-save" type="button">'+esc(t.saveName)+'</button><p class="telegram-message" id="profile-edit-message" role="status"></p></div>'+
+ '<div class="telegram-panel"><strong>'+esc(t.profileInfo)+'</strong><div class="telegram-meta">'+row(t.email,user&&user.email)+row(t.country,p.country)+row(t.phone,p.mobile_number||user&&user.user_metadata&&user.user_metadata.phone)+row(t.code,p.referral_code)+row(t.joined,dateText)+'</div><small class="profile-readonly-note">'+esc(t.readOnly)+'</small></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
- content.querySelector('#profile-edit-cancel').addEventListener('click',()=>render('profile',false));
- content.querySelector('#profile-edit-save').addEventListener('click',async()=>{const button=content.querySelector('#profile-edit-save'),msg=content.querySelector('#profile-edit-message'),name=content.querySelector('#profile-full-name').value.trim(),phone=content.querySelector('#profile-phone').value.trim();if(!user||!client||!name){msg.textContent=t.saveError;return;}const parts=name.split(/\s+/);button.disabled=true;try{const result=await client.from('profiles').update({first_name:parts.shift(),last_name:parts.join(' '),mobile_number:phone||null}).eq('id',user.id);if(result.error)throw result.error;await loadMemberCard();msg.textContent=t.saved;button.disabled=false;}catch(error){msg.textContent=t.saveError;button.disabled=false;}});
- }else if(key==='profile-invite'){
- const t=profileT(),d=referralState.data||{},code=d.referral_code||memberProfile&&memberProfile.referral_code||'—';
- const inviteLink=window.location.origin+window.location.pathname+'?ref='+encodeURIComponent(code==='—'?'':code);
- const val=v=>v===undefined||v===null?'—':String(v);
- const stat=(label,value)=>'<div class="referral-stat"><small>'+esc(label)+'</small><strong>'+esc(val(value))+'</strong></div>';
- const leader=d.leader||d.sponsor||{};
- const leaderRows=(leader.full_name||leader.name?'<div class="telegram-meta-row"><span>'+esc(t.leaderName)+'</span><strong>'+esc(leader.full_name||leader.name)+'</strong></div>':'')+
- (leader.referral_code?'<div class="telegram-meta-row"><span>'+esc(t.leaderCode)+'</span><strong>'+esc(leader.referral_code)+'</strong></div>':'')+
- (leader.invited_members!==undefined?'<div class="telegram-meta-row"><span>'+esc(t.leaderInvited)+'</span><strong>'+esc(leader.invited_members)+'</strong></div>':'')+
- (leader.total_commission_360_days!==undefined?'<div class="telegram-meta-row"><span>'+esc(t.leaderCommission)+'</span><strong>USD '+esc(leader.total_commission_360_days)+'</strong></div>':'');
- content.innerHTML='<section class="app-page">'+profileBack(t.invite)+'<div class="telegram-panel"><strong>'+esc(t.leader)+'</strong><div class="telegram-meta">'+(leaderRows||'<div class="telegram-meta-row"><span>'+esc(t.notAvailable)+'</span><strong>—</strong></div>')+'</div></div>'+
- '<div class="telegram-panel"><strong>'+esc(t.inviteStats)+'</strong><div class="referral-stats">'+stat(t.totalInvited,d.total_members)+stat(t.activeMembers,d.active_members)+stat(t.totalStaking,d.total_staking)+stat(t.positions,d.total_positions)+'</div></div>'+
- '<div class="telegram-panel"><strong>'+esc(t.yourCode)+'</strong><div class="referral-code-row"><strong>'+esc(code)+'</strong><button class="referral-copy" id="profile-copy-code" type="button">'+esc(t.copy)+'</button></div><strong>'+esc(t.inviteLink)+'</strong><div class="referral-link-row"><input readonly id="profile-invite-link" value="'+esc(inviteLink)+'"><button class="referral-copy" id="profile-copy-link" type="button">'+esc(t.copy)+'</button></div><button class="app-primary-btn" id="profile-share-invite" type="button">'+esc(t.share)+'</button></div></section>';
+ const photoButton=content.querySelector('#profile-photo-button'),photoInput=content.querySelector('#profile-photo-input'),message=content.querySelector('#profile-edit-message');
+ photoButton.addEventListener('click',()=>photoInput.click());
+ photoInput.addEventListener('change',async()=>{
+  const photo=photoInput.files&&photoInput.files[0];if(!photo)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(photo.type)){message.textContent=t.photoTypeError;return;}
+  if(photo.size>5*1024*1024){message.textContent=t.photoSizeError;return;}
+  if(!user||!client){message.textContent=t.pleaseSignIn;return;}
+  photoButton.disabled=true;message.textContent=t.loading;
+  const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg',path=user.id+'/avatar-'+Date.now()+'.'+ext;
+  try{
+   const uploaded=await client.storage.from('profile-photos').upload(path,photo,{cacheControl:'3600',upsert:false,contentType:photo.type});
+   if(uploaded.error)throw uploaded.error;
+   const saved=await client.from('profiles').update({avatar_url:path}).eq('id',user.id);
+   if(saved.error){await client.storage.from('profile-photos').remove([path]);throw saved.error;}
+   const oldPath=p.avatar_url;memberProfile=Object.assign({},p,{avatar_url:path});
+   const url=await profileSignedAvatar(path),avatarNode=content.querySelector('#profile-edit-avatar'),homeAvatar=document.getElementById('profile-home-avatar');
+   if(url&&avatarNode)avatarNode.innerHTML='<img src="'+esc(url)+'" alt="">';
+   if(url&&homeAvatar)homeAvatar.innerHTML='<img src="'+esc(url)+'" alt="">';
+   if(oldPath&&String(oldPath).startsWith(user.id+'/')&&oldPath!==path)client.storage.from('profile-photos').remove([oldPath]).catch(()=>{});
+   message.textContent=t.photoSaved;
+  }catch(error){message.textContent=t.photoError;}
+  finally{photoButton.disabled=false;photoInput.value='';}
+ });
+ content.querySelector('#profile-name-save').addEventListener('click',async()=>{
+  const button=content.querySelector('#profile-name-save'),name=content.querySelector('#profile-account-name').value.trim();
+  if(!user||!client){message.textContent=t.pleaseSignIn;return;}if(!name){message.textContent=t.nameError;return;}
+  const parts=name.split(/\s+/);button.disabled=true;
+  try{
+   const updated=await client.from('profiles').update({first_name:parts.shift(),last_name:parts.join(' ')}).eq('id',user.id);
+   if(updated.error)throw updated.error;
+   memberProfile=Object.assign({},p,{first_name:name.split(/\s+/)[0],last_name:name.split(/\s+/).slice(1).join(' ')});
+   message.textContent=t.nameSaved;
+   const rootName=document.querySelector('#profile-home-avatar')?.parentElement?.querySelector('.profile-identity-copy strong');if(rootName)rootName.textContent=name;
+  }catch(error){message.textContent=t.nameError;}
+  finally{button.disabled=false;}
+ });
+ if(p.avatar_url&&!/^https?:\/\//i.test(String(p.avatar_url)))profileSignedAvatar(p.avatar_url).then(url=>{const node=content.querySelector('#profile-edit-avatar');if(url&&node&&active==='profile-my')node.innerHTML='<img src="'+esc(url)+'" alt="">';});
+}else if(key==='profile-invite'){
+ const t=profileT(),client=window.hwcSupabase,user=window.hwcCurrentUser;
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(t.invite)+'<div class="telegram-panel" id="profile-inviting-admin"><div class="telegram-help">'+esc(t.loading)+'</div></div><div class="telegram-panel" id="profile-invited-total"><strong>'+esc(t.totalInvitedMembers)+'</strong><div class="telegram-help">'+esc(t.loading)+'</div></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
- content.querySelector('#profile-copy-code').addEventListener('click',()=>copyReferralValue(code,'code'));
- content.querySelector('#profile-copy-link').addEventListener('click',()=>copyReferralValue(inviteLink,'link'));
- content.querySelector('#profile-share-invite').addEventListener('click',()=>{if(navigator.share)navigator.share({title:'HEWAD COIN',url:inviteLink,text:inviteLink}).catch(()=>{});else copyReferralValue(inviteLink,'link');});
- if(!referralState.loaded)loadReferralData(true);
- }else if(key==='profile-kyc'){
- const t=profileT(),client=window.hwcSupabase,user=window.hwcCurrentUser,services=['Deposit','Withdraw','Mining','Gift','Send Hewad'];
- const approved=memberKycUnlocked(),status=String(window.HEWAD_KYC_STATUS||'unknown');
- content.innerHTML='<section class="app-page">'+profileBack(t.kyc)+'<div class="telegram-panel"><div class="telegram-status-head"><strong>'+esc(t.status)+'</strong><span class="telegram-status-pill '+(approved?'':'off')+'">'+esc(status.toUpperCase())+'</span></div><div class="telegram-meta" id="profile-kyc-meta"><div class="telegram-help">'+esc(t.loading)+'</div></div></div><div class="telegram-panel"><strong>'+esc(t.services)+'</strong><div class="telegram-meta">'+services.map(name=>'<div class="telegram-meta-row"><span>'+esc(name)+'</span><strong style="color:'+(approved?'#35c979':'#d9a64a')+'">'+(approved?'✓ '+esc(t.enabled):'○ '+esc(t.disabled))+'</strong></div>').join('')+'</div></div></section>';
+ (async()=>{
+  try{
+   if(!client||!user)throw new Error(t.pleaseSignIn);
+   const result=await client.rpc('hwc_member_inviting_admin_profile');if(result.error)throw result.error;
+   if(active!=='profile-invite')return;
+   const leader=Array.isArray(result.data)?result.data[0]:result.data,adminNode=content.querySelector('#profile-inviting-admin'),totalNode=content.querySelector('#profile-invited-total');
+   if(!leader||leader.has_leader!==true){
+    if(adminNode)adminNode.innerHTML='<strong>'+esc(t.leader)+'</strong><div class="telegram-help">'+esc(t.noInvitingAdmin)+'</div>';
+    if(totalNode)totalNode.innerHTML='<strong>'+esc(t.totalInvitedMembers)+'</strong><div class="profile-invited-count">0</div>';return;
+   }
+   const adminName=[leader.first_name,leader.last_name].filter(Boolean).join(' ')||'Admin';
+   if(adminNode)adminNode.innerHTML='<strong>'+esc(t.leader)+'</strong><div class="profile-leader-row"><div class="profile-avatar" id="profile-leader-avatar"><span>'+esc(profileInitials(adminName))+'</span></div><strong>'+esc(adminName)+'</strong></div>';
+   if(totalNode)totalNode.innerHTML='<strong>'+esc(t.totalInvitedMembers)+'</strong><div class="profile-invited-count">'+Number(leader.total_invited_members||0).toLocaleString('en-US')+'</div>';
+   if(leader.avatar_url)profileSignedAvatar(leader.avatar_url).then(url=>{const node=content.querySelector('#profile-leader-avatar');if(url&&node&&active==='profile-invite')node.innerHTML='<img src="'+esc(url)+'" alt="">';});
+  }catch(error){
+   if(active!=='profile-invite')return;
+   const adminNode=content.querySelector('#profile-inviting-admin'),totalNode=content.querySelector('#profile-invited-total');
+   if(adminNode)adminNode.innerHTML='<strong>'+esc(t.leader)+'</strong><div class="telegram-help">'+esc(t.leaderLoadError)+'</div>';
+   if(totalNode)totalNode.innerHTML='<strong>'+esc(t.totalInvitedMembers)+'</strong><div class="telegram-help">'+esc(t.notAvailable)+'</div>';
+  }
+ })();
+}else if(key==='profile-kyc'){
+ const t=profileT(),client=window.hwcSupabase,user=window.hwcCurrentUser;
+ const services=[['Mining',t.mining],['Deposit',t.deposit],['Withdraw',t.withdraw],['Staking',t.staking],['Gift',t.gift]],approved=memberKycUnlocked(),status=String(window.HEWAD_KYC_STATUS||'').toLowerCase();
+ const statusLabel=approved?t.verified:(status==='pending'||status==='under_review'?t.pending:t.unverified);
+ const permissionRows=services.map(item=>'<div class="telegram-meta-row"><span>'+esc(item[1])+'</span><strong class="profile-permission '+(approved?'allowed':'locked')+'">'+(approved?'✓ '+esc(t.yes):'✕ '+esc(t.no))+'</strong></div>').join('');
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(t.kyc)+'<div class="telegram-panel"><div class="telegram-status-head"><strong>'+esc(t.status)+'</strong><span class="telegram-status-pill '+(approved?'':'off')+'">'+esc(statusLabel)+'</span></div><div class="telegram-meta" id="profile-kyc-meta"><div class="telegram-help">'+esc(t.loading)+'</div></div></div><div class="telegram-panel"><strong>'+esc(t.services)+'</strong><div class="telegram-meta">'+permissionRows+'</div></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
- (async()=>{if(!client||!user)return;try{const q=await client.from('kyc_applications').select('created_at,reviewed_at,updated_at,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;const d=q.data||{},fmt=v=>v?new Date(v).toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'}):'—',meta=content.querySelector('#profile-kyc-meta');if(meta)meta.innerHTML='<div class="telegram-meta-row"><span>'+esc(t.requestDate)+'</span><strong>'+esc(fmt(d.created_at))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.approvalDate)+'</span><strong>'+esc(fmt(d.reviewed_at||(d.status==='approved'?d.updated_at:null)))+'</strong></div>';}catch(e){const meta=content.querySelector('#profile-kyc-meta');if(meta)meta.textContent=t.notAvailable;}})();
- }else if(key==='profile-theme'){
+ (async()=>{if(!client||!user)return;try{const q=await client.from('kyc_applications').select('created_at,reviewed_at,updated_at,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;const d=q.data||{},fmt=v=>v?new Date(v).toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'}):'—',meta=content.querySelector('#profile-kyc-meta');if(meta&&active==='profile-kyc')meta.innerHTML='<div class="telegram-meta-row"><span>'+esc(t.requestDate)+'</span><strong>'+esc(fmt(d.created_at))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.approvalDate)+'</span><strong>'+esc(fmt(d.reviewed_at||(d.status==='approved'?d.updated_at:null)))+'</strong></div>';}catch(error){const meta=content.querySelector('#profile-kyc-meta');if(meta&&active==='profile-kyc')meta.textContent=t.notAvailable;}})();
+}else if(key==='profile-theme'){
  const t=profileT(),theme=auth.dataset.theme||'dark';
  content.innerHTML='<section class="app-page">'+profileBack(t.theme)+'<div class="telegram-panel"><button class="app-primary-btn" id="profile-theme-light" type="button">'+esc(t.light)+'</button><button class="app-primary-btn" id="profile-theme-dark" type="button">'+esc(t.dark)+'</button><p class="telegram-help">'+esc(theme==='light'?t.light:t.dark)+'</p></div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
@@ -3065,13 +3147,14 @@ if(key==='profile'){
     '<div class="telegram-panel"><div class="telegram-status-head"><strong>'+esc(t.telegramAccount)+'</strong><span class="telegram-status-pill '+(connected?'':'off')+'">'+(connected?'● '+esc(t.connected):'● '+esc(t.notConnected))+'</span></div>'+
     '<div class="telegram-meta"><div class="telegram-meta-row"><span>'+esc(t.accountStatus)+'</span><strong>'+(connected?esc(t.active):esc(t.disconnected))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.username)+'</span><strong>'+(connected?(link.telegram_username?'@'+esc(String(link.telegram_username).replace(/^@/,'')):esc(t.connected)):esc(t.notConnected))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.connectionDate)+'</span><strong>'+(connected?esc(dateText(link.linked_at)):'—')+'</strong></div></div>'+
     '<button class="app-primary-btn" id="telegram-refresh" type="button" '+(busy?'disabled':'')+'>'+esc(t.refreshConnection)+'</button></div>'+
-    (!connected?'<div class="telegram-panel"><strong>'+esc(t.connectTelegram)+'</strong><p class="telegram-help">'+esc(t.codeHelp)+'</p><div class="telegram-code"><small class="telegram-help">'+esc(t.connectionCode)+'</small><strong>'+(code?esc(code):'••••')+'</strong><small class="telegram-help">'+(expiresAt?esc(t.expires)+': '+esc(dateText(expiresAt)):''+esc(t.generateCode)+'')+'</small></div><div class="telegram-actions"><button class="app-primary-btn" id="telegram-generate" type="button" '+(busy?'disabled':'')+'>'+esc(t.generateCode)+'</button><button class="app-primary-btn" id="telegram-copy" type="button" '+(!code||busy?'disabled':'')+'>'+esc(t.copyCode)+'</button></div><button class="app-primary-btn" id="telegram-open-bot" type="button">'+esc(t.linkAccount)+'</button></div>':'<div class="telegram-panel"><strong>'+esc(t.manageConnection)+'</strong><p class="telegram-help">'+esc(t.connectedHelp)+'</p><button class="app-primary-btn" id="telegram-unlink" type="button" '+(busy?'disabled':'')+'>'+esc(t.unlink)+'</button></div>')+
+    (!connected?'<div class="telegram-panel"><strong>'+esc(t.connectTelegram)+'</strong><p class="telegram-help">'+esc(t.codeHelp)+'</p><div class="telegram-code"><small class="telegram-help">'+esc(t.connectionCode)+'</small><strong>'+(code?esc(code):'••••')+'</strong><small class="telegram-help">'+(expiresAt?esc(t.expires)+': '+esc(dateText(expiresAt)):''+esc(t.generateCode)+'')+'</small></div><div class="telegram-actions"><button class="app-primary-btn" id="telegram-generate" type="button" '+(busy?'disabled':'')+'>'+esc(t.generateCode)+'</button><button class="app-primary-btn" id="telegram-copy" type="button" '+(!code||busy?'disabled':'')+'>'+esc(t.copyCode)+'</button></div><div class="telegram-actions"><button class="app-primary-btn" id="telegram-connect" type="button">'+esc(t.connectTelegram)+'</button><button class="app-primary-btn" id="telegram-open-bot" type="button">'+esc(t.openBot)+'</button></div></div>':'<div class="telegram-panel"><strong>'+esc(t.manageConnection)+'</strong><p class="telegram-help">'+esc(t.connectedHelp)+'</p><button class="app-primary-btn" id="telegram-unlink" type="button" '+(busy?'disabled':'')+'>'+esc(t.unlink)+'</button></div>')+
     (message?'<div class="telegram-message '+esc(messageType)+'" role="status">'+esc(message)+'</div>':'')+'</section>';
    const back=content.querySelector('.app-back');if(back)back.addEventListener('click',goBack);
    const refresh=content.querySelector('#telegram-refresh');if(refresh)refresh.addEventListener('click',loadStatus);
    const generate=content.querySelector('#telegram-generate');if(generate)generate.addEventListener('click',generateCode);
    const copy=content.querySelector('#telegram-copy');if(copy)copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);message=t.codeCopied;messageType='success';draw();}catch(e){message=t.copyFailed;messageType='error';draw();}});
    const open=content.querySelector('#telegram-open-bot');if(open)open.addEventListener('click',()=>{window.open('https://t.me/Hewadcoinbot','_blank','noopener,noreferrer');});
+   const connect=content.querySelector('#telegram-connect');if(connect)connect.addEventListener('click',()=>{window.open('https://t.me/Hewadcoinbot','_blank','noopener,noreferrer');});
    const unlink=content.querySelector('#telegram-unlink');if(unlink)unlink.addEventListener('click',unlinkAccount);
   };
   async function loadStatus(){
