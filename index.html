@@ -1452,6 +1452,31 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app[data-theme="light"] .stake-position-days small{color:#55766d!important}
 
 
+
+/* Profile Telegram connection card */
+#hwc-app .profile-option-card{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-panel);color:var(--app-text);text-align:start;cursor:pointer}
+#hwc-app .profile-option-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:rgba(34,158,217,.14);color:#229ed9;font-size:21px;font-weight:900}
+#hwc-app .profile-option-copy{min-width:0;flex:1;display:grid;gap:4px}
+#hwc-app .profile-option-copy strong{font-size:14px}
+#hwc-app .profile-option-copy small{color:var(--app-muted);font-size:11px;line-height:1.5}
+#hwc-app .profile-option-arrow{font-size:22px;color:var(--app-muted)}
+#hwc-app .telegram-panel{display:grid;gap:12px;padding:14px;border:1px solid var(--app-line);border-radius:15px;background:var(--app-panel)}
+#hwc-app .telegram-status-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hwc-app .telegram-status-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #269e59;border-radius:30px;background:rgba(38,158,89,.12);color:#55d18b;font-size:11px;font-weight:800}
+#hwc-app .telegram-status-pill.off{border-color:#b98a34;background:rgba(185,138,52,.12);color:#e7bd62}
+#hwc-app .telegram-meta{display:grid;gap:0}
+#hwc-app .telegram-meta-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--app-line);font-size:12px}
+#hwc-app .telegram-meta-row span{color:var(--app-muted)}
+#hwc-app .telegram-meta-row strong{color:var(--app-text);text-align:end;overflow-wrap:anywhere}
+#hwc-app .telegram-code{padding:15px;border:1px dashed var(--app-line);border-radius:12px;background:rgba(217,170,61,.06);text-align:center}
+#hwc-app .telegram-code strong{display:block;margin:7px 0;font-size:28px;letter-spacing:7px;color:var(--app-text);direction:ltr}
+#hwc-app .telegram-help{color:var(--app-muted);font-size:11px;line-height:1.7}
+#hwc-app .telegram-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hwc-app .telegram-actions .app-primary-btn{min-width:0;padding-inline:8px;font-size:12px}
+#hwc-app .telegram-message{padding:10px 12px;border-radius:10px;background:rgba(217,170,61,.1);color:var(--app-text);font-size:12px;line-height:1.6}
+#hwc-app .telegram-message.error{background:rgba(210,65,65,.1);color:#f08b8b}
+#hwc-app .telegram-message.success{background:rgba(38,158,89,.12);color:#55d18b}
+@media(max-width:360px){#hwc-app .telegram-actions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2223,10 +2248,10 @@ async function adminControlLoadOption(module,option,root){
 
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',sport:'Sport',profile:'Profile',deposit:'Deposit',withdraw:'USDT Withdrawal',gift:'Gift',mining:'Mining',stake:'Stake',referral:'Referral',send:'Send Hewad',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',sport:'سپورټ',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د USDT ایستل',gift:'ډالۍ',mining:'مایننګ',stake:'سټېک',referral:'ریفرل',send:'هېواد ولېږئ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',sport:'Sport',profile:'Profile',telegram:'Telegram',deposit:'Deposit',withdraw:'USDT Withdrawal',gift:'Gift',mining:'Mining',stake:'Stake',referral:'Referral',send:'Send Hewad',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',sport:'سپورټ',profile:'پروفایل',telegram:'ټیلیګرام',deposit:'ډیپازېټ',withdraw:'د USDT ایستل',gift:'ډالۍ',mining:'مایننګ',stake:'سټېک',referral:'ریفرل',send:'هېواد ولېږئ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
 fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',sport:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت USDT',gift:'هدیه',mining:'ماینینگ',stake:'استیک',referral:'معرفی',send:'ارسال هيواد',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',sport:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب USDT',gift:'هدية',mining:'التعدين',stake:'التخزين',referral:'الإحالة',send:'إرسال هيواد',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',sport:'الدعم',profile:'الملف الشخصي',telegram:'تيليجرام',deposit:'إيداع الدولار',withdraw:'سحب USDT',gift:'هدية',mining:'التعدين',stake:'التخزين',referral:'الإحالة',send:'إرسال هيواد',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 const walletText={
  en:{title:'My Wallet',subtitle:'Your unique deposit addresses',choose:'Choose a deposit method',bank:'Bank Card',bankSub:'Visa / Mastercard',update:'Under update',bep:'BEP20',bepSub:'USDT Deposit · Send to your address',hewad:'HEWAD',hewadSub:'HEWAD Deposit · Members send to your email',afn:'AFN Wallet',afnSub:'HesabPay & agents',usd:'Tether USD',usdSub:'BEP20 · BSC',address:'Deposit Address',copy:'Copy address',copied:'Address copied',qr:'Scan to deposit',qrNote:'QR code is generated securely on this device from your personal address.',warning:'Only send USDT using BEP20 (BSC). Sending assets through another network may result in permanent loss.',loading:'Preparing your personal deposit address…',retry:'Try again',qrUnavailable:'QR code could not be created. Please reload this page.'},
@@ -2900,7 +2925,7 @@ async function submitStake(event){
 
 function render(key,push,fromHomeDeposit){
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
- if(!['home','wallet','convert','support','sport','profile','notifications','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
+ if(!['home','wallet','convert','support','sport','profile','telegram','notifications','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.page=key;
@@ -2929,7 +2954,52 @@ function render(key,push,fromHomeDeposit){
   return;
  }
  if(key==='sport'){if(window.hwcSportRender)window.hwcSportRender();else content.innerHTML='<div class="app-empty">Sport is loading. Please refresh.</div>';return;}
- if(key==='home'){
+ if(key==='profile'){
+  content.innerHTML='<section class="app-page"><div class="app-page-head"><h1 class="app-page-title">'+esc(titleFor('profile'))+'</h1></div><button class="profile-option-card" id="profile-open-telegram" type="button"><span class="profile-option-icon" aria-hidden="true">➤</span><span class="profile-option-copy"><strong>Telegram</strong><small>Connect or disconnect your Telegram account.</small></span><span class="profile-option-arrow" aria-hidden="true">›</span></button></section>';
+  const openTelegram=content.querySelector('#profile-open-telegram');if(openTelegram)openTelegram.addEventListener('click',()=>render('telegram',true));
+ }else if(key==='telegram'){
+  const user=window.hwcCurrentUser,client=window.hwcSupabase;
+  let link=null,code='',expiresAt='',message='',messageType='',busy=false;
+  const dateText=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});};
+  const draw=()=>{
+   const connected=!!link;
+   content.innerHTML='<section class="app-page telegram-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">Telegram</h1></div>'+
+    '<div class="telegram-panel"><div class="telegram-status-head"><strong>Telegram Account</strong><span class="telegram-status-pill '+(connected?'':'off')+'">'+(connected?'● Connected':'● Not Connected')+'</span></div>'+
+    '<div class="telegram-meta"><div class="telegram-meta-row"><span>Account Status</span><strong>'+(connected?'Active':'Disconnected')+'</strong></div><div class="telegram-meta-row"><span>Telegram Username</span><strong>'+(connected?(link.telegram_username?'@'+esc(String(link.telegram_username).replace(/^@/,'')):'Connected account'):'Not Connected')+'</strong></div><div class="telegram-meta-row"><span>Connection Date</span><strong>'+(connected?esc(dateText(link.linked_at)):'—')+'</strong></div></div>'+
+    '<button class="app-primary-btn" id="telegram-refresh" type="button" '+(busy?'disabled':'')+'>↻ Refresh Connection Status</button></div>'+
+    (!connected?'<div class="telegram-panel"><strong>Connect Telegram</strong><p class="telegram-help">Generate a secure one-time code, copy it, then open the official HEWAD COIN bot and send the code to complete linking. The code expires after 60 seconds.</p><div class="telegram-code"><small class="telegram-help">YOUR CONNECTION CODE</small><strong>'+(code?esc(code):'••••')+'</strong><small class="telegram-help">'+(expiresAt?'Expires: '+esc(dateText(expiresAt)):'Generate a code to continue')+'</small></div><div class="telegram-actions"><button class="app-primary-btn" id="telegram-generate" type="button" '+(busy?'disabled':'')+'>Generate Code</button><button class="app-primary-btn" id="telegram-copy" type="button" '+(!code||busy?'disabled':'')+'>Copy Code</button></div><button class="app-primary-btn" id="telegram-open-bot" type="button">➤ Open Telegram Bot</button></div>':'<div class="telegram-panel"><strong>Manage Connection</strong><p class="telegram-help">Your Telegram account is connected to HEWAD COIN. You can disconnect it here at any time.</p><button class="app-primary-btn" id="telegram-unlink" type="button" '+(busy?'disabled':'')+'>Unlink Telegram Account</button></div>')+
+    (message?'<div class="telegram-message '+esc(messageType)+'" role="status">'+esc(message)+'</div>':'')+'</section>';
+   const back=content.querySelector('.app-back');if(back)back.addEventListener('click',goBack);
+   const refresh=content.querySelector('#telegram-refresh');if(refresh)refresh.addEventListener('click',loadStatus);
+   const generate=content.querySelector('#telegram-generate');if(generate)generate.addEventListener('click',generateCode);
+   const copy=content.querySelector('#telegram-copy');if(copy)copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);message='Connection code copied.';messageType='success';draw();}catch(e){message='Copy failed. Please select and copy the code manually.';messageType='error';draw();}});
+   const open=content.querySelector('#telegram-open-bot');if(open)open.addEventListener('click',()=>{window.open('https://t.me/Hewadcoinbot','_blank','noopener,noreferrer');});
+   const unlink=content.querySelector('#telegram-unlink');if(unlink)unlink.addEventListener('click',unlinkAccount);
+  };
+  async function loadStatus(){
+   if(!client||!user){message='Please sign in again.';messageType='error';draw();return;}
+   busy=true;draw();
+   try{const r=await client.from('telegram_account_links').select('telegram_username,linked_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;link=r.data||null;message='';messageType='';}
+   catch(e){message=String(e&&e.message||'Unable to load Telegram connection status.');messageType='error';}
+   finally{busy=false;draw();}
+  }
+  async function generateCode(){
+   if(!client||!user){message='Please sign in again.';messageType='error';draw();return;}
+   busy=true;message='Generating a secure one-time code…';messageType='';draw();
+   try{const r=await client.rpc('hwc_create_telegram_link_code');if(r.error)throw r.error;const row=Array.isArray(r.data)?r.data[0]:r.data;if(!row||!row.link_code)throw new Error('The server did not return a connection code.');code=String(row.link_code);expiresAt=row.expires_at||'';message='Code generated. Copy it and send it to @Hewadcoinbot within 60 seconds.';messageType='success';}
+   catch(e){message=String(e&&e.message||'Unable to generate a Telegram connection code.');messageType='error';}
+   finally{busy=false;draw();}
+  }
+  async function unlinkAccount(){
+   if(!client||!user)return;
+   if(!window.confirm('Disconnect Telegram from your HEWAD COIN account?'))return;
+   busy=true;message='Disconnecting Telegram…';messageType='';draw();
+   try{const r=await client.from('telegram_account_links').delete().eq('user_id',user.id).select('user_id').maybeSingle();if(r.error)throw r.error;link=null;code='';expiresAt='';message='Telegram account disconnected.';messageType='success';}
+   catch(e){message=String(e&&e.message||'Unable to disconnect Telegram. You can also use /unlink in the Telegram bot.');messageType='error';}
+   finally{busy=false;draw();}
+  }
+  draw();loadStatus();
+ }else if(key==='home'){
   const user=window.hwcCurrentUser||{},meta=user.user_metadata||{},p=memberProfile||{},w=memberWallet||{};
   const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||meta.full_name||meta.name||'Member';
   const status=memberKycLoaded&&!memberKycLoadError?String(p.kyc_status||window.HEWAD_KYC_STATUS||'not_verified').toLowerCase():'unknown';
