@@ -1348,8 +1348,9 @@ async function adminControlLoadOption(module,option,root){
   }
   if(module.id==='staking'){
    const planOptions=['All Staking Plans','Create Staking Plan','Edit Staking Plan','Staking Settings'];
-   if(planOptions.includes(option)&&!adminControlIsOwner&&!adminControlPermissions.includes('staking_management')){set(adminControlLiveError('Staking Management permission is required to manage staking plans.'));return;}
-   if(!planOptions.includes(option)&&option!=='Profit Management'&&!adminControlIsOwner&&!adminControlPermissions.includes('position_management')){set(adminControlLiveError('Position Management permission is required to view member staking positions.'));return;}
+   const isPlanEditOption=/^Edit Plan: [0-9a-f-]+$/i.test(option);
+   if((planOptions.includes(option)||isPlanEditOption)&&!adminControlIsOwner&&!adminControlPermissions.includes('staking_management')){set(adminControlLiveError('Staking Management permission is required to manage staking plans.'));return;}
+   if(!planOptions.includes(option)&&!isPlanEditOption&&option!=='Profit Management'&&!adminControlIsOwner&&!adminControlPermissions.includes('position_management')){set(adminControlLiveError('Position Management permission is required to view member staking positions.'));return;}
    if(option==='Profit Management'){
     if(!adminControlIsOwner){set(adminControlLiveError('Only the Super Admin can publish daily staking profit or loss.'));return;}
     const batches=await rows(client.from('staking_daily_batches').select('id,distribution_date,result_type,percent,positions_processed,total_amount,published_at').order('published_at',{ascending:false}).limit(30));
