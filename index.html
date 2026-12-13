@@ -1211,7 +1211,12 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 @media(max-width:420px){#hwc-app .admin-control-metrics{grid-template-columns:1fr 1fr}#hwc-app .admin-control-live-panel{padding:10px}}
 
 
-\n/* Admin Control lists use vertical scrolling only; never force sideways table navigation. */\n#hwc-app .admin-control-live-panel{min-width:0;overflow-x:hidden}\n#hwc-app .admin-control-record-list,#hwc-app .admin-control-withdraw-list,#hwc-app .admin-control-kyc-list{width:100%;min-width:0;max-height:70vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}\n#hwc-app .admin-control-record-card,#hwc-app .admin-control-withdraw-card,#hwc-app .admin-control-kyc-card{width:100%;min-width:0}\n</style>
+
+/* Admin Control lists use vertical scrolling only; never force sideways table navigation. */
+#hwc-app .admin-control-live-panel{min-width:0;overflow-x:hidden}
+#hwc-app .admin-control-record-list,#hwc-app .admin-control-withdraw-list,#hwc-app .admin-control-kyc-list{width:100%;min-width:0;max-height:70vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+#hwc-app .admin-control-record-card,#hwc-app .admin-control-withdraw-card,#hwc-app .admin-control-kyc-card{width:100%;min-width:0}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -1466,7 +1471,7 @@ async function adminControlLoadOption(module,option,root){
    const current='<div class="admin-control-metrics"><div><small>HDC / AFN</small><strong>'+adminControlEsc(adminControlNum(afn.rate,10))+' AFN</strong></div><div><small>HDC / USD</small><strong>'+adminControlEsc(adminControlNum(usd.rate,10))+' USD</strong></div></div>';
    if(option==='HDC Rate'){
     const form='<form id="admin-hdc-price-form" class="admin-control-form"><label>Price of 1 HDC in AFN<input name="afn" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(afn.rate||'')+'" required></label><label>Price of 1 HDC in USD<input name="usd" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(usd.rate||'')+'" required></label><button class="admin-control-action" type="submit">Save HDC Prices</button></form>';
-    set(adminControlPanel('HDC Price Management','Set the value of one HDC coin in Afghanis and US dollars.',current+form));
+    set(adminControlPanel('HDC Rate','Set the value of one HDC coin in Afghanis and US dollars.',current+form));
     const formEl=root.querySelector('#admin-hdc-price-form');
     formEl.onsubmit=async e=>{e.preventDefault();const afnValue=Number(formEl.elements.afn.value),usdValue=Number(formEl.elements.usd.value);if(!Number.isFinite(afnValue)||afnValue<=0||!Number.isFinite(usdValue)||usdValue<=0)return alert('Enter valid positive AFN and USD prices.');if(!confirm('Save both HDC prices?'))return;const button=formEl.querySelector('button');button.disabled=true;try{await rpc('hwc_admin_set_hdc_prices',{p_afn_rate:afnValue,p_usd_rate:usdValue});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'HDC prices could not be saved.');button.disabled=false;}};
     return;
