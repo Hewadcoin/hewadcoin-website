@@ -44,6 +44,12 @@ try {
   assert(shell.appAttached && shell.appHiddenBeforeLogin, 'App shell should be attached but hidden before login');
   assert(shell.contentAttached && shell.kycScreenAttached, 'App content or KYC screen is missing');
   assert.equal(shell.bottomTabs, 5, 'Main navigation should retain its five tabs');
+  const navOrder = await page.locator('#hwc-app .app-bottomnav').evaluate(nav => ({
+    direction: getComputedStyle(nav).direction,
+    tabs: Array.from(nav.querySelectorAll('.app-tab'), tab => tab.dataset.tab),
+  }));
+  assert.equal(navOrder.direction, 'ltr', 'Main navigation must remain left-to-right in every language');
+  assert.deepEqual(navOrder.tabs, ['home', 'wallet', 'convert', 'sport', 'profile'], 'Main navigation order changed');
   assert.equal(shell.iframeCount, 0, 'Current app shell should not depend on an iframe');
 
   const languages = await page.locator('#hwc-language-menu .hwc-language-option').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-language')));
@@ -70,6 +76,7 @@ try {
     appShellAttachedAndHiddenUntilLogin: true,
     appContentAndKycScreenPresent: true,
     fiveMainNavigationTabsPresent: true,
+    bottomNavigationLeftToRightOrderVerified: true,
     noIframeDependency: true,
     fourLanguagesPresent: true,
     languageMenuInteractionPassed: true,
