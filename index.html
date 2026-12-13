@@ -1211,6 +1211,11 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 @media(max-width:420px){#hwc-app .admin-control-metrics{grid-template-columns:1fr 1fr}#hwc-app .admin-control-live-panel{padding:10px}}
 
 
+
+/* Admin Control lists use vertical scrolling only; never force sideways table navigation. */
+#hwc-app .admin-control-live-panel{min-width:0;overflow-x:hidden}
+#hwc-app .admin-control-record-list,#hwc-app .admin-control-withdraw-list,#hwc-app .admin-control-kyc-list{width:100%;min-width:0;max-height:70vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+#hwc-app .admin-control-record-card,#hwc-app .admin-control-withdraw-card,#hwc-app .admin-control-kyc-card{width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -1328,8 +1333,8 @@ let adminControlModule='',adminControlOption='',adminControlSelectedActivity=nul
 const adminControlModules=[
 {id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Withdrawal History','Withdrawal Limits & Settings']},
 {id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Edit Staking Plan','Completed Stakings','Staking History','Profit Management','Staking Settings']},
-{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Price Management','Buy & Sell Rates','Rate History']},
-{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','Commission Levels','Commission History','Commission Settings']},
+{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Rate','Buy & Sell Rates']},
+{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Commission Levels']},
 {id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC','KYC Documents','KYC History']},
 {id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
 {id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:[],requiresAdmin:true,icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
@@ -1464,9 +1469,9 @@ async function adminControlLoadOption(module,option,root){
     return;
    }
    const current='<div class="admin-control-metrics"><div><small>HDC / AFN</small><strong>'+adminControlEsc(adminControlNum(afn.rate,10))+' AFN</strong></div><div><small>HDC / USD</small><strong>'+adminControlEsc(adminControlNum(usd.rate,10))+' USD</strong></div></div>';
-   if(option==='HDC Price Management'){
+   if(option==='HDC Rate'){
     const form='<form id="admin-hdc-price-form" class="admin-control-form"><label>Price of 1 HDC in AFN<input name="afn" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(afn.rate||'')+'" required></label><label>Price of 1 HDC in USD<input name="usd" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(usd.rate||'')+'" required></label><button class="admin-control-action" type="submit">Save HDC Prices</button></form>';
-    set(adminControlPanel('HDC Price Management','Set the value of one HDC coin in Afghanis and US dollars.',current+form));
+    set(adminControlPanel('HDC Rate','Set the value of one HDC coin in Afghanis and US dollars.',current+form));
     const formEl=root.querySelector('#admin-hdc-price-form');
     formEl.onsubmit=async e=>{e.preventDefault();const afnValue=Number(formEl.elements.afn.value),usdValue=Number(formEl.elements.usd.value);if(!Number.isFinite(afnValue)||afnValue<=0||!Number.isFinite(usdValue)||usdValue<=0)return alert('Enter valid positive AFN and USD prices.');if(!confirm('Save both HDC prices?'))return;const button=formEl.querySelector('button');button.disabled=true;try{await rpc('hwc_admin_set_hdc_prices',{p_afn_rate:afnValue,p_usd_rate:usdValue});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'HDC prices could not be saved.');button.disabled=false;}};
     return;
@@ -1483,11 +1488,11 @@ async function adminControlLoadOption(module,option,root){
   }
   if(module.id==='referral'){
    if(option==='Referral Overview'){const stats=await rpc('hwc_admin_referral_stats',{p_period:'all'});set(adminControlPanel(option,'Referral commission summary.','<div class="admin-control-metrics">'+[['Total Leaders',stats.total_leaders],['Referral Members',stats.referral_members],['Active Referrals',stats.active_referrals],['Paid Commission',adminControlNum(stats.paid_commission,8)],['Pending Commission',adminControlNum(stats.pending_commission,8)]].map(x=>'<div><small>'+adminControlEsc(x[0])+'</small><strong>'+adminControlEsc(x[1]||0)+'</strong></div>').join('')+'</div>'));return;}
-   if(option==='Commission Levels'||option==='Commission Settings'){
+   if(option==='Commission Levels'){
     const settings=await rpc('hwc_admin_referral_get_settings',{});
     const levels=Array.isArray(settings.levels)?settings.levels:[];
     const forms=levels.map(l=>'<form class="admin-control-level-form" data-level="'+adminControlEsc(l.level)+'"><strong>Level '+adminControlEsc(l.level)+'</strong><label>Commission (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="'+adminControlEsc(l.percent)+'" required></label><label class="admin-control-check"><input name="enabled" type="checkbox" '+(l.enabled?'checked':'')+'> Enabled</label><button type="submit" class="admin-control-action">Save Level</button></form>').join('');
-    const globalForm=option==='Commission Settings'?'<form id="admin-referral-settings" class="admin-control-form"><label class="admin-control-check"><input type="checkbox" name="system" '+(settings.system_enabled?'checked':'')+'> Referral system enabled</label><label class="admin-control-check"><input type="checkbox" name="distribution" '+(settings.distribution_enabled?'checked':'')+'> Commission distribution enabled</label><label>Distribution days<input name="days" type="number" min="1" max="360" value="'+adminControlEsc(settings.distribution_days)+'"></label><button type="submit" class="admin-control-action">Save Referral Settings</button></form>':'';
+    const globalForm='<form id="admin-referral-settings" class="admin-control-form"><label class="admin-control-check"><input type="checkbox" name="system" '+(settings.system_enabled?'checked':'')+'> System enabled</label><label class="admin-control-check"><input type="checkbox" name="distribution" '+(settings.distribution_enabled?'checked':'')+'> Distribution enabled</label><label>Distribution days<input name="days" type="number" min="1" max="360" value="'+adminControlEsc(settings.distribution_days)+'"></label><button type="submit" class="admin-control-action">Save Referral Settings</button></form>';
     const addButton='<button type="button" class="admin-control-action" data-referral-add-level>+ Add Level</button>';
     set(adminControlPanel(option,'Current referral commission configuration. Add another level when needed.', '<div class="admin-control-metrics"><div><small>System</small><strong>'+(settings.system_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution</small><strong>'+(settings.distribution_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution Days</small><strong>'+adminControlEsc(settings.distribution_days)+'</strong></div></div>'+globalForm+'<div id="admin-referral-level-list" class="admin-control-level-list">'+forms+'</div>'+addButton));
     const bindLevelForm=form=>{form.onsubmit=async e=>{e.preventDefault();const level=Number(form.dataset.level),percent=Number(form.elements.percent.value);if(!Number.isInteger(level)||level<1||level>100||!Number.isFinite(percent)||percent<0||percent>100)return alert('Enter a valid level and commission percentage.');if(!confirm('Save Level '+level+' commission?'))return;const button=form.querySelector('button[type="submit"]');button.disabled=true;try{await rpc('hwc_admin_referral_save_level',{p_level:level,p_percent:percent,p_enabled:form.elements.enabled.checked});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral level.');button.disabled=false;}};};
@@ -1532,7 +1537,7 @@ async function adminControlLoadOption(module,option,root){
      return '<article class="admin-control-kyc-card"><div class="admin-control-kyc-images">'+imageSlots+'</div><section class="admin-control-kyc-info"><h4>Applicant Information</h4><div class="admin-control-kyc-fields">'+info+'</div></section>'+actions+'</article>';
     }).join('');
     const intro=option==='Pending Verification'?'All KYC applications waiting for verification. Review the three submitted images and applicant details before approving or rejecting.':'Private KYC documents and applicant records. Image access is restricted by the existing Supabase Storage policy.';
-    set(adminControlPanel(option,intro,cards||'<div class="admin-control-empty">No KYC applications found.</div>'));
+    set(adminControlPanel(option,intro,'<div class="admin-control-kyc-list">'+(cards||'<div class="admin-control-empty">No KYC applications found.</div>')+'</div>'));
     root.querySelectorAll('[data-kyc-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this KYC application? The existing database workflow will update the member verification status and card.'))return;try{const up=await client.from('kyc_applications').update({status:'approved',rejection_reason:null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycApprove).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC approval failed.');}});
     root.querySelectorAll('[data-kyc-reject]').forEach(b=>b.onclick=async()=>{const reason=prompt('Enter the rejection reason:');if(reason===null||!reason.trim())return;try{const up=await client.from('kyc_applications').update({status:'rejected',rejection_reason:reason.trim(),reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycReject).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC rejection failed.');}});
     return;
