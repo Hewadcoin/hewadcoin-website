@@ -2963,7 +2963,7 @@ function render(key,push,fromHomeDeposit){
   const dateText=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});};
   const draw=()=>{
    const connected=!!link;
-   content.innerHTML='<section class="app-page telegram-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">Telegram</h1></div>'+
+   content.innerHTML='<section class="app-page telegram-page"><div class="app-page-head"><button class="app-back telegram-back wallet-method-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">Telegram</h1></div>'+
     '<div class="telegram-panel"><div class="telegram-status-head"><strong>Telegram Account</strong><span class="telegram-status-pill '+(connected?'':'off')+'">'+(connected?'● Connected':'● Not Connected')+'</span></div>'+
     '<div class="telegram-meta"><div class="telegram-meta-row"><span>Account Status</span><strong>'+(connected?'Active':'Disconnected')+'</strong></div><div class="telegram-meta-row"><span>Telegram Username</span><strong>'+(connected?(link.telegram_username?'@'+esc(String(link.telegram_username).replace(/^@/,'')):'Connected account'):'Not Connected')+'</strong></div><div class="telegram-meta-row"><span>Connection Date</span><strong>'+(connected?esc(dateText(link.linked_at)):'—')+'</strong></div></div>'+
     '<button class="app-primary-btn" id="telegram-refresh" type="button" '+(busy?'disabled':'')+'>↻ Refresh Connection Status</button></div>'+
