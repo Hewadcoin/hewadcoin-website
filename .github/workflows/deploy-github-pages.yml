@@ -32,7 +32,7 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist/assets
-          cp index.html hewad-kyc-four-step.js .nojekyll dist/
+          cp index.html hewad-kyc-four-step.js hewad-sport.js .nojekyll dist/
           if [ -d assets ]; then cp -R assets/. dist/assets/; fi
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
