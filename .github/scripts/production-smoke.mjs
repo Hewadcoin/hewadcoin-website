@@ -55,7 +55,10 @@ try {
 
   const inline = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(node => node.textContent || '').join('\n'));
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
-  assert(inline.includes('const cardActive=approved&&hasBalance;'), 'Active Card mark is not gated by KYC approval and available balance');
+  assert(inline.includes('const cardActive=approved&&accountActive;'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
+  assert(inline.includes("const kycGatedPages=new Set(['wallet','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member']);"), 'Member service KYC gates are incomplete');
+  assert(inline.includes('function memberKycUnlocked(){'), 'Central KYC and account-status check is missing');
+  assert(inline.includes('const balanceMarkup=cardActive?'), 'Wallet balances must remain hidden until the member card is active');
   assert(inline.includes(".from('kyc_applications').select('status')"), 'Existing KYC status query is missing');
   assert(inline.includes('hwc-kyc-status-change'), 'Existing KYC refresh event is missing');
   assert(['balance_usd','balance_hwc','balance_afn'].every(field => inline.includes(field)), 'Member card balances are incomplete');
@@ -70,7 +73,9 @@ try {
     noIframeDependency: true,
     fourLanguagesPresent: true,
     languageMenuInteractionPassed: true,
-    activeCardOnlyAfterKycApproval: true,
+    activeCardOnlyAfterKycApprovalAndActiveAccount: true,
+    memberServiceKycGatesPresent: true,
+    walletBalancesHiddenUntilCardActivation: true,
     existingKycQueryAndRefreshPreserved: true,
     threeWalletBalancesPreserved: true,
     noCardNumberPhotoOrPinInPageScript: true,
