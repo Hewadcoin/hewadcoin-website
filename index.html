@@ -4099,6 +4099,88 @@ if(window.supabase&&window.supabase.createClient){
 }
 </style>
 
+
+<style id="hewad-profile-neutral-system-v3">
+/* Profile-only neutral theme: remove colored card fills and gradients; retain all layout and behavior. */
+#hwc-app .profile-page,
+#hwc-app .profile-detail-page,
+#hwc-app .telegram-page{
+  --profile-accent:#57966d;
+  --profile-line:var(--app-line);
+  background:var(--app-bg)!important;
+  color:var(--app-text);
+}
+#hwc-app .profile-identity-card,
+#hwc-app .profile-page .profile-option-card,
+#hwc-app .profile-detail-page .telegram-panel,
+#hwc-app .telegram-page .telegram-panel,
+#hwc-app .profile-detail-page .profile-edit-panel{
+  background:transparent!important;
+  background-image:none!important;
+  border-color:var(--app-line)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-avatar,
+#hwc-app .profile-avatar-large,
+#hwc-app .profile-option-icon,
+#hwc-app .profile-status{
+  background:var(--app-bg)!important;
+  background-image:none!important;
+  border-color:var(--app-line)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-identity-copy strong,
+#hwc-app .profile-option-copy strong,
+#hwc-app .profile-detail-page .telegram-panel>strong,
+#hwc-app .telegram-page .telegram-panel>strong,
+#hwc-app .profile-photo-actions>strong,
+#hwc-app .profile-detail-page .field-label,
+#hwc-app .profile-status{
+  color:var(--profile-accent)!important;
+}
+#hwc-app .profile-identity-copy small,
+#hwc-app .profile-option-copy small,
+#hwc-app .profile-option-arrow,
+#hwc-app .profile-readonly-note{
+  color:var(--app-muted)!important;
+}
+#hwc-app .profile-detail-page .app-text-input,
+#hwc-app .telegram-page .app-text-input{
+  background:var(--app-bg)!important;
+  border-color:var(--app-line)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-detail-page .app-primary-btn,
+#hwc-app .telegram-page .app-primary-btn,
+#hwc-app #profile-photo-button,
+#hwc-app #profile-name-save,
+#hwc-app #telegram-generate,
+#hwc-app #telegram-copy,
+#hwc-app #telegram-connect,
+#hwc-app #telegram-refresh,
+#hwc-app #telegram-open-bot{
+  background:var(--app-bg)!important;
+  background-image:none!important;
+  border:1px solid var(--app-line)!important;
+  color:var(--profile-accent)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+#hwc-app .profile-detail-page .app-back,
+#hwc-app .telegram-page .app-back{
+  background:var(--app-bg)!important;
+  border-color:var(--app-line)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-detail-page .telegram-meta-row,
+#hwc-app .telegram-page .telegram-meta-row{
+  border-color:var(--app-line)!important;
+}
+</style>
+
 </body>
 </html>
 
