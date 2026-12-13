@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.SITE_URL || 'https://hewadcoin.github.io/hewadcoin-website/';
 const failures = [];
@@ -27,7 +27,7 @@ try {
   await page.locator('#hwc-auth').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#hwc-app').waitFor({ state: 'attached', timeout: 15000 });
   await page.locator('#app-content').waitFor({ state: 'attached', timeout: 15000 });
-  await page.locator('#kycScreen').waitFor({ state: 'attached', timeout: 15000 });
+  await page.waitForFunction(() => !!document.getElementById('kycScreen'), null, { timeout: 15000 });
 
   const shell = await page.evaluate(() => ({
     title: document.title,
@@ -59,7 +59,19 @@ try {
   await page.locator('#hwc-language-menu [data-language="en"]').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
 
-  const inline = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(node => node.textContent || '').join('\n'));
+  const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  const profileStart = inline.indexOf("if(key==='profile'){");
+  const profileEnd = inline.indexOf("}else if(key==='profile-kyc'){", profileStart);
+  assert(profileStart >= 0 && profileEnd > profileStart, 'Member Profile routes are missing');
+  const profileCode = inline.slice(profileStart, profileEnd);
+  assert(profileCode.includes('hwc_member_inviting_admin_profile'), 'Inviting admin summary RPC is missing');
+  assert(profileCode.includes("from('profile-photos').upload"), 'Secure profile photo upload is missing');
+  assert(profileCode.includes("update({first_name:parts.shift(),last_name:parts.join(' ')})"), 'Profile edit must only update the account name');
+  assert(!profileCode.includes('mobile_number:'), 'Profile edit must not change the member phone number');
+  assert(!profileCode.includes('active_members'), 'Invite User must not expose active-member counts');
+  assert(!profileCode.includes('invited_users'), 'Invite User must not expose an invited-users list');
+  assert(inline.includes("services=[['Mining',t.mining],['Deposit',t.deposit],['Withdraw',t.withdraw],['Staking',t.staking],['Gift',t.gift]]"), 'KYC service permission list is incomplete');
+  assert(inline.includes('profileExtraCopy') && ['ps','fa','en','ar'].every(language => inline.includes(language+':{')), 'Profile translations must cover all four site languages');
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
   assert(inline.includes('const cardActive=approved&&accountActive;'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
   assert(inline.includes("const kycGatedPages=new Set(['wallet','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member']);"), 'Member service KYC gates are incomplete');
