@@ -2987,7 +2987,7 @@ async function loadStakeData(force){
    client.from('wallets').select('balance_hwc,reserved_hwc,staked_hwc').eq('user_id',requestUserId).maybeSingle(),
    client.from('staking_daily_results').select('id,result_type,percent,amount,created_at,position_id').eq('user_id',requestUserId).order('created_at',{ascending:false}).limit(100)
   ]);
-  const failed=results.find(r=>r.error);if(failed)throw failed.error;if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==requestUserId)return;
+  const failed=results.slice(0,6).find(r=>r.error);if(failed)throw failed.error;if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==requestUserId)return;
   stakeState.plans=results[0].data||[];stakeState.positions=results[1].data||[];stakeState.wallet=results[2].data||{};stakeState.history=results[3].data||[];
   try{
    const totals=await client.rpc('hwc_public_staking_stats',{});
@@ -3046,10 +3046,11 @@ async function loadTransactions(force){
    client.from('deposit_requests').select('id,asset,amount,status,payment_method,network,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(150),
    client.from('afn_hdc_deposit_requests').select('id,amount_afn,fee_afn,net_amount_afn,payment_method,status,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(150),
    client.from('staking_positions').select('id,plan_name,asset,principal,duration_days,status,started_at').eq('user_id',uid).order('started_at',{ascending:false}).limit(150),
-   client.from('staking_daily_results').select('id,result_type,percent,amount,asset,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(200)
+   client.from('staking_daily_results').select('id,result_type,percent,amount,asset,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(200),
+   client.from('exchange_rates').select('base_asset,quote_asset,rate').eq('active',true)
   ]);
   const failed=results.find(r=>r.error);if(failed)throw failed.error;
-  const [walletRows,withdrawRows,depositRows,afnRows,stakeRows,profitRows]=results.map(r=>r.data||[]);
+  const [walletRows,withdrawRows,depositRows,afnRows,stakeRows,profitRows]=results.slice(0,6).map(r=>r.data||[]);const rateRows=results[6]&&!results[6].error?results[6].data||[]:[];
   const items=[],x=transactionCopy(),member=window.hwcCurrentUser||{},profile=memberProfile||{};
   const memberName=[profile.first_name,profile.last_name].filter(Boolean).join(' ')||(member.user_metadata&&(member.user_metadata.full_name||member.user_metadata.name))||member.email||'Member';
   const add=item=>items.push({...item,details:[{label:x.member,value:memberName},...(item.details||[]),{label:x.dateTime,value:transactionDate(item.date)}]});
@@ -3071,7 +3072,7 @@ async function loadTransactions(force){
    }
    if(type==='withdrawal'||lower.includes('withdrawal'))return;
    if(lower.includes('mining reward')||type==='referral_reward'||(type==='credit'&&amount>0)){
-    add({id:'profit-'+row.id,type:'profit',amount:Math.abs(amount),asset,display:(amount<0?'−':'+')+transactionNumber(Math.abs(amount))+' '+asset,status:row.status,date:row.created_at,details:[{label:x.amount,value:transactionNumber(Math.abs(amount))+' '+asset},{label:x.result,value:desc||transactionTypeName('profit')]});}
+    add({id:'profit-'+row.id,type:'profit',amount:Math.abs(amount),asset,display:(amount<0?'−':'+')+transactionNumber(Math.abs(amount))+' '+asset,status:row.status,date:row.created_at,details:[{label:x.amount,value:transactionNumber(Math.abs(amount))+' '+asset},{label:x.result,value:desc||transactionTypeName('profit')}]});}
   });
   conversionGroups.forEach(g=>add({id:'convert-'+g.key,type:'convert',amount:g.received||g.input,asset:g.quote,display:transactionNumber(g.input)+' '+g.base+' → '+transactionNumber(g.received)+' '+g.quote,status:g.status,date:g.date,details:[{label:x.amount,value:transactionNumber(g.input)+' '+g.base},{label:x.fee,value:transactionNumber(g.fee)+' '+g.base},{label:x.received,value:transactionNumber(g.received)+' '+g.quote}]}));
   withdrawRows.forEach(r=>add({id:'withdraw-'+r.id,type:'withdraw',amount:Number(r.amount||0),asset:r.asset||'USD',display:'−'+transactionNumber(r.amount)+' '+(r.asset||'USD'),status:r.status,date:r.created_at,details:[{label:x.amount,value:transactionNumber(r.amount)+' '+(r.asset||'USD')},{label:x.network,value:r.network||r.withdrawal_method||'—'},{label:x.fee,value:transactionNumber(r.fee_amount)+' '+(r.asset||'USD')},{label:x.netAmount,value:transactionNumber(r.net_amount)+' '+(r.asset||'USD')}]}));
@@ -3085,7 +3086,7 @@ async function loadTransactions(force){
 }
 function renderTransactionsPage(esc){
  const x=transactionCopy(),filter=transactionsState.filter,all=transactionsState.items||[],filtered=filter==='All'?all:all.filter(i=>i.type===filter);
- const totalValue=all.reduce((sum,i)=>sum+Math.abs(Number(i.amount||0)),0),deposits=all.filter(i=>i.type==='deposit').reduce((sum,i)=>sum+Math.abs(Number(i.amount||0)),0),withdrawals=all.filter(i=>i.type==='withdraw').reduce((sum,i)=>sum+Math.abs(Number(i.amount||0)),0);
+ const rates=new Map(rateRows.map(r=>[String(r.base_asset)+'_'+String(r.quote_asset),Number(r.rate)]));const toUsd=(amount,asset)=>{const n=Math.abs(Number(amount||0)),a=String(asset||'USD').toUpperCase();if(a==='USD')return n;if(a==='HDC'){const r=rates.get('HDC_USD');return Number.isFinite(r)?n*r:0;}if(a==='AFN'){const ah=rates.get('AFN_HDC'),hu=rates.get('HDC_USD');return Number.isFinite(ah)&&Number.isFinite(hu)?n*ah*hu:0;}return 0;};const sumUsd=list=>list.reduce((sum,i)=>sum+toUsd(i.amount,i.asset),0);const totalValue=sumUsd(all),deposits=sumUsd(all.filter(i=>i.type==='deposit')),withdrawals=sumUsd(all.filter(i=>i.type==='withdraw'));
  const summary=(label,value)=>'<div class="transaction-summary-card"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
  const options=[['All',x.all],['deposit',x.deposit],['withdraw',x.withdraw],['staking',x.staking],['profit',x.profit],['transfer',x.transfer],['convert',x.convert]];
  const cards=filtered.map(item=>{
@@ -3093,7 +3094,7 @@ function renderTransactionsPage(esc){
   const details=(item.details||[]).map(d=>'<div class="transaction-detail-row"><span>'+esc(d.label)+'</span><strong>'+esc(d.value||'—')+'</strong></div>').join('');
   return '<article class="transaction-card"><div class="transaction-card-top"><div class="transaction-card-heading"><strong>'+esc(transactionTypeName(item.type))+'</strong><span class="transaction-status '+cls+'">'+esc(transactionStatus(item.status))+'</span></div><strong class="transaction-card-amount">'+esc(item.display||transactionNumber(item.amount)+' '+(item.asset||''))+'</strong></div><button type="button" class="transaction-details-toggle" data-tx-toggle="'+esc(item.id)+'">'+esc(x.view)+'</button><div class="transaction-details" data-tx-details="'+esc(item.id)+'" hidden>'+details+'</div></article>';
  }).join('');
- return '<section class="app-page transactions-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc((labels[document.documentElement.lang]||labels.en).back)+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><div class="transaction-summary-grid">'+summary(x.totalValue,transactionNumber(totalValue)+' '+(all[0]&&all[0].asset||'USD'))+summary(x.totalTransactions,String(all.length))+summary(x.totalDeposit,transactionNumber(deposits)+' USD / AFN')+summary(x.totalWithdraw,transactionNumber(withdrawals)+' USD / AFN')+'</div><label class="transaction-filter-label" for="transaction-filter">'+esc(x.filter)+'</label><select class="transaction-filter" id="transaction-filter">'+options.map(o=>'<option value="'+esc(o[0])+'" '+(filter===o[0]?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'+(transactionsState.loading?'<div class="app-empty">'+esc(x.loading)+'</div>':transactionsState.error?'<div class="app-empty"><p>'+esc(x.error)+'</p><button type="button" class="app-primary-btn" id="transactions-retry">'+esc(x.retry)+'</button></div>':cards||'<div class="app-empty">'+esc(x.empty)+'</div>')+'</section>';
+ return '<section class="app-page transactions-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc((labels[document.documentElement.lang]||labels.en).back)+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div><div class="transaction-summary-grid">'+summary(x.totalValue,transactionNumber(totalValue)+' USD')+summary(x.totalTransactions,String(all.length))+summary(x.totalDeposit,transactionNumber(deposits)+' USD')+summary(x.totalWithdraw,transactionNumber(withdrawals)+' USD')+'</div><label class="transaction-filter-label" for="transaction-filter">'+esc(x.filter)+'</label><select class="transaction-filter" id="transaction-filter">'+options.map(o=>'<option value="'+esc(o[0])+'" '+(filter===o[0]?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'+(transactionsState.loading?'<div class="app-empty">'+esc(x.loading)+'</div>':transactionsState.error?'<div class="app-empty"><p>'+esc(x.error)+'</p><button type="button" class="app-primary-btn" id="transactions-retry">'+esc(x.retry)+'</button></div>':cards||'<div class="app-empty">'+esc(x.empty)+'</div>')+'</section>';
 }
 function render(key,push,fromHomeDeposit){
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
@@ -3297,7 +3298,7 @@ if(key==='profile'){
   const filter=content.querySelector('#transaction-filter');if(filter)filter.addEventListener('change',()=>{transactionsState.filter=filter.value;render('transactions',false);});
   content.querySelectorAll('[data-tx-toggle]').forEach(button=>button.addEventListener('click',()=>{const details=Array.from(content.querySelectorAll('[data-tx-details]')).find(node=>node.getAttribute('data-tx-details')===button.dataset.txToggle);if(!details)return;const opening=details.hidden;details.hidden=!opening;button.textContent=opening?transactionCopy().hide:transactionCopy().view;}));
   const retry=content.querySelector('#transactions-retry');if(retry)retry.addEventListener('click',()=>{transactionsState.loaded=false;transactionsState.error='';loadTransactions(true);render('transactions',false);});
-  if(!transactionsState.loaded&&!transactionsState.loading)loadTransactions(false);
+  if(!transactionsState.loaded&&!transactionsState.loading){loadTransactions(false);render('transactions',false);}
  }else if(key==='home'){
   const user=window.hwcCurrentUser||{},meta=user.user_metadata||{},p=memberProfile||{},w=memberWallet||{};
   const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||meta.full_name||meta.name||'Member';
