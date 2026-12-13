@@ -2925,7 +2925,7 @@ async function submitStake(event){
 
 function render(key,push,fromHomeDeposit){
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
- if(!['home','wallet','convert','support','sport','profile','profile-my','profile-invite','profile-kyc','telegram','notifications','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
+ if(!['home','wallet','convert','support','sport','profile','profile-my','profile-invite','profile-kyc','profile-theme','telegram','notifications','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.page=key;
