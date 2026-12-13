@@ -1502,6 +1502,17 @@ async function adminControlLoadOption(module,option,root){
    return;
   }
   if(module.id==='gift'){
+   if(option==='Gift Rewards Management'){
+    const amount=await rpc('hwc_admin_get_daily_gift_amount',{});
+    set(adminControlPanel(option,'Manage the existing daily HDC gift reward. The database validates the reward amount and records the administrator action.','<div class="admin-control-metrics"><div><small>Current Daily Reward</small><strong>'+adminControlNum(amount,8)+' HDC</strong></div></div><form id="admin-daily-gift-form" class="admin-control-form"><label>New Daily Reward (HDC)<input name="amount" type="number" min="0.00000001" step="0.00000001" value="'+adminControlEsc(amount)+'" required></label><button type="submit" class="admin-control-action">Save Daily Reward</button></form>'));
+    const form=root.querySelector('#admin-daily-gift-form');
+    form.onsubmit=async e=>{e.preventDefault();const value=Number(form.elements.amount.value);if(!Number.isFinite(value)||value<=0)return alert('Enter a positive HDC reward amount.');if(!confirm('Update the daily HDC gift reward?'))return;const button=form.querySelector('button');button.disabled=true;try{await rpc('hwc_admin_set_daily_gift_amount',{p_amount:value});alert('Daily gift reward updated.');await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Daily gift reward could not be updated.');button.disabled=false;}};
+    return;
+   }
+   if(option==='Gift Limits & Settings'){
+    set(adminControlPanel(option,'Gift claim limits are configured per gift code in the existing Supabase schema.','<div class="admin-control-info">Each gift code can have its own maximum claim count when it is created. The current schema does not provide a separate global gift limit, so no global setting is shown or changed here.</div>'));
+    return;
+   }
    const data=await rpc('hwc_admin_list_gift_codes',{});
    const gifts=Array.isArray(data)?data:(data&&data.records)||[];
    let filtered=gifts;
@@ -1515,7 +1526,7 @@ async function adminControlLoadOption(module,option,root){
    const body=option==='Gift Claims'||option==='Gift History'?claimTable:table+actions+form;
    set(adminControlPanel(option,'Gift codes and claims from the existing gift system. The schema uses active/inactive codes rather than pending/rejected gift requests.',body));
    root.querySelectorAll('[data-gift-toggle]').forEach(b=>b.onclick=async()=>{if(!confirm('Change this gift code status?'))return;try{await rpc('hwc_admin_set_gift_code_active',{p_id:b.dataset.giftToggle,p_active:b.dataset.active==='true'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Gift update failed.');}});
-   const gf=root.querySelector('#admin-gift-form');if(gf)gf.onsubmit=async e=>{e.preventDefault();if(!confirm('Create this HDC gift code?'))return;try{await rpc('hwc_admin_create_gift_code_v2',{p_code:gf.elements.code.value,p_reward_amount:Number(gf.elements.amount.value),p_max_claims:gf.elements.max.value?Number(gf.elements.max.value):null});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Gift code creation failed.');}};
+   const gf=root.querySelector('#admin-gift-form');if(gf)gf.onsubmit=async e=>{e.preventDefault();if(!confirm('Create this HDC gift code?'))return;try{await rpc('hwc_admin_create_gift_code_v2',{p_code:gf.elements.code.value,p_reward_amount:Number(gf.elements.amount.value),p_max_claims:gf.elements.max.value?Number(gf.elements.max.value):null});alert('Gift code created.');await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Gift code creation failed.');}};
    return;
   }
   if(module.id==='bot'){
