@@ -236,7 +236,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app[data-theme="light"] .convert-currency-menu{background:#fff;border-color:#d8c28c}
 #hwc-app[data-theme="light"] .convert-currency-option{color:#28241c}
 #hwc-app[data-theme="light"] .convert-currency-option[aria-selected="true"]{background:#f7efd9;color:#805b12}
-#hwc-app .convert-review{display:block;width:100%;min-height:46px;margin-top:12px}
+#hwc-app .convert-review{display:block;width:100%;min-height:46px;margin-top:12px;border:1.5px solid #28b96b}
 #hwc-app .convert-details{display:grid;gap:0;margin:13px 0;padding:3px 13px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel)}
 #hwc-app .convert-details>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--app-line);font-size:11px}
 #hwc-app .convert-details>div:last-child{border-bottom:0}
@@ -2667,7 +2667,8 @@ function renderConvert(esc){
  const amount=esc(convertState.amount),available=convertAvailable(convertState.from);
  const error=convertState.error?'<p class="convert-message error">'+esc(convertState.error)+'</p>':'';
  const msg=convertState.message?'<p class="convert-message '+(convertState.success?'success':'error')+'" role="status">'+esc(convertState.message)+'</p>':'';
- const summary=preview?'<p>'+x.send+': <b>'+fmt(preview.amount,convertState.from)+' '+convertState.from+'</b></p><p>'+x.fee+': <b>'+fmt(preview.fee,convertState.from)+' '+convertState.from+'</b></p><p>'+x.net+': <b>'+fmt(preview.net,convertState.from)+' '+convertState.from+'</b></p><p>'+x.receive+': <b>'+fmt(preview.received,convertState.to)+' '+convertState.to+'</b></p><p>'+x.rate+': <b>1 '+convertState.from+' = '+fmt(preview.rate,convertState.to)+' '+convertState.to+'</b></p>':'';
+ const summaryData=convertState.completed||preview;
+ const summary=summaryData?'<p>'+x.send+': <b>'+fmt(summaryData.amount,summaryData.from)+' '+summaryData.from+'</b></p><p>'+x.fee+': <b>'+fmt(summaryData.fee,summaryData.from)+' '+summaryData.from+'</b></p><p>'+x.net+': <b>'+fmt(summaryData.net,summaryData.from)+' '+summaryData.from+'</b></p><p>'+x.receive+': <b>'+fmt(summaryData.received,summaryData.to)+' '+summaryData.to+'</b></p><p>'+x.rate+': <b>1 '+summaryData.from+' = '+fmt(summaryData.rate,summaryData.to)+' '+summaryData.to+'</b></p>':'';
  if(convertState.success)return '<section class="app-page convert-page"><div class="convert-success-page"><div class="convert-success-mark" aria-hidden="true">✓</div><h2>Congratulations!</h2><p class="convert-subtitle">'+esc(x.result)+'</p><div class="convert-success-amount">'+(convertState.message?esc(convertState.message.replace(x.result+' ','').replace(/\\.$/,'')):'')+'</div><div class="convert-review-panel">'+summary+'</div><button class="app-primary-btn convert-review" id="convert-success-done" type="button">'+esc(x.close)+'</button></div></section>';
  if(convertState.review)return '<section class="app-page convert-page"><div class="convert-review-page"><h2>'+esc(x.reviewTitle)+'</h2><div class="convert-review-panel">'+summary+'</div>'+error+msg+'<div class="convert-review-actions"><button class="convert-cancel" id="convert-cancel" type="button">'+esc(x.cancel)+'</button><button class="app-primary-btn" id="convert-confirm" type="button" '+(convertState.busy?'disabled':'')+'>'+(convertState.busy?esc(x.working):esc(x.confirm))+'</button></div></div></section>';
  return '<section class="app-page convert-page"><div class="app-page-head"><h1 class="app-page-title">'+x.title+'</h1></div>'+
