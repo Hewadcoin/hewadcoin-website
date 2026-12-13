@@ -273,7 +273,7 @@
     openKyc();
   },true);
 
-  const lockedActions=['Deposit','Withdraw','Gift','Gift Code'];
+  const lockedActions=['Deposit','Withdraw','Gift','Gift Code','Mining','Send Hewad','Send','Referral'];
   const locked=action=>!isApproved()&&lockedActions.includes(action);
   const originalOpen=window.openHwcModule;
   if(typeof originalOpen==='function')window.openHwcModule=async function(action){if(locked(action))return openKyc();return originalOpen.apply(this,arguments);};
