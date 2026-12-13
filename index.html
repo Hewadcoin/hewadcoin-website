@@ -3022,12 +3022,38 @@ if(key==='profile'){
  content.querySelector('.app-back').addEventListener('click',goBack);
  content.querySelector('#profile-edit-cancel').addEventListener('click',()=>render('profile',false));
  content.querySelector('#profile-edit-save').addEventListener('click',async()=>{const button=content.querySelector('#profile-edit-save'),msg=content.querySelector('#profile-edit-message'),name=content.querySelector('#profile-full-name').value.trim(),phone=content.querySelector('#profile-phone').value.trim();if(!user||!client||!name){msg.textContent=t.saveError;return;}const parts=name.split(/\s+/);button.disabled=true;try{const result=await client.from('profiles').update({first_name:parts.shift(),last_name:parts.join(' '),mobile_number:phone||null}).eq('id',user.id);if(result.error)throw result.error;await loadMemberCard();msg.textContent=t.saved;button.disabled=false;}catch(error){msg.textContent=t.saveError;button.disabled=false;}});
-}else if(key==='profile-invite'){
- const t=profileT();const d=referralState.data||{};const code=d.referral_code||memberProfile&&memberProfile.referral_code||'—';const inviteLink=window.location.origin+window.location.pathname+'?ref='+encodeURIComponent(code==='—'?'':code);
- const val=(v)=>v===undefined||v===null?'—':String(v);const stat=(label,value)=>'<div class="referral-stat"><small>'+esc(label)+'</small><strong>'+esc(val(value))+'</strong></div>';
+ }else if(key==='profile-invite'){
+ const t=profileT(),d=referralState.data||{},code=d.referral_code||memberProfile&&memberProfile.referral_code||'—';
+ const inviteLink=window.location.origin+window.location.pathname+'?ref='+encodeURIComponent(code==='—'?'':code);
+ const val=v=>v===undefined||v===null?'—':String(v);
+ const stat=(label,value)=>'<div class="referral-stat"><small>'+esc(label)+'</small><strong>'+esc(val(value))+'</strong></div>';
  const leader=d.leader||d.sponsor||{};
- content.innerHTML='<section class="app-page">'+profileBack(t.invite)+'<div class="telegram-panel"><strong>'+esc(t.leader)+'</strong><div class="telegram-meta">'+(leader.full_name||leader.name?'<div class="telegram-meta-row"><span>'+esc(t.leaderName)+'</span><strong>'+esc(leader.full_name||leader.name)+'</strong></div>':'')+(leader.referral_code?'<div class="telegram-meta-row"><span>'+esc(t.leaderCode)+'</span><strong>'+esc(leader.referral_code)+'</strong></div>':'')+(leader.invited_members!==undefined?'<div class="telegram-meta-row"><span>'+esc(t.leaderInvited)+'</span><strong>'+esc(leader.invited_members)+'</strong></div>':'')+(leader.total_commission_360_days!==undefined?'<div class="telegram-meta-row"><span>'+esc(t.leaderCommission)+'</span><strong>
-  const user=window.hwcCurrentUser,client=window.hwcSupabase;
+ const leaderRows=(leader.full_name||leader.name?'<div class="telegram-meta-row"><span>'+esc(t.leaderName)+'</span><strong>'+esc(leader.full_name||leader.name)+'</strong></div>':'')+
+ (leader.referral_code?'<div class="telegram-meta-row"><span>'+esc(t.leaderCode)+'</span><strong>'+esc(leader.referral_code)+'</strong></div>':'')+
+ (leader.invited_members!==undefined?'<div class="telegram-meta-row"><span>'+esc(t.leaderInvited)+'</span><strong>'+esc(leader.invited_members)+'</strong></div>':'')+
+ (leader.total_commission_360_days!==undefined?'<div class="telegram-meta-row"><span>'+esc(t.leaderCommission)+'</span><strong>USD '+esc(leader.total_commission_360_days)+'</strong></div>':'');
+ content.innerHTML='<section class="app-page">'+profileBack(t.invite)+'<div class="telegram-panel"><strong>'+esc(t.leader)+'</strong><div class="telegram-meta">'+(leaderRows||'<div class="telegram-meta-row"><span>'+esc(t.notAvailable)+'</span><strong>—</strong></div>')+'</div></div>'+
+ '<div class="telegram-panel"><strong>'+esc(t.inviteStats)+'</strong><div class="referral-stats">'+stat(t.totalInvited,d.total_members)+stat(t.activeMembers,d.active_members)+stat(t.totalStaking,d.total_staking)+stat(t.positions,d.total_positions)+'</div></div>'+
+ '<div class="telegram-panel"><strong>'+esc(t.yourCode)+'</strong><div class="referral-code-row"><strong>'+esc(code)+'</strong><button class="referral-copy" id="profile-copy-code" type="button">'+esc(t.copy)+'</button></div><strong>'+esc(t.inviteLink)+'</strong><div class="referral-link-row"><input readonly id="profile-invite-link" value="'+esc(inviteLink)+'"><button class="referral-copy" id="profile-copy-link" type="button">'+esc(t.copy)+'</button></div><button class="app-primary-btn" id="profile-share-invite" type="button">'+esc(t.share)+'</button></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-copy-code').addEventListener('click',()=>copyReferralValue(code,'code'));
+ content.querySelector('#profile-copy-link').addEventListener('click',()=>copyReferralValue(inviteLink,'link'));
+ content.querySelector('#profile-share-invite').addEventListener('click',()=>{if(navigator.share)navigator.share({title:'HEWAD COIN',url:inviteLink,text:inviteLink}).catch(()=>{});else copyReferralValue(inviteLink,'link');});
+ if(!referralState.loaded)loadReferralData(true);
+ }else if(key==='profile-kyc'){
+ const t=profileT(),client=window.hwcSupabase,user=window.hwcCurrentUser,services=['Deposit','Withdraw','Mining','Gift','Send Hewad'];
+ const approved=memberKycUnlocked(),status=String(window.HEWAD_KYC_STATUS||'unknown');
+ content.innerHTML='<section class="app-page">'+profileBack(t.kyc)+'<div class="telegram-panel"><div class="telegram-status-head"><strong>'+esc(t.status)+'</strong><span class="telegram-status-pill '+(approved?'':'off')+'">'+esc(status.toUpperCase())+'</span></div><div class="telegram-meta" id="profile-kyc-meta"><div class="telegram-help">'+esc(t.loading)+'</div></div></div><div class="telegram-panel"><strong>'+esc(t.services)+'</strong><div class="telegram-meta">'+services.map(name=>'<div class="telegram-meta-row"><span>'+esc(name)+'</span><strong style="color:'+(approved?'#35c979':'#d9a64a')+'">'+(approved?'✓ '+esc(t.enabled):'○ '+esc(t.disabled))+'</strong></div>').join('')+'</div></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ (async()=>{if(!client||!user)return;try{const q=await client.from('kyc_applications').select('created_at,reviewed_at,updated_at,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;const d=q.data||{},fmt=v=>v?new Date(v).toLocaleDateString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric'}):'—',meta=content.querySelector('#profile-kyc-meta');if(meta)meta.innerHTML='<div class="telegram-meta-row"><span>'+esc(t.requestDate)+'</span><strong>'+esc(fmt(d.created_at))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.approvalDate)+'</span><strong>'+esc(fmt(d.reviewed_at||(d.status==='approved'?d.updated_at:null)))+'</strong></div>';}catch(e){const meta=content.querySelector('#profile-kyc-meta');if(meta)meta.textContent=t.notAvailable;}})();
+ }else if(key==='profile-theme'){
+ const t=profileT(),theme=auth.dataset.theme||'dark';
+ content.innerHTML='<section class="app-page">'+profileBack(t.theme)+'<div class="telegram-panel"><button class="app-primary-btn" id="profile-theme-light" type="button">'+esc(t.light)+'</button><button class="app-primary-btn" id="profile-theme-dark" type="button">'+esc(t.dark)+'</button><p class="telegram-help">'+esc(theme==='light'?t.light:t.dark)+'</p></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-theme-light').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(auth.dataset.theme!=='light'&&toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'light';render('profile-theme',false);});
+ content.querySelector('#profile-theme-dark').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(auth.dataset.theme!=='dark'&&toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'dark';render('profile-theme',false);});
+ }else if(key==='telegram'){
+ const user=window.hwcCurrentUser,client=window.hwcSupabase,t=profileT();
   let link=null,code='',expiresAt='',message='',messageType='',busy=false;
   const dateText=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});};
   const draw=()=>{
