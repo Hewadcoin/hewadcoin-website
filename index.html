@@ -2778,7 +2778,7 @@ function renderReferralPage(esc){
 async function loadReferralData(force){
  if(referralState.loading||(!force&&referralState.loaded))return;
  const client=window.hwcSupabase,user=window.hwcCurrentUser;
- if(!client||!user){referralState.error='Please sign in again.';referralState.loaded=true;if(active==='referral')render('referral',false);return;}
+ if(!client||!user){referralState.error='Please sign in again.';referralState.loaded=true;if(active==='referral'||active==='profile-invite')render(active,false);return;}
  referralState.loading=true;referralState.error='';const requestUserId=user.id;
  if(active==='referral')render('referral',false);
  try{const {data,error}=await client.rpc('hwc_referral_dashboard',{});if(error)throw error;if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==requestUserId)return;if(!data||typeof data!=='object')throw new Error('Referral data is unavailable.');referralState.data=data;}
@@ -3032,7 +3032,7 @@ if(key==='profile'){
   const dateText=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});};
   const draw=()=>{
    const connected=!!link;
-   content.innerHTML='<section class="app-page telegram-page"><div class="app-page-head"><button class="app-back telegram-back wallet-method-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">Telegram</h1></div>'+
+   content.innerHTML='<section class="app-page telegram-page"><div class="app-page-head"><button class="app-back telegram-back wallet-method-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(t.telegram)+'</h1></div>'+
     '<div class="telegram-panel"><div class="telegram-status-head"><strong>Telegram Account</strong><span class="telegram-status-pill '+(connected?'':'off')+'">'+(connected?'● Connected':'● Not Connected')+'</span></div>'+
     '<div class="telegram-meta"><div class="telegram-meta-row"><span>Account Status</span><strong>'+(connected?'Active':'Disconnected')+'</strong></div><div class="telegram-meta-row"><span>Telegram Username</span><strong>'+(connected?(link.telegram_username?'@'+esc(String(link.telegram_username).replace(/^@/,'')):'Connected account'):'Not Connected')+'</strong></div><div class="telegram-meta-row"><span>Connection Date</span><strong>'+(connected?esc(dateText(link.linked_at)):'—')+'</strong></div></div>'+
     '<button class="app-primary-btn" id="telegram-refresh" type="button" '+(busy?'disabled':'')+'>↻ Refresh Connection Status</button></div>'+
@@ -3046,7 +3046,7 @@ if(key==='profile'){
    const unlink=content.querySelector('#telegram-unlink');if(unlink)unlink.addEventListener('click',unlinkAccount);
   };
   async function loadStatus(){
-   if(!client||!user){message='Please sign in again.';messageType='error';draw();return;}
+   if(!client||!user){message=t.pleaseSignIn;messageType='error';draw();return;}
    busy=true;draw();
    try{const r=await client.from('telegram_account_links').select('telegram_username,linked_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;link=r.data||null;message='';messageType='';}
    catch(e){message=String(e&&e.message||'Unable to load Telegram connection status.');messageType='error';}
@@ -3371,7 +3371,7 @@ if(window.supabase&&window.supabase.createClient){
    const connected=!!link;
    content.innerHTML='<section class="app-page telegram-page"><div class="app-page-head"><button class="app-back telegram-back wallet-method-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">Telegram</h1></div>'+
     '<div class="telegram-panel"><div class="telegram-status-head"><strong>'+esc(t.telegramAccount)+'</strong><span class="telegram-status-pill '+(connected?'':'off')+'">'+(connected?'● '+esc(t.connected):'● '+esc(t.notConnected))+'</span></div>'+
-    '<div class="telegram-meta"><div class="telegram-meta-row"><span>'+esc(t.accountStatus)+'</span><strong>'+(connected?esc(t.active):esc(t.disconnected))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.username)+'</span><strong>'+(connected?(link.telegram_username?'@'+esc(String(link.telegram_username).replace(/^@/,'')):'Connected account'):'Not Connected')+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.connectionDate)+'</span><strong>'+(connected?esc(dateText(link.linked_at)):'—')+'</strong></div></div>'+
+    '<div class="telegram-meta"><div class="telegram-meta-row"><span>'+esc(t.accountStatus)+'</span><strong>'+(connected?esc(t.active):esc(t.disconnected))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.username)+'</span><strong>'+(connected?(link.telegram_username?'@'+esc(String(link.telegram_username).replace(/^@/,'')):'Connected account') :' '+esc(t.notConnected))+'</strong></div><div class="telegram-meta-row"><span>'+esc(t.connectionDate)+'</span><strong>'+(connected?esc(dateText(link.linked_at)):'—')+'</strong></div></div>'+
     '<button class="app-primary-btn" id="telegram-refresh" type="button" '+(busy?'disabled':'')+'>'+esc(t.refreshConnection)+'</button></div>'+
     (!connected?'<div class="telegram-panel"><strong>'+esc(t.connectTelegram)+'</strong><p class="telegram-help">'+esc(t.codeHelp)+'</p><div class="telegram-code"><small class="telegram-help">'+esc(t.connectionCode)+'</small><strong>'+(code?esc(code):'••••')+'</strong><small class="telegram-help">'+(expiresAt?esc(t.expires)+': '+esc(dateText(expiresAt)):''+esc(t.generateCode)+'')+'</small></div><div class="telegram-actions"><button class="app-primary-btn" id="telegram-generate" type="button" '+(busy?'disabled':'')+'>'+esc(t.generateCode)+'</button><button class="app-primary-btn" id="telegram-copy" type="button" '+(!code||busy?'disabled':'')+'>'+esc(t.copyCode)+'</button></div><button class="app-primary-btn" id="telegram-open-bot" type="button">'+esc(t.linkAccount)+'</button></div>':'<div class="telegram-panel"><strong>'+esc(t.manageConnection)+'</strong><p class="telegram-help">'+esc(t.connectedHelp)+'</p><button class="app-primary-btn" id="telegram-unlink" type="button" '+(busy?'disabled':'')+'>'+esc(t.unlink)+'</button></div>')+
     (message?'<div class="telegram-message '+esc(messageType)+'" role="status">'+esc(message)+'</div>':'')+'</section>';
