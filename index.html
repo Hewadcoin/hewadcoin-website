@@ -1123,12 +1123,14 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-warning span{color:var(--app-muted);font-size:10px;line-height:1.6}
 @media(max-width:380px){#hwc-app .admin-control-detail-grid{grid-template-columns:1fr}}
 
-#hwc-app .admin-control-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--app-line);border-radius:10px}
-#hwc-app .admin-control-table{width:100%;min-width:580px;border-collapse:collapse;font-size:10px}
-#hwc-app .admin-control-table th,#hwc-app .admin-control-table td{padding:9px 10px;border-bottom:1px solid var(--app-line);text-align:left;white-space:nowrap}
-#hwc-app .admin-control-table th{background:var(--app-bg);color:var(--app-muted);font-size:9px}
-#hwc-app .admin-control-table td{color:var(--app-text)}
-#hwc-app .admin-control-table tr:last-child td{border-bottom:0}
+#hwc-app .admin-control-record-list{width:100%;display:grid;gap:9px;min-width:0}
+#hwc-app .admin-control-record-card{width:100%;min-width:0;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);display:grid;gap:9px}
+#hwc-app .admin-control-record-head{display:flex;align-items:center;justify-content:space-between;color:var(--app-text);font-size:10px}
+#hwc-app .admin-control-record-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .admin-control-record-field{min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;gap:4px}
+#hwc-app .admin-control-record-field span{color:var(--app-muted);font-size:9px}
+#hwc-app .admin-control-record-field strong{color:var(--app-text);font-size:10px;line-height:1.5;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:360px){#hwc-app .admin-control-record-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-status-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:rgba(217,170,61,.12);color:#d9aa3d;font-size:9px;font-weight:800;text-transform:capitalize}
 #hwc-app .admin-control-status-pill.approved,#hwc-app .admin-control-status-pill.completed,#hwc-app .admin-control-status-pill.active,#hwc-app .admin-control-status-pill.resolved{background:rgba(38,170,95,.13);color:#49c987}
 #hwc-app .admin-control-status-pill.rejected,#hwc-app .admin-control-status-pill.closed{background:rgba(210,55,55,.13);color:#e77b7b}
@@ -1291,11 +1293,11 @@ let memberProfile=null,memberWallet=null;
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
 let adminControlModule='',adminControlOption='',adminControlSelectedActivity=null;
 const adminControlModules=[
-{id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['All Withdrawal Requests','Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Processing Withdrawals','Completed Withdrawals','Withdrawal History','Withdrawal Limits & Settings','Manual Withdrawal Review']},
-{id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Create Staking Plan','Edit Staking Plan','Active Stakings','Pending Stakings','Completed Stakings','Staking History','Profit Management','Staking Settings']},
-{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Price Management','USD Rate Management','AFN Exchange Rate','Buy & Sell Rates','Rate History','Automatic Rate Settings','Manual Rate Control']},
-{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','All Referral Members','Referral Network','Commission Levels','Pending Commissions','Approved Commissions','Commission History','Commission Settings']},
-{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['All KYC Applications','Pending Verification','Approved KYC','Rejected KYC','Under Review','KYC Documents','KYC History','KYC Settings']},
+{id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Withdrawal History','Withdrawal Limits & Settings']},
+{id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Edit Staking Plan','Completed Stakings','Staking History','Profit Management','Staking Settings']},
+{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Price Management','Buy & Sell Rates','Rate History']},
+{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','Commission Levels','Commission History','Commission Settings']},
+{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC','KYC Documents','KYC History']},
 {id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
 {id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:[],requiresAdmin:true,icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
 {id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:[],requiresAdmin:true,icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
@@ -1314,7 +1316,7 @@ function adminControlDate(value){return value?new Date(value).toLocaleString('en
 function adminControlNum(value,digits){return Number(value||0).toLocaleString('en-US',{maximumFractionDigits:digits==null?4:digits});}
 function adminControlTable(columns,rows){
  if(!rows||!rows.length)return '<div class="admin-control-empty">No records found.</div>';
- return '<div class="admin-control-table-wrap"><table class="admin-control-table"><thead><tr>'+columns.map(c=>'<th>'+adminControlEsc(c.label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(c=>'<td>'+adminControlEsc(row[c.key]===undefined?'—':row[c.key])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ return '<div class="admin-control-record-list">'+rows.map((row,index)=>'<article class="admin-control-record-card"><div class="admin-control-record-head"><strong>Record '+(index+1)+'</strong></div><div class="admin-control-record-fields">'+columns.map(c=>'<div class="admin-control-record-field"><span>'+adminControlEsc(c.label)+'</span><strong>'+adminControlEsc(row[c.key]===undefined||row[c.key]===null||row[c.key]===''?'—':row[c.key])+'</strong></div>').join('')+'</div></article>').join('')+'</div>';
 }
 function adminControlPanel(title,description,body){
  return '<section class="admin-control-live-panel"><div class="admin-control-live-head"><div><h3>'+adminControlEsc(title)+'</h3><p>'+adminControlEsc(description||'')+'</p></div><button type="button" class="admin-control-refresh" data-admin-refresh>Refresh</button></div>'+body+'</section>';
