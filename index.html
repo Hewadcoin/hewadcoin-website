@@ -1409,7 +1409,7 @@ const adminControlModules=[
 {id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:['security_logs'],icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
 {id:'gift',title:'Gift Management',desc:'Manage gift codes and reward records.',permission:['gift_management'],icon:'GF',options:['Telegram Bot Gift Code','Special Gift Code']},
 {id:'bot',title:'Bot Management',desc:'View owner-protected bot service statistics.',permission:[],ownerOnly:true,icon:'BT',options:['Bot Dashboard','Active Connections','Pending Connection Requests','Inactive Connections','Bot Status','Bot Configuration','Bot Activity Logs','Bot Security & Settings']},
-{id:'support',title:'Support Management',desc:'Review and respond to member support tickets.',permission:['user_management'],icon:'SP',options:['All Support Tickets','New Tickets','Open Tickets','In Progress','Resolved Tickets','Closed Tickets','Support Messages','User Complaints','Support History','Assign Support Admin','Support Settings']},
+{id:'support',title:'Sport Management',desc:'Manage Website, Telegram, Email and AI Sport support.',permission:['user_management'],icon:'SP',options:['Website Support','Telegram Support','Email Support','AI Support']},
 {id:'users',title:'User Management',desc:'Find members, review statistics and securely manage accounts and positions.',permission:['user_management'],icon:'UM',options:['All Users','All Statistics','User Control','Delete User','Block User']}
 ];
 function adminModuleAllowed(module){
@@ -2004,6 +2004,7 @@ async function adminControlLoadOption(module,option,root){
    set(adminControlPanel(option,'This bot control is managed by the existing owner-protected Telegram backend.','<div class="admin-control-info">No browser-side credentials, bot tokens, or unverified configuration controls are exposed.</div>'));return;
   }
   if(module.id==='support'){
+   if(['Website Support','Telegram Support','Email Support','AI Support'].includes(option)&&window.hwcSupportAdminLoadOption){await window.hwcSupportAdminLoadOption({root,option,client,user});return;}
    if(option==='Assign Support Admin'){set(adminControlPanel(option,'The current Support schema does not include staff assignment.','<div class="admin-control-info">Ticket assignment is not enabled because no assigned-admin field or secure assignment function exists in the current schema.</div>'));return;}
    if(option==='Support Messages'){
     const messages=await rows(client.from('support_messages').select('id,ticket_id,sender_role,message,created_at').order('created_at',{ascending:false}).limit(100));
@@ -2037,10 +2038,10 @@ async function adminControlLoadOption(module,option,root){
 
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
-en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USDT Withdrawal',gift:'Gift',mining:'Mining',stake:'Stake',referral:'Referral',send:'Send Hewad',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
-ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'مرسته',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د USDT ایستل',gift:'ډالۍ',mining:'مایننګ',stake:'سټېک',referral:'ریفرل',send:'هېواد ولېږئ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
-fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'پشتیبانی',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت USDT',gift:'هدیه',mining:'ماینینگ',stake:'استیک',referral:'معرفی',send:'ارسال هيواد',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
-ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الدعم',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب USDT',gift:'هدية',mining:'التعدين',stake:'التخزين',referral:'الإحالة',send:'إرسال هيواد',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
+en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Sport',profile:'Profile',deposit:'Deposit',withdraw:'USDT Withdrawal',gift:'Gift',mining:'Mining',stake:'Stake',referral:'Referral',send:'Send Hewad',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
+ps:{home:'کور',wallet:'زما والټ',convert:'تبادله',support:'سپورټ',profile:'پروفایل',deposit:'ډیپازېټ',withdraw:'د USDT ایستل',gift:'ډالۍ',mining:'مایننګ',stake:'سټېک',referral:'ریفرل',send:'هېواد ولېږئ',notice:'خبرتیاوې',back:'شاته',coming:'دا برخه به ګام په ګام جوړه شي. د اکاونټ پخواني معلومات او خدمتونه نه بدلېږي.'},
+fa:{home:'خانه',wallet:'کیف پول من',convert:'تبدیل',support:'ورزش',profile:'پروفایل',deposit:'واریز دلار',withdraw:'برداشت USDT',gift:'هدیه',mining:'ماینینگ',stake:'استیک',referral:'معرفی',send:'ارسال هيواد',notice:'اعلان‌ها',back:'بازگشت',coming:'این بخش مرحله‌به‌مرحله ساخته می‌شود. اطلاعات و خدمات حساب بدون تغییر می‌ماند.'},
+ar:{home:'الرئيسية',wallet:'محفظتي',convert:'تحويل',support:'الرياضة',profile:'الملف الشخصي',deposit:'إيداع الدولار',withdraw:'سحب USDT',gift:'هدية',mining:'التعدين',stake:'التخزين',referral:'الإحالة',send:'إرسال هيواد',notice:'الإشعارات',back:'رجوع',coming:'سيتم بناء هذا القسم خطوة بخطوة. ستبقى بيانات الحساب وخدماته الحالية دون تغيير.'}
 };
 const walletText={
  en:{title:'My Wallet',subtitle:'Your unique deposit addresses',choose:'Choose a deposit method',bank:'Bank Card',bankSub:'Visa / Mastercard',update:'Under update',bep:'BEP20',bepSub:'USDT Deposit · Send to your address',hewad:'HEWAD',hewadSub:'HEWAD Deposit · Members send to your email',afn:'AFN Wallet',afnSub:'HesabPay & agents',usd:'Tether USD',usdSub:'BEP20 · BSC',address:'Deposit Address',copy:'Copy address',copied:'Address copied',qr:'Scan to deposit',qrNote:'QR code is generated securely on this device from your personal address.',warning:'Only send USDT using BEP20 (BSC). Sending assets through another network may result in permanent loss.',loading:'Preparing your personal deposit address…',retry:'Try again',qrUnavailable:'QR code could not be created. Please reload this page.'},
@@ -2797,6 +2798,9 @@ function render(key,push,fromHomeDeposit){
   if(liveRoot&&selectedModule&&adminControlOption)adminControlLoadOption(selectedModule,adminControlOption,liveRoot);
   const refresh=content.querySelector('[data-admin-refresh]');
   if(refresh&&liveRoot)refresh.addEventListener('click',()=>adminControlLoadOption(selectedModule,adminControlOption,liveRoot));
+ }else if(key==='support'){
+  if(window.hwcSupportRenderMember)window.hwcSupportRenderMember({content,render,esc});
+  else content.innerHTML='<section class="app-page"><div class="app-empty">Sport Support is loading. Please try again.</div></section>';
  }else if(key==='wallet'){
   const x=walletText[document.documentElement.lang]||walletText.en;
   if(walletMethod){
@@ -2977,6 +2981,7 @@ if(window.supabase&&window.supabase.createClient){
 <script src="hewad-withdraw-upgrade.js"></script>
 <div id="kycScreen" hidden></div>
 <script src="hewad-kyc-four-step.js"></script>
+<script src="hewad-support.js"></script>
 
 </body>
 </html>
