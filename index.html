@@ -1111,6 +1111,18 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-live-error{display:grid;gap:6px;padding:13px;border:1px solid rgba(210,70,70,.3);border-radius:10px;background:rgba(210,70,70,.07)}
 #hwc-app .admin-control-live-error strong{color:#e77b7b;font-size:11px}
 #hwc-app .admin-control-live-error span{color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app .admin-control-detail-button{justify-self:start;padding:6px 10px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850;cursor:pointer}
+#hwc-app .admin-control-activity-detail{max-height:68vh;overflow:auto;display:grid;gap:12px}
+#hwc-app .admin-control-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .admin-control-detail-grid>div{min-width:0;padding:10px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);display:grid;gap:5px}
+#hwc-app .admin-control-detail-grid .wide{grid-column:1/-1}
+#hwc-app .admin-control-detail-grid small{color:var(--app-muted);font-size:9px}
+#hwc-app .admin-control-detail-grid strong{color:var(--app-text);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+#hwc-app .admin-control-warning{display:grid;gap:6px;padding:12px;border:1px solid rgba(217,170,61,.38);border-radius:10px;background:rgba(217,170,61,.08)}
+#hwc-app .admin-control-warning strong{color:#d9aa3d;font-size:11px}
+#hwc-app .admin-control-warning span{color:var(--app-muted);font-size:10px;line-height:1.6}
+@media(max-width:380px){#hwc-app .admin-control-detail-grid{grid-template-columns:1fr}}
+
 #hwc-app .admin-control-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--app-line);border-radius:10px}
 #hwc-app .admin-control-table{width:100%;min-width:580px;border-collapse:collapse;font-size:10px}
 #hwc-app .admin-control-table th,#hwc-app .admin-control-table td{padding:9px 10px;border-bottom:1px solid var(--app-line);text-align:left;white-space:nowrap}
