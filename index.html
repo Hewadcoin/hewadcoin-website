@@ -1179,7 +1179,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-bulk{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--app-text)}
 #hwc-app .admin-control-doc-list a{padding:9px;border:1px solid var(--app-line);border-radius:8px;color:#48bd7f;font-size:10px;text-decoration:none}
 #hwc-app .admin-control-kyc-card{display:grid;gap:10px;padding:11px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-bg);min-width:0}
-#hwc-app .admin-control-kyc-images{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+#hwc-app .admin-control-kyc-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:start}
 #hwc-app .admin-control-kyc-image{min-width:0;display:grid;align-content:start;gap:6px;padding:7px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel)}
 #hwc-app .admin-control-kyc-preview{display:block;width:100%;height:104px;overflow:hidden;border-radius:6px;background:var(--app-bg)}
 #hwc-app .admin-control-kyc-preview img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1189,14 +1189,14 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-kyc-image.is-empty strong,#hwc-app .admin-control-kyc-image.is-locked strong{font-size:9px;color:var(--app-muted);overflow-wrap:anywhere}
 #hwc-app .admin-control-kyc-info{min-width:0;padding:9px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;align-content:start}
 #hwc-app .admin-control-kyc-info h4{margin:0 0 8px;font-size:11px;color:var(--app-text)}
-#hwc-app .admin-control-kyc-fields{display:grid;grid-template-columns:1fr;gap:6px}
+#hwc-app .admin-control-kyc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #hwc-app .admin-control-kyc-fields>div{min-width:0;display:grid;gap:4px;padding:6px;border:1px solid var(--app-line);border-radius:7px}
 #hwc-app .admin-control-kyc-fields span{font-size:9px;color:var(--app-muted)}
 #hwc-app .admin-control-kyc-fields strong{font-size:10px;color:var(--app-text);overflow-wrap:anywhere;white-space:normal}
 #hwc-app .admin-control-kyc-actions{display:flex;flex-wrap:wrap;gap:8px}
 #hwc-app .admin-control-kyc-actions button{padding:8px 13px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
 #hwc-app .admin-control-kyc-actions button.danger{border-color:rgba(210,70,70,.35);background:rgba(210,70,70,.08);color:#e77b7b}
-@media(max-width:700px){#hwc-app .admin-control-kyc-images{grid-template-columns:repeat(2,minmax(0,1fr))}#hwc-app .admin-control-kyc-preview{height:92px}}
+@media(max-width:700px){#hwc-app .admin-control-kyc-images{grid-template-columns:repeat(3,minmax(0,1fr))}#hwc-app .admin-control-kyc-preview{height:82px}}@media(max-width:420px){#hwc-app .admin-control-kyc-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-candidate{display:grid;gap:5px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
 #hwc-app .admin-control-candidate strong{font-size:11px}
 #hwc-app .admin-control-candidate small{font-size:9px;color:var(--app-muted)}
@@ -1529,7 +1529,7 @@ async function adminControlLoadOption(module,option,root){
      }).join('');
      const info=[['Applicant',name],['Country',a.country],['Province',a.province],['District',a.district],['Document Type',a.document_type],['National ID',a.national_id_number],['Date of Birth',a.date_of_birth],['Mobile',a.mobile_number],['Passport Expiry',a.passport_expiry_date],['Status',a.status],['Submitted',adminControlDate(a.created_at)],['Rejection Reason',a.rejection_reason]].map(d=>'<div><span>'+adminControlEsc(d[0])+'</span><strong>'+adminControlEsc(d[1]||'—')+'</strong></div>').join('');
      const actions=a.status==='pending'?'<div class="admin-control-kyc-actions"><button type="button" data-kyc-approve="'+adminControlEsc(a.id)+'">Approve</button><button type="button" class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject</button></div>':'';
-     return '<article class="admin-control-kyc-card"><div class="admin-control-kyc-images">'+imageSlots+'<section class="admin-control-kyc-info"><h4>Applicant Information</h4><div class="admin-control-kyc-fields">'+info+'</div></section></div>'+actions+'</article>';
+     return '<article class="admin-control-kyc-card"><div class="admin-control-kyc-images">'+imageSlots+'</div><section class="admin-control-kyc-info"><h4>Applicant Information</h4><div class="admin-control-kyc-fields">'+info+'</div></section>'+actions+'</article>';
     }).join('');
     const intro=option==='Pending Verification'?'All KYC applications waiting for verification. Review the three submitted images and applicant details before approving or rejecting.':'Private KYC documents and applicant records. Image access is restricted by the existing Supabase Storage policy.';
     set(adminControlPanel(option,intro,cards||'<div class="admin-control-empty">No KYC applications found.</div>'));
