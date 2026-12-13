@@ -220,6 +220,7 @@ async function settingsForm(root,client,user,kind){
   const up=await client.from('support_settings').update(payload).eq('id',true);if(up.error){alert(up.error.message||'Settings could not be saved.');return;}memberSettings=null;alert('Support settings saved.');
  });
 }
+window.hwcSupportLeavePage=function(){if(memberView==='chat'){memberView='menu';stopMemberRealtime();}};
 window.hwcSupportHandlePopstate=function(){if(memberView!=='chat')return false;const content=document.querySelector('#hwc-app[data-page="support"] #app-content');if(!content)return false;memberView='menu';stopMemberRealtime();renderMember(content,window.hwcSupabase,window.hwcCurrentUser);return true;};
 window.hwcSupportAdminLoadOption=async function({root,option,client,user}){
  styles();if(!root||!client||!user)return;
