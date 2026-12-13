@@ -3238,3 +3238,41 @@ if(window.supabase&&window.supabase.createClient){
 <script src="./hewad-sport.js"></script>
 </body>
 </html>
+
+/* Islamic staking color-only refinement: keep all existing dimensions and layout. */
+#hwc-app .stake-islamic-hero,
+#hwc-app .stake-overview-hero,
+#hwc-app .stake-green-card {
+  border:1px solid #00e6a8!important;
+  box-shadow:0 0 0 1px rgba(0,230,168,.16),0 0 13px rgba(0,230,168,.13)!important;
+}
+#hwc-app .stake-islamic-hero h2,
+#hwc-app .stake-overview-hero h2,
+#hwc-app .stake-title-green,
+#hwc-app .stake-position-islamic,
+#hwc-app .stake-profit,
+#hwc-app .stake-history-totals .stake-profit {
+  color:#32e6a8!important;
+}
+#hwc-app .stake-position-card {
+  border:1px solid rgba(0,220,158,.78)!important;
+  box-shadow:0 0 9px rgba(0,220,158,.10)!important;
+}
+#hwc-app .stake-position-card:has(.stake-status.completed),
+#hwc-app .stake-position-card:has(.stake-status.closed),
+#hwc-app .stake-position-card:has(.stake-status.expired),
+#hwc-app .stake-position-card:has(.stake-status.matured),
+#hwc-app .stake-position-card:has(.stake-status[data-status="completed"]),
+#hwc-app .stake-position-card:has(.stake-status[data-status="closed"]),
+#hwc-app .stake-position-card:has(.stake-status[data-status="expired"]),
+#hwc-app .stake-position-card:has(.stake-status[data-status="matured"]) {
+  border-color:#ff5968!important;
+  box-shadow:0 0 9px rgba(255,89,104,.12)!important;
+}
+#hwc-app .stake-loss,
+#hwc-app .stake-history-totals .stake-loss {
+  color:#ff5968!important;
+}
+#hwc-app .stake-position-progress .stake-progress span {
+  background:linear-gradient(90deg,#00b982,#39efb5)!important;
+}
