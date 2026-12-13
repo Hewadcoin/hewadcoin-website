@@ -1668,6 +1668,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .stake-position-dates>div:first-child{border-color:#20bd70!important}
 #hwc-app .stake-position-dates>div:last-child{border-color:#df747c!important}
 #hwc-app .stake-position-islamic{color:#20bd70!important}
+#hwc-app .stake-crescent{color:#fff!important}
 #hwc-app .stake-profit{color:#20bd70!important}
 #hwc-app .stake-loss{color:#df747c!important}
 #hwc-app[data-theme="light"] .stake-position-totals>div{background:var(--app-panel)!important}
@@ -3046,7 +3047,7 @@ function renderStakePage(esc){
   const gain=records.filter(r=>r.result_type==='profit').reduce((a,r)=>a+Number(r.amount||0),0);
   const lossValue=records.filter(r=>r.result_type==='loss').reduce((a,r)=>a+Number(r.amount||0),0);
   const net=gain-lossValue,date=v=>v&&!Number.isNaN(v.getTime())?v.toLocaleDateString(lang):'—';
-  return '<article class="stake-position-card"><div class="stake-position-heading"><strong class="stake-position-islamic">Islamic Staking ☪</strong><span class="stake-status">'+esc(p.status==='active'?x.activeStatus:x.closedStatus)+'</span></div>'+
+  return '<article class="stake-position-card"><div class="stake-position-heading"><strong class="stake-position-islamic">Islamic Staking <span class="stake-crescent">☪</span></strong><span class="stake-status">'+esc(p.status==='active'?x.activeStatus:x.closedStatus)+'</span></div>'+
    '<div class="stake-position-dates"><div><small>'+esc(z.start)+'</small><b>'+esc(date(start))+'</b></div><div><small>'+esc(z.expiry)+'</small><b>'+esc(date(end))+'</b></div></div>'+
    '<div class="stake-position-values"><div><small>'+esc(z.principal)+'</small><b>'+fmt(p.principal)+' HDC</b></div><div><small>'+esc(z.net)+'</small><b class="'+(net>=0?'stake-profit':'stake-loss')+'">'+(net>0?'+':'')+fmt(net)+' HDC</b></div><div><small>'+esc(z.profit)+'</small><b class="stake-profit">+'+fmt(gain)+' HDC</b></div><div><small>'+esc(z.loss)+'</small><b class="stake-loss">−'+fmt(lossValue)+' HDC</b></div></div>'+
    '<div class="stake-position-progress"><div class="stake-position-progress-head"><strong>'+esc(z.progress)+'</strong><b>'+pct.toFixed(1)+'%</b></div><div class="stake-progress"><span style="width:'+pct.toFixed(2)+'%"></span></div><div class="stake-position-days"><small>'+elapsed+' '+esc(z.elapsed)+'</small><small>'+left+' '+esc(z.left)+'</small></div></div>'+
@@ -3055,7 +3056,7 @@ function renderStakePage(esc){
  const historyRows=stakeState.history.length?stakeState.history.map(r=>'<article class="stake-record"><div class="stake-record-main"><strong>'+esc(r.result_type==='profit'?x.dailyProfit:x.dailyLoss)+'</strong><small>'+esc(r.created_at?new Date(r.created_at).toLocaleString(lang):'')+' · '+Number(r.percent||0).toFixed(4)+'%</small></div><b class="'+(r.result_type==='profit'?'stake-profit':'stake-loss')+'">'+(r.result_type==='profit'?'+':'−')+fmt(r.amount)+' HDC</b></article>').join(''):'<p class="stake-empty">'+esc(x.emptyHistory)+'</p>';
  let body='';
  if(stakeState.view==='overview'){
-  body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark">☪</div><h2>Islamic Staking ☪</h2><strong>Sharia-compliant Mudarabah</strong></section>'+
+  body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark"><span class="stake-crescent">☪</span></div><h2>Islamic Staking <span class="stake-crescent">☪</span></h2><strong>Sharia-compliant Mudarabah</strong></section>'+
    '<section class="stake-risk-card stake-risk-yellow"><strong>⚠️ '+esc(z.risk)+'</strong><p>'+esc(z.riskText)+'</p></section>'+
    '<section class="stake-overview-stats stake-total-green"><div><small>'+esc(z.capital)+'</small><b>'+(stakeState.globalInvestment==null?'—':fmtStat(stakeState.globalInvestment))+' <span>HDC</span></b></div><div><small>'+esc(z.coins)+'</small><b>'+(stakeState.globalTotal==null?'—':fmtStat(stakeState.globalTotal))+' <span>HDC</span></b></div></section>'+
    '<section class="stake-overview-actions"><button type="button" class="stake-choice stake-choice-green" data-stake-view="stake">'+esc(z.stake)+'</button><button type="button" class="stake-choice stake-choice-blue" data-stake-view="positions">'+esc(z.positions)+'</button><button type="button" class="stake-choice stake-choice-red" data-stake-view="history">'+esc(z.history)+'</button></section>';
