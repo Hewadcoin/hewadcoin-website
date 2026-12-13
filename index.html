@@ -1637,9 +1637,27 @@ async function adminControlLoadOption(module,option,root){
     if(type==='tazkira_number')return record.national_id_number||record.tazkira_number||'';
     return '';
    };
-   const draw=()=>{
-    const term=searchInput.value.trim().toLocaleLowerCase(),type=typeInput.value;
-    const filtered=applications.filter(record=>!term||String(getSearchValue(record,type)).toLocaleLowerCase().includes(term));
+   let searchSequence=0;
+   const draw=async()=>{
+    const sequence=++searchSequence,term=searchInput.value.trim(),type=typeInput.value;
+    let matchedUserIds=null;
+    if(term&&(type==='email'||type==='referral_code')&&adminControlIsOwner){
+     try{
+      const matches=await rpc('admin_mgmt_search_users',{p_search_type:type==='email'?'email':'referral',p_search_value:term});
+      if(sequence!==searchSequence)return;
+      matchedUserIds=new Set((Array.isArray(matches)?matches:[]).map(item=>String(item.user_id)));
+     }catch(err){
+      if(sequence!==searchSequence)return;
+      list.innerHTML='<div class="admin-control-empty">Search could not be completed with the current administrator access.</div>';
+      return;
+     }
+    }
+    const normalized=term.toLocaleLowerCase();
+    const filtered=applications.filter(record=>{
+     if(!term)return true;
+     if(matchedUserIds)return matchedUserIds.has(String(record.user_id));
+     return String(getSearchValue(record,type)).toLocaleLowerCase().includes(normalized);
+    });
     list.innerHTML=filtered.length?filtered.map(record=>{
      const name=[record.first_name,record.last_name].filter(Boolean).join(' ')||record.full_name||record.name||'Member';
      return '<article class="admin-control-kyc-row"><div class="admin-control-kyc-row-main"><strong>'+adminControlEsc(name)+'</strong><span>'+adminControlEsc(record.email||'Email not available')+' · '+adminControlEsc(record.country||'Country not available')+'</span><small>'+adminControlEsc(record.document_type||'National ID / Tazkira')+' · '+adminControlEsc(adminControlDate(record.created_at))+'</small></div><span class="admin-control-kyc-status '+status+'">'+status.toUpperCase()+'</span><button type="button" class="admin-control-action" data-kyc-view="'+adminControlEsc(record.id)+'">View Details</button></article>';
