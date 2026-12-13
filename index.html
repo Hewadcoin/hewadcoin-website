@@ -1657,7 +1657,7 @@ document.body.appendChild(app);
 const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null,memberKycLoaded=false,memberKycLoadError=false;
 const kycGatedPages=new Set(['wallet','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member']);
-function isSuperAdminKycExempt(){return adminControlIsOwner===true;}
+function isSuperAdminKycExempt(){return false;}
 function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active')||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
 let adminControlModule='',adminControlOption='',adminControlSelectedActivity=null;
