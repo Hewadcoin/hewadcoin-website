@@ -2993,7 +2993,8 @@ function render(key,push,fromHomeDeposit){
  if(key==='wallet')walletBackEnabled=false;else walletBackEnabled=false;
  app.dataset.theme=auth.dataset.theme||'dark';
  const nav=app.querySelectorAll('.app-tab');
- nav.forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===key?'page':'false');b.querySelector('[data-i18n]').textContent=titleFor(b.dataset.tab)});
+ const navKey=key.startsWith('profile')||key==='telegram'?'profile':key;
+ nav.forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===navKey?'page':'false');b.querySelector('[data-i18n]').textContent=titleFor(b.dataset.tab)});
  const title=key==='notifications'?titleFor('notice'):titleFor(key);
  const showBack=!['home','wallet','convert','support','sport','profile'].includes(key);
  const intro=titleFor('coming');
