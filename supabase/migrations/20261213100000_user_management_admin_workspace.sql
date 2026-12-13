@@ -110,8 +110,11 @@ begin
     'wallet',jsonb_build_object(
       'usd',coalesce(w.balance_usd,0),'afn',coalesce(w.balance_afn,0),
       'hdc',coalesce(w.balance_hwc,0),'staked_hdc',coalesce(w.staked_hwc,0),
+      'withdrawn_usdt',coalesce((select sum(x.amount) from public.withdrawal_requests x
+        where x.user_id=p.id and x.asset='USDT' and x.status='completed'),0),
       'withdrawn_usd',coalesce((select sum(x.amount) from public.withdrawal_requests x
-        where x.user_id=p.id and x.asset in ('USD','USDT') and x.status='completed'),0),
+        where x.user_id=p.id and x.asset='USD' and x.status='completed'),0),
+      'withdrawal_requests',(select count(*) from public.withdrawal_requests x where x.user_id=p.id),
       'withdrawn_afn',coalesce((select sum(x.amount) from public.withdrawal_requests x
         where x.user_id=p.id and x.asset='AFN' and x.status='completed'),0),
       'withdrawn_hdc',coalesce((select sum(x.amount) from public.withdrawal_requests x
@@ -196,15 +199,19 @@ begin
   end if;
 
   select coalesce(jsonb_agg(jsonb_build_object(
-    'label',to_char(g.bucket,date_format),
-    'created',count(p.id),
-    'verified',count(p.id) filter(where lower(coalesce(p.kyc_status,''))='approved')
-  ) order by g.bucket),'[]'::jsonb)
+    'label',to_char(z.bucket,date_format),
+    'created',z.created,
+    'verified',z.verified
+  ) order by z.bucket),'[]'::jsonb)
   into chart
-  from generate_series(bucket_start,bucket_end,bucket_step) as g(bucket)
-  left join public.profiles p
-    on p.created_at>=g.bucket and p.created_at<g.bucket+bucket_step
-  group by true;
+  from (
+    select g.bucket,count(p.id) as created,
+      count(p.id) filter(where lower(coalesce(p.kyc_status,''))='approved') as verified
+    from generate_series(bucket_start,bucket_end,bucket_step) as g(bucket)
+    left join public.profiles p
+      on p.created_at>=g.bucket and p.created_at<g.bucket+bucket_step
+    group by g.bucket
+  ) z;
 
   select jsonb_build_object(
     'total_accounts',(select count(*) from public.profiles),
