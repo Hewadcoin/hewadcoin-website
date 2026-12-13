@@ -110,11 +110,13 @@ begin
       coalesce(rm.active_members, 0)::integer as active_members,
       coalesce(rm.verified_members, 0)::integer as verified_members,
       coalesce(rm.score_active_referrals, 0)::integer as score_active_referrals,
+      coalesce(w.staked_hwc, 0)::numeric as hewad_staked,
       coalesce(cp.received_commission, 0)::numeric as received_commission,
       coalesce(cn.remaining_commission, 0)::numeric as remaining_commission,
       (coalesce(cp.received_commission, 0) + coalesce(cn.remaining_commission, 0))::numeric as total_commission,
       coalesce(lc.legacy_commission, 0)::numeric as legacy_commission
     from eligible_profiles p
+    left join public.wallets w on w.user_id = p.user_id
     left join position_metrics sm on sm.user_id = p.user_id
     left join referral_metrics rm on rm.user_id = p.user_id
     left join commission_paid cp on cp.user_id = p.user_id
@@ -122,7 +124,7 @@ begin
     left join legacy_commission lc on lc.user_id = p.user_id
   ),
   maxima as (
-    select coalesce(max(staked_coins), 0)::numeric as max_staked,
+    select coalesce(max(hewad_staked), 0)::numeric as max_staked,
       coalesce(max(score_active_referrals), 0)::numeric as max_active_referrals,
       coalesce(max(legacy_commission), 0)::numeric as max_commission
     from members
@@ -130,7 +132,7 @@ begin
   scored as (
     select m.*,
       round((
-        case when x.max_staked > 0 then (m.staked_coins / x.max_staked) * 40 else 0 end
+        case when x.max_staked > 0 then (m.hewad_staked / x.max_staked) * 40 else 0 end
         + case when x.max_active_referrals > 0 then (m.score_active_referrals::numeric / x.max_active_referrals) * 35 else 0 end
         + case when x.max_commission > 0 then (m.legacy_commission / x.max_commission) * 25 else 0 end
       ), 8)::numeric as hewad_score
@@ -152,7 +154,7 @@ begin
         case when v_category = 'referral' then total_commission end desc nulls last,
         case when v_category = 'referral' then active_members end desc nulls last,
         case when v_category = 'hewad' then hewad_score end desc nulls last,
-        case when v_category = 'hewad' then staked_coins end desc nulls last,
+        case when v_category = 'hewad' then hewad_staked end desc nulls last,
         case when v_category = 'hewad' then score_active_referrals end desc nulls last,
         case when v_category = 'hewad' then legacy_commission end desc nulls last,
         created_at asc, user_id asc
@@ -164,6 +166,9 @@ begin
       jsonb_build_object(
         'rank', r.rank_no, 'name', r.display_name,
         'staked_coins', r.staked_coins,
+        'hewad_staked', r.hewad_staked,
+        'score_active_referrals', r.score_active_referrals,
+        'hewad_commission', r.legacy_commission,
         'total_positions', r.total_positions,
         'active_positions', r.active_positions,
         'upcoming_date', r.upcoming_date,
