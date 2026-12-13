@@ -45,14 +45,16 @@
     panel(celebration+'<div class="hwc-kyc-status"><strong>'+(approved?'✓ هویت مو تأیید شوی':pending?'⏳ د هویت غوښتنه تر ارزونې لاندې ده':'د KYC بیا غوښتنه')+'</strong><p>'+(approved?'ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':pending?'ستاسو غوښتنه تر ارزونې لاندې ده.':'ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: '+esc(reason||'له ملاتړ سره اړیکه ونیسئ')+'. تاسو کولای شئ معلومات اصلاح او بیا یې ولېږئ.')+'</p></div>'+(approved||pending?'':'<button type="button" class="hwc-kyc-yellow" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;font-weight:900" data-kyc-restart>بیا غوښتنه وکړئ</button>'));
   }
   async function openKyc() {
-    if (!hwcCurrentUser) { if(typeof showNotice==='function')showNotice('Please log in to continue.'); return; }
+    const user=window.hwcCurrentUser,db=window.hwcSupabase;
+    if(!user){if(typeof showNotice==='function')showNotice('Please log in to continue.');return;}
+    if(!db){panel('<div class="hwc-kyc-body" dir="rtl"><h4>د KYC سیستم چمتو نه دی</h4><p class="hwc-kyc-help">مهرباني وکړئ پاڼه تازه کړئ او بیا هڅه وکړئ.</p><button type="button" class="hwc-kyc-yellow" data-kyc-retry style="width:100%;padding:13px;border:0;border-radius:10px;font-weight:900">بیا هڅه وکړئ</button></div>');return;}
     panel('<div class="hwc-kyc-body" dir="rtl" role="status"><h4>د KYC حالت کتل کېږي…</h4><p class="hwc-kyc-help">مهرباني وکړئ لږ انتظار وکړئ. پاڼه بنده نه ده.</p><div aria-hidden="true" style="height:5px;border-radius:8px;background:#303744;overflow:hidden"><span style="display:block;width:38%;height:100%;background:#d8b75c;border-radius:8px"></span></div></div>');
     try {
-      const result=await hwcSupabase.from('kyc_applications').select('status,rejection_reason').eq('user_id',hwcCurrentUser.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      const result=await db.from('kyc_applications').select('status,rejection_reason').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
       if(result.error)throw result.error;
       const latest=result.data;
       let current=latest&&latest.status;
-      if(!current){const profileStatus=await hwcSupabase.from('profiles').select('kyc_status').eq('id',hwcCurrentUser.id).maybeSingle();if(profileStatus.error)throw profileStatus.error;current=profileStatus.data&&profileStatus.data.kyc_status||window.HEWAD_KYC_STATUS||'not_verified';}
+      if(!current){const profileStatus=await db.from('profiles').select('kyc_status').eq('id',user.id).maybeSingle();if(profileStatus.error)throw profileStatus.error;current=profileStatus.data&&profileStatus.data.kyc_status||window.HEWAD_KYC_STATUS||'not_verified';}
       window.HEWAD_KYC_STATUS=current;window.dispatchEvent(new Event('hwc-kyc-status-change'));
       if(current==='approved'||current==='pending'){renderStatus(current,latest&&latest.rejection_reason);return;}
       if(current==='rejected'){renderStatus('rejected',latest&&latest.rejection_reason);return;}
@@ -315,6 +317,14 @@
   const cardObserver=new MutationObserver(refreshCard);
   ['memberCountry','memberCardNumber','cardKycStatus'].forEach(id=>{const el=document.getElementById(id);if(el)cardObserver.observe(el,{childList:true,characterData:true,subtree:true});});
   refreshCard();
+  document.addEventListener('click',function(event){
+    const trigger=event.target&&event.target.closest&&event.target.closest('#hwc-kyc-gate-open,#hwcu-add-kyc,[data-open="kyc"]');
+    if(!trigger)return;
+    event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    const open=window.renderHwcKycFlow||window.openHwcKyc||openKyc;
+    try{const result=open();if(result&&typeof result.catch==='function')result.catch(function(error){console.error('KYC could not be opened:',error);if(typeof showNotice==='function')showNotice(error&&error.message||'KYC could not be opened.');});}
+    catch(error){console.error('KYC could not be opened:',error);if(typeof showNotice==='function')showNotice(error&&error.message||'KYC could not be opened.');}
+  },true);
   const profileStatus=document.getElementById('profileKycStatus');
   if(profileStatus){const obs=new MutationObserver(()=>{if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';});obs.observe(profileStatus,{childList:true,characterData:true,subtree:true});if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';}
 })();
