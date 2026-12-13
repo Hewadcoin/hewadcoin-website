@@ -3064,7 +3064,7 @@ async function loadTransactions(force){
     if(new Date(row.created_at||0)>new Date(g.date||0))g.date=row.created_at;return;
    }
    if(lower.includes('staking principal locked')||profitIds.has(String(row.reference||'')))return;
-   if(lower.includes('transfer sent')||lower.includes('transfer received')||lower.includes('transfer fee')){
+   if(lower.includes('transfer sent')||lower.includes('transfer received')||lower.includes('transfer fee')||lower.includes('received after 1% transfer fee')){
     add({id:'transfer-'+row.id,type:'transfer',amount:Math.abs(amount),asset,display:transactionNumber(Math.abs(amount))+' '+asset,status:row.status,date:row.created_at,details:[{label:x.amount,value:transactionNumber(Math.abs(amount))+' '+asset}]});return;
    }
    if(type==='deposit'||lower.includes('deposit')){
