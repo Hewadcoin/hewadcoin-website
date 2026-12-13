@@ -1252,6 +1252,48 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-live-panel{min-width:0;overflow-x:hidden}
 #hwc-app .admin-control-record-list,#hwc-app .admin-control-withdraw-list,#hwc-app .admin-control-kyc-list{width:100%;min-width:0;max-height:70vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
 #hwc-app .admin-control-record-card,#hwc-app .admin-control-withdraw-card,#hwc-app .admin-control-kyc-card{width:100%;min-width:0}
+/* Balance Management workspace */
+#hwc-app .bm-form{display:grid;gap:10px;padding:12px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-bg);margin-bottom:12px}
+#hwc-app .bm-form label{display:grid;gap:5px;color:var(--app-muted);font-size:11px;font-weight:800}
+#hwc-app .bm-form input,#hwc-app .bm-form select,#hwc-app .bm-form textarea{width:100%;min-height:42px;padding:9px 10px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text);font:inherit;font-size:12px}
+#hwc-app .bm-form textarea{resize:vertical}
+#hwc-app .bm-list{display:grid;gap:9px;max-height:68vh;overflow:auto}
+#hwc-app .bm-card{display:grid;gap:9px;padding:12px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-bg)}
+#hwc-app .bm-card-head,#hwc-app .bm-member-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#hwc-app .bm-card-head strong,#hwc-app .bm-member-head strong{font-size:12px}
+#hwc-app .bm-card-head small,#hwc-app .bm-member-head small{display:block;color:var(--app-muted);font-size:10px}
+#hwc-app .bm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+#hwc-app .bm-fields>div{min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;gap:4px}
+#hwc-app .bm-fields small,#hwc-app .bm-balance-grid small,#hwc-app .bm-current small{font-size:9px;color:var(--app-muted)}
+#hwc-app .bm-fields strong{font-size:11px;overflow-wrap:anywhere;color:var(--app-text)}
+#hwc-app .bm-balance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+#hwc-app .bm-balance-grid>div{min-width:0;padding:10px 8px;border:1px solid rgba(54,190,112,.38);border-radius:9px;background:var(--app-panel);display:grid;gap:6px}
+#hwc-app .bm-balance-grid strong{font-size:12px;overflow-wrap:anywhere;color:var(--app-text)}
+#hwc-app .bm-current{display:grid;gap:5px;padding:10px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel)}
+#hwc-app .bm-current strong{font-size:18px;color:var(--app-text);font-variant-numeric:tabular-nums}
+#hwc-app .bm-max{min-height:34px;padding:6px 12px;border:1px solid #d6a52c;border-radius:8px;background:transparent;color:#d6a52c;font-weight:850}
+#hwc-app .bm-confirm{min-height:43px}
+#hwc-app .bm-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+#hwc-app .bm-period{min-height:36px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text);font-size:10px;font-weight:800}
+#hwc-app .bm-period.active{border-color:#32bd79;background:rgba(50,189,121,.13);color:#32bd79}
+#hwc-app .bm-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#hwc-app .bm-totals>div{min-width:0;padding:10px 8px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);display:grid;gap:6px}
+#hwc-app .bm-totals small{font-size:9px;color:var(--app-muted)}
+#hwc-app .bm-totals strong{font-size:12px;overflow-wrap:anywhere}
+#hwc-app .bm-graphs{display:grid;gap:12px;margin-top:10px}
+#hwc-app .bm-graph-block{display:grid;gap:7px;min-width:0}
+#hwc-app .bm-graph-block>strong{font-size:12px;color:var(--app-text)}
+#hwc-app .bm-legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;color:var(--app-muted);font-size:10px}
+#hwc-app .bm-legend span{display:flex;align-items:center;gap:5px}
+#hwc-app .bm-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+#hwc-app .bm-chart-wrap{width:100%;overflow-x:auto;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);padding:10px}
+#hwc-app .bm-chart{display:flex;align-items:stretch;gap:8px;min-height:180px;width:max-content;min-width:100%}
+#hwc-app .bm-bar-group{width:34px;flex:0 0 34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+#hwc-app .bm-bars{height:145px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--app-line)}
+#hwc-app .bm-bar{width:8px;min-height:0;border-radius:3px 3px 0 0}
+#hwc-app .bm-bar-group>small{font-size:8px;color:var(--app-muted);white-space:nowrap}
+@media(max-width:380px){#hwc-app .bm-balance-grid{grid-template-columns:1fr 1fr}#hwc-app .bm-totals{grid-template-columns:1fr}#hwc-app .bm-fields{gap:5px}}
+
 /* User Management workspace */
 #hwc-app .um-stack{display:grid;gap:9px;max-height:68vh;overflow:auto}
 #hwc-app .um-card,#hwc-app .um-section{display:grid;gap:9px;padding:12px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-bg)}
@@ -1790,6 +1832,7 @@ function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
 let adminControlModule='',adminControlOption='',adminControlSelectedActivity=null;
 const adminControlModules=[
+{id:'balance',title:'Balance Management',desc:'Search members, manage wallet balances and review investment statistics.',permission:['balance_management'],icon:'BL',options:['User Balance Control','Investment Statistics']},
 {id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Withdrawal History','Withdrawal Limits & Settings']},
 {id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Edit Staking Plan','Completed Stakings','Staking History','Profit Management','Staking Settings']},
 {id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Rate','Buy & Sell Rates']},
@@ -1833,6 +1876,53 @@ async function adminControlLoadOption(module,option,root){
  const rows=async(query)=>{const result=await query;if(result.error)throw result.error;return result.data||[];};
  set('<div class="admin-control-loading">Loading secure Supabase records…</div>');
  try{
+  if(module.id==='balance'){
+   const route=option.match(/^(Balance Member|Balance History): ([0-9a-f-]+)$/i),uid=route&&route[2];
+   const go=(page,id)=>{adminControlOption=page+': '+id;history.pushState({hwcApp:true,appPage:'admin-control',adminModule:'balance',adminOption:adminControlOption},'','#app-admin-control-balance-'+page.toLowerCase().replace(/\s+/g,'-'));render('admin-control',false);};
+   const searchMembers=async()=>{
+    set(adminControlPanel('User Balance Control','Search by email address, referral code or full name. Members are loaded only after a search.','<form id="bm-search" class="bm-form"><label>Search Type<select name="type"><option value="email">Email Address</option><option value="referral">Referral Code</option><option value="full_name">Full Name</option></select></label><label>Search Value<input name="term" type="search" maxlength="120" placeholder="Enter the selected search value" required></label><button class="admin-control-action" type="submit">Search Users</button></form><div id="bm-results" class="bm-list"><div class="admin-control-empty">Enter a search value to find a member.</div></div>'));
+    const form=root.querySelector('#bm-search'),out=root.querySelector('#bm-results');
+    form.onsubmit=async e=>{e.preventDefault();const term=form.elements.term.value.trim();if(!term)return;out.innerHTML='<div class="admin-control-loading">Searching members…</div>';try{const data=await rpc('hwc_balance_management_search',{p_search_type:form.elements.type.value,p_search_value:term,p_limit:50}),list=Array.isArray(data)?data:[];out.innerHTML=list.length?list.map(u=>'<article class="bm-card"><div class="bm-card-head"><strong>'+adminControlEsc(u.full_name||'Member')+'</strong><button type="button" class="admin-control-action" data-bm-open="'+adminControlEsc(u.user_id)+'">Open Account</button></div><div class="bm-fields"><div><small>Email</small><strong>'+adminControlEsc(u.email||'—')+'</strong></div><div><small>Referral Code</small><strong>'+adminControlEsc(u.referral_code||'—')+'</strong></div><div><small>Country</small><strong>'+adminControlEsc(u.country||'—')+'</strong></div><div><small>USD Balance</small><strong>'+adminControlNum(u.balance_usd,2)+'</strong></div></div></article>').join(''):'<div class="admin-control-empty">No matching members found.</div>';out.querySelectorAll('[data-bm-open]').forEach(b=>b.onclick=()=>go('Balance Member',b.dataset.bmOpen));}catch(err){out.innerHTML=adminControlLiveError(err.message||'Member search failed.');}};
+   };
+   if(option==='User Balance Control'){await searchMembers();return;}
+   if(option==='Investment Statistics'){
+    let period='day';
+    const renderStats=async()=>{
+     const d=await rpc('hwc_balance_management_investment_stats',{p_period:period}),totals=d.totals||{},series=Array.isArray(d.series)?d.series:[];
+     const chartFor=(key,color,label,digits)=>{const max=Math.max(1,...series.map(x=>Number(x[key])||0));const bars=series.map(x=>{const value=Number(x[key])||0;return '<div class="bm-bar-group"><div class="bm-bars"><span class="bm-bar" title="'+adminControlEsc(label+' '+adminControlNum(value,digits))+'" style="height:'+Math.max(value>0?3:0,(value/max)*100)+'%;background:'+color+'"></span></div><small>'+adminControlEsc(new Date(x.date+'T00:00:00').toLocaleDateString('en',{month:'short',day:period==='day'?'numeric':undefined,year:period==='year'?'numeric':undefined}))+'</small></div>';}).join('');return '<section class="bm-graph-block"><strong>'+label+' Investment</strong><div class="bm-chart-wrap"><div class="bm-chart">'+(bars||'<div class="admin-control-empty">No investment records.</div>')+'</div></div></section>';};
+     const charts=chartFor('usd','#3abf7a','USD',2)+chartFor('afn','#d6a52c','AFN',2)+chartFor('hdc','#4a9ee8','Azad Coin (HDC)',8);
+     const periodButtons=[['day','Daily'],['week','Weekly'],['month','Monthly'],['year','Yearly']].map(x=>'<button type="button" class="bm-period'+(period===x[0]?' active':'')+'" data-bm-period="'+x[0]+'">'+x[1]+'</button>').join('');
+     set(adminControlPanel('Investment Statistics','New staking investments grouped by the selected period. Values come from saved staking positions.', '<div class="bm-totals"><div><small>Total Staked USD</small><strong>'+adminControlNum(totals.usd,2)+' USD</strong></div><div><small>Total Staked AFN</small><strong>'+adminControlNum(totals.afn,2)+' AFN</strong></div><div><small>Total Staked Azad Coin</small><strong>'+adminControlNum(totals.hdc,8)+' HDC</strong></div></div><div class="bm-periods">'+periodButtons+'</div><div class="bm-graphs">'+charts+'</div>'));
+     root.querySelectorAll('[data-bm-period]').forEach(b=>b.onclick=()=>{period=b.dataset.bmPeriod;renderStats().catch(e=>set(adminControlLiveError(e.message)));});
+    };
+    await renderStats();return;
+   }
+   if(route&&route[1]==='Balance History'){
+    const historyRows=await rpc('hwc_balance_management_history',{p_user_id:uid}),list=Array.isArray(historyRows)?historyRows:[];
+    const html=list.length?'<div class="bm-list">'+list.map(x=>'<article class="bm-card"><div class="bm-card-head"><strong>'+adminControlEsc(x.direction==='add'?'Balance Added':'Balance Deducted')+' · '+adminControlEsc(x.asset)+'</strong><small>'+adminControlEsc(adminControlDate(x.created_at))+'</small></div><div class="bm-fields"><div><small>Amount</small><strong>'+adminControlNum(x.amount,8)+'</strong></div><div><small>Balance Before</small><strong>'+adminControlNum(x.balance_before,8)+'</strong></div><div><small>Balance After</small><strong>'+adminControlNum(x.balance_after,8)+'</strong></div><div><small>Admin</small><strong>'+adminControlEsc(x.admin_name||'Administrator')+'</strong></div><div><small>Admin Email</small><strong>'+adminControlEsc(x.admin_email||'—')+'</strong></div><div><small>Note</small><strong>'+adminControlEsc(x.note||'—')+'</strong></div></div></article>').join('')+'</div>':'<div class="admin-control-empty">No balance history found for this member.</div>';
+    set(adminControlPanel('Balance History','Complete recorded history of balance changes for this member.', '<button type="button" class="admin-control-action" id="bm-back-member">Back to Member</button>'+html));
+    const back=root.querySelector('#bm-back-member');if(back)back.onclick=()=>go('Balance Member',uid);
+    return;
+   }
+   if(route&&route[1]==='Balance Member'){
+    const found=await rpc('hwc_balance_management_search',{p_search_type:'user_id',p_search_value:uid,p_limit:1}),u=Array.isArray(found)?found[0]:null;
+    if(!u){set(adminControlLiveError('Member account not found.'));return;}
+    const balances={USD:Number(u.balance_usd)||0,AFN:Number(u.balance_afn)||0,HDC:Number(u.balance_hdc)||0};
+    const balanceCards='<div class="bm-balance-grid"><div><small>USD Balance</small><strong>'+adminControlNum(balances.USD,2)+'</strong></div><div><small>AFN Balance</small><strong>'+adminControlNum(balances.AFN,2)+'</strong></div><div><small>Azad Coin Balance</small><strong>'+adminControlNum(balances.HDC,8)+' HDC</strong></div></div>';
+    const info='<div class="bm-fields"><div><small>Full Name</small><strong>'+adminControlEsc(u.full_name||'—')+'</strong></div><div><small>Email</small><strong>'+adminControlEsc(u.email||'—')+'</strong></div><div><small>Country</small><strong>'+adminControlEsc(u.country||'—')+'</strong></div><div><small>Account Created</small><strong>'+adminControlEsc(adminControlDate(u.created_at))+'</strong></div><div><small>Referred Members</small><strong>'+adminControlNum(u.referred_members,0)+'</strong></div><div><small>Active Members</small><strong>'+adminControlNum(u.active_members,0)+'</strong></div><div><small>Staked Coins</small><strong>'+adminControlNum(u.staked_hdc,8)+' HDC</strong></div><div><small>Active Positions</small><strong>'+adminControlNum(u.active_positions,0)+'</strong></div><div><small>Open Active Positions</small><strong>'+adminControlNum(u.open_active_positions,0)+'</strong></div></div>';
+    const form='<form id="bm-adjust" class="bm-form"><label>Operation<select name="direction"><option value="add">Add Balance</option><option value="subtract">Deduct Balance</option></select></label><label>Select Coin<select name="asset"><option value="USD">USD</option><option value="AFN">AFN</option><option value="HDC">Azad Coin (HDC)</option></select></label><div class="bm-current"><small>Selected Coin Balance</small><strong id="bm-current-balance">'+adminControlNum(balances.USD,2)+' USD</strong></div><label>Amount<input name="amount" type="number" min="0.00000001" step="0.00000001" inputmode="decimal" placeholder="Enter amount" required></label><button type="button" class="bm-max" id="bm-max" hidden>MAX</button><label>Note (Optional)<textarea name="note" rows="2" maxlength="500" placeholder="Reason for this balance adjustment (optional)"></textarea></label><button type="submit" class="admin-control-action bm-confirm">Confirm & Transfer</button><p class="bm-message" id="bm-message" role="status"></p></form>';
+    set(adminControlPanel('Member Balance Control','Manage the selected member’s balances. All confirmed changes are recorded in the secure balance ledger.', '<div class="bm-member-head"><div><strong>'+adminControlEsc(u.full_name||'Member')+'</strong><small>'+adminControlEsc(u.email||'')+'</small></div><button type="button" class="admin-control-action" id="bm-history">Balance History</button></div>'+info+balanceCards+form));
+    const f=root.querySelector('#bm-adjust'),asset=f.elements.asset,direction=f.elements.direction,amount=f.elements.amount,maxBtn=root.querySelector('#bm-max'),current=root.querySelector('#bm-current-balance');
+    const reserved={USD:Number(u.reserved_usd)||0,AFN:Number(u.reserved_afn)||0,HDC:Number(u.reserved_hdc)||0};
+    const refreshForm=()=>{const a=asset.value,bal=balances[a],label=a==='HDC'?'HDC':a;current.textContent=adminControlNum(bal,8)+' '+label;maxBtn.hidden=direction.value!=='subtract';maxBtn.textContent='MAX · '+adminControlNum(Math.max(0,bal-reserved[a]),8);};
+    asset.onchange=refreshForm;direction.onchange=refreshForm;
+    maxBtn.onclick=()=>{amount.value=String(Math.max(0,balances[asset.value]-reserved[asset.value]));};
+    root.querySelector('#bm-history').onclick=()=>go('Balance History',uid);
+    f.onsubmit=async e=>{e.preventDefault();const value=Number(amount.value),a=asset.value,dir=direction.value,note=f.elements.note.value.trim();if(!Number.isFinite(value)||value<=0){alert('Enter a valid amount greater than zero.');return;}if(dir==='subtract'&&value>balances[a]-reserved[a]){alert('Amount exceeds the available balance.');return;}if(!confirm('Confirm '+(dir==='add'?'adding':'deducting')+' '+value+' '+a+' for '+(u.full_name||u.email)+'?'))return;const submit=f.querySelector('[type="submit"]');submit.disabled=true;try{const result=await rpc('admin_adjust_user_balance',{p_user_id:uid,p_asset:a==='USD'?'USDT':a,p_direction:dir,p_amount:value,p_note:note||'Admin balance adjustment'});alert('Balance updated successfully. New balance: '+adminControlNum(result.balance_after,8)+' '+a);await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Balance adjustment failed.');submit.disabled=false;}};
+    return;
+   }
+   await searchMembers();return;
+  }
   if(module.id==='users'){
    const route=option.match(/^(User Profile|User Control Member|Position Control|Account Control|Personal Message): ([0-9a-f-]+)$/i),uid=route&&route[2];
    const go=(page,id)=>{adminControlOption=page+': '+id;history.pushState({hwcApp:true,appPage:'admin-control',adminModule:'users',adminOption:adminControlOption},'','#app-admin-control-users-'+page.toLowerCase().replace(/\s+/g,'-'));render('admin-control',false);};
@@ -3570,7 +3660,7 @@ const adminControlOpen=content.querySelector('#home-admin-control-open');if(admi
   }else{
    workspace='<div class="admin-control-module-grid">'+adminControlModules.map(module=>{const allowed=adminModuleAllowed(module);return '<button type="button" class="admin-control-module-card'+(allowed?'':' is-locked')+'" data-admin-module="'+esc(module.id)+'"><span class="admin-control-module-icon">'+esc(module.icon)+'</span><span class="admin-control-module-copy"><strong>'+esc(module.title)+'</strong><small>'+esc(module.desc)+'</small><em>'+(allowed?'Access granted':'Permission required')+'</em></span><b class="admin-control-module-arrow">›</b></button>';}).join('')+'</div>';
   }
-  content.innerHTML='<section class="app-page admin-control-page"><div class="admin-control-heading-row"><div><h1 class="admin-control-heading">Admin Control</h1><p class="admin-control-subtitle">A clear workspace for authorized platform administration.</p></div><span class="admin-control-secure-tag">SECURE</span></div><div class="admin-control-status"><span class="admin-control-status-dot" aria-hidden="true"></span><strong>ADMIN ACCESS VERIFIED</strong></div><div class="admin-control-summary"><div class="admin-control-stat"><span>Account</span><strong>'+esc(user.email||'Authorized Admin')+'</strong></div><div class="admin-control-stat"><span>Assigned Permissions</span><strong>'+String(permissionNames.length)+'</strong></div></div>'+(adminControlModule?workspace:'<div class="admin-control-section admin-control-modules-section"><div class="admin-control-section-head"><h2>Administration Modules</h2><span>12 MODULES</span></div><p class="admin-control-section-note">Choose a section to open its organized tools. Access is controlled by your existing permissions.</p>'+workspace+'</div>')+'</section>';
+  content.innerHTML='<section class="app-page admin-control-page"><div class="admin-control-heading-row"><div><h1 class="admin-control-heading">Admin Control</h1><p class="admin-control-subtitle">A clear workspace for authorized platform administration.</p></div><span class="admin-control-secure-tag">SECURE</span></div><div class="admin-control-status"><span class="admin-control-status-dot" aria-hidden="true"></span><strong>ADMIN ACCESS VERIFIED</strong></div><div class="admin-control-summary"><div class="admin-control-stat"><span>Account</span><strong>'+esc(user.email||'Authorized Admin')+'</strong></div><div class="admin-control-stat"><span>Assigned Permissions</span><strong>'+String(permissionNames.length)+'</strong></div></div>'+(adminControlModule?workspace:'<div class="admin-control-section admin-control-modules-section"><div class="admin-control-section-head"><h2>Administration Modules</h2><span>13 MODULES</span></div><p class="admin-control-section-note">Choose a section to open its organized tools. Access is controlled by your existing permissions.</p>'+workspace+'</div>')+'</section>';
   content.querySelectorAll('[data-admin-module]').forEach(button=>button.addEventListener('click',()=>{adminControlModule=button.dataset.adminModule;adminControlOption=adminControlModule==='kyc'?'KYC Overview':'';history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-'+adminControlModule);render('admin-control',false);}));
   content.querySelectorAll('[data-admin-option]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.adminOption);if(!selectedModule||!adminModuleAllowed(selectedModule)||!Number.isInteger(index)||!selectedModule.options[index])return;adminControlOption=selectedModule.options[index];history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-'+adminControlModule+'-'+index);render('admin-control',false);}));
   const liveRoot=content.querySelector('#admin-control-live-content');
