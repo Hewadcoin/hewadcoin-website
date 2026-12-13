@@ -1951,7 +1951,7 @@ function render(key,push,fromHomeDeposit){
   content.innerHTML='<section class="app-page admin-control-page"><div class="admin-control-heading-row"><div><h1 class="admin-control-heading">Admin Control</h1><p class="admin-control-subtitle">A clear workspace for authorized platform administration.</p></div><span class="admin-control-secure-tag">SECURE</span></div><div class="admin-control-status"><span class="admin-control-status-dot" aria-hidden="true"></span><strong>ADMIN ACCESS VERIFIED</strong></div><div class="admin-control-summary"><div class="admin-control-stat"><span>Account</span><strong>'+esc(user.email||'Authorized Admin')+'</strong></div><div class="admin-control-stat"><span>Assigned Permissions</span><strong>'+String(permissionNames.length)+'</strong></div></div>'+(adminControlModule?workspace:'<div class="admin-control-section admin-control-modules-section"><div class="admin-control-section-head"><h2>Administration Modules</h2><span>11 MODULES</span></div><p class="admin-control-section-note">Choose a section to open its organized tools. Access is controlled by your existing permissions.</p>'+workspace+'</div>')+'</section>';
   content.querySelectorAll('[data-admin-module]').forEach(button=>button.addEventListener('click',()=>{adminControlModule=button.dataset.adminModule;adminControlOption='';history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule},'','#app-admin-control-'+adminControlModule);render('admin-control',false);}));
   content.querySelectorAll('[data-admin-option]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.adminOption);if(!selectedModule||!adminModuleAllowed(selectedModule)||!Number.isInteger(index)||!selectedModule.options[index])return;adminControlOption=selectedModule.options[index];history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-'+adminControlModule+'-'+index);render('admin-control',false);}));
-  content.querySelectorAll('[data-admin-back]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.adminBack==='module'){adminControlOption='';history.back();}else{adminControlModule='';adminControlOption='';history.back();}}));
+  content.querySelectorAll('[data-admin-back]').forEach(button=>button.addEventListener('click',()=>history.back()));
  }else if(key==='wallet'){
   const x=walletText[document.documentElement.lang]||walletText.en;
   if(walletMethod){
@@ -2106,8 +2106,12 @@ syncAppLanguageMenu();
 app.querySelector('#app-theme').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'dark';app.querySelector('#app-theme').innerHTML=app.dataset.theme==='light'?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>'});
 window.addEventListener('popstate',e=>{
  if(app.style.display==='block'||!app.hidden){
-  if(active==='admin-control'&&adminControlOption){adminControlOption='';render('admin-control',false);return;}
-  if(active==='admin-control'&&adminControlModule){adminControlModule='';adminControlOption='';render('admin-control',false);return;}
+  if(active==='admin-control'&&(adminControlOption||adminControlModule)){
+   const state=e.state||{};
+   if(state.appPage==='admin-control'&&state.adminModule){adminControlModule=state.adminModule;adminControlOption=state.adminOption||'';}
+   else{adminControlModule='';adminControlOption='';}
+   render('admin-control',false);return;
+  }
   if(stack.length){active=stack.pop();render(active,false);}
   else render('home',false);
  }
