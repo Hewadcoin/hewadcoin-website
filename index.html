@@ -1826,7 +1826,7 @@ app.innerHTML='<header class="app-topbar"><div class="app-brand"><span class="ap
 document.body.appendChild(app);
 const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null,memberKycLoaded=false,memberKycLoadError=false;
-const kycGatedPages=new Set(['wallet','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member']);
+const kycGatedPages=new Set(['deposit','withdraw','gift','mining','send','referral','referral-level','referral-member']);
 function isSuperAdminKycExempt(){return false;}
 function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active')||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
@@ -3318,12 +3318,10 @@ function render(key,push,fromHomeDeposit){
   };
   const t=gateText[lang]||gateText.en,status=String(window.HEWAD_KYC_STATUS||'').toLowerCase(),account=String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase();
   const shouldOpenKyc=memberKycLoaded&&!memberKycLoadError&&['','not_verified','unverified','rejected'].includes(status);
-  const gateOpenKey=String(window.hwcCurrentUser&&window.hwcCurrentUser.id||'')+':'+key;
-  if(shouldOpenKyc&&typeof window.openHwcKyc==='function'&&window.__hwcKycGateAutoOpened!==gateOpenKey){window.__hwcKycGateAutoOpened=gateOpenKey;window.openHwcKyc();return;}
   let message=!memberKycLoaded?t.checking:memberKycLoadError?t.unavailable:status==='pending'||status==='under_review'?t.pending:status==='rejected'?t.rejected:status==='approved'&&account!=='active'?t.inactive:t.missing;
   const canSubmit=memberKycLoaded&&(memberKycLoadError||status==='rejected'||status===''||status==='not_verified'||status==='unverified');
-  content.innerHTML='<section class="app-page"><div class="app-page-head"><h1 class="app-page-title">'+esc(t.title)+'</h1></div><div class="app-empty"><strong>'+esc(message)+'</strong><p style="margin:10px 0 0">'+esc(t.help)+'</p>'+(canSubmit?'<button type="button" class="app-primary-btn" id="hwc-kyc-gate-open" style="margin-top:14px">'+esc(t.add)+'</button>':'')+(memberKycLoadError?'<button type="button" class="app-primary-btn" id="hwc-kyc-gate-retry" style="margin-top:14px">'+esc(t.retry)+'</button>':'')+'</div></section>';
-  const addKyc=content.querySelector('#hwc-kyc-gate-open');if(addKyc)addKyc.addEventListener('click',()=>{if(typeof window.openHwcKyc==='function')window.openHwcKyc();});
+  content.innerHTML='<section class="app-page"><div class="app-page-head"><h1 class="app-page-title">'+esc(t.title)+'</h1></div><div class="app-empty"><strong>'+esc(message)+'</strong><p style="margin:10px 0 0">'+esc(t.help)+'</p>'+(canSubmit?'<button type="button" class="app-primary-btn" id="hwc-kyc-gate-open" style="margin-top:14px;background:linear-gradient(135deg,#25a66b,#117448);color:#fff;border:0">'+esc(t.add)+'</button>':'')+(memberKycLoadError?'<button type="button" class="app-primary-btn" id="hwc-kyc-gate-retry" style="margin-top:14px">'+esc(t.retry)+'</button>':'')+'</div></section>';
+  const addKyc=content.querySelector('#hwc-kyc-gate-open');if(addKyc)addKyc.addEventListener('click',()=>{const open=window.renderHwcKycFlow||window.openHwcKyc;if(typeof open==='function')open();else{addKyc.disabled=true;addKyc.textContent='KYC is loading…';setTimeout(()=>{addKyc.disabled=false;addKyc.textContent=t.add;},800);}});
   const retryKyc=content.querySelector('#hwc-kyc-gate-retry');if(retryKyc)retryKyc.addEventListener('click',()=>loadMemberCard().finally(()=>render(key,false)));
   return;
  }
