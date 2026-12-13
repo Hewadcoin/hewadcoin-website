@@ -1704,43 +1704,104 @@ async function adminControlLoadOption(module,option,root){
    }
    const list=await rpc('admin_mgmt_list_admins',{p_include_deleted:false}),admins=Array.isArray(list)?list:[];
    if(option==='Admin Permissions'){
-    if(!adminControlIsOwner){set(adminControlPanel(option,'View the permissions assigned to staff administrators.',adminControlTable([{key:'name',label:'Administrator'},{key:'email',label:'Email'},{key:'permissions',label:'Enabled Permissions'}],admins.map(x=>({name:x.full_name||'Admin',email:x.email,permissions:(x.permissions||[]).map(k=>adminPermissionLabels[k]||k).join(', ')})))));return;}
-    const eligibleAdmins=admins.filter(x=>x.status!=='deleted');
-    const selector=eligibleAdmins.map(x=>'<option value="'+adminControlEsc(x.user_id)+'">'+adminControlEsc(x.full_name||x.email)+' · '+adminControlEsc(x.email)+' · '+adminControlEsc(x.status)+'</option>').join('');
-    set(adminControlPanel(option,'Select any staff administrator, then enable or revoke each permission. Super Admin permissions are protected.','<label class="admin-control-form">Administrator<select id="admin-permission-user">'+selector+'</select></label><div id="admin-permission-editor"></div>'));
-    const select=root.querySelector('#admin-permission-user');const editor=root.querySelector('#admin-permission-editor');
+    if(!adminControlIsOwner){
+     const permissionRows=admins.map(admin=>({
+      name:admin.full_name||'Admin',
+      email:admin.email,
+      permissions:(admin.permissions||[]).map(key=>adminPermissionLabels[key]||key).join(', ')
+     }));
+     set(adminControlPanel(option,'View the permissions assigned to staff administrators.',adminControlTable(
+      [{key:'name',label:'Administrator'},{key:'email',label:'Email'},{key:'permissions',label:'Enabled Permissions'}],
+      permissionRows
+     )));
+     return;
+    }
+    const eligibleAdmins=admins.filter(admin=>admin.status!=='deleted');
+    const selector=eligibleAdmins.map(admin=>
+     '<option value="'+adminControlEsc(admin.user_id)+'">'+
+     adminControlEsc(admin.full_name||admin.email)+' · '+
+     adminControlEsc(admin.email)+' · '+adminControlEsc(admin.status)+
+     '</option>'
+    ).join('');
+    const panelBody=
+     '<label class="admin-control-form">Administrator'+
+     '<select id="admin-permission-user">'+selector+'</select></label>'+
+     '<div id="admin-permission-editor"></div>';
+    set(adminControlPanel(option,'Select a staff administrator, then enable or revoke each permission. Super Admin permissions are protected.',panelBody));
+    const select=root.querySelector('#admin-permission-user');
+    const editor=root.querySelector('#admin-permission-editor');
     const loadEditor=()=>{
-     const target=eligibleAdmins.find(x=>x.user_id===select.value);
-     if(!target){editor.innerHTML='<div class="admin-control-empty">No staff administrators are available.</div>';return;}
+     const target=eligibleAdmins.find(admin=>admin.user_id===select.value);
+     if(!target){
+      editor.innerHTML='<div class="admin-control-empty">No staff administrators are available.</div>';
+      return;
+     }
      const existing=new Set(Array.isArray(target.permissions)?target.permissions:[]);
-     editor.innerHTML='<div class="admin-control-permission-target"><strong>'+adminControlEsc(target.full_name||'Staff Administrator')+'</strong><span>'+adminControlEsc(target.email)+'</span><small>Account Status: '+adminControlEsc(target.status)+'</small></div><form id="admin-permission-form" class="admin-control-form"><div class="admin-control-permission-toolbar"><strong id="admin-permission-count"></strong><div><button type="button" class="admin-control-action" data-permission-all>Enable All</button><button type="button" class="admin-control-action danger" data-permission-none>Disable All</button></div></div><div class="admin-control-permission-list">'+permissions.map(key=>'<label><input type="checkbox" name="permission" value="'+key+'" '+(existing.has(key)?'checked':'')+'><span>'+adminControlEsc(adminPermissionLabels[key]||key)+'</span></label>').join('')+'</div><button type="submit" class="admin-control-action">Save Permissions</button></form>');
+     const permissionRows=permissions.map(key=>{
+      const checked=existing.has(key)?'checked':'';
+      return '<label><input type="checkbox" name="permission" value="'+key+'" '+checked+'>'+
+       '<span>'+adminControlEsc(adminPermissionLabels[key]||key)+'</span></label>';
+     }).join('');
+     editor.innerHTML=
+      '<div class="admin-control-permission-target"><strong>'+
+      adminControlEsc(target.full_name||'Staff Administrator')+'</strong><span>'+
+      adminControlEsc(target.email)+'</span><small>Account Status: '+
+      adminControlEsc(target.status)+'</small></div>'+
+      '<form id="admin-permission-form" class="admin-control-form">'+
+      '<div class="admin-control-permission-toolbar"><strong id="admin-permission-count"></strong>'+
+      '<div><button type="button" class="admin-control-action" data-permission-all>Enable All</button>'+
+      '<button type="button" class="admin-control-action danger" data-permission-none>Disable All</button></div></div>'+
+      '<div class="admin-control-permission-list">'+permissionRows+'</div>'+
+      '<button type="submit" class="admin-control-action">Save Permissions</button></form>';
      const form=editor.querySelector('#admin-permission-form');
-     const boxes=[...form.querySelectorAll('input[name="permission"]')];
+     const boxes=Array.from(form.querySelectorAll('input[name="permission"]'));
      const count=editor.querySelector('#admin-permission-count');
-     const refreshCount=()=>{const enabled=boxes.filter(box=>box.checked).length;count.textContent='Enabled Permissions: '+enabled+' / '+permissions.length;};
+     const refreshCount=()=>{
+      const enabled=boxes.filter(box=>box.checked).length;
+      count.textContent='Enabled Permissions: '+enabled+' / '+permissions.length;
+     };
      boxes.forEach(box=>box.addEventListener('change',refreshCount));
-     form.querySelector('[data-permission-all]').onclick=()=>{boxes.forEach(box=>box.checked=true);refreshCount();};
-     form.querySelector('[data-permission-none]').onclick=()=>{boxes.forEach(box=>box.checked=false);refreshCount();};
+     form.querySelector('[data-permission-all]').onclick=()=>{
+      boxes.forEach(box=>{box.checked=true;});
+      refreshCount();
+     };
+     form.querySelector('[data-permission-none]').onclick=()=>{
+      boxes.forEach(box=>{box.checked=false;});
+      refreshCount();
+     };
      refreshCount();
-     form.onsubmit=async e=>{
-      e.preventDefault();
+     form.onsubmit=async event=>{
+      event.preventDefault();
       const selected=boxes.filter(box=>box.checked).map(box=>box.value);
-      const previous=[...existing];
+      const previous=Array.from(existing);
       const granted=selected.filter(key=>!existing.has(key));
       const revoked=previous.filter(key=>!selected.includes(key));
-      if(!granted.length&&!revoked.length){alert('No permission changes to save.');return;}
+      if(!granted.length&&!revoked.length){
+       alert('No permission changes to save.');
+       return;
+      }
       const summary='Grant: '+granted.length+' · Revoke: '+revoked.length+'.';
-      const warning=selected.length===0?'\\nAll assigned permissions will be revoked. The administrator account will remain active but will have no assigned module permissions.':'';
-      if(!confirm('Save these permission changes for '+target.email+'?\\n'+summary+warning))return;
-      const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+      const warning=selected.length===0?
+       '\nAll assigned permissions will be revoked. The administrator account will remain active but will have no assigned module permissions.':'';
+      if(!confirm('Save these permission changes for '+target.email+'?\n'+summary+warning))return;
+      const submit=form.querySelector('button[type="submit"]');
+      submit.disabled=true;
       try{
        await rpc('admin_mgmt_update_permissions',{p_user_id:target.user_id,p_permissions:selected});
        alert('Administrator permissions updated successfully.');
        await adminControlLoadOption(module,option,root);
-      }catch(err){alert(err.message||'Permission update failed.');submit.disabled=false;}
+      }catch(err){
+       alert(err.message||'Permission update failed.');
+       submit.disabled=false;
+      }
      };
     };
-    if(select){select.onchange=loadEditor;loadEditor();}else{editor.innerHTML='<div class="admin-control-empty">No staff administrators are available.</div>';}
+    if(select){
+     select.onchange=loadEditor;
+     loadEditor();
+    }else{
+     editor.innerHTML='<div class="admin-control-empty">No staff administrators are available.</div>';
+    }
     return;
    }
    if(option==='Delete Admin'||option==='Admin Access Control'||option==='Role Management'){
