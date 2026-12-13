@@ -991,6 +991,49 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app[data-theme="light"] .stake-position-card,#hwc-app[data-theme="light"] .stake-welcome{background:#fff}
 #hwc-app[data-theme="light"] .stake-position-dates>div,#hwc-app[data-theme="light"] .stake-position-values>div,#hwc-app[data-theme="light"] .stake-position-progress,#hwc-app[data-theme="light"] .stake-position-locks span{background:#f7f7f7}
 @media(max-width:360px){#hwc-app .stake-total-green{gap:7px!important;padding:9px!important}#hwc-app .stake-total-green>div{padding:9px 6px!important}#hwc-app .stake-position-card{padding:9px}}
+
+/* Islamic Staking: theme-native surfaces, soft green outlines, no green card fills. */
+#hwc-app .stake-islamic-hero,#hwc-app .stake-overview-hero,#hwc-app .stake-green-card,#hwc-app .stake-risk-card,#hwc-app .stake-risk-yellow,#hwc-app .stake-overview-stats,#hwc-app .stake-overview-stats>div,#hwc-app .stake-welcome,#hwc-app .stake-member-stats>div,#hwc-app .stake-green-balance,#hwc-app .stake-form-card,#hwc-app .stake-form-card .stake-plan,#hwc-app .stake-position-card,#hwc-app .stake-position-dates>div,#hwc-app .stake-position-values>div,#hwc-app .stake-position-progress,#hwc-app .stake-position-locks span,#hwc-app .stake-card,#hwc-app .stake-record{
+ background:var(--app-panel)!important;color:var(--app-text)!important;border:1px solid #91cdaa!important;box-shadow:none!important;text-shadow:none!important
+}
+#hwc-app .stake-islamic-hero,#hwc-app .stake-overview-hero{display:grid!important;gap:8px!important;padding:16px!important;border-radius:17px!important;text-align:center!important}
+#hwc-app .stake-islamic-hero h2,#hwc-app .stake-overview-hero h2,#hwc-app .stake-title-green,#hwc-app .stake-position-islamic,#hwc-app .stake-islamic-hero>strong,#hwc-app .stake-overview-hero>strong{color:#48b878!important;text-shadow:none!important}
+#hwc-app .stake-overview-mark{display:grid!important;place-items:center!important;margin:auto!important;background:var(--app-bg)!important;color:#48b878!important;border:1px solid #91cdaa!important;box-shadow:none!important}
+#hwc-app .stake-islamic-hero:after,#hwc-app .stake-overview-hero:after,#hwc-app .stake-green-intro:after{display:none!important}
+#hwc-app .stake-risk-card,#hwc-app .stake-risk-yellow{border-radius:14px!important}
+#hwc-app .stake-risk-card strong,#hwc-app .stake-risk-yellow strong{color:#d6a52d!important}
+#hwc-app .stake-risk-card p,#hwc-app .stake-risk-yellow p{color:var(--app-text)!important}
+#hwc-app .stake-overview-stats{padding:12px!important;border-radius:15px!important;gap:9px!important}
+#hwc-app .stake-overview-stats>div{background:var(--app-bg)!important;border-radius:11px!important}
+#hwc-app .stake-overview-stats small{color:var(--app-muted)!important}
+#hwc-app .stake-overview-stats b{color:var(--app-text)!important;text-shadow:none!important}
+#hwc-app .stake-overview-stats b span{color:#48b878!important}
+#hwc-app .stake-choice,#hwc-app .stake-choice-green,#hwc-app .stake-choice-blue,#hwc-app .stake-choice-red,#hwc-app .stake-choice-yellow{min-height:48px!important;padding:11px 14px!important;background:var(--app-panel)!important;color:#48b878!important;border:1px solid #91cdaa!important;border-radius:12px!important;box-shadow:none!important;text-shadow:none!important}
+#hwc-app .stake-choice:active{transform:translateY(1px)!important}
+#hwc-app .stake-green-balance{border-radius:13px!important}
+#hwc-app .stake-green-balance small,#hwc-app .stake-green-balance b{color:#48b878!important;text-shadow:none!important}
+#hwc-app .stake-form-card{border-radius:15px!important}
+#hwc-app .stake-form-card h2,#hwc-app .stake-form-card>p,#hwc-app .stake-form-card .stake-plan strong,#hwc-app .stake-form-card .stake-muted{color:var(--app-text)!important}
+#hwc-app .stake-form-card .stake-plan{background:var(--app-bg)!important;border-radius:10px!important}
+#hwc-app .stake-form-card .stake-plan small{color:var(--app-muted)!important}
+#hwc-app .stake-amount-wrap{border:1px solid #91cdaa!important;border-radius:10px!important;box-shadow:none!important}
+#hwc-app .stake-amount-wrap input{background:var(--app-bg)!important;color:var(--app-text)!important}
+#hwc-app .stake-max-btn,#hwc-app .stake-form-card .stake-submit{background:var(--app-panel)!important;color:#48b878!important;border:1px solid #91cdaa!important;border-radius:10px!important;box-shadow:none!important;text-shadow:none!important}
+#hwc-app .stake-position-card,#hwc-app .stake-card{border-radius:14px!important}
+#hwc-app .stake-position-dates>div,#hwc-app .stake-position-values>div,#hwc-app .stake-position-locks span{background:var(--app-bg)!important;border-radius:9px!important}
+#hwc-app .stake-position-progress{background:var(--app-bg)!important}
+#hwc-app .stake-position-progress-head strong,#hwc-app .stake-position-dates b,#hwc-app .stake-position-values b{color:var(--app-text)!important}
+#hwc-app .stake-position-progress-head b{color:#48b878!important}
+#hwc-app .stake-position-progress .stake-progress span{background:#48b878!important}
+#hwc-app .stake-position-locks span{color:var(--app-muted)!important}
+#hwc-app .stake-record{background:var(--app-bg)!important;border-radius:10px!important}
+#hwc-app .stake-record-main strong{color:var(--app-text)!important}
+#hwc-app .stake-record-main small{color:var(--app-muted)!important}
+#hwc-app .stake-profit{color:#48b878!important}
+#hwc-app .stake-loss{color:#df747c!important}
+#hwc-app .home-options-grid>.home-stake-open{background:var(--app-panel)!important;color:#48b878!important;border:1px solid #91cdaa!important;box-shadow:none!important}
+#hwc-app .home-stake-open .home-stake-icon{color:#48b878!important}
+
 </style>
 </head>
 <body>
@@ -1951,95 +1994,3 @@ if(window.supabase&&window.supabase.createClient){
 
 </body>
 </html>
-
-
-/* Islamic Staking visual correction: theme-based card surfaces with soft green borders only. */
-#hwc-app .stake-islamic-hero,
-#hwc-app .stake-total-green,
-#hwc-app .stake-overview-stats,
-#hwc-app .stake-overview-stats>div,
-#hwc-app .stake-welcome,
-#hwc-app .stake-member-stats>div,
-#hwc-app .stake-green-balance,
-#hwc-app .stake-form-card,
-#hwc-app .stake-form-card .stake-plan,
-#hwc-app .stake-position-card,
-#hwc-app .stake-position-dates>div,
-#hwc-app .stake-position-values>div,
-#hwc-app .stake-position-progress,
-#hwc-app .stake-position-locks span,
-#hwc-app .stake-record {
-  background:var(--app-panel)!important;
-  color:var(--app-text)!important;
-  border:1px solid #9bd9b5!important;
-  box-shadow:none!important;
-}
-#hwc-app .stake-islamic-hero h2,
-#hwc-app .stake-islamic-hero>strong,
-#hwc-app .stake-green-balance small,
-#hwc-app .stake-green-balance b,
-#hwc-app .stake-position-progress-head b,
-#hwc-app .stake-position-islamic {
-  color:#48b878!important;
-  text-shadow:none!important;
-}
-#hwc-app .stake-islamic-hero .stake-overview-mark {
-  background:var(--app-bg)!important;
-  color:#48b878!important;
-  border:1px solid #9bd9b5!important;
-  box-shadow:none!important;
-}
-#hwc-app .stake-risk-yellow {
-  background:var(--app-panel)!important;
-  color:var(--app-text)!important;
-  border:1px solid #e0b84d!important;
-  box-shadow:none!important;
-}
-#hwc-app .stake-risk-yellow strong {color:#d6a52d!important}
-#hwc-app .stake-risk-yellow p {color:var(--app-text)!important}
-#hwc-app .stake-total-green {padding:12px!important}
-#hwc-app .stake-total-green>div {
-  background:var(--app-bg)!important;
-  border:1px solid #b4dfc5!important;
-}
-#hwc-app .stake-total-green small,
-#hwc-app .stake-total-green b {color:var(--app-text)!important;text-shadow:none!important}
-#hwc-app .stake-overview-stats>div {background:var(--app-bg)!important}
-#hwc-app .stake-overview-stats small {color:var(--app-muted)!important}
-#hwc-app .stake-overview-stats b {color:var(--app-text)!important;text-shadow:none!important}
-#hwc-app .stake-form-card h2,
-#hwc-app .stake-form-card>p,
-#hwc-app .stake-form-card .stake-plan strong,
-#hwc-app .stake-form-card .stake-plan small,
-#hwc-app .stake-form-card .stake-muted {color:var(--app-text)!important}
-#hwc-app .stake-form-card .stake-plan {background:var(--app-bg)!important}
-#hwc-app .stake-amount-wrap {border:1px solid #9bd9b5!important;box-shadow:none!important}
-#hwc-app .stake-amount-wrap input {background:var(--app-bg)!important;color:var(--app-text)!important}
-#hwc-app .stake-position-dates>div,
-#hwc-app .stake-position-values>div,
-#hwc-app .stake-position-locks span {background:var(--app-bg)!important}
-#hwc-app .stake-position-dates b,
-#hwc-app .stake-position-values b,
-#hwc-app .stake-position-progress-head strong {color:var(--app-text)!important}
-#hwc-app .stake-choice,
-#hwc-app .stake-choice-green,
-#hwc-app .stake-choice-blue,
-#hwc-app .stake-choice-red {box-shadow:none!important}
-#hwc-app[data-theme="light"] .stake-islamic-hero,
-#hwc-app[data-theme="light"] .stake-total-green,
-#hwc-app[data-theme="light"] .stake-overview-stats,
-#hwc-app[data-theme="light"] .stake-overview-stats>div,
-#hwc-app[data-theme="light"] .stake-welcome,
-#hwc-app[data-theme="light"] .stake-member-stats>div,
-#hwc-app[data-theme="light"] .stake-green-balance,
-#hwc-app[data-theme="light"] .stake-form-card,
-#hwc-app[data-theme="light"] .stake-form-card .stake-plan,
-#hwc-app[data-theme="light"] .stake-position-card,
-#hwc-app[data-theme="light"] .stake-position-dates>div,
-#hwc-app[data-theme="light"] .stake-position-values>div,
-#hwc-app[data-theme="light"] .stake-position-progress,
-#hwc-app[data-theme="light"] .stake-position-locks span,
-#hwc-app[data-theme="light"] .stake-record {
-  background:var(--app-panel)!important;
-  color:var(--app-text)!important;
-}
