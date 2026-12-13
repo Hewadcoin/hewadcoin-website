@@ -1142,6 +1142,18 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-action,#hwc-app .admin-control-action-row button,#hwc-app .admin-control-bulk button{padding:7px 10px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
 #hwc-app .admin-control-action-row button.danger,#hwc-app .admin-control-bulk button.danger{border-color:rgba(210,70,70,.35);background:rgba(210,70,70,.08);color:#e77b7b}
 #hwc-app .admin-control-action-list{display:grid;gap:7px}
+#hwc-app .admin-control-withdraw-list{display:grid;gap:9px;min-width:0}
+#hwc-app .admin-control-withdraw-card{display:grid;gap:9px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);min-width:0}
+#hwc-app .admin-control-withdraw-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hwc-app .admin-control-withdraw-head strong{font-size:11px;color:var(--app-text);overflow-wrap:anywhere}
+#hwc-app .admin-control-withdraw-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#hwc-app .admin-control-withdraw-summary>div,#hwc-app .admin-control-detail-fields>div{min-width:0;padding:8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);display:grid;gap:4px}
+#hwc-app .admin-control-withdraw-summary small,#hwc-app .admin-control-detail-fields span{font-size:9px;color:var(--app-muted)}
+#hwc-app .admin-control-withdraw-summary strong,#hwc-app .admin-control-detail-fields strong{font-size:10px;color:var(--app-text);overflow-wrap:anywhere;white-space:normal}
+#hwc-app .admin-control-withdraw-details{padding-top:7px;border-top:1px solid var(--app-line)}
+#hwc-app .admin-control-withdraw-details summary{cursor:pointer;color:#4bc985;font-size:10px;font-weight:850}
+#hwc-app .admin-control-detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+@media(max-width:360px){#hwc-app .admin-control-withdraw-summary,#hwc-app .admin-control-detail-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-action-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg)}
 #hwc-app .admin-control-action-row strong{flex:1 1 100%;font-size:10px;color:var(--app-text);overflow-wrap:anywhere}
 #hwc-app .admin-control-info{padding:10px;border:1px solid var(--app-line);border-radius:9px;color:var(--app-muted);font-size:10px;line-height:1.6}
@@ -1343,20 +1355,21 @@ async function adminControlLoadOption(module,option,root){
    }
    let q=client.from('withdrawal_requests').select('id,user_id,asset,amount,status,withdrawal_method,network,destination,binance_uid,binance_account_name,fee_amount,net_amount,created_at,approved_at,rejected_at,completed_at,tx_hash,admin_note').order('created_at',{ascending:false}).limit(100);
    if(option==='Pending Withdrawals')q=q.eq('status','pending');
-   else if(option==='Approved Withdrawals'||option==='Processing Withdrawals')q=q.eq('status','approved');
+   else if(option==='Approved Withdrawals')q=q.eq('status','approved');
    else if(option==='Rejected Withdrawals')q=q.eq('status','rejected');
-   else if(option==='Manual Withdrawal Review')q=q.eq('status','pending');
-   else if(option==='Completed Withdrawals')q=q.eq('status','completed');
-   else if(option==='Completed Withdrawals')q=q.eq('status','completed');
    const data=await rows(q);
    const ids=[...new Set(data.map(x=>x.user_id).filter(Boolean))];
-   const profiles=ids.length?await rows(client.from('profiles').select('id,first_name,last_name,kyc_status,account_status,referral_code').in('id',ids)):[];
+   const profiles=ids.length?await rows(client.from('profiles').select('id,first_name,last_name,kyc_status').in('id',ids)):[];
    const pmap={};profiles.forEach(p=>pmap[p.id]=p);
-   const records=data.map(x=>{const p=pmap[x.user_id]||{};return Object.assign({},x,{member:[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member',kyc:p.kyc_status||'—',created:adminControlDate(x.created_at),amount:adminControlNum(x.amount,8)+' '+(x.asset||''),fee:adminControlNum(x.fee_amount,8),net:adminControlNum(x.net_amount,8),status:x.status});});
-   const table=adminControlTable([{key:'member',label:'Member'},{key:'amount',label:'Amount'},{key:'status',label:'Status'},{key:'network',label:'Network'},{key:'created',label:'Date'},{key:'fee',label:'Fee'},{key:'net',label:'Net Amount'}],records);
-   const actions=data.map(x=>'<div class="admin-control-action-row"><strong>'+adminControlEsc(x.id.slice(0,8))+' · '+adminControlEsc(x.status)+' · '+adminControlEsc(x.destination||([x.binance_account_name,x.binance_uid].filter(Boolean).join(' / '))||'Payout destination')+'</strong>'+(x.status==='pending'?'<button type="button" data-wd-approve="'+adminControlEsc(x.id)+'">Approve</button><button type="button" class="danger" data-wd-reject="'+adminControlEsc(x.id)+'">Reject</button>':x.status==='approved'?'<button type="button" data-wd-complete="'+adminControlEsc(x.id)+'">Complete Payout</button>':'')+'</div>').join('');
-   set(adminControlPanel(option,'Secure withdrawal requests from Supabase. Payout details are shown only in this authorized workspace.',table+(actions?'<div class="admin-control-action-list">'+actions+'</div>':'')));
-   root.querySelectorAll('[data-wd-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this withdrawal for manual payout?'))return;try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdApprove,p_decision:'approved',p_admin_note:'Accepted for manual payout; waiting for transaction reference.'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Approval failed.');}});
+   const cards=data.map(x=>{
+    const p=pmap[x.user_id]||{},member=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
+    const destination=x.destination||[x.binance_account_name,x.binance_uid].filter(Boolean).join(' / ')||'—';
+    const details=[['Request ID',x.id],['Member',member],['Member ID',x.user_id],['Withdrawal Method',x.withdrawal_method||'—'],['Network',x.network||'—'],['Payout Destination',destination],['Binance UID',x.binance_uid||'—'],['Binance Account Name',x.binance_account_name||'—'],['Submitted',adminControlDate(x.created_at)],['Approved',adminControlDate(x.approved_at)],['Rejected',adminControlDate(x.rejected_at)],['Completed',adminControlDate(x.completed_at)],['Transaction Hash',x.tx_hash||'—'],['Admin Note',x.admin_note||'—'],['KYC Status',p.kyc_status||'—']];
+    const action=x.status==='pending'?'<button type="button" data-wd-approve="'+adminControlEsc(x.id)+'">Approve</button><button type="button" class="danger" data-wd-reject="'+adminControlEsc(x.id)+'">Reject</button>':x.status==='approved'?'<button type="button" data-wd-complete="'+adminControlEsc(x.id)+'">Complete Payout</button>':'';
+    return '<article class="admin-control-withdraw-card"><div class="admin-control-withdraw-head"><strong>'+adminControlEsc(member)+'</strong><span class="admin-control-status-pill '+adminControlEsc(x.status)+'">'+adminControlEsc(x.status)+'</span></div><div class="admin-control-withdraw-summary"><div><small>Amount</small><strong>'+adminControlEsc(adminControlNum(x.amount,8)+' '+(x.asset||''))+'</strong></div><div><small>Network</small><strong>'+adminControlEsc(x.network||'—')+'</strong></div><div><small>Date</small><strong>'+adminControlEsc(adminControlDate(x.created_at))+'</strong></div><div><small>Fee</small><strong>'+adminControlEsc(adminControlNum(x.fee_amount,8))+'</strong></div><div><small>Net Amount</small><strong>'+adminControlEsc(adminControlNum(x.net_amount,8))+'</strong></div></div><details class="admin-control-withdraw-details"><summary>View Full Details</summary><div class="admin-control-detail-fields">'+details.map(d=>'<div><span>'+adminControlEsc(d[0])+'</span><strong>'+adminControlEsc(d[1])+'</strong></div>').join('')+'</div></details>'+(action?'<div class="admin-control-action-row">'+action+'</div>':'')+'</article>';
+   }).join('');
+   set(adminControlPanel(option,'Secure withdrawal requests from Supabase. Approved requests stay in Approved Withdrawals until payout completion. Rejected requests stay in Rejected Withdrawals.',cards?'<div class="admin-control-withdraw-list">'+cards+'</div>':'<div class="admin-control-empty">No withdrawal requests found.</div>'));
+   root.querySelectorAll('[data-wd-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this withdrawal request? It will appear under Approved Withdrawals.'))return;try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdApprove,p_decision:'approved',p_admin_note:'Accepted for manual payout; waiting for transaction reference.'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Approval failed.');}});
    root.querySelectorAll('[data-wd-reject]').forEach(b=>b.onclick=async()=>{const note=prompt('Enter a rejection reason:');if(note===null)return;if(!note.trim())return alert('A rejection reason is required.');try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdReject,p_decision:'rejected',p_admin_note:note.trim()});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Rejection failed.');}});
    root.querySelectorAll('[data-wd-complete]').forEach(b=>b.onclick=async()=>{const tx=prompt('Enter the transaction hash or payout reference:');if(tx===null||!tx.trim())return;try{await rpc('hwc_admin_complete_withdrawal',{p_request_id:b.dataset.wdComplete,p_tx_hash:tx.trim()});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Payout completion failed.');}});
    return;
