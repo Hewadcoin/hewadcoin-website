@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "hewad_coin_homepage_fullscreen.html"
       - "hewad-kyc-four-step.js"
+      - "hewad-withdraw-upgrade.js"
       - "supabase/functions/hewad-admin-bot-notify/index.ts"
       - "supabase/migrations/**"
       - ".github/scripts/**"
@@ -27,6 +28,8 @@ jobs:
         run: node .github/scripts/check-inline-js.mjs
       - name: Check existing KYC JavaScript module
         run: node --check hewad-kyc-four-step.js
+      - name: Check new withdrawal JavaScript module
+        run: node --check hewad-withdraw-upgrade.js
       - name: Check mobile production smoke script
         run: node --check .github/scripts/production-smoke.mjs
       - name: Check patch whitespace

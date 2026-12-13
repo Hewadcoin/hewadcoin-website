@@ -54,8 +54,8 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
 
   const inline = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(node => node.textContent || '').join('\n'));
-  assert(inline.includes('app-card-active-label'), 'Active Card mark implementation is missing');
-  assert(inline.includes('approved?\'<span class="app-card-active-label"'), 'Active Card mark is not gated by KYC approval');
+  assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
+  assert(inline.includes('const cardActive=approved&&hasBalance;'), 'Active Card mark is not gated by KYC approval and available balance');
   assert(inline.includes(".from('kyc_applications').select('status')"), 'Existing KYC status query is missing');
   assert(inline.includes('hwc-kyc-status-change'), 'Existing KYC refresh event is missing');
   assert(['balance_usd','balance_hwc','balance_afn'].every(field => inline.includes(field)), 'Member card balances are incomplete');
