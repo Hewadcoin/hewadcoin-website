@@ -1901,6 +1901,19 @@ async function adminControlLoadOption(module,option,root){
    set(adminControlPanel(option,'This bot control is managed by the existing owner-protected Telegram backend.','<div class="admin-control-info">No browser-side credentials, bot tokens, or unverified configuration controls are exposed.</div>'));return;
   }
   if(module.id==='support'){
+   if(option==='Telegram Support'||option==='Email Support'){
+    const settings=await rows(client.from('support_settings').select('id,support_email,telegram_contact_type,telegram_contact_value').eq('id',true).limit(1));
+    const cfg=settings[0]||{};
+    const emailMode=option==='Email Support';
+    const form=emailMode
+      ?'<form id="sport-admin-contact" class="admin-control-form"><label>Support Email Address<input name="email" type="email" value="'+adminControlEsc(cfg.support_email||'')+'" placeholder="support@example.com" required></label><button type="submit" class="admin-control-action">Save Email Support</button></form>'
+      :'<form id="sport-admin-contact" class="admin-control-form"><label>Telegram Contact Type<select name="type"><option value="username" '+(cfg.telegram_contact_type==='username'?'selected':'')+'>Telegram Username</option><option value="phone" '+(cfg.telegram_contact_type==='phone'?'selected':'')+'>Telegram Number</option></select></label><label>Telegram Username or Number<input name="value" value="'+adminControlEsc(cfg.telegram_contact_value||'')+'" required></label><button type="submit" class="admin-control-action">Save Telegram Support</button></form>';
+    set(adminControlPanel(option,emailMode?'Set the email address opened by the Email Sport tile.':'Set the Telegram username or phone number opened by the Telegram Sport tile.',form));
+    const f=root.querySelector('#sport-admin-contact');
+    f.onsubmit=async e=>{e.preventDefault();const payload=emailMode?{support_email:f.elements.email.value.trim(),updated_by:user.id,updated_at:new Date().toISOString()}:{telegram_contact_type:f.elements.type.value,telegram_contact_value:f.elements.value.value.trim(),updated_by:user.id,updated_at:new Date().toISOString()};try{const up=await client.from('support_settings').update(payload).eq('id',true);if(up.error)throw up.error;alert('Sport support contact saved.');await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save support contact.');}};
+    return;
+   }
+   if(option==='AI Sport'){set(adminControlPanel(option,'AI Sport is not enabled yet.','<div class="admin-control-info">Coming Soon. This option is reserved for a future release.</div>'));return;}
    if(option==='Assign Support Admin'){set(adminControlPanel(option,'The current Support schema does not include staff assignment.','<div class="admin-control-info">Ticket assignment is not enabled because no assigned-admin field or secure assignment function exists in the current schema.</div>'));return;}
    if(option==='Support Messages'){
     const messages=await rows(client.from('support_messages').select('id,ticket_id,sender_role,message,created_at').order('created_at',{ascending:false}).limit(100));
