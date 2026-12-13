@@ -70,6 +70,10 @@ begin
           or coalesce(p.referral_code,'') ilike '%'||term||'%'))
       or (typ='blocked' and d.id is null
         and (p.account_status='suspended' or u.banned_until>now())
+        and exists(select 1 from public.admin_audit_logs b
+          where b.target_user_id=p.id and b.action='user_blocked'
+            and not exists(select 1 from public.admin_audit_logs unb
+              where unb.target_user_id=p.id and unb.action='user_unblocked' and unb.created_at>b.created_at))
         and (term='' or concat_ws(' ',p.first_name,p.last_name) ilike '%'||term||'%'
           or u.email ilike '%'||term||'%' or coalesce(p.country,'') ilike '%'||term||'%'
           or coalesce(p.referral_code,'') ilike '%'||term||'%'))
@@ -140,7 +144,11 @@ begin
         where child.referred_by=p.id and child.account_status<>'active')
     ),
     'is_deleted',exists(select 1 from public.hwc_user_admin_deletions d
-      where d.user_id=p.id and d.restored_at is null)
+      where d.user_id=p.id and d.restored_at is null),
+    'admin_blocked',exists(select 1 from public.admin_audit_logs b
+      where b.target_user_id=p.id and b.action='user_blocked'
+        and not exists(select 1 from public.admin_audit_logs unb
+          where unb.target_user_id=p.id and unb.action='user_unblocked' and unb.created_at>b.created_at))
   )
   into result
   from public.profiles p
