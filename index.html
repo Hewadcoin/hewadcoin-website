@@ -1630,7 +1630,7 @@ async function adminControlLoadOption(module,option,root){
    if(!status){set(adminControlLiveError('Select a valid KYC status section.'));return;}
    const countResult=await client.from('kyc_applications').select('id',{count:'exact',head:true}).eq('status',status);
    if(countResult.error)throw countResult.error;
-   const applications=await rows(client.from('kyc_applications').select('*').eq('status',status).order('created_at',{ascending:false}).limit(500));
+   const applications=await rows(client.from('kyc_applications').select('*').eq('status',status).order('created_at',{ascending:false}).limit(1000));
    const searchTypes=[['email','Email Address'],['full_name','Full Name'],['country','Country'],['referral_code','Referral Code'],['tazkira_number','Tazkira Number']];
    const searchMarkup='<div class="admin-control-kyc-search"><label for="admin-kyc-search-type">Search By</label><select id="admin-kyc-search-type">'+searchTypes.map(item=>'<option value="'+item[0]+'">'+item[1]+'</option>').join('')+'</select><label for="admin-kyc-search-input">Search</label><input id="admin-kyc-search-input" type="search" placeholder="Enter search value..." autocomplete="off"></div>';
    const listMarkup='<div class="admin-control-kyc-list" id="admin-kyc-results"></div>';
