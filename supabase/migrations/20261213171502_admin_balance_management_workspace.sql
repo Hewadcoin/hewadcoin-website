@@ -1,5 +1,5 @@
--- Admin Balance Management: scoped member lookup, audit history and investment analytics.
--- Existing admin_adjust_user_balance remains the sole balance mutation RPC.
+-- Admin Balance Management: permission-scoped member lookup, audit history and investment analytics.
+-- Balance changes continue to use the existing admin_adjust_user_balance RPC.
 
 create or replace function public.hwc_balance_management_search(
   p_search_type text,
@@ -19,9 +19,7 @@ begin
   if auth.uid() is null or not public.admin_mgmt_has_permission('balance_management') then
     raise exception 'Balance Management permission required.' using errcode='42501';
   end if;
-  if v_type not in ('email','referral','full_name','user_id') then
-    raise exception 'Invalid search type.';
-  end if;
+  if v_type not in ('email','referral','full_name','user_id') then raise exception 'Invalid search type.'; end if;
   if v_value = '' then raise exception 'Enter a search value.'; end if;
 
   select coalesce(jsonb_agg(to_jsonb(q) order by q.created_at desc),'[]'::jsonb)
@@ -37,9 +35,6 @@ begin
       coalesce(w.balance_afn,0) as balance_afn,
       coalesce(w.balance_usd,0) as balance_usd,
       coalesce(w.balance_hwc,0) as balance_hdc,
-      coalesce(w.reserved_afn,0) as reserved_afn,
-      coalesce(w.reserved_usd,0) as reserved_usd,
-      coalesce(w.reserved_hwc,0) as reserved_hdc,
       (select count(*) from public.profiles child where child.referred_by=p.id) as referred_members,
       (select count(*) from public.profiles child where child.referred_by=p.id and child.account_status='active') as active_members,
       coalesce((select sum(sp.principal) from public.staking_positions sp
@@ -112,21 +107,16 @@ begin
   if auth.uid() is null or not public.admin_mgmt_has_permission('balance_management') then
     raise exception 'Balance Management permission required.' using errcode='42501';
   end if;
-  if v_period not in ('day','week','month','year') then
-    raise exception 'Invalid statistics period.';
-  end if;
+  if v_period not in ('day','week','month','year') then raise exception 'Invalid statistics period.'; end if;
   v_start := case v_period
     when 'day' then current_date-29
     when 'week' then current_date-83
     when 'month' then (date_trunc('month',current_date)-interval '11 months')::date
     else (date_trunc('year',current_date)-interval '4 years')::date
   end;
-  v_step := case v_period
-    when 'day' then interval '1 day'
-    when 'week' then interval '1 week'
-    when 'month' then interval '1 month'
-    else interval '1 year'
-  end;
+  v_step := case v_period when 'day' then interval '1 day'
+    when 'week' then interval '1 week' when 'month' then interval '1 month'
+    else interval '1 year' end;
 
   with buckets as (
     select g::date as bucket_start
@@ -150,8 +140,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object(
     'date',b.bucket_start,'usd',coalesce(s.usd,0),'afn',coalesce(s.afn,0),'hdc',coalesce(s.hdc,0)
   ) order by b.bucket_start),'[]'::jsonb)
-  into v_rows
-  from buckets b left join sums s on s.bucket_start=b.bucket_start;
+  into v_rows from buckets b left join sums s on s.bucket_start=b.bucket_start;
 
   select jsonb_build_object(
     'usd',coalesce(sum(sp.principal) filter(where sp.asset in ('USD','USDT')),0),
