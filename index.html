@@ -1652,6 +1652,26 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app[data-theme="light"] .home-options-grid .home-option-icon{color:currentColor!important;}
 @media(max-width:380px){#hwc-app .home-options-grid .home-option-icon{width:34px!important;height:34px!important;flex-basis:34px!important;}#hwc-app .home-options-grid .home-option-icon svg{width:24px!important;height:24px!important;}}
 </style>
+
+<style id="hewad-islamic-staking-layout-v3">
+/* Requested Islamic Staking hierarchy and theme-native styling. */
+#hwc-app .stake-overview-mark{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important;background:#20bd70!important;color:#fff!important;border:1px solid #20bd70!important;display:grid!important;place-items:center!important;font-size:30px!important;line-height:1!important}
+#hwc-app .stake-choice-green,#hwc-app .stake-form-card .stake-submit{background:var(--app-panel)!important;color:var(--app-text)!important;border:1.5px solid #20bd70!important;box-shadow:none!important;text-shadow:none!important}
+#hwc-app .stake-overview-stats .stake-investors-stat{display:none!important}
+#hwc-app .stake-position-totals{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:12px 0!important;padding:0!important;border:0!important}
+#hwc-app .stake-position-totals>div{min-width:0;min-height:94px;padding:16px 12px;border:1px solid #20bd70;border-radius:15px;background:var(--app-panel);display:flex;flex-direction:column;justify-content:center;gap:8px}
+#hwc-app .stake-position-totals small{font-size:12px;color:var(--app-muted)}
+#hwc-app .stake-position-totals b{font-size:clamp(13px,3.5vw,17px);overflow-wrap:anywhere}
+#hwc-app .stake-positions-summary{display:grid;gap:10px;margin-bottom:14px}
+#hwc-app .stake-positions-summary .stake-member-stats{margin:0}
+#hwc-app .stake-position-list{display:grid;gap:11px}
+#hwc-app .stake-position-dates>div:first-child{border-color:#20bd70!important}
+#hwc-app .stake-position-dates>div:last-child{border-color:#df747c!important}
+#hwc-app .stake-position-islamic{color:#20bd70!important}
+#hwc-app .stake-profit{color:#20bd70!important}
+#hwc-app .stake-loss{color:#df747c!important}
+#hwc-app[data-theme="light"] .stake-position-totals>div{background:var(--app-panel)!important}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -3037,7 +3057,7 @@ function renderStakePage(esc){
  if(stakeState.view==='overview'){
   body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark">☪</div><h2>Islamic Staking ☪</h2><strong>Sharia-compliant Mudarabah</strong></section>'+
    '<section class="stake-risk-card stake-risk-yellow"><strong>⚠️ '+esc(z.risk)+'</strong><p>'+esc(z.riskText)+'</p></section>'+
-   '<section class="stake-overview-stats stake-total-green"><div><small>'+esc(z.capital)+'</small><b>'+(stakeState.globalInvestment==null?'—':fmtStat(stakeState.globalInvestment))+' <span>HDC</span></b></div><div><small>'+esc(z.coins)+'</small><b>'+(stakeState.globalTotal==null?'—':fmtStat(stakeState.globalTotal))+' <span>HDC</span></b></div><div class="stake-investors-stat"><small>'+esc(z.investors)+'</small><b>'+(stakeState.globalInvestors==null?'—':Number(stakeState.globalInvestors).toLocaleString('en-US'))+'</b></div></section>'+
+   '<section class="stake-overview-stats stake-total-green"><div><small>'+esc(z.capital)+'</small><b>'+(stakeState.globalInvestment==null?'—':fmtStat(stakeState.globalInvestment))+' <span>HDC</span></b></div><div><small>'+esc(z.coins)+'</small><b>'+(stakeState.globalTotal==null?'—':fmtStat(stakeState.globalTotal))+' <span>HDC</span></b></div></section>'+
    '<section class="stake-overview-actions"><button type="button" class="stake-choice stake-choice-green" data-stake-view="stake">'+esc(z.stake)+'</button><button type="button" class="stake-choice stake-choice-blue" data-stake-view="positions">'+esc(z.positions)+'</button><button type="button" class="stake-choice stake-choice-red" data-stake-view="history">'+esc(z.history)+'</button></section>';
  }else if(stakeState.view==='stake'){
   const closed=stakeState.positions.filter(p=>p.status!=='active').length;
@@ -3051,7 +3071,8 @@ function renderStakePage(esc){
    '<div class="stake-amount-tools"><span class="stake-available-balance">'+esc(z.balance)+': <b>'+fmt(stakeAvailable())+' HDC</b></span><button type="button" class="stake-max-btn" id="hwcStakeMax" '+(stakeState.busy||stakeAvailable()<=0?'disabled':'')+'>'+esc(z.max)+'</button></div>'+
    '<button class="stake-submit" type="submit" '+(stakeState.busy||!stakeState.plans.length||stakeAvailable()<=0?'disabled':'')+'>'+(stakeState.busy?'<span class="stake-lock-icon" aria-hidden="true">🔒</span> '+esc(x.working):'<span class="stake-lock-icon" aria-hidden="true">🔒</span> '+esc(z.stake))+'</button></form></section>';
  }else if(stakeState.view==='positions'){
-  body='<section class="stake-position-list">'+positionCards+'</section>';
+  const closed=stakeState.positions.filter(p=>p.status!=='active').length;
+  body='<section class="stake-positions-summary"><div class="stake-welcome">'+esc(z.welcome)+'</div><div class="stake-member-stats"><div><small>'+esc(z.myCoins)+'</small><b>'+fmt(stakeState.wallet.staked_hwc||0)+' HDC</b></div><div><small>'+esc(z.active)+'</small><b>'+stakeState.positions.filter(p=>p.status==='active').length+'</b></div><div><small>'+esc(z.earned)+'</small><b class="stake-profit">+'+fmt(profit)+' HDC</b></div><div><small>'+esc(z.closed)+'</small><b>'+closed+'</b></div></div><div class="stake-green-balance"><small>'+esc(z.balance)+'</small><b>'+fmt(stakeAvailable())+' HDC</b></div><div class="stake-history-totals stake-position-totals"><div><small>'+esc(x.profit)+'</small><b class="stake-profit">+'+fmt(profit)+' HDC</b></div><div><small>'+esc(x.loss)+'</small><b class="stake-loss">−'+fmt(loss)+' HDC</b></div></div></section><section class="stake-position-list">'+positionCards+'</section>';
  }else{
   body='<section class="stake-card"><p class="stake-history-intro">'+esc(z.daily)+'</p><div class="stake-record-list">'+historyRows+'</div><div class="stake-history-totals"><span>'+esc(x.profit)+': <b class="stake-profit">+'+fmt(profit)+' HDC</b></span><span>'+esc(x.loss)+': <b class="stake-loss">−'+fmt(loss)+' HDC</b></span></div></section>';
  }
@@ -4134,41 +4155,3 @@ if(window.supabase&&window.supabase.createClient){
 <script src="./hewad-sport.js"></script>
 </body>
 </html>
-
-/* Islamic staking color-only refinement: keep all existing dimensions and layout. */
-#hwc-app .stake-islamic-hero,
-#hwc-app .stake-overview-hero,
-#hwc-app .stake-green-card {
-  border:1px solid #00e6a8!important;
-  box-shadow:0 0 0 1px rgba(0,230,168,.16),0 0 13px rgba(0,230,168,.13)!important;
-}
-#hwc-app .stake-islamic-hero h2,
-#hwc-app .stake-overview-hero h2,
-#hwc-app .stake-title-green,
-#hwc-app .stake-position-islamic,
-#hwc-app .stake-profit,
-#hwc-app .stake-history-totals .stake-profit {
-  color:#32e6a8!important;
-}
-#hwc-app .stake-position-card {
-  border:1px solid rgba(0,220,158,.78)!important;
-  box-shadow:0 0 9px rgba(0,220,158,.10)!important;
-}
-#hwc-app .stake-position-card:has(.stake-status.completed),
-#hwc-app .stake-position-card:has(.stake-status.closed),
-#hwc-app .stake-position-card:has(.stake-status.expired),
-#hwc-app .stake-position-card:has(.stake-status.matured),
-#hwc-app .stake-position-card:has(.stake-status[data-status="completed"]),
-#hwc-app .stake-position-card:has(.stake-status[data-status="closed"]),
-#hwc-app .stake-position-card:has(.stake-status[data-status="expired"]),
-#hwc-app .stake-position-card:has(.stake-status[data-status="matured"]) {
-  border-color:#ff5968!important;
-  box-shadow:0 0 9px rgba(255,89,104,.12)!important;
-}
-#hwc-app .stake-loss,
-#hwc-app .stake-history-totals .stake-loss {
-  color:#ff5968!important;
-}
-#hwc-app .stake-position-progress .stake-progress span {
-  background:linear-gradient(90deg,#00b982,#39efb5)!important;
-}
