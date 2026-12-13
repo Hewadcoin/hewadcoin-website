@@ -3159,7 +3159,7 @@ function renderTransactionsPage(esc){
 }
 function render(key,push,fromHomeDeposit){
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
- if(!['home','wallet','convert','support','sport','profile','profile-my','profile-invite','profile-kyc','profile-theme','telegram','notifications','transactions','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
+ if(!['home','wallet','convert','support','sport','profile','profile-my','profile-invite','profile-kyc','profile-theme','telegram','profile-settings','profile-security','profile-notifications','profile-language','profile-about','profile-terms','profile-privacy','profile-logout','profile-delete','notifications','transactions','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member','admin-control'].includes(key))key='home';
  if(push&&key!==active){stack.push(active);history.pushState({hwcApp:true,appPage:key},'','#app-'+key);}
  active=key;
  app.dataset.page=key;
@@ -3216,13 +3216,20 @@ async function profileSignedAvatar(value){
 function profileInitials(value){return String(value||'Member').trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]||'').join('').toUpperCase()||'M';}
 const profileCard=(icon,label,desc,id)=>'<button class="profile-option-card" type="button" data-profile-route="'+id+'"><span class="profile-option-icon" aria-hidden="true">'+icon+'</span><span class="profile-option-copy"><strong>'+label+'</strong><small>'+desc+'</small></span><span class="profile-option-arrow" aria-hidden="true">›</span></button>';
 const profileBack=(heading)=>'<div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(profileT().back)+'">‹</button><h1 class="app-page-title">'+esc(heading)+'</h1></div>';
+const profileMoreCopy={
+ en:{settings:'Account Settings',settingsDesc:'Manage your account preferences',security:'Security & Password',securityDesc:'Password and account security',notifications:'Notification Settings',notificationsDesc:'Manage and view your notifications',language:'Language',languageDesc:'Choose your display language',support:'Support Center',supportDesc:'Get help and contact support',about:'About HEWAD COIN',aboutDesc:'Information about HEWAD COIN',terms:'Terms & Conditions',termsDesc:'Read the platform terms',privacy:'Privacy Policy',privacyDesc:'How account information is handled',logout:'Logout',logoutDesc:'Sign out of your account',delete:'Delete Account',deleteDesc:'Request permanent account deletion',resetPassword:'Send Password Reset Email',resetHelp:'A secure password reset link will be sent to your registered email address.',resetSent:'Password reset email sent. Check your inbox.',resetError:'Could not send the password reset email.',openNotifications:'Open Notifications',notificationInfo:'Your existing account notifications are available in the Notifications page. Individual notification preference switches are not configured in the current account system.',chooseLanguage:'Choose your language',currentLanguage:'Current language',aboutTagline:'Your Future, Your Opportunity',aboutBody:'HEWAD COIN',officialDoc:'The approved official document is not published in this website content yet. Please contact Support Center for the current official version.',deleteIntro:'Request permanent deletion of your HEWAD COIN account. Your identity and account ownership must be verified before the request can be registered.',deleteEmail:'Verified Account Email',otp:'Email Verification Code',password:'Current Password',confirmDelete:'I understand this is a permanent account deletion request.',sendOtp:'Send Verification Code',submitDelete:'Request Account Deletion',otpSent:'A verification code has been sent to your email.',otpRequired:'Send and enter the email verification code first.',passwordRequired:'Enter your current password.',confirmRequired:'Please confirm that you understand permanent deletion.',deleteConfirm:'Are you sure? Your account will be scheduled for permanent deletion after the 24-hour waiting period.',deleteSuccess:'Deletion request registered successfully.',deleteError:'The deletion request could not be completed.',waiting:'24-hour waiting period',reference:'Reference ID',requested:'Request Time',scheduled:'Scheduled Deletion',deleteNotice:'Your account remains scheduled for permanent deletion. The request cannot be reversed.',notAvailable:'Not available'},
+ ps:{settings:'د حساب تنظیمات',settingsDesc:'د خپل حساب تنظیمات مدیریت کړئ',security:'امنیت او پټ نوم',securityDesc:'پټ نوم او د حساب امنیت',notifications:'د خبرتیاوو تنظیمات',notificationsDesc:'خپلې خبرتیاوې وګورئ او مدیریت یې کړئ',language:'ژبه',languageDesc:'د خپلې خوښې ژبه وټاکئ',support:'د مرستې مرکز',supportDesc:'مرسته ترلاسه کړئ او له ملاتړ سره اړیکه ونیسئ',about:'د HEWAD COIN په اړه',aboutDesc:'د HEWAD COIN معلومات',terms:'شرایط او مقررات',termsDesc:'د پلېټفارم شرایط ولولئ',privacy:'د محرمیت تګلاره',privacyDesc:'د حساب معلوماتو د ساتنې څرنګوالی',logout:'وتل',logoutDesc:'له خپل حساب څخه ووځئ',delete:'حساب حذف کول',deleteDesc:'د حساب د دایمي حذف غوښتنه',resetPassword:'د پټ نوم د بدلولو ایمیل ولېږئ',resetHelp:'ستاسو ثبت شوي ایمیل ته به د پټ نوم د بدلولو خوندي لینک واستول شي.',resetSent:'د پټ نوم ایمیل واستول شو. خپل انباکس وګورئ.',resetError:'د پټ نوم ایمیل ونه لېږل شو.',openNotifications:'خبرتیاوې پرانیزئ',notificationInfo:'ستاسو د حساب موجودې خبرتیاوې د خبرتیاوو په پاڼه کې لیدل کېږي. په اوسني حسابي سیستم کې د هر ډول خبرتیا جلا تنظیمات نه دي فعال شوي.',chooseLanguage:'خپله ژبه وټاکئ',currentLanguage:'اوسنۍ ژبه',aboutTagline:'ستاسو راتلونکی، ستاسو فرصت',aboutBody:'HEWAD COIN',officialDoc:'د دې رسمي سند تایید شوې نسخه لا په وېب‌سایټ کې نه ده خپره شوې. د اوسنۍ رسمي نسخې لپاره د مرستې له مرکز سره اړیکه ونیسئ.',deleteIntro:'د خپل HEWAD COIN حساب د دایمي حذف غوښتنه وکړئ. د غوښتنې له ثبت مخکې باید ستاسو هویت او د حساب مالکیت تایید شي.',deleteEmail:'د حساب تایید شوی ایمیل',otp:'د ایمیل تایید کوډ',password:'اوسنی پټ نوم',confirmDelete:'زه پوهېږم چې دا د حساب دایمي حذف غوښتنه ده.',sendOtp:'د تایید کوډ ولېږئ',submitDelete:'د حساب د حذف غوښتنه',otpSent:'ستاسو ایمیل ته د تایید کوډ واستول شو.',otpRequired:'لومړی د تایید کوډ وغواړئ او ولیکئ.',passwordRequired:'خپل اوسنی پټ نوم ولیکئ.',confirmRequired:'د دایمي حذف په اړه خپله پوهه تایید کړئ.',deleteConfirm:'ایا ډاډه یاست؟ ستاسو حساب به د ۲۴ ساعتونو له انتظار وروسته د حذف لپاره تنظیم شي.',deleteSuccess:'د حذف غوښتنه په بریالیتوب ثبت شوه.',deleteError:'د حذف غوښتنه بشپړه نه شوه.',waiting:'د ۲۴ ساعتونو انتظار',reference:'د غوښتنې پېژندشمېره',requested:'د غوښتنې وخت',scheduled:'د حذف ټاکل شوی وخت',deleteNotice:'ستاسو حساب د دایمي حذف لپاره په مهال‌وېش کې دی. غوښتنه بېرته نه شي ګرځېدای.',notAvailable:'شتون نه لري'},
+ fa:{settings:'تنظیمات حساب',settingsDesc:'مدیریت تنظیمات حساب',security:'امنیت و رمز عبور',securityDesc:'رمز عبور و امنیت حساب',notifications:'تنظیمات اعلان‌ها',notificationsDesc:'مدیریت و مشاهده اعلان‌ها',language:'زبان',languageDesc:'زبان نمایش را انتخاب کنید',support:'مرکز پشتیبانی',supportDesc:'دریافت کمک و تماس با پشتیبانی',about:'درباره HEWAD COIN',aboutDesc:'اطلاعات HEWAD COIN',terms:'شرایط و ضوابط',termsDesc:'مطالعه شرایط پلتفرم',privacy:'سیاست حفظ حریم خصوصی',privacyDesc:'نحوه مدیریت اطلاعات حساب',logout:'خروج',logoutDesc:'از حساب خود خارج شوید',delete:'حذف حساب',deleteDesc:'درخواست حذف دائمی حساب',resetPassword:'ارسال ایمیل بازنشانی رمز',resetHelp:'پیوند امن بازنشانی رمز به ایمیل ثبت‌شده شما ارسال می‌شود.',resetSent:'ایمیل بازنشانی رمز ارسال شد. صندوق ورودی را بررسی کنید.',resetError:'ارسال ایمیل بازنشانی رمز ممکن نشد.',openNotifications:'باز کردن اعلان‌ها',notificationInfo:'اعلان‌های موجود حساب شما در صفحه اعلان‌ها قابل مشاهده است. تنظیمات جداگانه هر نوع اعلان در سیستم فعلی حساب پیکربندی نشده است.',chooseLanguage:'زبان خود را انتخاب کنید',currentLanguage:'زبان فعلی',aboutTagline:'آینده شما، فرصت شما',aboutBody:'HEWAD COIN',officialDoc:'نسخه رسمی تأییدشده این سند هنوز در محتوای وب‌سایت منتشر نشده است. برای دریافت نسخه رسمی فعلی با پشتیبانی تماس بگیرید.',deleteIntro:'درخواست حذف دائمی حساب HEWAD COIN خود را ثبت کنید. پیش از ثبت درخواست، هویت و مالکیت حساب شما باید تأیید شود.',deleteEmail:'ایمیل تأییدشده حساب',otp:'کد تأیید ایمیل',password:'رمز عبور فعلی',confirmDelete:'می‌دانم که این یک درخواست حذف دائمی حساب است.',sendOtp:'ارسال کد تأیید',submitDelete:'درخواست حذف حساب',otpSent:'کد تأیید به ایمیل شما ارسال شد.',otpRequired:'ابتدا کد تأیید را ارسال و وارد کنید.',passwordRequired:'رمز عبور فعلی خود را وارد کنید.',confirmRequired:'تأیید کنید که از حذف دائمی آگاه هستید.',deleteConfirm:'آیا مطمئن هستید؟ حساب شما پس از دوره انتظار ۲۴ ساعته برای حذف دائمی برنامه‌ریزی می‌شود.',deleteSuccess:'درخواست حذف با موفقیت ثبت شد.',deleteError:'درخواست حذف تکمیل نشد.',waiting:'دوره انتظار ۲۴ ساعته',reference:'شناسه درخواست',requested:'زمان درخواست',scheduled:'زمان برنامه‌ریزی‌شده حذف',deleteNotice:'حساب شما برای حذف دائمی برنامه‌ریزی شده است. درخواست قابل بازگشت نیست.',notAvailable:'در دسترس نیست'},
+ ar:{settings:'إعدادات الحساب',settingsDesc:'إدارة تفضيلات الحساب',security:'الأمان وكلمة المرور',securityDesc:'كلمة المرور وأمان الحساب',notifications:'إعدادات الإشعارات',notificationsDesc:'إدارة الإشعارات وعرضها',language:'اللغة',languageDesc:'اختر لغة العرض',support:'مركز الدعم',supportDesc:'الحصول على المساعدة والتواصل مع الدعم',about:'حول HEWAD COIN',aboutDesc:'معلومات عن HEWAD COIN',terms:'الشروط والأحكام',termsDesc:'قراءة شروط المنصة',privacy:'سياسة الخصوصية',privacyDesc:'كيفية التعامل مع معلومات الحساب',logout:'تسجيل الخروج',logoutDesc:'الخروج من حسابك',delete:'حذف الحساب',deleteDesc:'طلب حذف الحساب نهائياً',resetPassword:'إرسال بريد إعادة تعيين كلمة المرور',resetHelp:'سيتم إرسال رابط آمن لإعادة تعيين كلمة المرور إلى بريدك المسجل.',resetSent:'تم إرسال بريد إعادة تعيين كلمة المرور. تحقق من صندوق الوارد.',resetError:'تعذر إرسال بريد إعادة تعيين كلمة المرور.',openNotifications:'فتح الإشعارات',notificationInfo:'يمكنك عرض إشعارات حسابك الحالية في صفحة الإشعارات. لا تتوفر مفاتيح تفضيلات منفصلة لكل نوع إشعار في نظام الحساب الحالي.',chooseLanguage:'اختر لغتك',currentLanguage:'اللغة الحالية',aboutTagline:'مستقبلك، فرصتك',aboutBody:'HEWAD COIN',officialDoc:'لم يتم نشر النسخة الرسمية المعتمدة من هذه الوثيقة في محتوى الموقع بعد. يرجى التواصل مع مركز الدعم للحصول على النسخة الرسمية الحالية.',deleteIntro:'اطلب الحذف الدائم لحساب HEWAD COIN. يجب التحقق من هويتك وملكية الحساب قبل تسجيل الطلب.',deleteEmail:'البريد الإلكتروني المؤكد للحساب',otp:'رمز التحقق عبر البريد',password:'كلمة المرور الحالية',confirmDelete:'أفهم أن هذا طلب حذف دائم للحساب.',sendOtp:'إرسال رمز التحقق',submitDelete:'طلب حذف الحساب',otpSent:'تم إرسال رمز التحقق إلى بريدك الإلكتروني.',otpRequired:'أرسل رمز التحقق وأدخله أولاً.',passwordRequired:'أدخل كلمة المرور الحالية.',confirmRequired:'يرجى تأكيد فهمك للحذف الدائم.',deleteConfirm:'هل أنت متأكد؟ ستتم جدولة حذف حسابك نهائياً بعد فترة انتظار مدتها 24 ساعة.',deleteSuccess:'تم تسجيل طلب الحذف بنجاح.',deleteError:'تعذر إكمال طلب الحذف.',waiting:'فترة انتظار 24 ساعة',reference:'الرقم المرجعي',requested:'وقت الطلب',scheduled:'موعد الحذف المجدول',deleteNotice:'تمت جدولة حسابك للحذف الدائم. لا يمكن التراجع عن الطلب.',notAvailable:'غير متاح'}
+};
+const pm=profileMoreCopy[document.documentElement.lang]||profileMoreCopy.en;
 if(key==='profile'){
  const t=profileT(),user=window.hwcCurrentUser,p=memberProfile||{},name=[p.first_name,p.last_name].filter(Boolean).join(' ')||user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name)||'Member';
  const status=memberKycUnlocked()?t.verified:(String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='pending'?t.pending:t.unverified);
  const avatar=p.avatar_url&&/^https?:\/\//i.test(String(p.avatar_url))?'<img src="'+esc(p.avatar_url)+'" alt="">':'<span>'+esc(profileInitials(name))+'</span>';
  content.innerHTML='<section class="app-page profile-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(t.back)+'">‹</button><h1 class="app-page-title">'+esc(titleFor('profile'))+'</h1></div>'+
  '<div class="profile-identity-card"><div class="profile-avatar" id="profile-home-avatar">'+avatar+'</div><div class="profile-identity-copy"><strong>'+esc(name)+'</strong><small>'+esc(user&&user.email||'')+'</small><span class="profile-status">'+esc(status)+'</span></div></div>'+
- '<div class="profile-options-list">'+profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('↗',t.invite,t.inviteDesc,'profile-invite')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+'</div></section>';
+ '<div class="profile-options-list">'+profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('↗',t.invite,t.inviteDesc,'profile-invite')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+profileCard('⚙',pm.settings,pm.settingsDesc,'profile-settings')+profileCard('⌑',pm.security,pm.securityDesc,'profile-security')+profileCard('▤',pm.notifications,pm.notificationsDesc,'profile-notifications')+profileCard('文',pm.language,pm.languageDesc,'profile-language')+profileCard('?',pm.support,pm.supportDesc,'support')+profileCard('ⓘ',pm.about,pm.aboutDesc,'profile-about')+profileCard('§',pm.terms,pm.termsDesc,'profile-terms')+profileCard('◌',pm.privacy,pm.privacyDesc,'profile-privacy')+profileCard('↪',pm.logout,pm.logoutDesc,'profile-logout')+profileCard('×',pm.delete,pm.deleteDesc,'profile-delete')+'</div></section>';
  content.querySelector('.app-back').addEventListener('click',goBack);
  content.querySelectorAll('[data-profile-route]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.profileRoute,true)));
  if(p.avatar_url&&!/^https?:\/\//i.test(String(p.avatar_url)))profileSignedAvatar(p.avatar_url).then(url=>{const node=content.querySelector('#profile-home-avatar');if(url&&node&&active==='profile')node.innerHTML='<img src="'+esc(url)+'" alt="">';});
@@ -3357,6 +3364,84 @@ if(key==='profile'){
    finally{busy=false;draw();}
   }
   draw();loadStatus();
+
+ }else if(key==='profile-settings'){
+ const rows=profileCard('◉',t.my,t.profileInfo,'profile-my')+profileCard('✓',t.kyc,t.services,'profile-kyc')+profileCard('➤',t.telegram,t.telegramDesc,'telegram')+profileCard('◐',t.theme,t.light+' / '+t.dark,'profile-theme')+profileCard('文',pm.language,pm.languageDesc,'profile-language')+profileCard('⌑',pm.security,pm.securityDesc,'profile-security');
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.settings)+'<div class="profile-options-list">'+rows+'</div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelectorAll('[data-profile-route]').forEach(button=>button.addEventListener('click',()=>render(button.dataset.profileRoute,true)));
+ }else if(key==='profile-security'){
+ const user=window.hwcCurrentUser,client=window.hwcSupabase,email=user&&user.email||'';
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.security)+'<div class="telegram-panel"><strong>'+esc(pm.security)+'</strong><div class="telegram-meta-row"><span>'+esc(t.email)+'</span><strong>'+esc(email||'—')+'</strong></div><p class="telegram-help">'+esc(pm.resetHelp)+'</p><button class="app-primary-btn" id="profile-password-reset" type="button">'+esc(pm.resetPassword)+'</button><p class="telegram-message" id="profile-security-message" role="status"></p></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-password-reset').addEventListener('click',async()=>{
+  const button=content.querySelector('#profile-password-reset'),message=content.querySelector('#profile-security-message');
+  if(!client||!email){message.textContent=t.pleaseSignIn;return;}
+  button.disabled=true;
+  try{const result=await client.auth.resetPasswordForEmail(email);if(result.error)throw result.error;message.textContent=pm.resetSent;}
+  catch(error){message.textContent=String(error&&error.message||pm.resetError);}
+  finally{button.disabled=false;}
+ });
+ }else if(key==='profile-notifications'){
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.notifications)+'<div class="telegram-panel"><strong>'+esc(pm.notifications)+'</strong><p class="telegram-help">'+esc(pm.notificationInfo)+'</p><div class="telegram-meta">'+['Deposit','Withdrawal','Staking','Profit','Referral','Security'].map(label=>'<div class="telegram-meta-row"><span>'+esc(label)+'</span><strong>'+esc(titleFor('notice'))+'</strong></div>').join('')+'</div><button class="app-primary-btn" id="profile-open-notifications" type="button">'+esc(pm.openNotifications)+'</button></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-open-notifications').addEventListener('click',()=>render('notifications',true));
+ }else if(key==='profile-language'){
+ const langs=[['en','English'],['ps','پښتو'],['fa','دری'],['ar','العربية']],current=document.documentElement.lang||'en';
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.language)+'<div class="telegram-panel"><strong>'+esc(pm.chooseLanguage)+'</strong><div class="profile-options-list">'+langs.map(item=>'<button class="profile-option-card" type="button" data-profile-language="'+item[0]+'"><span class="profile-option-copy"><strong>'+esc(item[1])+'</strong><small>'+(item[0]===current?esc(pm.currentLanguage):'')+'</small></span><span class="profile-option-arrow">'+(item[0]===current?'✓':'›')+'</span></button>').join('')+'</div></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelectorAll('[data-profile-language]').forEach(button=>button.addEventListener('click',()=>{
+  const option=app.querySelector('[data-app-language="'+button.dataset.profileLanguage+'"]');
+  if(option)option.click();
+ }));
+ }else if(key==='profile-about'){
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.about)+'<div class="telegram-panel"><div class="profile-about-brand"><strong>HEWAD COIN</strong><span>'+esc(pm.aboutTagline)+'</span></div><div class="telegram-meta-row"><span>'+esc(pm.about)+'</span><strong>HEWAD COIN</strong></div></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ }else if(key==='profile-terms'||key==='profile-privacy'){
+ const heading=key==='profile-terms'?pm.terms:pm.privacy;
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(heading)+'<div class="telegram-panel"><strong>'+esc(heading)+'</strong><p class="telegram-help">'+esc(pm.officialDoc)+'</p><button class="app-primary-btn" id="profile-policy-support" type="button">'+esc(pm.support)+'</button></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-policy-support').addEventListener('click',()=>render('support',true));
+ }else if(key==='profile-logout'){
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.logout)+'<div class="telegram-panel"><strong>'+esc(pm.logout)+'</strong><p class="telegram-help">'+esc(pm.logoutDesc)+'</p><button class="app-primary-btn" id="profile-confirm-logout" type="button">'+esc(pm.logout)+'</button></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-confirm-logout').addEventListener('click',async()=>{
+  if(!window.confirm(pm.logout+'?'))return;
+  const client=window.hwcSupabase,button=content.querySelector('#profile-confirm-logout');button.disabled=true;
+  try{if(!client)throw new Error(t.pleaseSignIn);const result=await client.auth.signOut();if(result.error)throw result.error;window.location.reload();}
+  catch(error){button.disabled=false;window.alert(String(error&&error.message||'Logout failed.'));}
+ });
+ }else if(key==='profile-delete'){
+ const user=window.hwcCurrentUser,client=window.hwcSupabase,email=user&&user.email||'';
+ let otpSent=false;
+ content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(pm.delete)+'<div class="telegram-panel"><strong>'+esc(pm.delete)+'</strong><p class="telegram-help">'+esc(pm.deleteIntro)+'</p><label class="field-label" for="profile-delete-email">'+esc(pm.deleteEmail)+'</label><input class="app-text-input" id="profile-delete-email" type="email" value="'+esc(email)+'" readonly><label class="field-label" for="profile-delete-otp">'+esc(pm.otp)+'</label><input class="app-text-input" id="profile-delete-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><button class="app-primary-btn" id="profile-delete-send-otp" type="button">'+esc(pm.sendOtp)+'</button><label class="field-label" for="profile-delete-password">'+esc(pm.password)+'</label><input class="app-text-input" id="profile-delete-password" type="password" autocomplete="current-password"><label class="profile-delete-confirm"><input id="profile-delete-confirm" type="checkbox"><span>'+esc(pm.confirmDelete)+'</span></label><button class="app-primary-btn" id="profile-delete-submit" type="button">'+esc(pm.submitDelete)+'</button><p class="telegram-message" id="profile-delete-message" role="status"></p><div id="profile-delete-result"></div></div></section>';
+ content.querySelector('.app-back').addEventListener('click',goBack);
+ content.querySelector('#profile-delete-send-otp').addEventListener('click',async()=>{
+  const button=content.querySelector('#profile-delete-send-otp'),message=content.querySelector('#profile-delete-message');
+  if(!client||!email){message.textContent=t.pleaseSignIn;return;}
+  button.disabled=true;
+  try{const result=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(result.error)throw result.error;otpSent=true;message.textContent=pm.otpSent;}
+  catch(error){message.textContent=String(error&&error.message||pm.deleteError);}
+  finally{button.disabled=false;}
+ });
+ content.querySelector('#profile-delete-submit').addEventListener('click',async()=>{
+  const button=content.querySelector('#profile-delete-submit'),message=content.querySelector('#profile-delete-message');
+  const otp=String(content.querySelector('#profile-delete-otp').value||'').trim(),password=String(content.querySelector('#profile-delete-password').value||''),confirmed=content.querySelector('#profile-delete-confirm').checked;
+  if(!otpSent||!otp){message.textContent=pm.otpRequired;return;}
+  if(!password){message.textContent=pm.passwordRequired;return;}
+  if(!confirmed){message.textContent=pm.confirmRequired;return;}
+  if(!window.confirm(pm.deleteConfirm))return;
+  if(!client){message.textContent=t.pleaseSignIn;return;}
+  button.disabled=true;
+  try{
+   const result=await client.functions.invoke('hewad-account-deletion-request',{body:{email,otp,password}});
+   if(result.error)throw result.error;
+   const request=result.data&&result.data.request||{},fmt=value=>value?new Date(value).toLocaleString(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+   otpSent=false;
+   message.textContent=pm.deleteSuccess;
+   content.querySelector('#profile-delete-result').innerHTML='<div class="telegram-panel"><strong>'+esc(pm.waiting)+'</strong><div class="telegram-meta-row"><span>'+esc(pm.reference)+'</span><strong>'+esc(request.request_reference||request.reference||'—')+'</strong></div><div class="telegram-meta-row"><span>'+esc(pm.requested)+'</span><strong>'+esc(fmt(request.requested_at))+'</strong></div><div class="telegram-meta-row"><span>'+esc(pm.scheduled)+'</span><strong>'+esc(fmt(request.execute_after))+'</strong></div><p class="telegram-help">'+esc(pm.deleteNotice)+'</p></div>';
+  }catch(error){message.textContent=String(error&&error.message||pm.deleteError);button.disabled=false;}
+ });
  }else if(key==='transactions'){
   content.innerHTML=renderTransactionsPage(esc);
   const filter=content.querySelector('#transaction-filter');if(filter)filter.addEventListener('change',()=>{transactionsState.filter=filter.value;render('transactions',false);});
@@ -3609,6 +3694,41 @@ if(window.supabase&&window.supabase.createClient){
 <script src="hewad-kyc-four-step.js"></script>
 
 <script src="./hewad-sport.js"></script>
+<style id="hewad-profile-approved-design-v1">
+#hwc-app .profile-page,#hwc-app .profile-detail-page,#hwc-app .telegram-page{width:100%;max-width:none;min-height:100%;margin:0;padding:15px 14px 24px;gap:14px;--profile-accent:#57966d;--profile-line:rgba(105,145,117,.34)}
+#hwc-app .profile-page .app-page-head,#hwc-app .profile-detail-page .app-page-head,#hwc-app .telegram-page .app-page-head{width:100%;margin:0 0 2px}
+#hwc-app .profile-identity-card{width:100%;padding:16px;border:1px solid var(--profile-line);border-radius:13px;background:var(--app-panel);box-shadow:none}
+#hwc-app .profile-avatar{border:1px solid var(--profile-line);background:rgba(87,150,109,.12);color:var(--profile-accent);box-shadow:none}
+#hwc-app .profile-identity-copy strong{color:var(--app-text);font-size:18px}
+#hwc-app .profile-identity-copy small{color:var(--app-muted)}
+#hwc-app .profile-status{border-color:var(--profile-line);background:rgba(87,150,109,.12);color:var(--profile-accent)}
+#hwc-app .profile-options-list{display:grid;grid-template-columns:1fr!important;gap:9px;width:100%}
+#hwc-app .profile-option-card{width:100%;min-height:66px;padding:12px 14px;border:1px solid var(--profile-line);border-radius:12px;background:var(--app-panel);color:var(--app-text);box-shadow:none;transition:background .15s,border-color .15s}
+#hwc-app .profile-option-card:active{transform:none;border-color:var(--profile-accent);background:rgba(87,150,109,.08);box-shadow:none}
+#hwc-app .profile-option-card:nth-child(n){border-color:var(--profile-line);background:var(--app-panel)}
+#hwc-app .profile-option-icon{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:rgba(87,150,109,.12);color:var(--profile-accent);font-size:20px;box-shadow:none}
+#hwc-app .profile-option-copy strong{color:var(--app-text);font-size:15px;font-weight:750}
+#hwc-app .profile-option-copy small{color:var(--app-muted);font-size:12px}
+#hwc-app .profile-option-arrow{color:var(--profile-accent);font-size:22px}
+#hwc-app .profile-detail-page .telegram-panel,#hwc-app .telegram-page .telegram-panel{width:100%;padding:16px;border:1px solid var(--profile-line);border-radius:12px;background:var(--app-panel);box-shadow:none}
+#hwc-app .profile-detail-page .telegram-panel>strong,#hwc-app .telegram-page .telegram-panel>strong{color:var(--app-text);font-size:16px;font-weight:750}
+#hwc-app .profile-detail-page .app-primary-btn,#hwc-app .telegram-page .app-primary-btn{width:100%;min-height:46px;padding:11px 14px;border:1px solid var(--profile-accent);border-radius:10px;background:var(--profile-accent);color:#fff;font-size:14px;font-weight:750;box-shadow:none;text-shadow:none}
+#hwc-app .profile-detail-page .app-primary-btn:active,#hwc-app .telegram-page .app-primary-btn:active{transform:none;filter:brightness(.96)}
+#hwc-app .profile-detail-page .app-text-input{width:100%;min-height:46px;padding:11px 12px;border:1px solid var(--profile-line);border-radius:10px;background:var(--app-bg);color:var(--app-text);font-size:15px}
+#hwc-app .profile-detail-page .field-label{color:var(--app-text);font-size:13px;font-weight:700}
+#hwc-app .profile-detail-page .telegram-meta-row,#hwc-app .telegram-page .telegram-meta-row{border-color:var(--profile-line)}
+#hwc-app .profile-detail-page .telegram-meta-row span,#hwc-app .telegram-page .telegram-meta-row span{color:var(--app-muted)}
+#hwc-app .profile-detail-page .telegram-help,#hwc-app .telegram-page .telegram-help{color:var(--app-muted);font-size:13px;line-height:1.7}
+#hwc-app .profile-detail-page .app-back,#hwc-app .telegram-page .app-back{color:var(--app-text)}
+#hwc-app .profile-photo-edit-row{align-items:center}
+#hwc-app .profile-delete-confirm{display:flex;align-items:flex-start;gap:10px;color:var(--app-text);font-size:13px;line-height:1.6}
+#hwc-app .profile-delete-confirm input{width:18px;height:18px;flex:0 0 18px;margin-top:2px;accent-color:var(--profile-accent)}
+#hwc-app .profile-about-brand{display:grid;gap:7px;padding:8px 0 14px;text-align:center}
+#hwc-app .profile-about-brand strong{font-size:22px;color:var(--app-text);letter-spacing:.5px}
+#hwc-app .profile-about-brand span{font-size:13px;color:var(--app-muted)}
+#hwc-app[data-theme="light"] .profile-option-card,#hwc-app[data-theme="light"] .profile-detail-page .telegram-panel,#hwc-app[data-theme="light"] .telegram-page .telegram-panel{background:var(--app-panel)}
+@media(min-width:700px){#hwc-app .profile-page,#hwc-app .profile-detail-page,#hwc-app .telegram-page{padding:20px 24px 28px}#hwc-app .profile-page .profile-options-list{grid-template-columns:1fr!important}}
+</style>
 </body>
 </html>
 
