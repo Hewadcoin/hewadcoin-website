@@ -27,7 +27,7 @@ try {
   await page.locator('#hwc-auth').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#hwc-app').waitFor({ state: 'attached', timeout: 15000 });
   await page.locator('#app-content').waitFor({ state: 'attached', timeout: 15000 });
-  await page.locator('#kycScreen').waitFor({ state: 'attached', timeout: 15000 });
+  await page.waitForFunction(() => !!document.getElementById('kycScreen'), null, { timeout: 15000 });
 
   const shell = await page.evaluate(() => ({
     title: document.title,
