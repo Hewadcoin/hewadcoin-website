@@ -3958,6 +3958,147 @@ if(window.supabase&&window.supabase.createClient){
 #hwc-app .stake-status{color:#20bd70!important;border-color:rgba(32,190,112,.55)!important;background:transparent!important}
 </style>
 
+
+<style id="hewad-profile-fullscreen-monochrome-v2">
+/* Profile-only refinement: full available workspace, neutral theme surfaces, no fixed-height clipping. */
+#hwc-app .profile-page,
+#hwc-app .profile-detail-page,
+#hwc-app .telegram-page{
+  box-sizing:border-box;
+  display:grid;
+  align-content:start;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:100%;
+  margin:0;
+  padding:clamp(14px,3vw,28px);
+  gap:16px;
+  overflow:visible;
+  background:var(--app-bg)!important;
+  color:var(--app-text);
+}
+#hwc-app .profile-page .app-page-head,
+#hwc-app .profile-detail-page .app-page-head,
+#hwc-app .telegram-page .app-page-head{
+  width:100%;
+  margin:0;
+  padding:2px 0 14px;
+  border-bottom:1px solid var(--app-line);
+}
+#hwc-app .profile-page .app-page-title,
+#hwc-app .profile-detail-page .app-page-title,
+#hwc-app .telegram-page .app-page-title{
+  color:var(--app-text);
+  font-size:clamp(20px,4vw,25px);
+  font-weight:800;
+}
+#hwc-app .profile-identity-card{
+  width:100%;
+  min-width:0;
+  padding:14px 0 18px;
+  border:0;
+  border-bottom:1px solid var(--app-line);
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-avatar{
+  border:1px solid var(--app-line);
+  background:var(--app-panel)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-identity-copy strong,
+#hwc-app .profile-identity-copy small{color:var(--app-text)}
+#hwc-app .profile-status{
+  border-color:var(--app-line);
+  background:var(--app-panel);
+  color:var(--app-text);
+}
+#hwc-app .profile-options-list{
+  display:grid;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%;
+  gap:0;
+}
+#hwc-app .profile-option-card,
+#hwc-app .profile-option-card:nth-child(n){
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:72px;
+  padding:13px 4px;
+  border:0;
+  border-bottom:1px solid var(--app-line);
+  border-radius:0;
+  background:transparent!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+  text-align:start;
+}
+#hwc-app .profile-option-card:active{
+  transform:none;
+  background:var(--app-panel)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-option-icon{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border:1px solid var(--app-line);
+  border-radius:11px;
+  background:var(--app-panel)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-option-copy strong{color:var(--app-text);font-size:15px;font-weight:750}
+#hwc-app .profile-option-copy small{color:var(--app-muted);font-size:13px;line-height:1.45}
+#hwc-app .profile-option-arrow{color:var(--app-muted);font-size:22px}
+#hwc-app .profile-detail-page .telegram-panel,
+#hwc-app .telegram-page .telegram-panel{
+  width:100%;
+  min-width:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#hwc-app .profile-detail-page .telegram-panel>strong,
+#hwc-app .telegram-page .telegram-panel>strong{color:var(--app-text)}
+#hwc-app .profile-detail-page .app-text-input{
+  border-color:var(--app-line);
+  border-radius:10px;
+  background:var(--app-panel);
+  color:var(--app-text);
+}
+#hwc-app .profile-detail-page .app-back,
+#hwc-app .telegram-page .app-back{
+  border:1px solid var(--app-line);
+  border-radius:10px;
+  background:var(--app-panel);
+  color:var(--app-text);
+  box-shadow:none;
+}
+#hwc-app .profile-detail-page .telegram-meta-row,
+#hwc-app .telegram-page .telegram-meta-row{border-color:var(--app-line)}
+@media(min-width:700px){
+  #hwc-app .profile-page,
+  #hwc-app .profile-detail-page,
+  #hwc-app .telegram-page{padding:22px 30px 30px}
+  #hwc-app .profile-page .profile-options-list{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:380px){
+  #hwc-app .profile-page,
+  #hwc-app .profile-detail-page,
+  #hwc-app .telegram-page{padding:12px 10px 20px;gap:13px}
+  #hwc-app .profile-option-card{min-height:68px;padding:11px 2px}
+  #hwc-app .profile-option-copy strong{font-size:15px}
+  #hwc-app .profile-option-copy small{font-size:12px}
+}
+</style>
+
 </body>
 </html>
 
