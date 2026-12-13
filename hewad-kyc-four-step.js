@@ -1,6 +1,9 @@
 /* HEWAD COIN — approved four-step KYC flow and verification gates */
 (function () {
   'use strict';
+  // Expose the hoisted opener before optional browser APIs or UI setup can fail.
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
   let overlay = document.getElementById('kycScreen');
   // The KYC module can be requested by the Add KYC button before the legacy
   // page markup has created its overlay. Create it here instead of exiting.
@@ -22,7 +25,7 @@
   }
   if (window.renderHwcKycFlow && window.openHwcKyc) return;
   const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
-  const regionNames = (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') ? new Intl.DisplayNames(['en'], {type:'region'}) : {of: code => ({AF:'Afghanistan',AL:'Albania',DZ:'Algeria',AR:'Argentina',AU:'Australia',AT:'Austria',BD:'Bangladesh',BE:'Belgium',BR:'Brazil',CA:'Canada',CN:'China',DK:'Denmark',EG:'Egypt',FI:'Finland',FR:'France',DE:'Germany',IN:'India',ID:'Indonesia',IR:'Iran',IQ:'Iraq',IT:'Italy',JP:'Japan',JO:'Jordan',KW:'Kuwait',MY:'Malaysia',NP:'Nepal',NL:'Netherlands',NZ:'New Zealand',NG:'Nigeria',NO:'Norway',OM:'Oman',PK:'Pakistan',QA:'Qatar',RU:'Russia',SA:'Saudi Arabia',SG:'Singapore',ZA:'South Africa',ES:'Spain',SE:'Sweden',CH:'Switzerland',TR:'Turkey',AE:'United Arab Emirates',GB:'United Kingdom',US:'United States',YE:'Yemen'}[code] || code)};
+  const regionNames = (() => { try { if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') return new Intl.DisplayNames(['en'], {type:'region'}); } catch (error) { console.warn('Country-name localization unavailable; using ISO codes.', error); } return {of: code => ({AF:'Afghanistan',AL:'Albania',DZ:'Algeria',AR:'Argentina',AU:'Australia',AT:'Austria',BD:'Bangladesh',BE:'Belgium',BR:'Brazil',CA:'Canada',CN:'China',DK:'Denmark',EG:'Egypt',FI:'Finland',FR:'France',DE:'Germany',IN:'India',ID:'Indonesia',IR:'Iran',IQ:'Iraq',IT:'Italy',JP:'Japan',JO:'Jordan',KW:'Kuwait',MY:'Malaysia',NP:'Nepal',NL:'Netherlands',NZ:'New Zealand',NG:'Nigeria',NO:'Norway',OM:'Oman',PK:'Pakistan',QA:'Qatar',RU:'Russia',SA:'Saudi Arabia',SG:'Singapore',ZA:'South Africa',ES:'Spain',SE:'Sweden',CH:'Switzerland',TR:'Turkey',AE:'United Arab Emirates',GB:'United Kingdom',US:'United States',YE:'Yemen'}[code] || code)}; })();
   const countries = countryCodes.map(code=>regionNames.of(code)).filter(Boolean).sort((a,b)=>a.localeCompare(b));
   const countryCodeFor = name => countryCodes.find(code=>regionNames.of(code).toLowerCase()===String(name||'').trim().toLowerCase());
   const flagForCountry = name => { const code=countryCodeFor(name); return code ? String.fromCodePoint(...[...code].map(ch=>127397+ch.charCodeAt(0))) : ''; };
