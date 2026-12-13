@@ -29,26 +29,31 @@ function status(s){var k=String(s||'pending').toLowerCase();return '<span class=
 function historyHtml(){if(!S.history.length)return '<p class="hwcu-empty">'+esc(t('empty'))+'</p>';return S.history.map(function(x){return '<article class="hwcu-history"><div><b>'+fmt(x.amount,8)+' USDT</b><small>'+esc(x.network||'BEP20')+' · '+esc(dt(x.created_at))+'</small><small>'+esc(t('fee'))+': '+fmt(x.fee_amount,8)+' · '+esc(t('receive'))+': '+fmt(x.net_amount,8)+'</small></div>'+status(x.status)+'</article>';}).join('');}
 function renderUser(){
  var p=S.profile||{},gate=String(p.account_status||'').toLowerCase()!=='active'||String(p.kyc_status||'').toLowerCase()!=='approved',a=Number(S.amount||0);
- var html='<section class="hwcu-page">'+head(S.step==='review'?t('review'):S.step==='success'?t('submitted'):t('title'));
- if(S.loading&&!S.loaded)html+='<div class="hwcu-card">'+esc(t('loading'))+'</div>';
- else if(S.step==='review'){
+ var html='<section class="hwcu-page">'+head(t('title'));
+ if(S.loading&&!S.loaded){
+  html+='<section class="hwcu-card">'+esc(t('loading'))+'</section>';
+ }else if(gate){
+  var addLabel=L()==='ps'?'KYC اضافه کړئ':'ADD KYC';
+  html+='<section class="hwcu-card"><p class="hwcu-note">'+esc(t('gate'))+'</p><button type="button" id="hwcu-add-kyc" class="hwcu-primary" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#25a66b,#117448);color:#fff">'+esc(addLabel)+'</button></section>';
+ }else if(S.step==='review'){
   html+='<p class="hwcu-subtitle">'+esc(t('reviewNote'))+'</p><section class="hwcu-card hwcu-review">'+row(t('network'),t('networkBep'))+row(t('walletAddress'),S.address)+row(t('withdrawAmount'),fmt(a,8)+' USDT')+row(t('fee')+' ('+fmt(feeRate(),2)+'%)',fmt(fee(a),8)+' USDT')+row(t('netAmount'),fmt(net(a),8)+' USDT')+row(t('date'),dt(new Date().toISOString()))+'<div class="hwcu-actions"><button type="button" class="hwcu-secondary" data-hwcu-edit '+(S.busy?'disabled':'')+'>'+esc(t('edit'))+'</button><button type="button" class="hwcu-primary" data-hwcu-confirm '+(S.busy?'disabled':'')+'>'+(S.busy?esc(t('processing')):esc(t('confirm')))+'</button></div></section>';
  }else if(S.step==='success'){
   html+='<section class="hwcu-card hwcu-success"><div class="hwcu-success-mark">✓</div><h2>'+esc(t('success'))+'</h2>'+row(t('requestId'),S.requestId||'—')+'<button type="button" class="hwcu-primary" data-hwcu-again>'+esc(t('history'))+'</button></section>';
  }else{
   html+='<p class="hwcu-subtitle">'+esc(t('subtitle'))+'</p><div class="hwcu-balance"><span>'+esc(t('available'))+'</span><b>'+fmt(available(),8)+' USDT</b></div><div class="hwcu-options"><div><small>'+esc(t('network'))+'</small><b>'+esc(t('networkBep'))+'</b></div><div><small>'+esc(t('minimum'))+'</small><b>'+fmt(minimum(),8)+' USDT</b></div></div>'+
-  (gate?'<div class="hwcu-note">'+esc(t('gate'))+' ('+esc(p.account_status||'unknown')+' / '+esc(p.kyc_status||'not verified')+')</div>':'')+
-  '<form id="hwcu-form" class="hwcu-form"><label>'+esc(t('amount'))+'<div class="hwcu-input-row"><input id="hwcu-amount" type="number" min="'+esc(minimum())+'" max="'+esc(available())+'" step="0.00000001" inputmode="decimal" placeholder="'+esc(t('amountPh'))+'" value="'+esc(S.amount)+'" required '+(gate||S.busy?'disabled':'')+'><button id="hwcu-max" type="button" '+(gate||available()<minimum()||S.busy?'disabled':'')+'>'+esc(t('max'))+'</button></div></label>'+
-  '<label>'+esc(t('address'))+'<input id="hwcu-address" type="text" minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="'+esc(t('addressPh'))+'" value="'+esc(S.address)+'" autocomplete="off" spellcheck="false" required '+(gate||S.busy?'disabled':'')+'></label>'+
+  '<form id="hwcu-form" class="hwcu-form"><label>'+esc(t('amount'))+'<div class="hwcu-input-row"><input id="hwcu-amount" type="number" min="'+esc(minimum())+'" max="'+esc(available())+'" step="0.00000001" inputmode="decimal" placeholder="'+esc(t('amountPh'))+'" value="'+esc(S.amount)+'" required '+(S.busy?'disabled':'')+'><button id="hwcu-max" type="button" '+(available()<minimum()||S.busy?'disabled':'')+'>'+esc(t('max'))+'</button></div></label>'+
+  '<label>'+esc(t('address'))+'<input id="hwcu-address" type="text" minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="'+esc(t('addressPh'))+'" value="'+esc(S.address)+'" autocomplete="off" spellcheck="false" required '+(S.busy?'disabled':'')+'></label>'+
   '<div class="hwcu-summary"><div class="hwcu-row"><span>'+esc(t('fee')+' ('+fmt(feeRate(),2)+'%)')+'</span><b id="hwcu-fee">'+fmt(fee(a),8)+' USDT</b></div><div class="hwcu-row"><span>'+esc(t('receive'))+'</span><b id="hwcu-net">'+fmt(net(a),8)+' USDT</b></div></div><p class="hwcu-note">'+esc(t('warning'))+'</p>'+
   (S.message?'<p class="hwcu-message '+esc(S.messageType)+'" role="status">'+esc(S.message)+'</p>':'')+
   (S.messageType==='error'?'<button class="hwcu-secondary" id="hwcu-retry" type="button">'+esc(t('retry'))+'</button>':'')+
-  '<button class="hwcu-primary hwcu-submit" type="submit" '+(gate||!S.loaded||S.loading||S.busy||available()<minimum()?'disabled':'')+'>'+esc(t('submit'))+'</button></form>';
+  '<button class="hwcu-primary hwcu-submit" type="submit" '+(!S.loaded||S.loading||S.busy||available()<minimum()?'disabled':'')+'>'+esc(t('submit'))+'</button></form>';
+  html+='<section class="hwcu-card hwcu-history-panel"><h2>'+esc(t('history'))+'</h2>'+historyHtml()+(S.historyError?'<p class="hwcu-message error">'+esc(t('historyError'))+'</p>':'')+'</section>';
  }
- html+='<section class="hwcu-card hwcu-history-panel"><h2>'+esc(t('history'))+'</h2>'+historyHtml()+(S.historyError?'<p class="hwcu-message error">'+esc(t('historyError'))+'</p>':'')+'</section></section>';
+ html+='</section>';
  host.innerHTML='<div class="hwc-withdraw-upgrade">'+html+'</div>';wireUser();
 }
 function wireUser(){
+ var addKyc=host.querySelector('#hwcu-add-kyc');if(addKyc)addKyc.onclick=function(){var open=window.renderHwcKycFlow||window.openHwcKyc;if(typeof open!=='function'){note('KYC form is unavailable. Please reload and try again.');return;}try{var result=open();if(result&&typeof result.catch==='function')result.catch(function(e){note(e&&e.message||t('error'));});}catch(e){note(e&&e.message||t('error'));}};
  var form=host.querySelector('#hwcu-form'),a=host.querySelector('#hwcu-amount'),addr=host.querySelector('#hwcu-address');
  if(a)a.addEventListener('input',function(){S.amount=a.value;var f=host.querySelector('#hwcu-fee'),n=host.querySelector('#hwcu-net');if(f)f.textContent=fmt(fee(S.amount),8)+' USDT';if(n)n.textContent=fmt(net(S.amount),8)+' USDT';});
  if(addr)addr.addEventListener('input',function(){S.address=addr.value;});
@@ -61,6 +66,7 @@ function wireUser(){
 }
 function requestKey(){try{if(crypto.randomUUID)return crypto.randomUUID();}catch(e){}try{var b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;var h=Array.from(b,function(v){return v.toString(16).padStart(2,'0');}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}catch(e){return null;}}
 async function submitUser(){
+ var p=S.profile||{};if(String(p.account_status||'').toLowerCase()!=='active'||String(p.kyc_status||'').toLowerCase()!=='approved'){S.step='form';render();return note(t('gate'));}
  if(S.busy)return;var db=c(),me=u();if(!db||!me)return note(t('authError'));
  S.busy=true;render();var uid=me.id;
  try{var q=await db.rpc('hwc_create_withdrawal_request',{p_asset:'USDT',p_amount:Number(S.amount),p_withdrawal_method:'BEP20',p_destination:S.address,p_request_key:requestKey()});if(q.error)throw q.error;if(!u()||u().id!==uid)return;S.requestId=q.data;S.step='success';S.message=t('success');S.messageType='success';await loadUserData(true);S.step='success';render();}
