@@ -1063,6 +1063,107 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app[data-theme="light"] .admin-control-status strong{color:#21894e}
 #hwc-app[data-theme="light"] .admin-control-permission{background:#f0faf3;color:#21894e;border-color:#b6ddc3}
 @media(max-width:380px){#hwc-app .admin-control-summary{gap:7px}#hwc-app .admin-control-stat{padding:10px}#hwc-app .admin-control-home-card{padding:12px}}
+#hwc-app .admin-control-page{max-width:760px}
+#hwc-app .admin-control-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#hwc-app .admin-control-secure-tag{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(66,194,123,.38);border-radius:8px;color:#5bd891;background:rgba(30,130,72,.10);font-size:9px;font-weight:900;letter-spacing:.8px}
+#hwc-app .admin-control-modules-section{padding:13px}
+#hwc-app .admin-control-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hwc-app .admin-control-section-head h2{margin:0}
+#hwc-app .admin-control-section-head span{color:var(--app-muted);font-size:9px;font-weight:800;letter-spacing:.7px}
+#hwc-app .admin-control-section-note{margin:7px 0 12px!important}
+#hwc-app .admin-control-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#hwc-app .admin-control-module-card{min-width:0;min-height:92px;padding:11px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-bg);color:var(--app-text);display:flex;align-items:flex-start;gap:9px;text-align:left;cursor:pointer}
+#hwc-app .admin-control-module-card:active,#hwc-app .admin-control-option:active{transform:scale(.99)}
+#hwc-app .admin-control-module-card.is-locked{opacity:.68}
+#hwc-app .admin-control-module-icon,#hwc-app .admin-control-detail-mark{width:37px;height:37px;flex:0 0 37px;border-radius:10px;display:grid;place-items:center;background:rgba(52,190,112,.12);border:1px solid rgba(52,190,112,.3);color:#54d98d;font-size:11px;font-weight:950;letter-spacing:.4px}
+#hwc-app .admin-control-module-copy{min-width:0;display:grid;gap:4px}
+#hwc-app .admin-control-module-copy strong{font-size:11px;line-height:1.35}
+#hwc-app .admin-control-module-copy small{color:var(--app-muted);font-size:9px;line-height:1.45}
+#hwc-app .admin-control-module-copy em{color:#53cf88;font-size:8px;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+#hwc-app .admin-control-module-card.is-locked .admin-control-module-copy em{color:var(--app-muted)}
+#hwc-app .admin-control-module-arrow{margin-inline-start:auto;color:var(--app-muted);font-size:18px}
+#hwc-app .admin-control-topline{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
+#hwc-app .admin-control-back{padding:7px 10px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text);font-size:10px;font-weight:750;cursor:pointer}
+#hwc-app .admin-control-breadcrumb{color:var(--app-muted);font-size:10px}
+#hwc-app .admin-control-module-head{display:flex;align-items:center;gap:10px;margin:0 0 13px;padding:13px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel)}
+#hwc-app .admin-control-module-head>div{min-width:0;flex:1}
+#hwc-app .admin-control-module-head h2{margin:0 0 4px;font-size:13px}
+#hwc-app .admin-control-module-head p{margin:0;color:var(--app-muted);font-size:10px;line-height:1.45}
+#hwc-app .admin-control-access{flex:0 0 auto;color:#52d58a;font-size:8px;font-weight:900;letter-spacing:.4px}
+#hwc-app .admin-control-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .admin-control-option{min-width:0;min-height:43px;padding:9px 10px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-text);display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:10px;font-weight:700;cursor:pointer}
+#hwc-app .admin-control-option b{color:#57d58d;font-size:17px;font-weight:500}
+#hwc-app .admin-control-detail{padding:17px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel)}
+#hwc-app .admin-control-detail h2{margin:11px 0 7px;font-size:15px}
+#hwc-app .admin-control-detail p{margin:0;color:var(--app-muted);font-size:11px;line-height:1.65}
+#hwc-app .admin-control-not-ready,#hwc-app .admin-control-denied{display:grid;gap:5px;margin-top:14px;padding:12px;border:1px solid rgba(217,170,61,.32);border-radius:10px;background:rgba(217,170,61,.07)}
+#hwc-app .admin-control-not-ready strong,#hwc-app .admin-control-denied strong{color:#d9aa3d;font-size:11px}
+#hwc-app .admin-control-not-ready span,#hwc-app .admin-control-denied span{color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app[data-theme="light"] .admin-control-module-card,#hwc-app[data-theme="light"] .admin-control-option{background:#fff}
+#hwc-app[data-theme="light"] .admin-control-module-head,#hwc-app[data-theme="light"] .admin-control-detail{background:#fff}
+@media(max-width:420px){#hwc-app .admin-control-module-grid{grid-template-columns:1fr}#hwc-app .admin-control-option-grid{grid-template-columns:1fr}#hwc-app .admin-control-module-card{min-height:76px}}
+#hwc-app .admin-control-live-panel{padding:13px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel);display:grid;gap:12px}
+#hwc-app .admin-control-live-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#hwc-app .admin-control-live-head h3{margin:0 0 4px;font-size:13px}
+#hwc-app .admin-control-live-head p{margin:0;color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app .admin-control-refresh{padding:6px 10px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-bg);color:var(--app-text);font-size:10px;font-weight:800}
+#hwc-app .admin-control-loading,#hwc-app .admin-control-empty{padding:20px 10px;text-align:center;color:var(--app-muted);font-size:11px}
+#hwc-app .admin-control-live-error{display:grid;gap:6px;padding:13px;border:1px solid rgba(210,70,70,.3);border-radius:10px;background:rgba(210,70,70,.07)}
+#hwc-app .admin-control-live-error strong{color:#e77b7b;font-size:11px}
+#hwc-app .admin-control-live-error span{color:var(--app-muted);font-size:10px;line-height:1.5}
+#hwc-app .admin-control-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--app-line);border-radius:10px}
+#hwc-app .admin-control-table{width:100%;min-width:580px;border-collapse:collapse;font-size:10px}
+#hwc-app .admin-control-table th,#hwc-app .admin-control-table td{padding:9px 10px;border-bottom:1px solid var(--app-line);text-align:left;white-space:nowrap}
+#hwc-app .admin-control-table th{background:var(--app-bg);color:var(--app-muted);font-size:9px}
+#hwc-app .admin-control-table td{color:var(--app-text)}
+#hwc-app .admin-control-table tr:last-child td{border-bottom:0}
+#hwc-app .admin-control-status-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:rgba(217,170,61,.12);color:#d9aa3d;font-size:9px;font-weight:800;text-transform:capitalize}
+#hwc-app .admin-control-status-pill.approved,#hwc-app .admin-control-status-pill.completed,#hwc-app .admin-control-status-pill.active,#hwc-app .admin-control-status-pill.resolved{background:rgba(38,170,95,.13);color:#49c987}
+#hwc-app .admin-control-status-pill.rejected,#hwc-app .admin-control-status-pill.closed{background:rgba(210,55,55,.13);color:#e77b7b}
+#hwc-app .admin-control-form{display:grid;gap:10px;padding:12px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
+#hwc-app .admin-control-form label{display:grid;gap:5px;color:var(--app-text);font-size:10px;font-weight:750}
+#hwc-app .admin-control-form input,#hwc-app .admin-control-form select,#hwc-app .admin-control-form textarea{width:100%;min-height:39px;padding:8px 10px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text);font:inherit}
+#hwc-app .admin-control-form .admin-control-check{display:flex;align-items:center;gap:8px}
+#hwc-app .admin-control-form .admin-control-check input{width:auto;min-height:0}
+#hwc-app .admin-control-action,#hwc-app .admin-control-action-row button,#hwc-app .admin-control-bulk button{padding:7px 10px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
+#hwc-app .admin-control-action-row button.danger,#hwc-app .admin-control-bulk button.danger{border-color:rgba(210,70,70,.35);background:rgba(210,70,70,.08);color:#e77b7b}
+#hwc-app .admin-control-action-list{display:grid;gap:7px}
+#hwc-app .admin-control-action-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg)}
+#hwc-app .admin-control-action-row strong{flex:1 1 100%;font-size:10px;color:var(--app-text);overflow-wrap:anywhere}
+#hwc-app .admin-control-info{padding:10px;border:1px solid var(--app-line);border-radius:9px;color:var(--app-muted);font-size:10px;line-height:1.6}
+#hwc-app .admin-control-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .admin-control-metrics>div{padding:10px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);display:grid;gap:5px}
+#hwc-app .admin-control-metrics small{color:var(--app-muted);font-size:9px}
+#hwc-app .admin-control-metrics strong{font-size:12px;color:var(--app-text);overflow-wrap:anywhere}
+#hwc-app .admin-control-level-form{display:grid;gap:8px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
+#hwc-app .admin-control-level-form label{display:grid;gap:5px;font-size:10px;color:var(--app-muted)}
+#hwc-app .admin-control-level-form input{min-height:36px;padding:7px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text)}
+#hwc-app .admin-control-activity-list,#hwc-app .admin-control-doc-list,#hwc-app .admin-control-messages{display:grid;gap:8px}
+#hwc-app .admin-control-activity-card,#hwc-app .admin-control-ticket,#hwc-app .admin-control-messages>div{padding:10px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);color:var(--app-text)}
+#hwc-app .admin-control-activity-card{display:flex;gap:8px}
+#hwc-app .admin-control-activity-main{min-width:0;flex:1;display:grid;gap:5px}
+#hwc-app .admin-control-activity-main strong,#hwc-app .admin-control-ticket strong{font-size:11px}
+#hwc-app .admin-control-activity-main small,#hwc-app .admin-control-ticket small,#hwc-app .admin-control-messages small{font-size:9px;color:var(--app-muted)}
+#hwc-app .admin-control-activity-main details{margin-top:4px;font-size:10px}
+#hwc-app .admin-control-activity-main summary{color:#4bc985;font-weight:800;cursor:pointer}
+#hwc-app .admin-control-activity-main details div{padding-top:7px;line-height:1.8;color:var(--app-muted);overflow-wrap:anywhere}
+#hwc-app .admin-control-select input{width:16px;height:16px}
+#hwc-app .admin-control-bulk{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--app-text)}
+#hwc-app .admin-control-doc-list a{padding:9px;border:1px solid var(--app-line);border-radius:8px;color:#48bd7f;font-size:10px;text-decoration:none}
+#hwc-app .admin-control-candidate{display:grid;gap:5px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
+#hwc-app .admin-control-candidate strong{font-size:11px}
+#hwc-app .admin-control-candidate small{font-size:9px;color:var(--app-muted)}
+#hwc-app .admin-control-candidate button{justify-self:start;padding:7px 10px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
+#hwc-app .admin-control-permission-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hwc-app .admin-control-permission-list label{display:flex;align-items:center;gap:6px;padding:7px;border:1px solid var(--app-line);border-radius:8px;font-size:9px;color:var(--app-text)}
+#hwc-app .admin-control-permission-list input{width:15px;min-height:15px}
+@media(max-width:420px){#hwc-app .admin-control-permission-list{grid-template-columns:1fr}}
+
+#hwc-app .admin-control-ticket{width:100%;display:grid;gap:5px;text-align:left;cursor:pointer}
+#hwc-app .admin-control-messages p{margin:5px 0 0;white-space:pre-wrap;font-size:10px;line-height:1.5}
+@media(max-width:420px){#hwc-app .admin-control-metrics{grid-template-columns:1fr 1fr}#hwc-app .admin-control-live-panel{padding:10px}}
+
+
 </style>
 </head>
 <body>
@@ -1175,7 +1276,253 @@ app.innerHTML='<header class="app-topbar"><div class="app-brand"><span class="ap
 document.body.appendChild(app);
 const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null;
-let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false;
+let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
+let adminControlModule='',adminControlOption='';
+const adminControlModules=[
+{id:'withdraw',title:'Withdrawal Management',desc:'Review withdrawal requests, payouts and limits.',permission:['withdraw_management'],icon:'WD',options:['All Withdrawal Requests','Pending Withdrawals','Approved Withdrawals','Rejected Withdrawals','Processing Withdrawals','Withdrawal History','Withdrawal Limits & Settings','Manual Withdrawal Review']},
+{id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Active Stakings','Pending Stakings','Completed Stakings','Staking History','Profit Management','Staking Settings']},
+{id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Price Management','USD Rate Management','AFN Exchange Rate','Buy & Sell Rates','Rate History','Automatic Rate Settings','Manual Rate Control']},
+{id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','All Referral Members','Referral Network','Commission Levels','Pending Commissions','Approved Commissions','Commission History','Commission Settings']},
+{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['All KYC Applications','Pending Verification','Approved KYC','Rejected KYC','Under Review','KYC Documents','KYC History','KYC Settings']},
+{id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
+{id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:[],requiresAdmin:true,icon:'NT',options:['All Notifications','Withdrawal Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
+{id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:[],requiresAdmin:true,icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
+{id:'gift',title:'Gift Management',desc:'Manage gift codes and reward records.',permission:['gift_management'],icon:'GF',options:['All Gift Codes','Active Gift Codes','Inactive Gift Codes','Gift Claims','Gift History','Create Gift Code','Gift Rewards Management','Gift Limits & Settings']},
+{id:'bot',title:'Bot Management',desc:'View owner-protected bot service statistics.',permission:[],ownerOnly:true,icon:'BT',options:['Bot Dashboard','Active Connections','Pending Connection Requests','Inactive Connections','Bot Status','Bot Configuration','Bot Activity Logs','Bot Security & Settings']},
+{id:'support',title:'Support Management',desc:'Review and respond to member support tickets.',permission:['user_management'],icon:'SP',options:['All Support Tickets','New Tickets','Open Tickets','In Progress','Resolved Tickets','Closed Tickets','Support Messages','User Complaints','Support History','Assign Support Admin','Support Settings']}
+];
+function adminModuleAllowed(module){
+ if(!module||!adminControlCanAccess)return false;
+ if(module.ownerOnly)return adminControlIsOwner===true;
+ if(module.requiresAdmin)return true;
+ return Array.isArray(adminControlPermissions)&&module.permission.some(key=>adminControlPermissions.includes(key));
+}
+function adminControlEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function adminControlDate(value){return value?new Date(value).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'—';}
+function adminControlNum(value,digits){return Number(value||0).toLocaleString('en-US',{maximumFractionDigits:digits==null?4:digits});}
+function adminControlTable(columns,rows){
+ if(!rows||!rows.length)return '<div class="admin-control-empty">No records found.</div>';
+ return '<div class="admin-control-table-wrap"><table class="admin-control-table"><thead><tr>'+columns.map(c=>'<th>'+adminControlEsc(c.label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(c=>'<td>'+adminControlEsc(row[c.key]===undefined?'—':row[c.key])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function adminControlPanel(title,description,body){
+ return '<section class="admin-control-live-panel"><div class="admin-control-live-head"><div><h3>'+adminControlEsc(title)+'</h3><p>'+adminControlEsc(description||'')+'</p></div><button type="button" class="admin-control-refresh" data-admin-refresh>Refresh</button></div>'+body+'</section>';
+}
+function adminControlLiveError(message){
+ return '<div class="admin-control-live-error"><strong>Unable to load this section</strong><span>'+adminControlEsc(message||'The secure data source is unavailable.')+'</span></div>';
+}
+async function adminControlLoadOption(module,option,root){
+ const client=window.hwcSupabase,user=window.hwcCurrentUser;
+ if(!root.dataset.refreshBound){root.dataset.refreshBound='1';root.addEventListener('click',event=>{if(event.target.closest('[data-admin-refresh]'))adminControlLoadOption(module,option,root);});}
+ if(!client||!user||!adminModuleAllowed(module)){root.innerHTML=adminControlLiveError('Administrator access or the required module permission could not be verified.');return;}
+ const liveId=adminControlModule+'|'+adminControlOption;
+ const set=(html)=>{if(root.isConnected&&liveId===adminControlModule+'|'+adminControlOption)root.innerHTML=html;};
+ const rpc=async(name,args)=>{const result=await client.rpc(name,args||{});if(result.error)throw result.error;return result.data;};
+ const rows=async(query)=>{const result=await query;if(result.error)throw result.error;return result.data||[];};
+ set('<div class="admin-control-loading">Loading secure Supabase records…</div>');
+ try{
+  if(module.id==='withdraw'){
+   if(option==='Withdrawal Limits & Settings'){
+    const p=await rpc('hwc_get_withdrawal_policy',{p_asset:'USD'});
+    set(adminControlPanel('Withdrawal Limits & Settings','Current USDT withdrawal policy.', '<form id="admin-withdraw-policy" class="admin-control-form"><label>Fee (%)<input name="fee" type="number" min="0" max="100" step="0.01" value="'+adminControlEsc(p.fee_percent)+'" required></label><label>Minimum (USDT)<input name="minimum" type="number" min="0" step="0.00000001" value="'+adminControlEsc(p.min_amount)+'" required></label><label class="admin-control-check"><input name="noFee" type="checkbox" '+(p.no_fee?'checked':'')+'> Disable withdrawal fee</label><label class="admin-control-check"><input name="noMinimum" type="checkbox" '+(p.no_minimum?'checked':'')+'> Disable minimum amount</label><button class="admin-control-action" type="submit">Save Withdrawal Settings</button></form>'));
+    const form=root.querySelector('#admin-withdraw-policy');form.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(form);const fee=Number(fd.get('fee')),minimum=Number(fd.get('minimum'));if(!Number.isFinite(fee)||fee<0||fee>100||!Number.isFinite(minimum)||minimum<0){alert('Enter valid withdrawal settings.');return;}if(!confirm('Save the new withdrawal policy?'))return;const b=form.querySelector('button');b.disabled=true;try{await rpc('hwc_admin_update_withdrawal_policy',{p_asset:'USD',p_fee_percent:fee,p_no_fee:form.elements.noFee.checked,p_min_amount:minimum,p_no_minimum:form.elements.noMinimum.checked,p_max_24h_amount:0,p_no_maximum:true});alert('Withdrawal settings saved.');await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save settings.');b.disabled=false;}});
+    return;
+   }
+   let q=client.from('withdrawal_requests').select('id,user_id,asset,amount,status,withdrawal_method,network,destination,binance_uid,binance_account_name,fee_amount,net_amount,created_at,approved_at,rejected_at,completed_at,tx_hash,admin_note').order('created_at',{ascending:false}).limit(100);
+   if(option==='Pending Withdrawals')q=q.eq('status','pending');
+   else if(option==='Approved Withdrawals'||option==='Processing Withdrawals')q=q.eq('status','approved');
+   else if(option==='Rejected Withdrawals')q=q.eq('status','rejected');
+   else if(option==='Completed Withdrawals')q=q.eq('status','completed');
+   const data=await rows(q);
+   const ids=[...new Set(data.map(x=>x.user_id).filter(Boolean))];
+   const profiles=ids.length?await rows(client.from('profiles').select('id,first_name,last_name,kyc_status,account_status,referral_code').in('id',ids)):[];
+   const pmap={};profiles.forEach(p=>pmap[p.id]=p);
+   const records=data.map(x=>{const p=pmap[x.user_id]||{};return Object.assign({},x,{member:[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member',kyc:p.kyc_status||'—',created:adminControlDate(x.created_at),amount:adminControlNum(x.amount,8)+' '+(x.asset||''),fee:adminControlNum(x.fee_amount,8),net:adminControlNum(x.net_amount,8),status:x.status});});
+   const table=adminControlTable([{key:'member',label:'Member'},{key:'amount',label:'Amount'},{key:'status',label:'Status'},{key:'network',label:'Network'},{key:'created',label:'Date'},{key:'fee',label:'Fee'},{key:'net',label:'Net Amount'}],records);
+   const actions=data.map(x=>'<div class="admin-control-action-row"><strong>'+adminControlEsc(x.id.slice(0,8))+' · '+adminControlEsc(x.status)+' · '+adminControlEsc(x.destination||([x.binance_account_name,x.binance_uid].filter(Boolean).join(' / '))||'Payout destination')+'</strong>'+(x.status==='pending'?'<button type="button" data-wd-approve="'+adminControlEsc(x.id)+'">Approve</button><button type="button" class="danger" data-wd-reject="'+adminControlEsc(x.id)+'">Reject</button>':x.status==='approved'?'<button type="button" data-wd-complete="'+adminControlEsc(x.id)+'">Complete Payout</button>':'')+'</div>').join('');
+   set(adminControlPanel(option,'Secure withdrawal requests from Supabase. Payout details are shown only in this authorized workspace.',table+(actions?'<div class="admin-control-action-list">'+actions+'</div>':'')));
+   root.querySelectorAll('[data-wd-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this withdrawal for manual payout?'))return;try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdApprove,p_decision:'approved',p_admin_note:'Accepted for manual payout; waiting for transaction reference.'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Approval failed.');}});
+   root.querySelectorAll('[data-wd-reject]').forEach(b=>b.onclick=async()=>{const note=prompt('Enter a rejection reason:');if(note===null)return;if(!note.trim())return alert('A rejection reason is required.');try{await rpc('hwc_review_financial_request',{p_request_type:'withdrawal',p_request_id:b.dataset.wdReject,p_decision:'rejected',p_admin_note:note.trim()});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Rejection failed.');}});
+   root.querySelectorAll('[data-wd-complete]').forEach(b=>b.onclick=async()=>{const tx=prompt('Enter the transaction hash or payout reference:');if(tx===null||!tx.trim())return;try{await rpc('hwc_admin_complete_withdrawal',{p_request_id:b.dataset.wdComplete,p_tx_hash:tx.trim()});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Payout completion failed.');}});
+   return;
+  }
+  if(module.id==='staking'){
+   if(!adminControlIsOwner&&!adminControlPermissions.includes('position_management')&&option!=='All Staking Plans'&&option!=='Staking Settings'){set(adminControlLiveError('Position Management permission is required to view member staking positions.'));return;}
+   if(option==='All Staking Plans'||option==='Staking Settings'){
+    const plans=await rows(client.from('staking_plans').select('id,name,asset,min_amount,max_amount,duration_days,apr_percent,active,updated_at').order('created_at',{ascending:false}).limit(100));
+    const body=adminControlTable([{key:'name',label:'Plan'},{key:'asset',label:'Asset'},{key:'min',label:'Minimum'},{key:'max',label:'Maximum'},{key:'days',label:'Duration'},{key:'apr',label:'APR'},{key:'active',label:'Active'}],plans.map(p=>({name:p.name,asset:p.asset,min:adminControlNum(p.min_amount,8),max:adminControlNum(p.max_amount,8),days:p.duration_days,apr:adminControlNum(p.apr_percent,4)+'%',active:p.active?'Yes':'No'})));
+    set(adminControlPanel(option,'Existing staking plan settings.',body+'<div class="admin-control-info">Plan creation and edits remain protected until their current staking constraints are mapped and tested.</div>'));return;
+   }
+   const bucket=option==='Active Stakings'?'active':option==='Pending Stakings'?'unlock_pending':option==='Completed Stakings'?'completed':null;
+   let query=client.from('staking_positions').select('id,plan_name,asset,principal,apr_percent,expected_reward,duration_days,status,started_at,matures_at,review_note').order('started_at',{ascending:false}).limit(150);
+   if(bucket)query=query.eq('status',bucket);
+   const positions=await rows(query);
+   const data=positions.map(p=>({id:p.id,plan:p.plan_name,asset:p.asset,principal:adminControlNum(p.principal,8),apr:adminControlNum(p.apr_percent,3)+'%',duration:p.duration_days+' days',status:p.status,started:adminControlDate(p.started_at),matures:adminControlDate(p.matures_at)}));
+   let html=adminControlTable([{key:'id',label:'Position ID'},{key:'plan',label:'Plan'},{key:'asset',label:'Asset'},{key:'principal',label:'Principal'},{key:'apr',label:'APR'},{key:'duration',label:'Duration'},{key:'status',label:'Status'},{key:'started',label:'Started'},{key:'matures',label:'Maturity'}],data);
+   if(adminControlPermissions.includes('position_management'))html+='<div class="admin-control-action-list">'+positions.filter(p=>['active','unlock_pending','blocked','held','unblock_pending'].includes(p.status)).map(p=>'<div class="admin-control-action-row"><strong>'+adminControlEsc(p.plan_name)+' · '+adminControlEsc(p.status)+' · '+adminControlEsc(adminControlNum(p.principal,8))+' HDC</strong>'+(p.status==='active'?'<button data-stake-action="hold" data-position="'+adminControlEsc(p.id)+'">Hold</button><button data-stake-action="block" data-position="'+adminControlEsc(p.id)+'">Block</button>':p.status==='held'?'<button data-stake-action="resume" data-position="'+adminControlEsc(p.id)+'">Resume</button>':p.status==='blocked'||p.status==='unblock_pending'?'<button data-stake-action="unblock" data-position="'+adminControlEsc(p.id)+'">Unblock</button>':'')+'</div>').join('')+'</div>';
+   set(adminControlPanel(option,'Existing staking positions. Principal and profit records remain governed by the existing staking RPCs.',html));
+   root.querySelectorAll('[data-stake-action]').forEach(b=>b.onclick=async()=>{const note=prompt('Add an audit note for this staking action:');if(note===null)return;if(!confirm('Confirm '+b.dataset.stakeAction+' for this position?'))return;try{await rpc('hwc_admin_position_management_action',{p_position_id:b.dataset.position,p_action:b.dataset.stakeAction,p_note:note});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Staking action failed.');}});
+   return;
+  }
+  if(module.id==='rates'){
+   if(option==='Rate History'){const history=await rows(client.from('exchange_rate_history').select('base_asset,quote_asset,old_rate,new_rate,changed_by_email,changed_at').order('changed_at',{ascending:false}).limit(100));set(adminControlPanel(option,'Historical exchange-rate changes.',adminControlTable([{key:'pair',label:'Pair'},{key:'old',label:'Previous'},{key:'new',label:'New'},{key:'by',label:'Changed By'},{key:'date',label:'Date'}],history.map(x=>({pair:x.base_asset+'/'+x.quote_asset,old:adminControlNum(x.old_rate,8),new:adminControlNum(x.new_rate,8),by:x.changed_by_email||'Admin',date:adminControlDate(x.changed_at)})))));return;}
+   const rates=await rows(client.from('exchange_rates').select('base_asset,quote_asset,rate,active,updated_at').order('base_asset').order('quote_asset'));
+   const table=adminControlTable([{key:'pair',label:'Pair'},{key:'rate',label:'Rate'},{key:'active',label:'Active'},{key:'date',label:'Updated'}],rates.map(x=>({pair:x.base_asset+'/'+x.quote_asset,rate:adminControlNum(x.rate,10),active:x.active?'Yes':'No',date:adminControlDate(x.updated_at)})));
+   let form='';
+   if(option==='Manual Rate Control'||option==='USD Rate Management'||option==='AFN Exchange Rate'||option==='HDC Price Management')form='<form id="admin-rate-form" class="admin-control-form"><label>Quote currency<select name="quote"><option value="USD">USD</option><option value="AFN">AFN</option></select></label><label>New HDC exchange rate<input name="rate" type="number" min="0.00000001" step="0.00000001" required></label><button class="admin-control-action" type="submit">Update Rate</button></form>';
+   set(adminControlPanel(option,'Live exchange rates from the existing Supabase rate table.',table+form+(option==='Automatic Rate Settings'?'<div class="admin-control-info">No automatic rate provider is configured in this workspace. Existing live rates remain unchanged.</div>':'')));
+   const f=root.querySelector('#admin-rate-form');if(f)f.onsubmit=async e=>{e.preventDefault();const rate=Number(f.elements.rate.value);if(!Number.isFinite(rate)||rate<=0)return alert('Enter a valid positive rate.');if(!confirm('Update the '+f.elements.quote.value+' exchange rate?'))return;try{await rpc('admin_set_exchange_rate',{p_quote_asset:f.elements.quote.value,p_rate:rate});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Rate update failed.');}};
+   return;
+  }
+  if(module.id==='referral'){
+   if(option==='Referral Overview'){const stats=await rpc('hwc_admin_referral_stats',{p_period:'all'});set(adminControlPanel(option,'Referral network and commission summary.','<div class="admin-control-metrics">'+[['Total Leaders',stats.total_leaders],['Referral Members',stats.referral_members],['Active Referrals',stats.active_referrals],['Paid Commission',adminControlNum(stats.paid_commission,8)],['Pending Commission',adminControlNum(stats.pending_commission,8)]].map(x=>'<div><small>'+adminControlEsc(x[0])+'</small><strong>'+adminControlEsc(x[1]||0)+'</strong></div>').join('')+'</div>'));return;}
+   if(option==='Commission Levels'||option==='Commission Settings'){const settings=await rpc('hwc_admin_referral_get_settings',{});const levels=settings.levels||[];const forms=levels.map(l=>'<form class="admin-control-level-form" data-level="'+adminControlEsc(l.level)+'"><strong>Level '+adminControlEsc(l.level)+'</strong><label>Commission (%)<input name="percent" type="number" min="0" max="100" step="0.01" value="'+adminControlEsc(l.percent)+'"></label><label class="admin-control-check"><input name="enabled" type="checkbox" '+(l.enabled?'checked':'')+'> Enabled</label><button type="submit" class="admin-control-action">Save Level</button></form>').join('');const globalForm=option==='Commission Settings'?'<form id="admin-referral-settings" class="admin-control-form"><label class="admin-control-check"><input type="checkbox" name="system" '+(settings.system_enabled?'checked':'')+'> Referral system enabled</label><label class="admin-control-check"><input type="checkbox" name="distribution" '+(settings.distribution_enabled?'checked':'')+'> Commission distribution enabled</label><label>Distribution days<input name="days" type="number" min="1" max="360" value="'+adminControlEsc(settings.distribution_days)+'"></label><button type="submit" class="admin-control-action">Save Referral Settings</button></form>':'';set(adminControlPanel(option,'Current referral commission configuration.', '<div class="admin-control-metrics"><div><small>System</small><strong>'+(settings.system_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution</small><strong>'+(settings.distribution_enabled?'Enabled':'Disabled')+'</strong></div><div><small>Distribution Days</small><strong>'+adminControlEsc(settings.distribution_days)+'</strong></div></div>'+globalForm+forms));root.querySelectorAll('.admin-control-level-form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(!confirm('Save this referral commission level?'))return;try{await rpc('hwc_admin_referral_save_level',{p_level:Number(f.dataset.level),p_percent:Number(f.elements.percent.value),p_enabled:f.elements.enabled.checked});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral level.');}});const gf=root.querySelector('#admin-referral-settings');if(gf)gf.onsubmit=async e=>{e.preventDefault();if(!confirm('Save global referral settings?'))return;try{await rpc('hwc_admin_referral_save_settings',{p_system_enabled:gf.elements.system.checked,p_distribution_enabled:gf.elements.distribution.checked,p_days:Number(gf.elements.days.value)});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save referral settings.');}};return;}
+   if(option==='All Referral Members'||option==='Referral Network'){const members=await rpc('hwc_admin_referral_all_members',{p_search:null,p_level:null});const arr=Array.isArray(members)?members:(members&&members.records)||[];set(adminControlPanel(option,'Referral members and network totals.',adminControlTable([{key:'name',label:'Member'},{key:'email',label:'Email'},{key:'code',label:'Referral Code'},{key:'level',label:'Level'},{key:'direct',label:'Direct'},{key:'network',label:'Network'},{key:'staked',label:'Active Staked HDC'}],arr.map(x=>({name:[x.first_name,x.last_name].filter(Boolean).join(' ')||'Member',email:x.email||'—',code:x.referral_code||'—',level:x.level_no,direct:x.direct_referrals,network:x.total_network_referrals,staked:adminControlNum(x.active_staked_hdc,8)})))));return;}
+   if(option==='Pending Commissions'){const levels=await Promise.all([1,2,3,4,5,6].map(level=>rpc('hwc_admin_referral_level_details',{p_level:level})));const pending=levels.map(x=>({level:'Level '+x.level,members:x.total_accounts,active:x.active_accounts,pending:adminControlNum(x.pending_profit,8)}));set(adminControlPanel(option,'Pending referral commission amounts by level.',adminControlTable([{key:'level',label:'Level'},{key:'members',label:'Members'},{key:'active',label:'Active'},{key:'pending',label:'Pending Commission'}],pending)));return;}
+   const history=await rpc('hwc_admin_referral_history',{p_limit:100});const arr=Array.isArray(history)?history:(history&&history.records)||[];set(adminControlPanel(option,'Paid referral commission history.',adminControlTable([{key:'date',label:'Date'},{key:'level',label:'Level'},{key:'amount',label:'Amount'},{key:'staker',label:'Member'}],arr.map(x=>({date:adminControlDate(x.date),level:x.level||'—',amount:adminControlNum(x.amount,8),staker:x.staker_name||'Member'})))));return;
+  }
+  if(module.id==='kyc'){
+   if(option==='KYC Settings'){set(adminControlPanel(option,'KYC review is governed by the existing identity-verification workflow. No KYC rules were changed.','<div class="admin-control-info">KYC document uploads remain private in Supabase Storage. Review access is enforced by the existing kyc_management permission.</div>'));return;}
+   const statusFilter=option==='Pending Verification'?'pending':option==='Approved KYC'?'approved':option==='Rejected KYC'?'rejected':null;
+   const documentFields=option==='KYC Documents'?',front_document_path,back_document_path,selfie_document_path':'';
+   let q=client.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,document_type,status,created_at,reviewed_at'+documentFields).order('created_at',{ascending:false}).limit(100);
+   if(statusFilter)q=q.eq('status',statusFilter);
+   const applications=await rows(q);
+   let docs='';
+   if(option==='KYC Documents'){
+    const requests=[];applications.slice(0,25).forEach(a=>[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].forEach(item=>{if(item[1])requests.push({app:a,type:item[0],path:item[1]});}));
+    const signedResults=await Promise.all(requests.map(async item=>{const signed=await client.storage.from('kyc-documents').createSignedUrl(item.path,300);return !signed.error&&signed.data&&signed.data.signedUrl?{name:[item.app.first_name,item.app.last_name].filter(Boolean).join(' ')||'Member',type:item.type,url:signed.data.signedUrl}:null;}));
+    const links=signedResults.filter(Boolean);
+    docs='<div class="admin-control-doc-list">'+links.map(x=>'<a target="_blank" rel="noopener" href="'+adminControlEsc(x.url)+'">'+adminControlEsc(x.name)+' · '+adminControlEsc(x.type)+' document ↗</a>').join('')+'</div>';
+   }
+   const table=adminControlTable([{key:'name',label:'Applicant'},{key:'country',label:'Country'},{key:'document',label:'Document'},{key:'status',label:'Status'},{key:'submitted',label:'Submitted'}],applications.map(a=>({name:[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member',country:a.country,document:a.document_type||'—',status:a.status,submitted:adminControlDate(a.created_at)})));
+   const actions=applications.filter(a=>a.status==='pending').map(a=>'<div class="admin-control-action-row"><strong>'+adminControlEsc([a.first_name,a.last_name].filter(Boolean).join(' ')||'Member')+' · '+adminControlEsc(a.country)+'</strong><button data-kyc-approve="'+adminControlEsc(a.id)+'">Approve</button><button class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject</button></div>').join('');
+   set(adminControlPanel(option,'Applicant information is limited to fields required for verification.',table+docs+(actions?'<div class="admin-control-action-list">'+actions+'</div>':'')));
+   root.querySelectorAll('[data-kyc-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this KYC application? This activates the member card through the existing database trigger.'))return;try{const up=await client.from('kyc_applications').update({status:'approved',rejection_reason:null}).eq('id',b.dataset.kycApprove).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC approval failed.');}});
+   root.querySelectorAll('[data-kyc-reject]').forEach(b=>b.onclick=async()=>{const reason=prompt('Enter the rejection reason:');if(reason===null||!reason.trim())return;try{const up=await client.from('kyc_applications').update({status:'rejected',rejection_reason:reason.trim()}).eq('id',b.dataset.kycReject).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC rejection failed.');}});
+   return;
+  }
+  if(module.id==='admins'){
+   const permissions=['dashboard','all_users','user_management','balance_management','deposit_management','withdraw_management','send_hdc','staking_management','position_management','mining_management','gift_management','referral_management','kyc_management','transaction_history','admin_list','settings'];
+   if(option==='Admin Activity'){
+    if(!adminControlIsOwner){set(adminControlLiveError('Only the Super Admin can view administrator audit history.'));return;}
+    const logs=await rpc('admin_mgmt_get_audit',{p_user_id:null}),arr=Array.isArray(logs)?logs:[];
+    const auditRows=arr.map(x=>({actor:x.actor_email,target:x.target_email||'—',action:x.action,date:adminControlDate(x.created_at)}));
+    const auditTable=adminControlTable([{key:'actor',label:'Admin'},{key:'target',label:'Target'},{key:'action',label:'Action'},{key:'date',label:'Date'}],auditRows);
+    set(adminControlPanel(option,'Owner-only administrator audit history.',auditTable));return;
+   }
+   if(option==='Add New Admin'){
+    if(!adminControlIsOwner){set(adminControlLiveError('Only the Super Admin can add administrators.'));return;}
+    set(adminControlPanel(option,'Search an existing member account, then assign only the permissions required for the staff role.','<form id="admin-add-search" class="admin-control-form"><label>Member email<input name="email" type="email" required placeholder="Enter the registered email"></label><button type="submit" class="admin-control-action">Search Member</button></form><div id="admin-add-results"></div>'));
+    const search=root.querySelector('#admin-add-search');search.onsubmit=async e=>{e.preventDefault();const email=search.elements.email.value.trim();const result=root.querySelector('#admin-add-results');result.innerHTML='<div class="admin-control-loading">Searching…</div>';try{const found=await rpc('admin_mgmt_search_users',{p_search_type:'email',p_search_value:email});const candidates=Array.isArray(found)?found:[];result.innerHTML=candidates.map((x,i)=>'<div class="admin-control-candidate"><strong>'+adminControlEsc([x.first_name,x.last_name].filter(Boolean).join(' ')||'Member')+'</strong><small>'+adminControlEsc(x.email)+' · KYC: '+adminControlEsc(x.kyc_status)+' · '+adminControlEsc(x.account_status)+'</small><small>'+(x.is_already_admin?'Already an administrator':'Not currently an administrator')+'</small>'+(x.is_already_admin?'':'<button type="button" data-admin-select="'+i+'">Select Member</button>')+'</div>').join('')||'<div class="admin-control-empty">No matching member was found.</div>';result.querySelectorAll('[data-admin-select]').forEach(btn=>btn.onclick=()=>{const selected=candidates[Number(btn.dataset.adminSelect)];result.innerHTML='<form id="admin-add-confirm" class="admin-control-form"><strong>'+adminControlEsc(selected.email)+'</strong><input type="hidden" name="userId" value="'+adminControlEsc(selected.user_id)+'"><div class="admin-control-permission-list">'+permissions.map(key=>'<label><input type="checkbox" name="permission" value="'+key+'"> '+adminControlEsc(adminPermissionLabels[key]||key)+'</label>').join('')+'</div><button type="submit" class="admin-control-action">Create Administrator</button></form>';const form=result.querySelector('#admin-add-confirm');form.onsubmit=async ev=>{ev.preventDefault();const selectedPermissions=[...form.querySelectorAll('input[name="permission"]:checked')].map(x=>x.value);if(!selectedPermissions.length)return alert('Select at least one permission.');if(!confirm('Create this staff administrator with the selected permissions?'))return;try{await rpc('admin_mgmt_add_admin',{p_user_id:selected.user_id,p_permissions:selectedPermissions});alert('Administrator created.');await adminControlLoadOption(module,'Admin List',root);}catch(err){alert(err.message||'Unable to create administrator.');}};});}catch(err){result.innerHTML=adminControlLiveError(err.message||'Member search failed.');}};
+    return;
+   }
+   const list=await rpc('admin_mgmt_list_admins',{p_include_deleted:false}),admins=Array.isArray(list)?list:[];
+   if(option==='Admin Permissions'){
+    if(!adminControlIsOwner){set(adminControlPanel(option,'Assigned administrator permissions.',adminControlTable([{key:'name',label:'Administrator'},{key:'email',label:'Email'},{key:'permissions',label:'Permissions'}],admins.map(x=>({name:x.full_name||'Admin',email:x.email,permissions:(x.permissions||[]).map(k=>adminPermissionLabels[k]||k).join(', ')})))));return;}
+    const selector=admins.filter(x=>x.status==='active').map(x=>'<option value="'+adminControlEsc(x.user_id)+'">'+adminControlEsc(x.email)+'</option>').join('');
+    set(adminControlPanel(option,'Select a staff administrator to update permissions. The Super Admin account is protected.','<label class="admin-control-form">Administrator<select id="admin-permission-user">'+selector+'</select></label><div id="admin-permission-editor"></div>'));
+    const select=root.querySelector('#admin-permission-user');const editor=root.querySelector('#admin-permission-editor');
+    const loadEditor=()=>{const target=admins.find(x=>x.user_id===select.value);if(!target){editor.innerHTML='<div class="admin-control-empty">No active staff administrator.</div>';return;}editor.innerHTML='<form id="admin-permission-form" class="admin-control-form"><div class="admin-control-permission-list">'+permissions.map(key=>{const granted=(target.permissions||[]).includes(key);return '<label><input type="checkbox" name="permission" value="'+key+'" '+(granted?'checked disabled':'')+'> '+adminControlEsc(adminPermissionLabels[key]||key)+(granted?' · Existing':'')+'</label>';}).join('')+'</div><button type="submit" class="admin-control-action">Save Permissions</button></form>';editor.querySelector('form').onsubmit=async e=>{e.preventDefault();const selected=[...new Set([...(target.permissions||[]),...([...e.currentTarget.querySelectorAll('input[name="permission"]:checked')].map(x=>x.value))])];if(!confirm('Add the selected permissions while preserving all existing permissions?'))return;try{await rpc('admin_mgmt_update_permissions',{p_user_id:target.user_id,p_permissions:selected});alert('Permissions updated.');await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Permission update failed.');}};};
+    select.onchange=loadEditor;loadEditor();return;
+   }
+   if(option==='Delete Admin'||option==='Admin Access Control'||option==='Role Management'){
+    const controls=admins.map(x=>'<div class="admin-control-action-row"><strong>'+adminControlEsc(x.full_name||'Admin')+' · '+adminControlEsc(x.email)+' · '+adminControlEsc(x.status)+'</strong>'+(adminControlIsOwner&&x.status!=='deleted'?'<button data-admin-status="'+adminControlEsc(x.user_id)+'" data-status="'+(x.status==='active'?'suspended':'active')+'">'+(x.status==='active'?'Suspend':'Activate')+'</button><button class="danger" data-admin-delete="'+adminControlEsc(x.user_id)+'">Delete</button>':'')+'</div>').join('');
+    set(adminControlPanel(option,'Super Admin controls for staff administrator accounts.',controls||'<div class="admin-control-empty">No staff administrators found.</div>'));
+    root.querySelectorAll('[data-admin-status]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Change this administrator status?'))return;try{await rpc('admin_mgmt_set_status',{p_user_id:btn.dataset.adminStatus,p_status:btn.dataset.status});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Status update failed.');}});
+    root.querySelectorAll('[data-admin-delete]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Soft-delete this staff administrator and revoke their admin permissions?'))return;try{await rpc('admin_mgmt_delete_admin',{p_user_id:btn.dataset.adminDelete});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Administrator deletion failed.');}});
+    return;
+   }
+   const table=adminControlTable([{key:'name',label:'Administrator'},{key:'email',label:'Email'},{key:'status',label:'Status'},{key:'permissions',label:'Permissions'},{key:'created',label:'Created'}],admins.map(x=>({name:x.full_name||'Admin',email:x.email,status:x.status,permissions:(x.permissions||[]).map(k=>adminPermissionLabels[k]||k).join(', '),created:adminControlDate(x.created_at)})));
+   set(adminControlPanel(option,'Administrator accounts and assigned permissions.',table));return;
+  }
+  if(module.id==='admin-notices'||module.id==='security'){
+   if(module.id==='security'&&!['Security Overview','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','Session Management'].includes(option)){set(adminControlPanel(option,'No dedicated security event source is currently available.','<div class="admin-control-info">This log category is not exposed by the existing Supabase security schema. No fabricated log records are displayed.</div>'));return;}
+   if(module.id==='security'&&option==='Supabase Connection Status'){const check=await rpc('admin_activity_is_admin',{});set(adminControlPanel(option,'Authenticated connection and administrator verification.','<div class="admin-control-metrics"><div><small>Supabase Connection</small><strong>Connected</strong></div><div><small>Admin Session</small><strong>'+(check?'Verified':'Not verified')+'</strong></div></div>'));return;}
+   if(module.id==='security'&&option==='Session Management'){const session=await client.auth.getSession();if(session.error)throw session.error;set(adminControlPanel(option,'Current authenticated session status.','<div class="admin-control-info">'+(session.data&&session.data.session?'An authenticated session is active.':'No active session.')+'</div>'));return;}
+   const data=await rpc('admin_activity_list',{p_search:null,p_admin_user_id:null,p_operation:null,p_status:null,p_limit:150,p_offset:0});
+   let logs=Array.isArray(data)?data:[];
+   if(module.id==='admin-notices'&&option!=='All Notifications'&&option!=='View Details'&&option!=='Select All & Delete All (Super Admin Only)'){const category=option.replace(/ Activities| Changes| Alerts/g,'').toLowerCase();logs=logs.filter(x=>(String(x.section||'')+' '+String(x.subsection||'')+' '+String(x.operation||'')).toLowerCase().includes(category));}
+   if(module.id==='security'&&option==='Financial Activity Logs')logs=logs.filter(x=>/withdraw|deposit|balance|wallet|financial|staking/i.test(String(x.section||'')+' '+String(x.operation||'')));
+   let ownerAudit=false;if(!adminControlIsOwner){try{await rpc('admin_mgmt_get_audit',{p_user_id:null});ownerAudit=true;}catch(_){}}else ownerAudit=true;
+   if(ownerAudit)adminControlIsOwner=true;
+   const columns=[{key:'actor',label:'Admin'},{key:'activity',label:'Activity'},{key:'section',label:'Process'},{key:'target',label:'Member'},{key:'date',label:'Date'}];
+   const table='<div class="admin-control-activity-list">'+logs.map(x=>'<article class="admin-control-activity-card"><label class="admin-control-select" '+(ownerAudit?'':'hidden')+'><input type="checkbox" data-activity-id="'+adminControlEsc(x.id)+'"></label><div class="admin-control-activity-main"><strong>'+adminControlEsc(x.summary||x.operation||'Admin Activity')+'</strong><small>'+adminControlEsc(x.actor_name||x.actor_email||'Administrator')+' · '+adminControlEsc(x.section||'Administration')+' / '+adminControlEsc(x.subsection||'Control')+'</small><small>'+adminControlEsc(adminControlDate(x.created_at))+'</small><details><summary>View Details</summary><div><b>Admin:</b> '+adminControlEsc(x.actor_name||'—')+'<br><b>Email:</b> '+adminControlEsc(x.actor_email||'—')+'<br><b>Member:</b> '+adminControlEsc(x.target_name||'—')+'<br><b>Member Email:</b> '+adminControlEsc(x.target_email||'—')+'<br><b>Process Path:</b> '+adminControlEsc(x.section||'—')+' &gt; '+adminControlEsc(x.subsection||'—')+'<br><b>Activity:</b> '+adminControlEsc(x.operation||'—')+'<br><b>What Happened:</b> '+adminControlEsc(x.summary||x.result||'—')+'<br><b>Amount:</b> '+adminControlEsc(x.amount==null?'—':adminControlNum(x.amount,8)+' '+(x.asset||''))+'<br><b>Details:</b> '+adminControlEsc(JSON.stringify(x.details||{}))+'<br><b>Before:</b> '+adminControlEsc(JSON.stringify(x.before_value||{}))+'<br><b>After:</b> '+adminControlEsc(JSON.stringify(x.after_value||{}))+'</div></details></div></article>').join('')+'</div>';
+   const securityOverview=module.id==='security'&&option==='Security Overview'?'<div class="admin-control-metrics"><div><small>Recent Admin Events</small><strong>'+logs.length+'</strong></div><div><small>Unique Admins</small><strong>'+new Set(logs.map(x=>x.actor_user_id).filter(Boolean)).size+'</strong></div><div><small>Financial Events</small><strong>'+logs.filter(x=>/withdraw|deposit|balance|wallet|financial/i.test(String(x.section||'')+' '+String(x.operation||''))).length+'</strong></div></div>':'';
+   const controls=ownerAudit?'<div class="admin-control-bulk"><label><input type="checkbox" id="admin-activity-select-all"> Select All</label><button type="button" id="admin-activity-delete-selected">Delete Selected</button><button type="button" class="danger" id="admin-activity-delete-all">Delete All</button></div>':'';
+   set(adminControlPanel(option,'Administrator activity feed. Deletion archives notifications; original audit and financial records are retained.',securityOverview+controls+table));
+   const archive=async(all)=>{const ids=[...root.querySelectorAll('[data-activity-id]:checked')].map(x=>Number(x.dataset.activityId));if(!all&&!ids.length)return alert('Select at least one notification.');if(!confirm(all?'Archive all administrator notifications?':'Archive selected notifications?'))return;try{await rpc('admin_activity_archive',{p_ids:all?null:ids,p_all:all});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to archive notifications.');}};
+   const all=root.querySelector('#admin-activity-select-all');if(all)all.onchange=()=>root.querySelectorAll('[data-activity-id]').forEach(x=>x.checked=all.checked);
+   const selected=root.querySelector('#admin-activity-delete-selected');if(selected)selected.onclick=()=>archive(false);
+   const deleteAll=root.querySelector('#admin-activity-delete-all');if(deleteAll)deleteAll.onclick=()=>archive(true);
+   return;
+  }
+  if(module.id==='gift'){
+   const data=await rpc('hwc_admin_list_gift_codes',{});
+   const gifts=Array.isArray(data)?data:(data&&data.records)||[];
+   let filtered=gifts;
+   if(option==='Active Gift Codes')filtered=gifts.filter(g=>g.active);
+   if(option==='Inactive Gift Codes')filtered=gifts.filter(g=>!g.active);
+   const table=adminControlTable([{key:'code',label:'Code'},{key:'type',label:'Type'},{key:'reward',label:'Reward HDC'},{key:'claims',label:'Claims'},{key:'max',label:'Max Claims'},{key:'active',label:'Active'},{key:'created',label:'Created'}],filtered.map(g=>({code:g.code,type:g.gift_type,reward:adminControlNum(g.reward_amount,8),claims:g.claims_count,max:g.max_claims||'Unlimited',active:g.active?'Yes':'No',created:adminControlDate(g.created_at)})));
+   const claims=[];gifts.forEach(g=>(g.claims||[]).forEach(c=>claims.push({code:g.code,name:c.name||'Member',amount:adminControlNum(c.amount,8),date:adminControlDate(c.claimed_at)})));
+   const claimTable=adminControlTable([{key:'code',label:'Gift Code'},{key:'name',label:'Member'},{key:'amount',label:'Reward HDC'},{key:'date',label:'Claimed'}],claims);
+   const actions=filtered.map(g=>'<div class="admin-control-action-row"><strong>'+adminControlEsc(g.code)+' · '+adminControlEsc(g.active?'Active':'Inactive')+'</strong><button data-gift-toggle="'+adminControlEsc(g.id)+'" data-active="'+(!g.active)+'">'+(g.active?'Deactivate':'Activate')+'</button></div>').join('');
+   let form='';if(option==='Create Gift Code')form='<form id="admin-gift-form" class="admin-control-form"><label>Gift Code<input name="code" maxlength="32" required></label><label>Reward (HDC)<input name="amount" type="number" min="0.00000001" step="0.00000001" required></label><label>Maximum Claims (optional)<input name="max" type="number" min="1" step="1"></label><button type="submit" class="admin-control-action">Create Gift Code</button></form>';
+   const body=option==='Gift Claims'||option==='Gift History'?claimTable:table+actions+form;
+   set(adminControlPanel(option,'Gift codes and claims from the existing gift system. The schema uses active/inactive codes rather than pending/rejected gift requests.',body));
+   root.querySelectorAll('[data-gift-toggle]').forEach(b=>b.onclick=async()=>{if(!confirm('Change this gift code status?'))return;try{await rpc('hwc_admin_set_gift_code_active',{p_id:b.dataset.giftToggle,p_active:b.dataset.active==='true'});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Gift update failed.');}});
+   const gf=root.querySelector('#admin-gift-form');if(gf)gf.onsubmit=async e=>{e.preventDefault();if(!confirm('Create this HDC gift code?'))return;try{await rpc('hwc_admin_create_gift_code_v2',{p_code:gf.elements.code.value,p_reward_amount:Number(gf.elements.amount.value),p_max_claims:gf.elements.max.value?Number(gf.elements.max.value):null});await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Gift code creation failed.');}};
+   return;
+  }
+  if(module.id==='bot'){
+   if(option==='Bot Dashboard'||option==='Bot Status'){
+    const stats=adminControlBotStats||await rpc('hewad_public_bot_admin_stats',{});
+    adminControlBotStats=stats;
+    set(adminControlPanel(option,'Owner-only Telegram bot usage overview.','<div class="admin-control-metrics">'+[['Total Linked Users',stats.total_linked_users],['New This Month',stats.new_users_this_month],['New Today',stats.new_users_today],['First Linked',adminControlDate(stats.first_linked_at)]].map(x=>'<div><small>'+adminControlEsc(x[0])+'</small><strong>'+adminControlEsc(x[1]||'—')+'</strong></div>').join('')+'</div>'));return;
+   }
+   if(option==='Active Connections'||option==='Inactive Connections'){
+    const lists=await Promise.all(['control','ai'].map(key=>rpc('hewad_bot_list_connections',{p_bot_key:key})));
+    let connections=lists.flat();if(option==='Active Connections')connections=connections.filter(x=>x.status==='active');else connections=connections.filter(x=>x.status!=='active');
+    set(adminControlPanel(option,'Owner-only bot administrator connections. Telegram IDs and credentials are not displayed.',adminControlTable([{key:'bot',label:'Bot'},{key:'name',label:'Administrator'},{key:'email',label:'Email'},{key:'status',label:'Status'},{key:'permissions',label:'Permissions'},{key:'linked',label:'Linked'}],connections.map(x=>({bot:x.bot_key,name:x.full_name,email:x.email,status:x.status,permissions:(x.permissions||[]).join(', '),linked:adminControlDate(x.linked_at)})))));return;
+   }
+   if(option==='Pending Connection Requests'){
+    const lists=await Promise.all(['control','ai'].map(key=>rpc('hewad_bot_list_requests',{p_bot_key:key})));
+    const requests=lists.flat();
+    set(adminControlPanel(option,'Pending owner-reviewed bot connection requests.',adminControlTable([{key:'bot',label:'Bot'},{key:'name',label:'Member'},{key:'email',label:'Email'},{key:'telegram',label:'Telegram Username'},{key:'date',label:'Requested'}],requests.map(x=>({bot:x.bot_key,name:x.full_name,email:x.email,telegram:x.telegram_username||'—',date:adminControlDate(x.created_at)})))));return;
+   }
+   set(adminControlPanel(option,'This bot control is managed by the existing owner-protected Telegram backend.','<div class="admin-control-info">No browser-side credentials, bot tokens, or unverified configuration controls are exposed.</div>'));return;
+  }
+  if(module.id==='support'){
+   if(option==='Assign Support Admin'){set(adminControlPanel(option,'The current Support schema does not include staff assignment.','<div class="admin-control-info">Ticket assignment is not enabled because no assigned-admin field or secure assignment function exists in the current schema.</div>'));return;}
+   if(option==='Support Messages'){
+    const messages=await rows(client.from('support_messages').select('id,ticket_id,sender_role,message,created_at').order('created_at',{ascending:false}).limit(100));
+    const ticketIds=[...new Set(messages.map(x=>x.ticket_id))];
+    const tickets=ticketIds.length?await rows(client.from('support_tickets').select('id,subject,user_email').in('id',ticketIds)):[];
+    const ticketMap={};tickets.forEach(x=>ticketMap[x.id]=x);
+    const msgRows=messages.map(x=>({ticket:(ticketMap[x.ticket_id]&&ticketMap[x.ticket_id].subject)||x.ticket_id,member:(ticketMap[x.ticket_id]&&ticketMap[x.ticket_id].user_email)||'Member',sender:x.sender_role,message:String(x.message||'').slice(0,180),date:adminControlDate(x.created_at)}));
+    set(adminControlPanel(option,'Recent member and administrator support messages.',adminControlTable([{key:'ticket',label:'Ticket'},{key:'member',label:'Member'},{key:'sender',label:'Sender'},{key:'message',label:'Message'},{key:'date',label:'Date'}],msgRows)));return;
+   }
+   if(option==='Support Settings'){const settings=await rows(client.from('support_settings').select('id,support_email,telegram_contact_type,telegram_contact_value,updated_at').eq('id',true).limit(1));const cfg=settings[0]||{};set(adminControlPanel(option,'Current support contact settings.', '<form id="admin-support-settings" class="admin-control-form"><label>Support Email<input name="email" type="email" value="'+adminControlEsc(cfg.support_email||'')+'"></label><label>Telegram Contact Type<select name="type"><option value="username" '+(cfg.telegram_contact_type==='username'?'selected':'')+'>Username</option><option value="url" '+(cfg.telegram_contact_type==='url'?'selected':'')+'>URL</option></select></label><label>Telegram Contact Value<input name="value" value="'+adminControlEsc(cfg.telegram_contact_value||'')+'"></label><button type="submit" class="admin-control-action">Save Support Settings</button></form>'));const sf=root.querySelector('#admin-support-settings');sf.onsubmit=async e=>{e.preventDefault();if(!confirm('Save the public support contact settings?'))return;try{const up=await client.from('support_settings').update({support_email:sf.elements.email.value.trim(),telegram_contact_type:sf.elements.type.value,telegram_contact_value:sf.elements.value.value.trim(),updated_by:user.id,updated_at:new Date().toISOString()}).eq('id',true);if(up.error)throw up.error;alert('Support settings saved.');await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Unable to save support settings.');}};return;}
+   const idMatch=option.match(/^Ticket: (.+)$/);
+   if(idMatch){const ticketId=idMatch[1];const ticket=await rows(client.from('support_tickets').select('id,subject,message,status,category,user_email,created_at,updated_at').eq('id',ticketId).limit(1));const messages=await rows(client.from('support_messages').select('id,sender_role,message,created_at,attachment_name').eq('ticket_id',ticketId).order('created_at'));const body='<div class="admin-control-info"><b>'+adminControlEsc(ticket[0].subject)+'</b><br>'+adminControlEsc(ticket[0].category)+' · '+adminControlEsc(ticket[0].status)+'<br>'+adminControlEsc(ticket[0].user_email||'')+'<p>'+adminControlEsc(ticket[0].message||'')+'</p></div><div class="admin-control-messages">'+messages.map(m=>'<div><small>'+adminControlEsc(m.sender_role)+' · '+adminControlEsc(adminControlDate(m.created_at))+'</small><p>'+adminControlEsc(m.message)+'</p></div>').join('')+'</div><form id="admin-support-reply" class="admin-control-form"><label>Reply<textarea name="message" rows="3" required></textarea></label><button type="submit" class="admin-control-action">Send Reply</button></form><div class="admin-control-action-row"><button data-ticket-status="in_progress" data-ticket="'+adminControlEsc(ticketId)+'">In Progress</button><button data-ticket-status="resolved" data-ticket="'+adminControlEsc(ticketId)+'">Resolve</button><button data-ticket-status="closed" data-ticket="'+adminControlEsc(ticketId)+'">Close</button></div>';
+    set(adminControlPanel('Support Ticket','Member support conversation.',body));
+    root.querySelector('#admin-support-reply').onsubmit=async e=>{e.preventDefault();const message=e.currentTarget.elements.message.value.trim();if(!message)return;try{const ins=await client.from('support_messages').insert({ticket_id:ticketId,sender_id:user.id,sender_role:'admin',message});if(ins.error)throw ins.error;await client.from('support_tickets').update({updated_at:new Date().toISOString()}).eq('id',ticketId);await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Reply failed.');}};
+    root.querySelectorAll('[data-ticket-status]').forEach(b=>b.onclick=async()=>{if(!confirm('Change ticket status to '+b.dataset.ticketStatus+'?'))return;try{const up=await client.from('support_tickets').update({status:b.dataset.ticketStatus}).eq('id',ticketId);if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'Status update failed.');}});
+    return;
+   }
+   let q=client.from('support_tickets').select('id,subject,message,status,category,user_email,created_at,updated_at').order('updated_at',{ascending:false}).limit(100);
+   const filter=option==='New Tickets'?'open':option==='Open Tickets'?'open':option==='In Progress'?'in_progress':option==='Resolved Tickets'?'resolved':option==='Closed Tickets'?'closed':null;
+   if(filter)q=q.eq('status',filter);
+   const tickets=await rows(q);
+   const cards=tickets.map(t=>'<button class="admin-control-ticket" data-ticket-open="'+adminControlEsc(t.id)+'"><strong>'+adminControlEsc(t.subject||'Support request')+'</strong><small>'+adminControlEsc(t.category)+' · '+adminControlEsc(t.status)+' · '+adminControlEsc(t.user_email||'')+'</small><small>'+adminControlEsc(adminControlDate(t.created_at))+'</small></button>').join('');
+   set(adminControlPanel(option,'Support tickets and member messages.',cards||'<div class="admin-control-empty">No support tickets found.</div>'));
+   root.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>{const ticket=tickets.find(x=>x.id===b.dataset.ticketOpen);adminControlOption='Ticket: '+ticket.id;history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-support-ticket');render('admin-control',false);});
+   return;
+  }
+  set(adminControlPanel(option,'This option is visible, but no separate live data source is configured for it yet.','<div class="admin-control-info">The existing Supabase schema has no dedicated endpoint for this operation. No placeholder data or unverified actions are shown.</div>'));
+ }catch(error){set(adminControlLiveError(error&&error.message||'Supabase request failed.'));}
+}
+
+
 content.addEventListener('click',event=>{const trigger=event.target.closest('[data-open="kyc"]');if(trigger&&typeof window.openHwcKyc==='function'){event.preventDefault();window.openHwcKyc();}});
 const labels={
 en:{home:'Home',wallet:'My Wallet',convert:'Convert',support:'Support',profile:'Profile',deposit:'Deposit',withdraw:'USDT Withdrawal',gift:'Gift',mining:'Mining',stake:'Stake',referral:'Referral',send:'Send Hewad',notice:'Notifications',back:'Back',coming:'This section will be built step by step. Existing account data and services remain unchanged.'},
@@ -1192,22 +1539,35 @@ const walletText={
 let active='home',stack=[];
 const currentLang=()=>labels[document.documentElement.lang]||labels.en;
 function titleFor(key){return currentLang()[key]||key;}
-function hasAdminControlAccess(){return Array.isArray(adminControlPermissions)&&adminControlPermissions.length>0;}
+function hasAdminControlAccess(){return adminControlCanAccess===true;}
 async function loadAdminControlPermissions(user){
  const userId=user&&user.id;
- if(!userId||!window.hwcSupabase){adminControlPermissions=null;adminControlPermissionUserId=null;return;}
+ if(!userId||!window.hwcSupabase){adminControlPermissions=null;adminControlPermissionUserId=null;adminControlCanAccess=false;adminControlIsOwner=false;return;}
  if(adminControlPermissionLoading&&adminControlPermissionUserId===userId)return;
  if(adminControlPermissionUserId===userId&&Array.isArray(adminControlPermissions))return;
- adminControlPermissionUserId=userId;adminControlPermissions=null;adminControlPermissionLoading=true;
+ adminControlPermissionUserId=userId;adminControlPermissions=null;adminControlCanAccess=false;adminControlIsOwner=false;adminControlPermissionLoading=true;
  try{
-  const {data,error}=await window.hwcSupabase.rpc('admin_mgmt_my_permissions');
-  if(error)throw error;
+  const client=window.hwcSupabase;
+  const results=await Promise.all([
+   client.rpc('admin_mgmt_my_permissions'),
+   client.rpc('admin_activity_is_admin')
+  ]);
+  if(results[0].error)throw results[0].error;
+  if(results[1].error)throw results[1].error;
+  let owner=false;
+  if(results[1].data===true){
+   const ownerCheck=await client.rpc('admin_mgmt_get_audit',{p_user_id:userId});
+   owner=!ownerCheck.error;
+  }
   if(window.hwcCurrentUser&&window.hwcCurrentUser.id===userId){
-   adminControlPermissions=Array.isArray(data)?data.filter(v=>typeof v==='string'):[];
+   adminControlPermissions=Array.isArray(results[0].data)?results[0].data.filter(v=>typeof v==='string'):[];
+   adminControlCanAccess=results[1].data===true;
+   adminControlIsOwner=owner;
+   adminControlBotStats=null;
    if(active==='home')render('home',false);
   }
  }catch(error){
-  if(window.hwcCurrentUser&&window.hwcCurrentUser.id===userId)adminControlPermissions=[];
+  if(window.hwcCurrentUser&&window.hwcCurrentUser.id===userId){adminControlPermissions=[];adminControlCanAccess=false;adminControlIsOwner=false;adminControlBotStats=null;}
   console.warn('Admin Control access could not be verified.');
  }finally{adminControlPermissionLoading=false;}
 }
@@ -1879,8 +2239,34 @@ function render(key,push,fromHomeDeposit){
  }else if(key==='admin-control'){
   const permissionNames=(adminControlPermissions||[]).map(key=>adminPermissionLabels[key]||key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));
   const permissionMarkup=permissionNames.length?permissionNames.map(name=>'<span class="admin-control-permission">'+esc(name)+'</span>').join(''):'<span class="admin-control-permission">No assigned permissions</span>';
-  const user=window.hwcCurrentUser||{};
-  content.innerHTML='<section class="app-page admin-control-page"><h1 class="admin-control-heading">Admin Control Dashboard</h1><p class="admin-control-subtitle">Secure administration workspace for authorized HEWAD COIN staff.</p><div class="admin-control-status"><span class="admin-control-status-dot" aria-hidden="true"></span><strong>ADMIN ACCESS VERIFIED</strong></div><div class="admin-control-summary"><div class="admin-control-stat"><span>Account</span><strong>'+esc(user.email||'Authorized Admin')+'</strong></div><div class="admin-control-stat"><span>Assigned Permissions</span><strong>'+String(permissionNames.length)+'</strong></div></div><section class="admin-control-section"><h2>Access & Security</h2><p>Access is verified through the authenticated Supabase permission function. Each administrative operation must also enforce its assigned server-side permission. This dashboard does not grant additional privileges.</p><div class="admin-control-permissions">'+permissionMarkup+'</div></section><section class="admin-control-section" style="margin-top:10px"><h2>Administration Modules</h2><p>Modules will be connected one at a time to their existing secure workflows. Financial actions, user records, and administrator permissions are not exposed by this dashboard.</p></section></section>';
+  const user=window.hwcCurrentUser||{},selectedModule=adminControlModules.find(module=>module.id===adminControlModule),selectedAllowed=adminModuleAllowed(selectedModule);
+  let workspace='';
+  if(adminControlOption&&selectedModule&&selectedAllowed){
+   workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="module">‹ Back to '+esc(selectedModule.title)+'</button><span class="admin-control-breadcrumb"> / '+esc(adminControlOption)+'</span></div><div id="admin-control-live-content"><div class="admin-control-loading">Loading secure Supabase records…</div></div>';
+  }else if(selectedModule){
+   if(selectedAllowed){
+    const moduleOptions=selectedModule.options.filter(option=>{
+     if(selectedModule.id==='admins'&&!adminControlIsOwner)return !['Add New Admin','Delete Admin','Role Management','Admin Activity','Admin Access Control'].includes(option);
+     if(selectedModule.id==='admin-notices'&&!adminControlIsOwner)return option!=='Select All & Delete All (Super Admin Only)';
+     if(selectedModule.id==='staking'&&!adminControlPermissions.includes('position_management'))return ['All Staking Plans','Staking Settings'].includes(option);
+     if(selectedModule.id==='staking'&&!adminControlPermissions.includes('staking_management'))return !['All Staking Plans','Staking Settings'].includes(option);
+     return true;
+    });
+    workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="dashboard">‹ Back to Admin Control</button></div><div class="admin-control-module-head"><span class="admin-control-module-icon">'+esc(selectedModule.icon)+'</span><div><h2>'+esc(selectedModule.title)+'</h2><p>'+esc(selectedModule.desc)+'</p></div><span class="admin-control-access">ACCESS GRANTED</span></div><div class="admin-control-option-grid">'+moduleOptions.map((option,index)=>'<button type="button" class="admin-control-option" data-admin-option="'+selectedModule.options.indexOf(option)+'"><span>'+esc(option)+'</span><b>›</b></button>').join('')+'</div>';
+   }else{
+    workspace='<div class="admin-control-topline"><button class="admin-control-back" type="button" data-admin-back="dashboard">‹ Back to Admin Control</button></div><section class="admin-control-detail"><span class="admin-control-detail-mark">'+esc(selectedModule.icon)+'</span><h2>'+esc(selectedModule.title)+'</h2><p>'+esc(selectedModule.desc)+'</p><div class="admin-control-denied"><strong>Permission required</strong><span>Your account does not currently have the specific permission for this module. Existing permissions have not been changed.</span></div></section>';
+   }
+  }else{
+   workspace='<div class="admin-control-module-grid">'+adminControlModules.map(module=>{const allowed=adminModuleAllowed(module);return '<button type="button" class="admin-control-module-card'+(allowed?'':' is-locked')+'" data-admin-module="'+esc(module.id)+'"><span class="admin-control-module-icon">'+esc(module.icon)+'</span><span class="admin-control-module-copy"><strong>'+esc(module.title)+'</strong><small>'+esc(module.desc)+'</small><em>'+(allowed?'Access granted':'Permission required')+'</em></span><b class="admin-control-module-arrow">›</b></button>';}).join('')+'</div>';
+  }
+  content.innerHTML='<section class="app-page admin-control-page"><div class="admin-control-heading-row"><div><h1 class="admin-control-heading">Admin Control</h1><p class="admin-control-subtitle">A clear workspace for authorized platform administration.</p></div><span class="admin-control-secure-tag">SECURE</span></div><div class="admin-control-status"><span class="admin-control-status-dot" aria-hidden="true"></span><strong>ADMIN ACCESS VERIFIED</strong></div><div class="admin-control-summary"><div class="admin-control-stat"><span>Account</span><strong>'+esc(user.email||'Authorized Admin')+'</strong></div><div class="admin-control-stat"><span>Assigned Permissions</span><strong>'+String(permissionNames.length)+'</strong></div></div>'+(adminControlModule?workspace:'<div class="admin-control-section admin-control-modules-section"><div class="admin-control-section-head"><h2>Administration Modules</h2><span>11 MODULES</span></div><p class="admin-control-section-note">Choose a section to open its organized tools. Access is controlled by your existing permissions.</p>'+workspace+'</div>')+'</section>';
+  content.querySelectorAll('[data-admin-module]').forEach(button=>button.addEventListener('click',()=>{adminControlModule=button.dataset.adminModule;adminControlOption='';history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule},'','#app-admin-control-'+adminControlModule);render('admin-control',false);}));
+  content.querySelectorAll('[data-admin-option]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.adminOption);if(!selectedModule||!adminModuleAllowed(selectedModule)||!Number.isInteger(index)||!selectedModule.options[index])return;adminControlOption=selectedModule.options[index];history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-'+adminControlModule+'-'+index);render('admin-control',false);}));
+  content.querySelectorAll('[data-admin-back]').forEach(button=>button.addEventListener('click',()=>history.back()));
+  const liveRoot=content.querySelector('#admin-control-live-content');
+  if(liveRoot&&selectedModule&&adminControlOption)adminControlLoadOption(selectedModule,adminControlOption,liveRoot);
+  const refresh=content.querySelector('[data-admin-refresh]');
+  if(refresh&&liveRoot)refresh.addEventListener('click',()=>adminControlLoadOption(selectedModule,adminControlOption,liveRoot));
  }else if(key==='wallet'){
   const x=walletText[document.documentElement.lang]||walletText.en;
   if(walletMethod){
@@ -2035,19 +2421,25 @@ syncAppLanguageMenu();
 app.querySelector('#app-theme').addEventListener('click',()=>{const toggle=document.getElementById('hwc-theme-toggle');if(toggle)toggle.click();app.dataset.theme=auth.dataset.theme||'dark';app.querySelector('#app-theme').innerHTML=app.dataset.theme==='light'?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>'});
 window.addEventListener('popstate',e=>{
  if(app.style.display==='block'||!app.hidden){
+  if(active==='admin-control'&&(adminControlOption||adminControlModule)){
+   const state=e.state||{};
+   if(state.appPage==='admin-control'&&state.adminModule){adminControlModule=state.adminModule;adminControlOption=state.adminOption||'';}
+   else{adminControlModule='';adminControlOption='';}
+   render('admin-control',false);return;
+  }
   if(stack.length){active=stack.pop();render(active,false);}
   else render('home',false);
  }
 });
 window.addEventListener('hwc-authenticated',event=>{if(event.detail)show(event.detail);});
- function show(user){if(user){window.hwcCurrentUser=user;adminControlPermissions=null;adminControlPermissionUserId=null;adminControlPermissionLoading=false;miningState.loading=false;miningState.loaded=false;miningState.busy=false;miningState.status=null;miningState.message='';miningState.messageType='';miningState.error='';depositState.loaded=false;depositState.address='';depositState.info=null;depositState.error='';depositState.history=[];depositState.historyError='';withdrawState.loading=false;withdrawState.loaded=false;withdrawState.busy=false;withdrawState.wallet=null;withdrawState.policy=null;withdrawState.history=[];withdrawState.error='';withdrawState.historyError='';withdrawState.amount='';withdrawState.destination='';withdrawState.message='';withdrawState.messageType='';sendState.loading=false;sendState.loaded=false;sendState.busy=false;sendState.available=0;sendState.history=[];sendState.error='';sendState.message='';sendState.messageType='';sendState.recipient='';sendState.recipientName='';sendState.recipientVerified=false;sendState.recipientStatus='';sendState.recipientChecking=false;sendState.recipientLookupSeq++;sendState.amount='';sendState.note='';sendState.review=false;sendState.completed=false;sendState.requestId=null;referralState.loading=false;referralState.loaded=false;referralState.data=null;referralState.error='';referralState.message='';referralDetailState.level=null;referralDetailState.levelData=null;referralDetailState.levelLoading=false;referralDetailState.levelError='';referralDetailState.selectedMember=null;}auth.style.display='none';app.hidden=false;app.style.display='block';stack=[];active='home';render('home',false);loadAdminControlPermissions(user);loadMemberCard().then(()=>{if(active==='home')render('home',false);});}
+ function show(user){if(user){window.hwcCurrentUser=user;adminControlPermissions=null;adminControlPermissionUserId=null;adminControlPermissionLoading=false;adminControlCanAccess=false;adminControlIsOwner=false;adminControlBotStats=null;miningState.loading=false;miningState.loaded=false;miningState.busy=false;miningState.status=null;miningState.message='';miningState.messageType='';miningState.error='';depositState.loaded=false;depositState.address='';depositState.info=null;depositState.error='';depositState.history=[];depositState.historyError='';withdrawState.loading=false;withdrawState.loaded=false;withdrawState.busy=false;withdrawState.wallet=null;withdrawState.policy=null;withdrawState.history=[];withdrawState.error='';withdrawState.historyError='';withdrawState.amount='';withdrawState.destination='';withdrawState.message='';withdrawState.messageType='';sendState.loading=false;sendState.loaded=false;sendState.busy=false;sendState.available=0;sendState.history=[];sendState.error='';sendState.message='';sendState.messageType='';sendState.recipient='';sendState.recipientName='';sendState.recipientVerified=false;sendState.recipientStatus='';sendState.recipientChecking=false;sendState.recipientLookupSeq++;sendState.amount='';sendState.note='';sendState.review=false;sendState.completed=false;sendState.requestId=null;referralState.loading=false;referralState.loaded=false;referralState.data=null;referralState.error='';referralState.message='';referralDetailState.level=null;referralDetailState.levelData=null;referralDetailState.levelLoading=false;referralDetailState.levelError='';referralDetailState.selectedMember=null;}auth.style.display='none';app.hidden=false;app.style.display='block';stack=[];active='home';render('home',false);loadAdminControlPermissions(user);loadMemberCard().then(()=>{if(active==='home')render('home',false);});}
 window.hwcOpenAuthenticatedApp=show;
 async function loadMemberCard(){const user=window.hwcCurrentUser;if(!user||!window.hwcSupabase)return;try{const [profile,wallet,kyc]=await Promise.all([window.hwcSupabase.from('profiles').select('first_name,last_name,country,referral_code,kyc_status,created_at,card_created_at').eq('id',user.id).maybeSingle(),window.hwcSupabase.from('wallets').select('balance_usd,balance_hwc,balance_afn').eq('user_id',user.id).maybeSingle(),window.hwcSupabase.from('kyc_applications').select('status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle()]);if(!profile.error)memberProfile=profile.data||{};if(!wallet.error)memberWallet=wallet.data||{};window.HEWAD_KYC_STATUS=(!kyc.error&&kyc.data&&kyc.data.status)||memberProfile&&memberProfile.kyc_status||'not_verified';}catch(error){console.warn('Member card data could not be loaded:',error);}}
 window.addEventListener('hwc-kyc-status-change',()=>loadMemberCard().finally(()=>{if(active==='home')render('home',false);}));
 if(window.supabase&&window.supabase.createClient){
  const c=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.hwcSupabase=c;window.hwcCurrentUser=null;
- c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;});
+ c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;if(!window.hwcCurrentUser){adminControlPermissions=[];adminControlPermissionUserId=null;adminControlCanAccess=false;adminControlIsOwner=false;adminControlBotStats=null;if(active==='admin-control')render('home',false);}});
  c.auth.getSession().then(({data})=>{if(data&&data.session){window.hwcCurrentUser=data.session.user;show(data.session.user);}}).catch(()=>{});
 }
 })();
