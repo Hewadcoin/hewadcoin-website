@@ -168,7 +168,7 @@ async function renderMember(root,client,user){
  root.querySelectorAll('[data-sport-action]').forEach(btn=>btn.addEventListener('click',async()=>{
   const action=btn.dataset.sportAction;if(action==='ai'){alert('AI Sport is coming soon.');return;}if(action==='website'){memberView='chat';history.pushState({hwcApp:true,appPage:'support',sportChat:true},'','#app-support-chat');await renderMember(root,client,user);return;}
   try{const s=await getSettings(client,true);if(action==='email'){const email=String(s.support_email||'').trim();if(!email){alert('Email Support has not been configured yet.');return;}window.location.href='mailto:'+email;return;}
-   if(action==='telegram'){const value=String(s.telegram_contact_value||'').trim();if(!value){alert('Telegram Support has not been configured yet.');return;}const url=s.telegram_contact_type==='phone'?'https://t.me/+'+value.replace(/[^\d]/g,''):'https://t.me/'+value.replace(/^@/,'');window.open(url,'_blank','noopener,noreferrer');}
+   if(action==='telegram'){const value=String(s.telegram_contact_value||'').trim();if(!value){alert('Telegram Support has not been configured yet.');return;}const url=s.telegram_contact_type==='phone'?'https://t.me/+'+value.replace(/[^\d]/g,''):'https://t.me/'+value.replace(/^@/,'');window.location.href=url;}
   }catch(err){alert(err.message||'Support contact settings could not be loaded.');}
  }));
 }
