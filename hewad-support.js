@@ -6,7 +6,7 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const initials=name=>String(name||'H').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'H';
 const date=v=>v?new Date(v).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const copy=async value=>{try{await navigator.clipboard.writeText(value);}catch(_){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}};
-let memberView='menu',memberTicket=null,memberMessages=[],memberSettings=null,memberChannel=null,memberProfile=null,memberPendingFile=null,memberRecorder=null,memberLongPress=null;
+let memberView='menu',memberTicket=null,memberMessages=[],memberSettings=null,memberChannel=null,memberChannelTicketId=null,memberProfile=null,memberPendingFile=null,memberRecorder=null,memberLongPress=null;
 let adminTicket=null,adminMessages=[],adminChannel=null,adminPendingFile=null,adminRecorder=null,adminLongPress=null;
 let activeContext=null,rootForMember=null,rootForAdmin=null;
 function styles(){
@@ -111,6 +111,7 @@ async function loadMemberChat(root,client,user){
 }
 async function ensureMemberTicket(client,user){
  if(memberTicket&&memberTicket.status!=='closed')return memberTicket;
+ if(memberTicket&&memberTicket.status==='closed')stopMemberRealtime();
  const r=await client.from('support_tickets').select('id,subject,status,updated_at').eq('user_id',user.id).neq('status','closed').order('updated_at',{ascending:false}).limit(1).maybeSingle();
  if(r.error)throw r.error;memberTicket=r.data||null;return memberTicket;
 }
@@ -127,10 +128,11 @@ async function sendMemberMessage(root,client,user){
  const input=$(root,'[data-chat-input]'),send=$(root,'[data-chat-send]'),text=String(input?.value||'').trim(),file=memberPendingFile;if(!text&&!file)return;send.disabled=true;
  try{let ticket=await ensureMemberTicket(client,user);if(!ticket){const t=await client.from('support_tickets').insert({user_id:user.id,subject:'Website Support',message:text||'Attachment sent',category:'General'}).select('id,subject,status,updated_at').single();if(t.error)throw t.error;memberTicket=t.data;ticket=memberTicket;}
   const attachment=await uploadAttachment(client,ticket.id,user,file),ins=await client.from('support_messages').insert({ticket_id:ticket.id,sender_id:user.id,sender_role:'member',message:text,...(attachment||{})});if(ins.error)throw ins.error;
-  memberPendingFile=null;input.value='';$(root,'[data-selected-file]').textContent='';const fileInput=$(root,'[data-chat-file]');if(fileInput)fileInput.value='';await loadMemberChat(root,client,user);if(!memberChannel){memberChannel=client.channel('hwc-sport-member-'+ticket.id).on('postgres_changes',{event:'*',schema:'public',table:'support_messages',filter:'ticket_id=eq.'+ticket.id},()=>{if(memberView==='chat')loadMemberChat(root,client,user);}).subscribe();}
+  memberPendingFile=null;input.value='';$(root,'[data-selected-file]').textContent='';const fileInput=$(root,'[data-chat-file]');if(fileInput)fileInput.value='';await loadMemberChat(root,client,user);subscribeMemberRealtime(root,client,user);
  }catch(err){alert(err.message||'Message could not be sent.');}finally{send.disabled=false;}
 }
-function stopMemberRealtime(){if(memberChannel){memberChannel.unsubscribe();memberChannel=null;}}
+function stopMemberRealtime(){if(memberChannel){memberChannel.unsubscribe();memberChannel=null;}memberChannelTicketId=null;}
+function subscribeMemberRealtime(root,client,user){if(!memberTicket)return;if(memberChannel&&memberChannelTicketId===memberTicket.id)return;stopMemberRealtime();const id=memberTicket.id;memberChannelTicketId=id;memberChannel=client.channel('hwc-sport-member-'+id).on('postgres_changes',{event:'*',schema:'public',table:'support_messages',filter:'ticket_id=eq.'+id},()=>{if(memberView==='chat'&&memberTicket&&memberTicket.id===id)loadMemberChat(root,client,user);}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'support_tickets',filter:'id=eq.'+id},payload=>{if(memberTicket&&memberTicket.id===id&&payload.new)memberTicket=payload.new;}).subscribe();}
 async function startRecording(button,client,user,root,adminMode){
  const note=$(root,'[data-chat-note]');if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('Voice recording is not supported in this browser.');return;}
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),types=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'],mime=types.find(t=>MediaRecorder.isTypeSupported(t)),recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
@@ -157,8 +159,8 @@ async function loadMemberChatView(root,client,user){
  const p=await client.from('profiles').select('first_name,last_name,avatar_url').eq('id',user.id).maybeSingle();memberProfile=p.data||{};
  root.innerHTML=chatMarkup('HEWAD COIN Support','Usually replies as soon as possible','Back');
  $(root,'[data-chat-back]').addEventListener('click',()=>{memberView='menu';stopMemberRealtime();renderMember(root,client,user);});
- wireComposer(root,client,user,false);await ensureMemberTicket(client,user);
- if(memberTicket){await loadMemberChat(root,client,user);memberChannel=client.channel('hwc-sport-member-'+memberTicket.id).on('postgres_changes',{event:'*',schema:'public',table:'support_messages',filter:'ticket_id=eq.'+memberTicket.id},()=>{if(memberView==='chat')loadMemberChat(root,client,user);}).subscribe();}
+ wireComposer(root,client,user,false);const latest=await client.from('support_tickets').select('id,subject,status,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(latest.error)throw latest.error;memberTicket=latest.data||null;
+ if(memberTicket){await loadMemberChat(root,client,user);subscribeMemberRealtime(root,client,user);}
  else $(root,'[data-chat-thread]').innerHTML='<div class="sport-chat-empty">Welcome to HEWAD COIN Support. Send us a message and our team will reply here.</div>';
 }
 async function renderMember(root,client,user){
