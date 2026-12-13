@@ -1282,6 +1282,174 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .um-legend{display:flex;gap:14px;font-size:9px;color:var(--app-muted)}
 #hwc-app .um-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px}
 @media(max-width:380px){#hwc-app .um-fields{grid-template-columns:1fr}#hwc-app .um-stat strong{font-size:17px}}
+
+/* Islamic staking palette refresh: preserve every component's structure and spacing. */
+#hwc-app .stake-page{
+ --stake-emerald:#00d6a3;
+ --stake-mint:#55f0c4;
+ --stake-edge:#087e68;
+ --stake-edge-soft:rgba(0,214,163,.34);
+ --stake-deep:#071b1a;
+ --stake-card:#0d1b22;
+ --stake-card-inner:#101f27;
+}
+#hwc-app .stake-islamic-hero,
+#hwc-app .stake-overview-hero,
+#hwc-app .stake-green-card{
+ background:radial-gradient(ellipse at 8% 0%,rgba(0,220,166,.19),transparent 48%),linear-gradient(135deg,#071d1b 0%,#0a2925 52%,#101e26 100%)!important;
+ border:1px solid rgba(0,220,166,.62)!important;
+ box-shadow:0 0 10px rgba(0,214,163,.18),0 0 24px rgba(0,180,140,.10),inset 0 1px 0 rgba(255,255,255,.06)!important;
+ color:#f2fffb!important;
+}
+#hwc-app .stake-islamic-hero h2,
+#hwc-app .stake-overview-hero h2,
+#hwc-app .stake-position-islamic,
+#hwc-app .stake-title-green{color:var(--stake-mint)!important}
+#hwc-app .stake-islamic-hero>strong,
+#hwc-app .stake-overview-hero>strong{color:#a8e9d8!important}
+#hwc-app .stake-overview-mark{
+ background:linear-gradient(145deg,#00d6a3,#087b68)!important;
+ color:#fff!important;
+ border:1px solid #5fffd1!important;
+ box-shadow:0 0 16px rgba(0,214,163,.35)!important;
+}
+#hwc-app .stake-overview-stats,
+#hwc-app .stake-form-card,
+#hwc-app .stake-card,
+#hwc-app .stake-position-card,
+#hwc-app .stake-welcome,
+#hwc-app .stake-member-stats>div{
+ background:linear-gradient(145deg,#101e27,#0a171e)!important;
+ border:1px solid var(--stake-edge-soft)!important;
+ box-shadow:0 0 13px rgba(0,190,145,.08),inset 0 1px 0 rgba(255,255,255,.035)!important;
+ color:#effaf7!important;
+}
+#hwc-app .stake-overview-stats>div,
+#hwc-app .stake-position-dates>div,
+#hwc-app .stake-position-values>div,
+#hwc-app .stake-position-progress,
+#hwc-app .stake-position-locks span,
+#hwc-app .stake-form-card .stake-plan,
+#hwc-app .stake-record{
+ background:linear-gradient(145deg,#0b1b21,#0d2024)!important;
+ border:1px solid rgba(0,194,148,.22)!important;
+}
+#hwc-app .stake-overview-stats small,
+#hwc-app .stake-overview-stats b span,
+#hwc-app .stake-green-balance small,
+#hwc-app .stake-position-progress-head b,
+#hwc-app .stake-profit,
+#hwc-app .stake-history-totals .stake-profit{
+ color:#00d6a3!important;
+ text-shadow:0 0 9px rgba(0,214,163,.18)!important;
+}
+#hwc-app .stake-overview-stats b,
+#hwc-app .stake-form-card h2,
+#hwc-app .stake-form-card .stake-plan strong,
+#hwc-app .stake-position-progress-head strong,
+#hwc-app .stake-position-dates b,
+#hwc-app .stake-position-values b,
+#hwc-app .stake-record-main strong{color:#f0faf7!important}
+#hwc-app .stake-overview-actions .stake-choice,
+#hwc-app .stake-choice,
+#hwc-app .stake-choice-green,
+#hwc-app .stake-choice-blue,
+#hwc-app .stake-choice-red,
+#hwc-app .stake-choice-yellow{
+ background:linear-gradient(120deg,#0d2926,#10232a)!important;
+ border:1px solid rgba(0,214,163,.52)!important;
+ color:#62eac5!important;
+ box-shadow:0 0 12px rgba(0,214,163,.10),inset 0 1px 0 rgba(255,255,255,.05)!important;
+ text-shadow:none!important;
+}
+#hwc-app .stake-green-balance{
+ background:linear-gradient(120deg,#082c25,#0d3a32)!important;
+ border:1px solid rgba(0,224,165,.65)!important;
+ box-shadow:0 0 15px rgba(0,214,163,.17)!important;
+}
+#hwc-app .stake-green-balance small{color:#b3f8e5!important}
+#hwc-app .stake-green-balance b{color:#00e0aa!important;text-shadow:0 0 12px rgba(0,224,170,.25)!important}
+#hwc-app .stake-form-card .stake-plan small,
+#hwc-app .stake-record-main small,
+#hwc-app .stake-position-dates small,
+#hwc-app .stake-position-values small,
+#hwc-app .stake-position-days small{color:#9bb8b4!important}
+#hwc-app .stake-amount-wrap{
+ border:1px solid #00c99a!important;
+ box-shadow:0 0 12px rgba(0,201,154,.16)!important;
+}
+#hwc-app .stake-amount-wrap input{
+ background:#0a171e!important;
+ color:#f2fffb!important;
+ border:0!important;
+}
+#hwc-app .stake-max-btn,
+#hwc-app .stake-form-card .stake-submit{
+ background:linear-gradient(120deg,#00d6a3,#087e68)!important;
+ color:#031b16!important;
+ border:1px solid #57f4c7!important;
+ box-shadow:0 0 13px rgba(0,214,163,.24)!important;
+ text-shadow:none!important;
+}
+#hwc-app .stake-progress{background:rgba(0,214,163,.12)!important}
+#hwc-app .stake-progress span{background:linear-gradient(90deg,#00a982,#4af0c1)!important}
+#hwc-app .stake-status{
+ color:#70eacb!important;
+ border-color:rgba(0,214,163,.42)!important;
+ background:rgba(0,120,91,.12)!important;
+}
+#hwc-app .stake-loss,
+#hwc-app .stake-history-totals .stake-loss{color:#ff727d!important}
+#hwc-app .stake-risk-card,
+#hwc-app .stake-risk-yellow{
+ background:radial-gradient(ellipse at 0 0,rgba(255,194,38,.14),transparent 58%),linear-gradient(135deg,#30260f,#211d13)!important;
+ border:1px solid rgba(224,177,58,.55)!important;
+ box-shadow:0 0 14px rgba(255,187,32,.08)!important;
+}
+#hwc-app .stake-risk-card strong,
+#hwc-app .stake-risk-yellow strong{color:#ffd34e!important}
+#hwc-app .stake-risk-card p,
+#hwc-app .stake-risk-yellow p{color:#e8d49b!important}
+#hwc-app .stake-message.success{
+ background:rgba(0,214,163,.10)!important;
+ border:1px solid rgba(0,214,163,.34)!important;
+ color:#55eac0!important;
+}
+#hwc-app[data-theme="light"] .stake-overview-hero,
+#hwc-app[data-theme="light"] .stake-islamic-hero,
+#hwc-app[data-theme="light"] .stake-green-card,
+#hwc-app[data-theme="light"] .stake-overview-stats,
+#hwc-app[data-theme="light"] .stake-form-card,
+#hwc-app[data-theme="light"] .stake-card,
+#hwc-app[data-theme="light"] .stake-position-card,
+#hwc-app[data-theme="light"] .stake-welcome,
+#hwc-app[data-theme="light"] .stake-member-stats>div{
+ background:linear-gradient(145deg,#f7fffc,#eaf8f3)!important;
+ color:#12352c!important;
+}
+#hwc-app[data-theme="light"] .stake-overview-stats>div,
+#hwc-app[data-theme="light"] .stake-position-dates>div,
+#hwc-app[data-theme="light"] .stake-position-values>div,
+#hwc-app[data-theme="light"] .stake-position-progress,
+#hwc-app[data-theme="light"] .stake-position-locks span,
+#hwc-app[data-theme="light"] .stake-form-card .stake-plan,
+#hwc-app[data-theme="light"] .stake-record{
+ background:#fff!important;
+}
+#hwc-app[data-theme="light"] .stake-overview-stats b,
+#hwc-app[data-theme="light"] .stake-form-card h2,
+#hwc-app[data-theme="light"] .stake-form-card .stake-plan strong,
+#hwc-app[data-theme="light"] .stake-position-progress-head strong,
+#hwc-app[data-theme="light"] .stake-position-dates b,
+#hwc-app[data-theme="light"] .stake-position-values b,
+#hwc-app[data-theme="light"] .stake-record-main strong{color:#12352c!important}
+#hwc-app[data-theme="light"] .stake-amount-wrap input{background:#fff!important;color:#12352c!important}
+#hwc-app[data-theme="light"] .stake-form-card .stake-plan small,
+#hwc-app[data-theme="light"] .stake-record-main small,
+#hwc-app[data-theme="light"] .stake-position-dates small,
+#hwc-app[data-theme="light"] .stake-position-values small,
+#hwc-app[data-theme="light"] .stake-position-days small{color:#55766d!important}
+
 </style>
 </head>
 <body>
