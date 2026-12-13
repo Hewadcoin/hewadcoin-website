@@ -1504,13 +1504,14 @@ async function adminControlLoadOption(module,option,root){
   }
   if(module.id==='kyc'){
    const statusFilter=option==='Pending Verification'?'pending':option==='Approved KYC'?'approved':option==='Rejected KYC'?'rejected':null;
-   const documentFields=adminControlIsOwner?',front_document_path,back_document_path,selfie_document_path':'';
+   const canReviewKyc=adminControlPermissions.includes('kyc_management');
+   const documentFields=canReviewKyc?',front_document_path,back_document_path,selfie_document_path':'';
    let kycQuery=client.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,district,document_type,national_id_number,date_of_birth,mobile_number,passport_expiry_date,status,rejection_reason,created_at,reviewed_at'+documentFields).order('created_at',{ascending:false}).limit(100);
    if(statusFilter)kycQuery=kycQuery.eq('status',statusFilter);
    const applications=await rows(kycQuery);
    if(option==='Pending Verification'||option==='KYC Documents'){
     let fileItems=[];
-    if(adminControlIsOwner)applications.forEach(a=>[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].forEach(item=>{if(item[1])fileItems.push({appId:a.id,type:item[0],path:item[1]});}));
+    if(canReviewKyc)applications.forEach(a=>[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].forEach(item=>{if(item[1])fileItems.push({appId:a.id,type:item[0],path:item[1]});}));
     const viewMap={},downloadMap={};
     if(fileItems.length){
      const storage=client.storage.from('kyc-documents'),paths=fileItems.map(x=>x.path);
@@ -1522,7 +1523,7 @@ async function adminControlLoadOption(module,option,root){
      const name=[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member';
      const imageSlots=[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].map(item=>{
       const path=item[1],view=path&&viewMap[path],download=path&&downloadMap[path];
-      if(!adminControlIsOwner)return '<div class="admin-control-kyc-image is-locked"><span>'+item[0]+' Document</span><strong>Super Admin access only</strong></div>';
+      if(!canReviewKyc)return '<div class="admin-control-kyc-image is-locked"><span>'+item[0]+' Document</span><strong>KYC permission required</strong></div>';
       if(!path||!view)return '<div class="admin-control-kyc-image is-empty"><span>'+item[0]+' Document</span><strong>Not submitted</strong></div>';
       return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(download||view)+'" download="'+adminControlEsc(name+'-'+item[0]+'-KYC')+'" target="_blank" rel="noopener" aria-label="Download '+adminControlEsc(item[0])+' document"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><span>Tap image to download</span></div>';
      }).join('');
