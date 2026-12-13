@@ -1196,6 +1196,33 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .admin-control-kyc-actions{display:flex;flex-wrap:wrap;gap:8px}
 #hwc-app .admin-control-kyc-actions button{padding:8px 13px;border:1px solid rgba(54,190,112,.35);border-radius:8px;background:rgba(40,160,90,.1);color:#45c783;font-size:10px;font-weight:850}
 #hwc-app .admin-control-kyc-actions button.danger{border-color:rgba(210,70,70,.35);background:rgba(210,70,70,.08);color:#e77b7b}
+#hwc-app .admin-control-kyc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#hwc-app .admin-control-kyc-metric{display:grid;gap:7px;min-width:0;padding:12px 8px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg);color:var(--app-text);text-align:center;cursor:pointer}
+#hwc-app .admin-control-kyc-metric span{font-size:10px;font-weight:800}
+#hwc-app .admin-control-kyc-metric strong{font-size:22px}
+#hwc-app .admin-control-kyc-metric.pending strong{color:#d6a43a}
+#hwc-app .admin-control-kyc-metric.approved strong{color:#38c77b}
+#hwc-app .admin-control-kyc-metric.rejected strong{color:#e47777}
+#hwc-app .admin-control-kyc-sections{display:grid;gap:8px;margin-top:12px}
+#hwc-app .admin-control-kyc-count{display:flex;align-items:center;gap:9px;margin:8px 0 12px;padding:10px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg)}
+#hwc-app .admin-control-kyc-count strong{font-size:22px;color:var(--app-text)}
+#hwc-app .admin-control-kyc-count span{font-size:11px;color:var(--app-muted)}
+#hwc-app .admin-control-kyc-search{display:grid;gap:6px;margin:10px 0 14px}
+#hwc-app .admin-control-kyc-search label{font-size:10px;font-weight:800;color:var(--app-muted)}
+#hwc-app .admin-control-kyc-search select,#hwc-app .admin-control-kyc-search input{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-bg);color:var(--app-text);font:inherit;font-size:12px}
+#hwc-app .admin-control-kyc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
+#hwc-app .admin-control-kyc-row-main{display:grid;gap:4px;min-width:0}
+#hwc-app .admin-control-kyc-row-main strong{font-size:11px;overflow-wrap:anywhere}
+#hwc-app .admin-control-kyc-row-main span,#hwc-app .admin-control-kyc-row-main small{font-size:9px;color:var(--app-muted);overflow-wrap:anywhere}
+#hwc-app .admin-control-kyc-status{font-size:9px;font-weight:900}
+#hwc-app .admin-control-kyc-status.pending{color:#d6a43a}
+#hwc-app .admin-control-kyc-status.approved{color:#38c77b}
+#hwc-app .admin-control-kyc-status.rejected{color:#e47777}
+#hwc-app .admin-control-kyc-row .admin-control-action{grid-column:1/-1;width:100%}
+#hwc-app .admin-control-kyc-detail{display:grid;gap:12px}
+#hwc-app .admin-control-kyc-detail .admin-control-kyc-images{grid-template-columns:repeat(2,minmax(0,1fr))}
+#hwc-app .admin-control-kyc-detail .admin-control-kyc-images .admin-control-kyc-image:last-child{grid-column:1/-1}
+
 @media(max-width:700px){#hwc-app .admin-control-kyc-images{grid-template-columns:repeat(3,minmax(0,1fr))}#hwc-app .admin-control-kyc-preview{height:82px}}@media(max-width:420px){#hwc-app .admin-control-kyc-fields{grid-template-columns:1fr}}
 #hwc-app .admin-control-candidate{display:grid;gap:5px;padding:11px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-bg)}
 #hwc-app .admin-control-candidate strong{font-size:11px}
@@ -1335,7 +1362,7 @@ const adminControlModules=[
 {id:'staking',title:'Staking Management',desc:'Review staking plans, positions and profit activity.',permission:['staking_management','position_management'],icon:'ST',options:['All Staking Plans','Edit Staking Plan','Completed Stakings','Staking History','Profit Management','Staking Settings']},
 {id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Rate','Buy & Sell Rates']},
 {id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Commission Levels']},
-{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC','KYC Documents','KYC History']},
+{id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC']},
 {id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
 {id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:[],requiresAdmin:true,icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
 {id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:[],requiresAdmin:true,icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
@@ -1508,42 +1535,122 @@ async function adminControlLoadOption(module,option,root){
    return;
   }
   if(module.id==='kyc'){
-   const statusFilter=option==='Pending Verification'?'pending':option==='Approved KYC'?'approved':option==='Rejected KYC'?'rejected':null;
-   const canReviewKyc=adminControlPermissions.includes('kyc_management');
-   const documentFields=canReviewKyc?',front_document_path,back_document_path,selfie_document_path':'';
-   let kycQuery=client.from('kyc_applications').select('id,user_id,first_name,last_name,country,province,district,document_type,national_id_number,date_of_birth,mobile_number,passport_expiry_date,status,rejection_reason,created_at,reviewed_at'+documentFields).order('created_at',{ascending:false}).limit(100);
-   if(statusFilter)kycQuery=kycQuery.eq('status',statusFilter);
-   const applications=await rows(kycQuery);
-   if(option==='Pending Verification'||option==='KYC Documents'){
-    let fileItems=[];
-    if(canReviewKyc)applications.forEach(a=>[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].forEach(item=>{if(item[1])fileItems.push({appId:a.id,type:item[0],path:item[1]});}));
-    const viewMap={},downloadMap={};
-    if(fileItems.length){
-     const storage=client.storage.from('kyc-documents'),paths=fileItems.map(x=>x.path);
-     const [viewResult,downloadResult]=await Promise.all([storage.createSignedUrls(paths,300),storage.createSignedUrls(paths,300,{download:true})]);
-     (viewResult.data||[]).forEach(x=>{if(x.path&&x.signedUrl)viewMap[x.path]=x.signedUrl;});
-     (downloadResult.data||[]).forEach(x=>{if(x.path&&x.signedUrl)downloadMap[x.path]=x.signedUrl;});
-    }
-    const cards=applications.map(a=>{
-     const name=[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member';
-     const imageSlots=[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]].map(item=>{
-      const path=item[1],view=path&&viewMap[path],download=path&&downloadMap[path];
-      if(!canReviewKyc)return '<div class="admin-control-kyc-image is-locked"><span>'+item[0]+' Document</span><strong>KYC permission required</strong></div>';
-      if(!path||!view)return '<div class="admin-control-kyc-image is-empty"><span>'+item[0]+' Document</span><strong>Not submitted</strong></div>';
-      return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(download||view)+'" download="'+adminControlEsc(name+'-'+item[0]+'-KYC')+'" target="_blank" rel="noopener" aria-label="Download '+adminControlEsc(item[0])+' document"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><span>Tap image to download</span></div>';
-     }).join('');
-     const info=[['Applicant',name],['Country',a.country],['Province',a.province],['District',a.district],['Document Type',a.document_type],['National ID',a.national_id_number],['Date of Birth',a.date_of_birth],['Mobile',a.mobile_number],['Passport Expiry',a.passport_expiry_date],['Status',a.status],['Submitted',adminControlDate(a.created_at)],['Rejection Reason',a.rejection_reason]].map(d=>'<div><span>'+adminControlEsc(d[0])+'</span><strong>'+adminControlEsc(d[1]||'—')+'</strong></div>').join('');
-     const actions=a.status==='pending'?'<div class="admin-control-kyc-actions"><button type="button" data-kyc-approve="'+adminControlEsc(a.id)+'">Approve</button><button type="button" class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject</button></div>':'';
-     return '<article class="admin-control-kyc-card"><div class="admin-control-kyc-images">'+imageSlots+'</div><section class="admin-control-kyc-info"><h4>Applicant Information</h4><div class="admin-control-kyc-fields">'+info+'</div></section>'+actions+'</article>';
-    }).join('');
-    const intro=option==='Pending Verification'?'All KYC applications waiting for verification. Review the three submitted images and applicant details before approving or rejecting.':'Private KYC documents and applicant records. Image access is restricted by the existing Supabase Storage policy.';
-    set(adminControlPanel(option,intro,'<div class="admin-control-kyc-list">'+(cards||'<div class="admin-control-empty">No KYC applications found.</div>')+'</div>'));
-    root.querySelectorAll('[data-kyc-approve]').forEach(b=>b.onclick=async()=>{if(!confirm('Approve this KYC application? The existing database workflow will update the member verification status and card.'))return;try{const up=await client.from('kyc_applications').update({status:'approved',rejection_reason:null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycApprove).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC approval failed.');}});
-    root.querySelectorAll('[data-kyc-reject]').forEach(b=>b.onclick=async()=>{const reason=prompt('Enter the rejection reason:');if(reason===null||!reason.trim())return;try{const up=await client.from('kyc_applications').update({status:'rejected',rejection_reason:reason.trim(),reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.kycReject).eq('status','pending');if(up.error)throw up.error;await adminControlLoadOption(module,option,root);}catch(err){alert(err.message||'KYC rejection failed.');}});
+   const statusByOption={'Pending Verification':'pending','Approved KYC':'approved','Rejected KYC':'rejected'};
+   if(option==='KYC Overview'){
+    const counts=await Promise.all(['pending','approved','rejected'].map(async status=>{
+     const result=await client.from('kyc_applications').select('id',{count:'exact',head:true}).eq('status',status);
+     if(result.error)throw result.error;
+     return result.count||0;
+    }));
+    const cards=[['Rejected KYC',counts[2],'rejected'],['Approved KYC',counts[1],'approved'],['Pending KYC',counts[0],'pending']];
+    const metrics='<div class="admin-control-kyc-metrics">'+cards.map(item=>'<button type="button" class="admin-control-kyc-metric '+item[2]+'" data-kyc-section="'+item[0]+'"><span>'+item[0]+'</span><strong>'+item[1].toLocaleString('en-US')+'</strong></button>').join('')+'</div>';
+    const choices='<div class="admin-control-kyc-sections">'+['Pending Verification','Approved KYC','Rejected KYC'].map(label=>'<button type="button" class="admin-control-option" data-kyc-section="'+label+'"><span>'+label+'</span><b>›</b></button>').join('')+'</div>';
+    set(adminControlPanel('KYC Management','Review pending, approved and rejected identity verification records.',metrics+choices));
+    root.querySelectorAll('[data-kyc-section]').forEach(button=>button.onclick=()=>{
+     adminControlOption=button.dataset.kycSection;
+     history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-kyc-'+encodeURIComponent(adminControlOption.toLowerCase().replace(/\s+/g,'-')));
+     render('admin-control',false);
+    });
     return;
    }
-   const table=adminControlTable([{key:'name',label:'Applicant'},{key:'country',label:'Country'},{key:'document',label:'Document'},{key:'status',label:'Status'},{key:'submitted',label:'Submitted'},{key:'reviewed',label:'Reviewed'}],applications.map(a=>({name:[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member',country:a.country,document:a.document_type||'—',status:a.status,submitted:adminControlDate(a.created_at),reviewed:adminControlDate(a.reviewed_at)})));
-   set(adminControlPanel(option,'Applicant verification history. Only the information required for KYC review is displayed.',table));
+   const detailMatch=option.match(/^KYC Detail: (.+)$/);
+   const canReviewKyc=adminControlPermissions.includes('kyc_management');
+   if(detailMatch){
+    const applicationId=detailMatch[1];
+    const found=await rows(client.from('kyc_applications').select('*').eq('id',applicationId).limit(1));
+    const a=found[0];
+    if(!a){set(adminControlLiveError('The selected KYC application could not be found.'));return;}
+    const name=[a.first_name,a.last_name].filter(Boolean).join(' ')||'Member';
+    const paths=[['Front',a.front_document_path],['Back',a.back_document_path],['Selfie',a.selfie_document_path]];
+    const validPaths=paths.filter(item=>item[1]);
+    const viewMap={},downloadMap={};
+    if(canReviewKyc&&validPaths.length){
+     const storage=client.storage.from('kyc-documents'),allPaths=validPaths.map(item=>item[1]);
+     const [viewResult,downloadResult]=await Promise.all([storage.createSignedUrls(allPaths,300),storage.createSignedUrls(allPaths,300,{download:true})]);
+     if(viewResult.error)throw viewResult.error;
+     if(downloadResult.error)throw downloadResult.error;
+     (viewResult.data||[]).forEach(item=>{if(item.path&&item.signedUrl)viewMap[item.path]=item.signedUrl;});
+     (downloadResult.data||[]).forEach(item=>{if(item.path&&item.signedUrl)downloadMap[item.path]=item.signedUrl;});
+    }
+    const imageMarkup=paths.map(item=>{
+     const path=item[1],view=path&&viewMap[path],download=path&&downloadMap[path];
+     if(!canReviewKyc)return '<div class="admin-control-kyc-image is-locked"><span>'+item[0]+' Document</span><strong>KYC permission required</strong></div>';
+     if(!path||!view)return '<div class="admin-control-kyc-image is-empty"><span>'+item[0]+' Document</span><strong>Not submitted</strong></div>';
+     return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(download||view)+'" download="'+adminControlEsc(name+'-'+item[0]+'-KYC')+'" target="_blank" rel="noopener" aria-label="Download '+item[0]+' document"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><span>Tap image to download</span></div>';
+    }).join('');
+    const detailFields=[
+     ['Applicant',name],['Email Address',a.email],['Phone Number',a.mobile_number||a.phone_number],
+     ['Country',a.country],['Province',a.province],['District',a.district],['City',a.city],['Address',a.address],
+     ['Referral Code',a.referral_code],['Document Type',a.document_type],['Tazkira Number',a.national_id_number],
+     ['Date of Birth',a.date_of_birth],['Passport Expiry',a.passport_expiry_date],
+     ['Status',a.status],['Submitted',adminControlDate(a.created_at)],['Reviewed',adminControlDate(a.reviewed_at)],
+     ['Rejection Reason',a.rejection_reason]
+    ].filter(item=>item[1]!==undefined&&item[1]!==null&&String(item[1]).trim()!=='');
+    const fields=detailFields.map(item=>'<div><span>'+adminControlEsc(item[0])+'</span><strong>'+adminControlEsc(item[1])+'</strong></div>').join('');
+    const canApprove=canReviewKyc&&(a.status==='pending'||a.status==='rejected');
+    const canReject=canReviewKyc&&a.status==='pending';
+    const actions=canApprove||canReject?'<div class="admin-control-kyc-actions">'+(canApprove?'<button type="button" data-kyc-approve="'+adminControlEsc(a.id)+'">Approve KYC</button>':'')+(canReject?'<button type="button" class="danger" data-kyc-reject="'+adminControlEsc(a.id)+'">Reject KYC</button>':'')+'</div>':'';
+    const body='<div class="admin-control-kyc-detail"><div class="admin-control-kyc-images">'+imageMarkup+'</div><section class="admin-control-kyc-info"><h4>Complete Applicant Information</h4><div class="admin-control-kyc-fields">'+fields+'</div></section>'+actions+'</div>';
+    set(adminControlPanel('KYC Details','Review the submitted documents and information for '+name+'.',body));
+    const approve=root.querySelector('[data-kyc-approve]');
+    if(approve)approve.onclick=async()=>{
+     if(!confirm('Approve this KYC application?'))return;
+     approve.disabled=true;
+     try{
+      const up=await client.from('kyc_applications').update({status:'approved',rejection_reason:null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',a.id).eq('status',a.status);
+      if(up.error)throw up.error;
+      adminControlOption='Approved KYC';
+      history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-kyc-approved');
+      render('admin-control',false);
+     }catch(err){alert(err.message||'KYC approval failed.');approve.disabled=false;}
+    };
+    const reject=root.querySelector('[data-kyc-reject]');
+    if(reject)reject.onclick=async()=>{
+     const reason=prompt('Enter the rejection reason:');
+     if(reason===null||!reason.trim())return;
+     reject.disabled=true;
+     try{
+      const up=await client.from('kyc_applications').update({status:'rejected',rejection_reason:reason.trim(),reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',a.id).eq('status','pending');
+      if(up.error)throw up.error;
+      adminControlOption='Rejected KYC';
+      history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-kyc-rejected');
+      render('admin-control',false);
+     }catch(err){alert(err.message||'KYC rejection failed.');reject.disabled=false;}
+    };
+    return;
+   }
+   const status=statusByOption[option];
+   if(!status){set(adminControlLiveError('Select a valid KYC status section.'));return;}
+   const countResult=await client.from('kyc_applications').select('id',{count:'exact',head:true}).eq('status',status);
+   if(countResult.error)throw countResult.error;
+   const applications=await rows(client.from('kyc_applications').select('*').eq('status',status).order('created_at',{ascending:false}).limit(500));
+   const searchTypes=[['email','Email Address'],['full_name','Full Name'],['country','Country'],['referral_code','Referral Code'],['tazkira_number','Tazkira Number']];
+   const searchMarkup='<div class="admin-control-kyc-search"><label for="admin-kyc-search-type">Search By</label><select id="admin-kyc-search-type">'+searchTypes.map(item=>'<option value="'+item[0]+'">'+item[1]+'</option>').join('')+'</select><label for="admin-kyc-search-input">Search</label><input id="admin-kyc-search-input" type="search" placeholder="Enter search value..." autocomplete="off"></div>';
+   const listMarkup='<div class="admin-control-kyc-list" id="admin-kyc-results"></div>';
+   set(adminControlPanel(option,'Total '+(countResult.count||0).toLocaleString('en-US')+' KYC applications in this status.', '<div class="admin-control-kyc-count"><strong>'+(countResult.count||0).toLocaleString('en-US')+'</strong><span>'+option+'</span></div>'+searchMarkup+listMarkup));
+   const list=root.querySelector('#admin-kyc-results'),typeInput=root.querySelector('#admin-kyc-search-type'),searchInput=root.querySelector('#admin-kyc-search-input');
+   const getSearchValue=(record,type)=>{
+    if(type==='full_name')return [record.first_name,record.last_name,record.full_name,record.name].filter(Boolean).join(' ');
+    if(type==='email')return record.email||record.email_address||'';
+    if(type==='country')return record.country||'';
+    if(type==='referral_code')return record.referral_code||record.referral||'';
+    if(type==='tazkira_number')return record.national_id_number||record.tazkira_number||'';
+    return '';
+   };
+   const draw=()=>{
+    const term=searchInput.value.trim().toLocaleLowerCase(),type=typeInput.value;
+    const filtered=applications.filter(record=>!term||String(getSearchValue(record,type)).toLocaleLowerCase().includes(term));
+    list.innerHTML=filtered.length?filtered.map(record=>{
+     const name=[record.first_name,record.last_name].filter(Boolean).join(' ')||record.full_name||record.name||'Member';
+     return '<article class="admin-control-kyc-row"><div class="admin-control-kyc-row-main"><strong>'+adminControlEsc(name)+'</strong><span>'+adminControlEsc(record.email||'Email not available')+' · '+adminControlEsc(record.country||'Country not available')+'</span><small>'+adminControlEsc(record.document_type||'National ID / Tazkira')+' · '+adminControlEsc(adminControlDate(record.created_at))+'</small></div><span class="admin-control-kyc-status '+status+'">'+status.toUpperCase()+'</span><button type="button" class="admin-control-action" data-kyc-view="'+adminControlEsc(record.id)+'">View Details</button></article>';
+    }).join(''):'<div class="admin-control-empty">No matching KYC records found.</div>';
+    list.querySelectorAll('[data-kyc-view]').forEach(button=>button.onclick=()=>{
+     adminControlOption='KYC Detail: '+button.dataset.kycView;
+     history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-kyc-detail-'+encodeURIComponent(button.dataset.kycView));
+     render('admin-control',false);
+    });
+   };
+   typeInput.onchange=draw;searchInput.oninput=draw;draw();
    return;
   }
   if(module.id==='admins'){
@@ -2425,7 +2532,7 @@ function render(key,push,fromHomeDeposit){
    workspace='<div class="admin-control-module-grid">'+adminControlModules.map(module=>{const allowed=adminModuleAllowed(module);return '<button type="button" class="admin-control-module-card'+(allowed?'':' is-locked')+'" data-admin-module="'+esc(module.id)+'"><span class="admin-control-module-icon">'+esc(module.icon)+'</span><span class="admin-control-module-copy"><strong>'+esc(module.title)+'</strong><small>'+esc(module.desc)+'</small><em>'+(allowed?'Access granted':'Permission required')+'</em></span><b class="admin-control-module-arrow">›</b></button>';}).join('')+'</div>';
   }
   content.innerHTML='<section class="app-page admin-control-page"><div class="admin-control-heading-row"><div><h1 class="admin-control-heading">Admin Control</h1><p class="admin-control-subtitle">A clear workspace for authorized platform administration.</p></div><span class="admin-control-secure-tag">SECURE</span></div><div class="admin-control-status"><span class="admin-control-status-dot" aria-hidden="true"></span><strong>ADMIN ACCESS VERIFIED</strong></div><div class="admin-control-summary"><div class="admin-control-stat"><span>Account</span><strong>'+esc(user.email||'Authorized Admin')+'</strong></div><div class="admin-control-stat"><span>Assigned Permissions</span><strong>'+String(permissionNames.length)+'</strong></div></div>'+(adminControlModule?workspace:'<div class="admin-control-section admin-control-modules-section"><div class="admin-control-section-head"><h2>Administration Modules</h2><span>11 MODULES</span></div><p class="admin-control-section-note">Choose a section to open its organized tools. Access is controlled by your existing permissions.</p>'+workspace+'</div>')+'</section>';
-  content.querySelectorAll('[data-admin-module]').forEach(button=>button.addEventListener('click',()=>{adminControlModule=button.dataset.adminModule;adminControlOption='';history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule},'','#app-admin-control-'+adminControlModule);render('admin-control',false);}));
+  content.querySelectorAll('[data-admin-module]').forEach(button=>button.addEventListener('click',()=>{adminControlModule=button.dataset.adminModule;adminControlOption=adminControlModule==='kyc'?'KYC Overview':'';history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule},'','#app-admin-control-'+adminControlModule);render('admin-control',false);}));
   content.querySelectorAll('[data-admin-option]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.adminOption);if(!selectedModule||!adminModuleAllowed(selectedModule)||!Number.isInteger(index)||!selectedModule.options[index])return;adminControlOption=selectedModule.options[index];history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-'+adminControlModule+'-'+index);render('admin-control',false);}));
   const liveRoot=content.querySelector('#admin-control-live-content');
   if(liveRoot&&selectedModule&&adminControlOption)adminControlLoadOption(selectedModule,adminControlOption,liveRoot);
