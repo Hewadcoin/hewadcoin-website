@@ -1623,7 +1623,7 @@ const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null,memberKycLoaded=false,memberKycLoadError=false;
 const kycGatedPages=new Set(['wallet','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member']);
 function isSuperAdminKycExempt(){return adminControlIsOwner===true;}
-function memberKycUnlocked(){return isSuperAdminKycExempt()||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
+function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active')||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
 let adminControlModule='',adminControlOption='',adminControlSelectedActivity=null;
 const adminControlModules=[
@@ -3102,9 +3102,9 @@ if(key==='profile'){
   const user=window.hwcCurrentUser||{},meta=user.user_metadata||{},p=memberProfile||{},w=memberWallet||{};
   const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||meta.full_name||meta.name||'Member';
   const status=memberKycLoaded&&!memberKycLoadError?String(p.kyc_status||window.HEWAD_KYC_STATUS||'not_verified').toLowerCase():'unknown';
-  const superAdminKycExempt=isSuperAdminKycExempt();
+  const accountActive=memberKycLoaded&&!memberKycLoadError&&String(p.account_status||window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active';
+  const superAdminKycExempt=isSuperAdminKycExempt()&&accountActive;
   const approved=memberKycLoaded&&!memberKycLoadError&&status==='approved',pending=status==='pending'||status==='under_review';
-  const accountActive=superAdminKycExempt||(memberKycLoaded&&!memberKycLoadError&&String(p.account_status||window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');
   const cardWords={
    en:{memberCard:'GOLD MEMBER CARD',activeCard:'Active Card',notActive:'Not Active',startKyc:'＋ ADD CARD',underReview:'KYC UNDER REVIEW',verified:'KYC VERIFIED',notVerified:'KYC NOT VERIFIED',superAdminExempt:'SUPER ADMIN · KYC EXEMPT',identification:'IDENTIFICATION',balance:'BALANCE',name:'NAME',referralCode:'REFERRAL CODE',usdt:'USDT',hdc:'HEWAD COIN',afn:'AFN',created:'CARD CREATED',cardActive:'MEMBER CARD ACTIVE',reviewing:'VERIFICATION IN REVIEW',activateAfter:'CARD ACTIVATION AFTER KYC APPROVAL',balanceLocked:'Complete KYC to unlock wallet balances.'},
    ps:{memberCard:'د سرو زرو غړیتوب کارت',activeCard:'فعال کارت',notActive:'غیرفعال',startKyc:'＋ کارت اضافه کړئ',underReview:'KYC تر ارزونې لاندې دی',verified:'KYC تایید شوی',notVerified:'KYC نه دی تایید شوی',superAdminExempt:'سوپر اډمین · له KYC معاف',identification:'پېژندنه',balance:'بیلانس',name:'نوم',referralCode:'د راجع کولو کوډ',usdt:'USDT',hdc:'هیواد کوین',afn:'افغانۍ',created:'د کارت جوړېدو نېټه',cardActive:'د غړیتوب کارت فعال دی',reviewing:'اسناد تر ارزونې لاندې دي',activateAfter:'کارت د KYC له تایید وروسته فعالېږي',balanceLocked:'د والټ د بیلانسونو د خلاصولو لپاره KYC بشپړ کړئ.'},
