@@ -3,12 +3,12 @@
 
 create table if not exists public.hwc_user_admin_deletions (
   id bigint generated always as identity primary key,
-  user_id uuid not null references auth.users(id) on delete restrict,
-  deleted_by uuid not null references auth.users(id) on delete restrict,
+  user_id uuid not null,
+  deleted_by uuid not null,
   previous_account_status text not null,
   reason text not null,
   deleted_at timestamptz not null default now(),
-  restored_by uuid references auth.users(id) on delete restrict,
+  restored_by uuid,
   restored_at timestamptz
 );
 
