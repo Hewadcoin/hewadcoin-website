@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.SITE_URL || 'https://hewadcoin.github.io/hewadcoin-website/';
 const failures = [];
@@ -53,7 +53,7 @@ try {
   await page.locator('#hwc-language-menu [data-language="en"]').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
 
-  const inline = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(node => node.textContent || '').join('\n'));
+  const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   const profileStart = inline.indexOf("if(key==='profile'){");
   const profileEnd = inline.indexOf("}else if(key==='profile-kyc'){", profileStart);
   assert(profileStart >= 0 && profileEnd > profileStart, 'Member Profile routes are missing');
