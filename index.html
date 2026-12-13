@@ -1578,10 +1578,17 @@ async function adminControlLoadOption(module,option,root){
      if(!path||!view)return '<div class="admin-control-kyc-image is-empty"><span>'+item[0]+' Document</span><strong>Not submitted</strong></div>';
      return '<div class="admin-control-kyc-image"><a class="admin-control-kyc-preview" href="'+adminControlEsc(download||view)+'" download="'+adminControlEsc(name+'-'+item[0]+'-KYC')+'" target="_blank" rel="noopener" aria-label="Download '+item[0]+' document"><img loading="lazy" src="'+adminControlEsc(view)+'" alt="'+adminControlEsc(name+' '+item[0]+' document')+'"></a><strong>'+item[0]+' Document</strong><span>Tap image to download</span></div>';
     }).join('');
+    let linkedProfile=null;
+    if(adminControlIsOwner&&a.user_id){
+     try{
+      const linked=await rpc('admin_mgmt_search_users',{p_search_type:'name',p_search_value:name});
+      linkedProfile=(Array.isArray(linked)?linked:[]).find(item=>String(item.user_id)===String(a.user_id))||null;
+     }catch(_){}
+    }
     const detailFields=[
-     ['Applicant',name],['Email Address',a.email],['Phone Number',a.mobile_number||a.phone_number],
+     ['Applicant',name],['Email Address',a.email||(linkedProfile&&linkedProfile.email)],['Phone Number',a.mobile_number||a.phone_number],
      ['Country',a.country],['Province',a.province],['District',a.district],['City',a.city],['Address',a.address],
-     ['Referral Code',a.referral_code],['Document Type',a.document_type],['Tazkira Number',a.national_id_number],
+     ['Referral Code',a.referral_code||(linkedProfile&&linkedProfile.referral_code)],['Document Type',a.document_type],['Tazkira Number',a.national_id_number],
      ['Date of Birth',a.date_of_birth],['Passport Expiry',a.passport_expiry_date],
      ['Status',a.status],['Submitted',adminControlDate(a.created_at)],['Reviewed',adminControlDate(a.reviewed_at)],
      ['Rejection Reason',a.rejection_reason]
