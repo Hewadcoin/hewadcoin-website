@@ -1,6 +1,10 @@
 /* HEWAD COIN — approved four-step KYC flow and verification gates */
 (function () {
   'use strict';
+  // Always restore the public opener before the initialized guard. This also
+  // repairs sessions where the module flag survived but its exports did not.
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
   if (window.__hwcKycFourStepInitialized) return;
   let overlay = document.getElementById('kycScreen');
   // The KYC module can be requested by the Add KYC button before the legacy
