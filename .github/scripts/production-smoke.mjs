@@ -24,6 +24,15 @@ try {
   const response = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   assert(response, 'Homepage returned no HTTP response');
   assert(response.status() < 400, 'Homepage HTTP status: ' + response.status());
+  const logo = await page.locator('.hwc-logo').evaluate(async image => {
+    if (!image.complete) await new Promise((resolve, reject) => {
+      image.addEventListener('load', resolve, { once: true });
+      image.addEventListener('error', () => reject(new Error('HEWAD brand image failed to load')), { once: true });
+    });
+    return { loaded: image.complete && image.naturalWidth > 0, width: image.naturalWidth, height: image.naturalHeight, source: image.currentSrc };
+  });
+  assert(logo.loaded, 'HEWAD brand image did not load');
+  assert(/\.(?:webp|png)(?:$|\?)/i.test(logo.source), 'Unexpected HEWAD brand image format');
   await page.locator('#hwc-auth').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#hwc-app').waitFor({ state: 'attached', timeout: 15000 });
   await page.locator('#app-content').waitFor({ state: 'attached', timeout: 15000 });
