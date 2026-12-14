@@ -134,7 +134,7 @@ AS $function$ DECLARE u uuid:=auth.uid(); kyc text; st text; rid uuid; amt numer
  IF NOT FOUND THEN RAISE EXCEPTION 'Binance UID withdrawal settings unavailable.'; END IF;
  amt:=round(p_amount,8);
  IF amt < greatest(2, CASE WHEN nomin THEN 0 ELSE mn END) THEN
-  RAISE EXCEPTION 'Minimum Binance UID withdrawal is % USDT.',CASE WHEN nomin THEN 0.00000001 ELSE mn END;
+  RAISE EXCEPTION 'Minimum Binance UID withdrawal is % USDT.',greatest(2, CASE WHEN nomin THEN 0 ELSE mn END);
  END IF;
  IF NOT nomax AND mx>0 AND amt>mx THEN RAISE EXCEPTION 'Maximum Binance UID withdrawal is % USDT.',mx; END IF;
  PERFORM 1 FROM public.wallets wa WHERE wa.user_id=u FOR UPDATE;
@@ -275,7 +275,7 @@ begin
    case when p_decision='approved' then 'Withdrawal request approved' else 'Withdrawal request rejected' end,
    case when p_decision='approved' then
     'Your withdrawal request was approved for manual payout. It is not complete until its transaction hash is recorded.'
-   else coalesce(nullif(trim(p_admin_note),''),'Your withdrawal request was rejected and the deducted amount was refunded to your balance.') end,
+   else coalesce(nullif(trim(p_admin_note),''),case when w.asset='USD' then 'Your withdrawal request was rejected and the deducted amount was refunded to your balance.' else 'Your withdrawal request was rejected and reserved funds were released.' end) end,
    'withdrawal');
 
   insert into public.admin_audit_logs(actor_user_id,target_user_id,action,details)
