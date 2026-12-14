@@ -75,11 +75,11 @@ try {
   assert(!profileCode.includes('mobile_number:'), 'Profile edit must not change the member phone number');
   assert(!profileCode.includes('active_members'), 'Invite User must not expose active-member counts');
   assert(!profileCode.includes('invited_users'), 'Invite User must not expose an invited-users list');
-  assert(inline.includes("services=[['Mining',t.mining],['Deposit',t.deposit],['Withdraw',t.withdraw],['Staking',t.staking],['Gift',t.gift]]"), 'KYC service permission list is incomplete');
+  assert(inline.includes("services=[['Mining',t.mining],['Deposit',t.deposit],['Staking',t.staking],['Gift',t.gift]]"), 'KYC service permission list must match the approved service gates');
   assert(inline.includes('profileExtraCopy') && ['ps','fa','en','ar'].every(language => inline.includes(language+':{')), 'Profile translations must cover all four site languages');
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
   assert(inline.includes('const cardActive=approved&&accountActive;'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
-  assert(inline.includes("const kycGatedPages=new Set(['deposit','withdraw','gift','mining','send','referral','referral-level','referral-member']);"), 'Member service KYC gates are incomplete');
+  assert(inline.includes("const kycGatedPages=new Set(['deposit','gift','mining','referral','referral-level','referral-member']);"), 'KYC-gated member services are incomplete or withdrawals were re-gated');
   assert(inline.includes('function memberKycUnlocked(){'), 'Central KYC and account-status check is missing');
   assert(inline.includes('const balanceMarkup=cardActive?'), 'Wallet balances must remain hidden until the member card is active');
   assert(inline.includes(".from('kyc_applications').select('status')"), 'Existing KYC status query is missing');
