@@ -3012,7 +3012,7 @@ function renderMiningPage(esc){
  const error=miningState.error?'<p class="mining-message error" role="alert">'+esc(miningState.error)+'</p>':'';
  const loading=miningState.loading?'<p class="mining-message">'+esc(x.loading)+'</p>':'';
  return '<section class="app-page mining-page"><div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">'+esc(x.title)+'</h1></div>'+loading+error+
- '<section class="mining-hero"><div class="mining-hero-head"><div><div class="mining-eyebrow">HEWAD COIN · HDC REWARDS</div><h2>'+esc(x.level)+'</h2><p>'+esc(x.subtitle)+'</p></div><span class="mining-level-pill">250 TAPS / DAY</span></div><div class="mining-tap-area"><div class="mining-floaters" aria-hidden="true"><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i></div><button type="button" class="mining-tap-btn" id="hwcMiningTap" '+(remaining<=0||miningState.busy||!s.max_clicks?'disabled':'')+' aria-label="'+esc(x.tap)+'"><span class="mining-h-mark">H</span></button><div class="mining-tap-caption">'+esc(remaining>0?x.tap:x.limit)+'</div><div class="mining-reward-range">'+esc(x.reward)+'</div></div></section>'+
+ '<section class="mining-hero"><div class="mining-hero-head"><div><div class="mining-eyebrow">HEWAD COIN · HDC REWARDS</div><h2>'+esc(x.level)+'</h2><p>'+esc(x.subtitle)+'</p></div><span class="mining-level-pill">250 TAPS / DAY</span></div><div class="mining-tap-area"><div class="mining-floaters" aria-hidden="true"><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i><i>H</i></div><button type="button" class="mining-tap-btn" id="hwcMiningTap" '+(remaining<=0||miningState.busy||!s.max_clicks?'disabled':'')+' aria-label="'+esc(x.tap)+'"><img class="mining-logo-mark" src="assets/1797065831978.png" alt="HEWAD COIN"></button><div class="mining-tap-caption">'+esc(remaining>0?x.tap:x.limit)+'</div><div class="mining-reward-range">'+esc(x.reward)+'</div></div></section>'+
  '<section class="mining-stats-grid"><article class="mining-stat mining-stat-clicks"><small>'+esc(x.clicks)+'</small><strong>'+clicks+' / '+max+'</strong></article><article class="mining-stat mining-stat-remaining"><small>'+esc(x.remaining)+'</small><strong>'+remaining+'</strong></article><article class="mining-stat"><small>'+esc(x.earned)+'</small><strong class="green">'+fmt(s.earned_today)+' HDC</strong></article><article class="mining-stat"><small>'+esc(x.balance)+'</small><strong class="green">'+fmt(s.balance_hdc)+' HDC</strong></article></section>'+
  '<section class="mining-progress-card"><div class="mining-progress-head"><span>'+esc(x.progress)+'</span><b>'+clicks+' / '+max+'</b></div><div class="mining-progress-track"><div class="mining-progress-fill" style="width:'+progress+'%"></div></div><div class="mining-totals"><span>'+esc(x.totalTaps)+': <b>'+fmt(s.total_taps)+'</b></span><span>'+esc(x.totalMined)+': <b>'+fmt(s.total_mined)+' HDC</b></span></div><div class="mining-totals"><span>'+esc(x.cycle)+': <b>'+fmt(s.completed_cycles)+'</b></span><span>0.1 HDC / TAP</span></div></section>'+
  '</section>';
@@ -4208,6 +4208,65 @@ if(window.supabase&&window.supabase.createClient){
 #hwc-app .telegram-page .telegram-meta-row{
   border-color:var(--app-line)!important;
 }
+
+/* Mining full-screen expansion: retain shared app bars and all existing mining logic. */
+#hwc-app[data-page="mining"] .mining-page{
+ width:100%;
+ max-width:none;
+ grid-template-rows:auto minmax(420px,1fr) auto auto;
+ gap:10px;
+}
+#hwc-app[data-page="mining"] .mining-hero{
+ width:100%;
+ max-width:none;
+ min-height:clamp(420px,calc(100dvh - 290px),720px);
+ padding:clamp(18px,4vh,34px) clamp(16px,4vw,30px);
+ border-radius:24px;
+}
+#hwc-app[data-page="mining"] .mining-hero-head{width:100%;align-items:center}
+#hwc-app[data-page="mining"] .mining-tap-area{
+ width:100%;
+ flex:1;
+ min-height:280px;
+ display:grid;
+ align-content:center;
+ justify-items:center;
+ padding:20px 0 10px;
+}
+#hwc-app[data-page="mining"] .mining-tap-btn{
+ width:clamp(190px,34vw,260px);
+ height:clamp(190px,34vw,260px);
+ border:2px solid #45d987;
+ background:radial-gradient(circle at 50% 38%,#24794c 0%,#155c39 54%,#103b2b 100%);
+ box-shadow:inset 0 0 0 8px rgba(255,255,255,.045),inset 0 0 36px rgba(75,230,143,.2),0 0 0 12px rgba(52,211,120,.09),0 14px 34px rgba(0,0,0,.38);
+}
+#hwc-app[data-page="mining"] .mining-logo-mark{
+ display:block;
+ width:78%;
+ height:78%;
+ object-fit:contain;
+ border-radius:50%;
+ filter:drop-shadow(0 5px 12px rgba(0,0,0,.25));
+ pointer-events:none;
+}
+#hwc-app[data-page="mining"] .mining-tap-caption{margin-top:16px;font-size:14px}
+#hwc-app[data-page="mining"] .mining-reward-range{font-size:12px;margin-top:7px}
+#hwc-app[data-theme="light"][data-page="mining"] .mining-hero{
+ background:radial-gradient(circle at 50% 42%,rgba(46,190,111,.16),transparent 55%),linear-gradient(155deg,#f4fff7,#eaf7ef);
+ border-color:#75c995;
+}
+@media(max-width:480px){
+ #hwc-app[data-page="mining"] .mining-page{grid-template-rows:auto minmax(400px,1fr) auto auto}
+ #hwc-app[data-page="mining"] .mining-hero{min-height:clamp(400px,calc(100dvh - 270px),650px);padding:17px 14px}
+ #hwc-app[data-page="mining"] .mining-tap-btn{width:min(64vw,236px);height:min(64vw,236px)}
+}
+@media(max-height:720px){
+ #hwc-app[data-page="mining"] .mining-page{grid-template-rows:auto minmax(340px,1fr) auto auto}
+ #hwc-app[data-page="mining"] .mining-hero{min-height:340px;padding:14px}
+ #hwc-app[data-page="mining"] .mining-tap-area{min-height:220px;padding:10px 0 4px}
+ #hwc-app[data-page="mining"] .mining-tap-btn{width:clamp(170px,30vh,210px);height:clamp(170px,30vh,210px)}
+}
+
 </style>
 
 </body>
