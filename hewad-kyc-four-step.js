@@ -72,7 +72,7 @@
   document.head.appendChild(style);
 
   function closeKyc(goHome) {
-    overlay.hidden = true; overlay.removeAttribute('data-hwc-back-route'); overlay.innerHTML = ''; document.body.style.overflow = '';
+    overlay.hidden = true; overlay.removeAttribute('data-hwc-back-route'); overlay.innerHTML = ''; document.body.style.overflow = ''; window.dispatchEvent(new Event('hwc-kyc-status-change'));
     if (goHome !== false) {
       document.querySelectorAll('#dashboard .dash-subpage').forEach(el=>el.classList.remove('active'));
       const home=document.getElementById('dashboardMain'); if(home)home.classList.add('active');
