@@ -3252,7 +3252,7 @@ const convertText={
  fa:{title:'تبدیل دارایی‌ها',swapTitle:'تبدیل',subtitle:'تبدیل میان AFN، USD و HDC.',send:'شما می‌پردازید',receive:'شما دریافت می‌کنید',amount:'مقدار',rate:'نرخ تبدیل',fee:'کارمزد تبدیل',net:'مقدار خالص',review:'بازبینی تبدیل',confirm:'تأیید تبدیل',cancel:'لغو',from:'از',to:'به',loading:'در حال دریافت نرخ‌ها و کارمزدها…',unavailable:'نرخ تبدیل در حال حاضر در دسترس نیست.',enter:'برای محاسبه، مقدار را وارد کنید.',same:'دو ارز متفاوت انتخاب کنید.',insufficient:'مقدار از موجودی قابل استفاده بیشتر است.',available:'موجودی قابل استفاده',reviewTitle:'بازبینی تبدیل شما',result:'تبدیل با موفقیت انجام شد.',error:'تبدیل انجام نشد.',noRate:'نرخ این تبدیل توسط مدیر تنظیم نشده است.',working:'در حال پردازش…',close:'بستن',feeOff:'بدون کارمزد',updated:'نرخ‌ها و کارمزدها از تنظیمات سیستم دریافت می‌شوند.'},
  ar:{title:'تحويل الأصول',swapTitle:'تبادل',subtitle:'التحويل بين AFN وUSD وHDC.',send:'أنت ترسل',receive:'أنت تستلم',amount:'المبلغ',rate:'سعر الصرف',fee:'رسوم التحويل',net:'صافي المبلغ',review:'مراجعة التحويل',confirm:'تأكيد التحويل',cancel:'إلغاء',from:'من',to:'إلى',loading:'جارٍ تحميل الأسعار والرسوم…',unavailable:'أسعار التحويل غير متاحة حالياً.',enter:'أدخل مبلغاً لمعاينة التحويل.',same:'اختر عملتين مختلفتين.',insufficient:'المبلغ يتجاوز رصيدك المتاح.',available:'الرصيد المتاح',reviewTitle:'مراجعة التحويل',result:'اكتمل التحويل بنجاح.',error:'تعذر إتمام التحويل.',noRate:'لم يقم المسؤول بإعداد سعر هذا التحويل.',working:'جارٍ التنفيذ…',close:'إغلاق',feeOff:'بلا رسوم',updated:'يتم تحميل الأسعار والرسوم من إعدادات المنصة.'}
 };
-const convertState={rates:[],fees:{},wallet:null,loaded:false,loading:false,error:'',from:'HDC',to:'USD',amount:'',review:false,busy:false,message:'',success:false,completed:null};
+const convertState={rates:[],fees:{},wallet:null,loaded:false,loading:false,error:'',from:'USD',to:'HDC',amount:'',review:false,busy:false,message:'',success:false,completed:null};
 const currencyScale=a=>a==='HDC'?8:2;
 const roundAsset=(n,a)=>{const p=10**currencyScale(a);return Math.round((Number(n)+Number.EPSILON)*p)/p;};
 function convertRate(from,to){
@@ -3311,7 +3311,7 @@ function renderConvert(esc){
  const label=a=>a==='USD'?'USDT':'HDC';
  const logo=a=>a==='HDC'?'<span class="hwc-swap-coin-logo hwc-swap-hdc-logo"><img src="assets/1797065831978.png" alt="HEWAD COIN"></span>':'<span class="hwc-swap-coin-logo hwc-swap-usdt-logo" aria-label="Tether USDT"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#26A17B"/><path fill="#fff" d="M10 10h20v5h-7.3v3.2c5.3.3 9.2 1.2 9.2 2.4s-3.9 2.1-9.2 2.4V31h-5.4v-8c-5.3-.3-9.2-1.2-9.2-2.4s3.9-2.1 9.2-2.4V15H10zm10 9.1c-5.7 0-10.3.6-10.3 1.3s4.6 1.3 10.3 1.3 10.3-.6 10.3-1.3S25.7 19.1 20 19.1z"/></svg></span>';
  const assets=['HDC','USD'];
- const picker=(id,selected)=>'<div class="hwc-swap-picker"><button class="hwc-swap-picker-trigger" id="'+id+'-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-menu">'+logo(selected)+'<b>'+label(selected)+'</b><span aria-hidden="true">⌄</span></button><div class="hwc-swap-picker-menu" id="'+id+'-menu" role="listbox">'+assets.filter(a=>a!==selected).map(a=>'<button type="button" role="option" data-currency-picker="'+id+'" data-value="'+a+'">'+logo(a)+'<b>'+label(a)+'</b></button>').join('')+'</div></div>';
+ const picker=(id,selected)=>'<div class="hwc-swap-picker hwc-swap-picker-static" aria-label="'+label(selected)+'">'+logo(selected)+'<b>'+label(selected)+'</b></div>';
  const from=convertState.from,to=convertState.to,available=convertAvailable(from);
  const balances='<div class="hwc-swap-balances"><span>BALANCE</span><strong>'+fmt(convertAvailable('USD'),'USD')+' USDT</strong></div>';
  const error=convertState.error?'<p class="hwc-swap-error" role="alert">'+esc(convertState.error)+'</p>':'';
@@ -4411,21 +4411,6 @@ const adminControlOpen=content.querySelector('#home-admin-control-open');if(admi
   if(!['HDC','USD'].includes(convertState.to)||convertState.to===convertState.from)convertState.to=convertState.from==='HDC'?'USD':'HDC';
   content.innerHTML=renderConvert(esc);
   const amount=content.querySelector('#convert-amount');
-  ['convert-from','convert-to'].forEach(id=>{
-   const toggle=content.querySelector('#'+id+'-toggle'),menu=content.querySelector('#'+id+'-menu');
-   if(toggle&&menu)toggle.addEventListener('click',event=>{
-    event.stopPropagation();
-    const opening=!menu.classList.contains('open');
-    content.querySelectorAll('.hwc-swap-picker-menu').forEach(m=>m.classList.remove('open'));
-    if(opening)menu.classList.add('open');
-   });
-  });
-  content.querySelectorAll('[data-currency-picker]').forEach(option=>option.addEventListener('click',()=>{
-   const id=option.dataset.currencyPicker,value=option.dataset.value,other=value==='HDC'?'USD':'HDC';
-   if(id==='convert-from'){convertState.from=value;if(convertState.to===value)convertState.to=other;}
-   else{convertState.to=value;if(convertState.from===value)convertState.from=other;}
-   convertState.review=false;convertState.message='';render('convert',false);
-  }));
   if(amount)amount.addEventListener('input',()=>{
    convertState.amount=amount.value;convertState.success=false;convertState.completed=null;convertState.message='';
    const p=convertPreview(),out=content.querySelector('#convert-received'),fee=content.querySelector('#convert-fee'),recv=content.querySelector('#convert-receive-value'),btn=content.querySelector('#convert-review');
@@ -5429,6 +5414,10 @@ if(window.supabase&&window.supabase.createClient){
 #hwc-app .hwc-swap-confirm-line,#hwc-app .hwc-swap-confirm-line b{color:var(--app-text)}
 #hwc-app .hwc-swap-confirm-line.hwc-swap-fee,#hwc-app .hwc-swap-confirm-line.hwc-swap-fee b,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive b{color:var(--app-text)}
 
+/* Swap currency labels are fixed; only the center switch button changes direction. */
+#hwc-app .hwc-swap-picker-static{min-height:40px;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--app-text);font-size:12px;font-weight:850;white-space:nowrap}
+#hwc-app .hwc-swap-picker-static .hwc-swap-coin-logo{width:23px;height:23px;flex:0 0 23px}
+#hwc-app .hwc-swap-field-head span:nth-child(2){color:#35cf79!important;font-weight:850}
 /* Swap full-width page and strictly monochrome system theme. */
 #hwc-app .app-content:has(.hwc-swap-screen){padding:0!important;background:var(--app-bg)!important}
 #hwc-app .app-page.convert-page.hwc-swap-screen{
