@@ -5327,5 +5327,40 @@ if(window.supabase&&window.supabase.createClient){
 
 
 <script src="./hewad-sport.js"></script>
+
+<style id="hwc-gold-coin-css-emblem">
+/* HEWAD GOLD COIN — CSS-ONLY 3D EMBLEM. No raster image, SVG file, or network request. */
+#hwc-app .home-redesign .home-balance-visual:after{
+ content:"H";position:absolute;z-index:3;top:50%;right:9%;transform:translateY(-50%);
+ width:clamp(94px,25vw,138px);height:clamp(94px,25vw,138px);box-sizing:border-box;
+ display:grid;place-items:center;border-radius:50%;
+ border:3px solid #f6d879;outline:2px solid rgba(255,225,132,.38);outline-offset:4px;
+ background:
+  radial-gradient(ellipse at 30% 18%,rgba(255,255,226,.95) 0%,rgba(255,235,158,.72) 8%,transparent 23%),
+  radial-gradient(circle at 35% 27%,#fff1a8 0%,#e9b83d 24%,#a96508 47%,#f5cf62 62%,#8d5105 78%,#f6d879 91%,#704006 100%);
+ box-shadow:
+  inset 0 4px 5px rgba(255,255,230,.85),
+  inset 0 -7px 10px rgba(73,35,0,.72),
+  inset 0 0 0 4px rgba(255,229,133,.8),
+  inset 0 0 0 7px rgba(123,71,5,.72),
+  inset 0 0 0 9px rgba(255,220,104,.9),
+  0 4px 0 #704006,0 8px 12px rgba(0,0,0,.52),0 0 28px rgba(255,190,52,.42);
+ color:#fff0a0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(55px,14vw,82px);
+ font-weight:900;line-height:1;text-shadow:
+  0 1px 0 #fff8cb,1px 2px 0 #d99a24,2px 3px 0 #8b5108,
+  0 5px 8px rgba(58,29,0,.8),0 0 14px rgba(255,231,145,.6);
+ -webkit-text-stroke:1px rgba(116,67,5,.72);
+}
+#hwc-app .home-redesign .home-balance-visual{
+ background-image:
+  radial-gradient(circle at 77% 49%,rgba(34,195,119,.18),transparent 45%),
+  linear-gradient(135deg,rgba(20,35,29,.92),rgba(10,15,20,.96))!important;
+}
+@media(max-width:420px){
+ #hwc-app .home-redesign .home-balance-visual:after{right:7%;width:94px;height:94px;font-size:57px}
+}
+#hwc-app[data-theme="light"] .home-redesign .home-balance-visual:after{filter:brightness(1.02) saturate(1.08)}
+</style>
+
 </body>
 </html>
