@@ -84,7 +84,7 @@ async function loadUserData(force){
  db.from('profiles').select('account_status,kyc_status').eq('id',uid).maybeSingle(),
  db.from('wallets').select('balance_usd,reserved_usd,staked_usd').eq('user_id',uid).maybeSingle(),
  db.rpc('hwc_get_withdrawal_policy',{p_asset:'USDT'}),
- db.from('withdrawal_requests').select('id,asset,amount,status,created_at,updated_at,reviewed_at,approved_at,rejected_at,completed_at,network,withdrawal_method,destination,fee_rate,fee_amount,net_amount,tx_hash,admin_note,binance_account_name,binance_uid').eq('user_id',uid).eq('asset','USD').order('created_at',{ascending:false}).limit(20)
+ db.from('withdrawal_requests').select('id,asset,amount,status,created_at,reviewed_at,approved_at,rejected_at,completed_at,network,withdrawal_method,destination,fee_rate,fee_amount,net_amount,tx_hash,admin_note,binance_account_name,binance_uid').eq('user_id',uid).eq('asset','USD').order('created_at',{ascending:false}).limit(20)
  ]);if(!u()||u().id!==uid)return;var bad=rs.slice(0,3).find(function(x){return x&&x.error;});if(bad)throw bad.error;
  S.profile=rs[0].data||{};S.wallet=rs[1].data||{};S.policy=Array.isArray(rs[2].data)?rs[2].data[0]:rs[2].data;if(!S.policy)throw new Error(t('loadError'));S.history=rs[3].error?[]:(rs[3].data||[]);if(rs[3].error)S.historyError=rs[3].error.message||t('historyError');
  }catch(e){if(u()&&u().id===uid){S.message=String(e.message||t('loadError'));S.messageType='error';S.historyError=S.message;}}
