@@ -231,8 +231,11 @@
     if (deposit) installTabs(deposit, 'deposit');
     if (withdraw) installTabs(withdraw, 'withdraw');
   }
+  // The app replaces the page as a direct child of #app-content. Observe only
+  // those page-level changes; watching every descendant also rescans during
+  // Deposit's loading/history updates and while tabs are being assembled.
   var observer = new MutationObserver(scan);
-  observer.observe(host, {childList:true, subtree:true});
+  observer.observe(host, {childList:true, subtree:false});
   scan();
 
 })();
