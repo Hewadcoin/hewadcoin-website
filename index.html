@@ -3138,7 +3138,7 @@ async function confirmConvert(){
   convertState.success=true;
   convertState.completed={amount:roundAsset(amount,from),fee:roundAsset(amount*convertFee(from),from),net:roundAsset(amount-roundAsset(amount*convertFee(from),from),from),received:Number(result.received||0),from,to,rate:convertRate(from,to)};
   const lang=document.documentElement.lang||'en',x=convertText[lang]||convertText.en;
-  convertState.message=x.result+' '+Number(result.received||0).toLocaleString('en-US',{maximumFractionDigits:currencyScale(to)})+' '+to+'.';
+  convertState.message=x.result+' '+Number(result.received||0).toLocaleString('en-US',{maximumFractionDigits:currencyScale(to)})+' '+(to==='USD'?'USDT':'HDC')+'.';
   convertState.review=false;convertState.amount='';
   const user=window.hwcCurrentUser;
   if(user){const {data:wallet}=await window.hwcSupabase.from('wallets').select('balance_usd,balance_hwc,balance_afn,reserved_usd,reserved_hwc,reserved_afn,staked_afn').eq('user_id',user.id).maybeSingle();if(wallet)convertState.wallet=wallet;}
@@ -4199,6 +4199,8 @@ const adminControlOpen=content.querySelector('#home-admin-control-open');if(admi
    }));
   }
  }else if(key==='convert'){
+  if(!['HDC','USD'].includes(convertState.from))convertState.from='HDC';
+  if(!['HDC','USD'].includes(convertState.to)||convertState.to===convertState.from)convertState.to=convertState.from==='HDC'?'USD':'HDC';
   content.innerHTML=renderConvert(esc);
   const amount=content.querySelector('#convert-amount');
   ['convert-from','convert-to'].forEach(id=>{
