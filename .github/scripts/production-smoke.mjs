@@ -45,7 +45,7 @@ try {
   assert(shell.contentAttached && shell.kycScreenAttached, 'App content or KYC screen is missing');
   const firstPartyScripts = await page.locator('script[src]').evaluateAll(nodes => nodes
     .map(node => new URL(node.src, location.href))
-    .filter(url => url.origin === location.origin && /\\.js$/i.test(url.pathname))
+    .filter(url => url.origin === location.origin && /\.js$/i.test(url.pathname))
     .map(url => url.pathname));
   const duplicateFirstPartyScripts = firstPartyScripts.filter((path, index) => firstPartyScripts.indexOf(path) !== index);
   assert.deepEqual(duplicateFirstPartyScripts, [], 'First-party JavaScript files must not be included more than once');
