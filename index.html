@@ -2085,6 +2085,17 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
   box-shadow: none !important;
 }
 </style>
+<style id="hwc-home-balance-image-zoom">
+/* Home balance-card artwork: enlarge the existing image without changing the card layout. */
+#hwc-app .home-redesign .home-balance-visual{
+  background-size:145% auto!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+}
+@media(max-width:380px){
+  #hwc-app .home-redesign .home-balance-visual{background-size:140% auto!important}
+}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
