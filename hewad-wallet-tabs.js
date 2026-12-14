@@ -13,7 +13,7 @@
       coming:'COMING SOON', hdcIntro:'Share either your account email or referral code with the sender. They can send HDC using Send Hewad.',
       email:'Account Email Address', referral:'Referral Code', copy:'Copy', copied:'Copied',
       loading:'Loading account details…', unavailable:'Account details are temporarily unavailable.',
-      hdcWithdrawNote:'Hewad Coin withdrawals are not enabled yet. Your HDC balance and transfer services remain unchanged.',
+      hdcWithdrawNote:'Use Send Hewad to transfer HDC internally to a verified HEWAD COIN member.',
       afnNote:'AFN deposit and withdrawal services are not available yet. This option will be enabled in a future update.',
       soon:'This service is being prepared.'
     },
@@ -23,7 +23,7 @@
       coming:'ژر راځي', hdcIntro:'خپل برېښنالیک یا ریفرل کوډ لېږونکي ته ورکړئ. هغه د Send Hewad له لارې HDC درلېږلی شي.',
       email:'د اکاونټ برېښنالیک', referral:'ریفرل کوډ', copy:'کاپي', copied:'کاپي شو',
       loading:'د اکاونټ معلومات لوډېږي…', unavailable:'د اکاونټ معلومات لنډمهاله نه ښکاري.',
-      hdcWithdrawNote:'د هيواد کوين ویډرا لا فعال شوی نه دی. ستاسو د HDC بیلانس او د لېږد خدمتونه نه بدلېږي.',
+      hdcWithdrawNote:'د تایید شوي HEWAD COIN غړي ته د HDC لېږد لپاره Send Hewad وکاروئ.',
       afnNote:'د افغانیو ډیپازېټ او ویډرا لا فعال نه دي. دا اختیار به په راتلونکې تازه‌کونه کې فعال شي.',
       soon:'دا خدمت د چمتو کېدو په حال کې دی.'
     },
@@ -33,7 +33,7 @@
       coming:'به‌زودی', hdcIntro:'ایمیل حساب یا کد معرفی خود را با فرستنده شریک کنید. او می‌تواند از طریق Send Hewad برای شما HDC بفرستد.',
       email:'ایمیل حساب', referral:'کد معرفی', copy:'کپی', copied:'کپی شد',
       loading:'اطلاعات حساب بارگذاری می‌شود…', unavailable:'اطلاعات حساب موقتاً در دسترس نیست.',
-      hdcWithdrawNote:'برداشت هیواد کوین هنوز فعال نشده است. موجودی HDC و خدمات انتقال شما بدون تغییر می‌ماند.',
+      hdcWithdrawNote:'برای انتقال داخلی HDC به عضو تأییدشده از Send Hewad استفاده کنید.',
       afnNote:'خدمات واریز و برداشت افغانی هنوز فعال نیست. این گزینه در به‌روزرسانی آینده فعال خواهد شد.',
       soon:'این خدمت در حال آماده‌سازی است.'
     },
@@ -43,7 +43,7 @@
       coming:'قريباً', hdcIntro:'شارك بريد حسابك الإلكتروني أو رمز الإحالة مع المرسل. يمكنه إرسال HDC إليك عبر Send Hewad.',
       email:'البريد الإلكتروني للحساب', referral:'رمز الإحالة', copy:'نسخ', copied:'تم النسخ',
       loading:'جارٍ تحميل بيانات الحساب…', unavailable:'بيانات الحساب غير متاحة مؤقتاً.',
-      hdcWithdrawNote:'لم يتم تفعيل سحب هيواد كوين بعد. سيظل رصيد HDC وخدمات التحويل دون تغيير.',
+      hdcWithdrawNote:'استخدم Send Hewad لتحويل HDC داخلياً إلى عضو موثّق.',
       afnNote:'خدمات إيداع وسحب AFN غير متاحة بعد. سيتم تفعيل هذا الخيار في تحديث مستقبلي.',
       soon:'هذه الخدمة قيد الإعداد.'
     }
@@ -157,6 +157,10 @@
       var tab = event.target.closest('[data-wallet-tab]');
       if (!tab) return;
       var selected = tab.getAttribute('data-wallet-tab');
+      if (type === 'withdraw' && selected === 'hdc') {
+        if (typeof window.hwcOpenSendHewad === 'function') window.hwcOpenSendHewad();
+        return;
+      }
       tabs.querySelectorAll('[data-wallet-tab]').forEach(function (item) {
         var active = item === tab;
         item.classList.toggle('active', active);
