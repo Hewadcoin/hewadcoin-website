@@ -384,5 +384,10 @@
   },true);
   const profileStatus=document.getElementById('profileKycStatus');
   if(profileStatus){if(typeof MutationObserver==='function'){const obs=new MutationObserver(()=>{if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';});obs.observe(profileStatus,{childList:true,characterData:true,subtree:true});}if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';}
+  // Publish the opener for the app gate and dynamically loaded entry points.
+  // Keep one stable function reference so repeat script loads restore the same API.
+  window.__hwcKycOpen = openKyc;
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
   window.__hwcKycFourStepInitialized = true;
 })();
