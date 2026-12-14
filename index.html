@@ -3472,7 +3472,7 @@ async function confirmConvert(){
   let timeoutId=null;
   try{
    const historyResult=await Promise.race([
-    client.from('wallet_transactions').select('amount,status,created_at,reference').eq('user_id',userId).eq('asset','USD').eq('transaction_type','deposit').order('created_at',{ascending:false}),
+    client.from('wallet_transactions').select('amount,status,created_at,reference').eq('user_id',userId).eq('asset','USD').eq('transaction_type','deposit').order('created_at',{ascending:false}).limit(50),
     new Promise((_,reject)=>{timeoutId=window.setTimeout(()=>reject(new Error('Deposit history request timed out.')),10000);})
    ]);
    if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==userId)return;
