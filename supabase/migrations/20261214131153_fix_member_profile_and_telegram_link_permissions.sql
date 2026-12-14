@@ -19,5 +19,3 @@ CREATE POLICY telegram_account_links_delete_own
   FOR DELETE
   TO authenticated
   USING ((SELECT auth.uid()) = user_id);
-
-COMMIT;
