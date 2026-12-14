@@ -284,10 +284,10 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 
 /* HEWAD COIN home redesign — isolated visual layer; existing data and route handlers are retained. */
 #hwc-app .home-redesign{display:grid;gap:16px;margin:0 auto;max-width:720px}
-#hwc-app .home-balance-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"details visual" "actions actions" "currencies currencies";gap:12px;padding:14px;border:1px solid rgba(217,170,61,.58);border-radius:22px;background:linear-gradient(115deg,#17130b 0%,#211808 52%,#090909 100%);box-shadow:0 12px 30px #0008;color:#fff}
+#hwc-app .home-balance-card{direction:ltr;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"details visual" "actions actions" "currencies currencies";gap:12px;padding:14px;border:1px solid rgba(217,170,61,.58);border-radius:22px;background:linear-gradient(115deg,#17130b 0%,#211808 52%,#090909 100%);box-shadow:0 12px 30px #0008;color:#fff}
 #hwc-app .home-balance-visual{grid-area:visual;position:relative;min-height:145px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(90deg,rgba(18,14,7,.08),rgba(8,8,8,.02)),url("assets/1797065831978.png") center/contain no-repeat}
 #hwc-app .home-balance-visual:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211808 0%,rgba(33,24,8,.82) 14%,rgba(33,24,8,.24) 52%,transparent 100%);pointer-events:none}
-#hwc-app .home-balance-details{grid-area:details;position:relative;z-index:1;align-self:center;display:grid;gap:12px;min-width:0;padding:5px 2px}
+#hwc-app .home-balance-details{direction:ltr;text-align:left;grid-area:details;position:relative;z-index:1;align-self:center;display:grid;gap:12px;min-width:0;padding:5px 2px}
 #hwc-app .home-balance-kicker{font-size:11px;font-weight:850;letter-spacing:1.7px;color:#e8c66c}
 #hwc-app .home-balance-value{display:grid;gap:3px;min-width:0}
 #hwc-app .home-balance-value span{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#cbb783}
@@ -3869,7 +3869,7 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">HEWAD COIN</h2><div class="home-feature-grid">'+
 '<button type="button" class="home-feature-card" id="home-active-stake-open"><img src="assets/home/active-stake/1797238509540.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Active Stake</span></button>'+
 '<button type="button" class="home-feature-card" id="home-stakes-open"><img src="assets/home/stakes/1797238855462.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Stakes</span></button>'+
-'<button type="button" class="home-feature-card" id="home-referral-open"><img src="assets/home/referral/1797239012000.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Referral</span></button>'+
+'<button type="button" class="home-feature-card" id="home-referral-open"'+(approved?'':' disabled aria-disabled="true"')+'><img src="assets/home/referral/1797239012000.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Referral</span></button>'+
 '<button type="button" class="home-feature-card" id="home-profit-open"><span class="home-feature-icon">'+homeIcon('staking')+'</span><span class="home-feature-title">Profit</span></button>'+
 '</div></section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">Earn More</h2><div class="home-feature-grid">'+
