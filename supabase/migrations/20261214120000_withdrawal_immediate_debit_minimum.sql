@@ -275,7 +275,7 @@ begin
    case when p_decision='approved' then 'Withdrawal request approved' else 'Withdrawal request rejected' end,
    case when p_decision='approved' then
     'Your withdrawal request was approved for manual payout. It is not complete until its transaction hash is recorded.'
-   else coalesce(nullif(trim(p_admin_note),''),'Your withdrawal request was rejected and reserved funds were released.') end,
+   else coalesce(nullif(trim(p_admin_note),''),'Your withdrawal request was rejected and the deducted amount was refunded to your balance.') end,
    'withdrawal');
 
   insert into public.admin_audit_logs(actor_user_id,target_user_id,action,details)
