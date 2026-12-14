@@ -3313,7 +3313,7 @@ function renderConvert(esc){
  const assets=['HDC','USD'];
  const picker=(id,selected)=>'<div class="hwc-swap-picker"><button class="hwc-swap-picker-trigger" id="'+id+'-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-menu">'+logo(selected)+'<b>'+label(selected)+'</b><span aria-hidden="true">⌄</span></button><div class="hwc-swap-picker-menu" id="'+id+'-menu" role="listbox">'+assets.filter(a=>a!==selected).map(a=>'<button type="button" role="option" data-currency-picker="'+id+'" data-value="'+a+'">'+logo(a)+'<b>'+label(a)+'</b></button>').join('')+'</div></div>';
  const from=convertState.from,to=convertState.to,available=convertAvailable(from);
- const balances='<div class="hwc-swap-balances"><div>'+logo('HDC')+'<span><small>HDC BALANCE</small><b>'+fmt(convertAvailable('HDC'),'HDC')+' HDC</b></span></div><div>'+logo('USD')+'<span><small>USDT BALANCE</small><b>'+fmt(convertAvailable('USD'),'USD')+' USDT</b></span></div></div>';
+ const balances='<div class="hwc-swap-balances"><span>BALANCE</span><strong>'+fmt(convertAvailable('USD'),'USD')+' USDT</strong></div>';
  const error=convertState.error?'<p class="hwc-swap-error" role="alert">'+esc(convertState.error)+'</p>':'';
  const msg=convertState.message?'<p class="hwc-swap-error" role="status">'+esc(convertState.message)+'</p>':'';
  const data=convertState.completed||preview;
@@ -3321,7 +3321,7 @@ function renderConvert(esc){
  if(convertState.success)return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-success"><div class="hwc-swap-success-mark">✓</div><h2>Conversion successful</h2><p>Your balance has been updated.</p><div class="hwc-swap-confirm-panel">'+summary+'</div><button class="hwc-swap-primary" id="convert-success-done" type="button">Done</button></div></section>';
  if(convertState.review)return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-shell"><h1>Confirm conversion</h1><p class="hwc-swap-subtitle">Review the details before confirming.</p><div class="hwc-swap-confirm-panel">'+summary+'</div>'+error+msg+'<div class="hwc-swap-confirm-actions"><button class="hwc-swap-back" id="convert-cancel" type="button">Back</button><button class="hwc-swap-primary" id="convert-confirm" type="button" '+(convertState.busy?'disabled':'')+'>'+(convertState.busy?'Processing…':'✓ Confirm')+'</button></div></div></section>';
  const fee=preview?fmt(preview.fee,from)+' '+label(from):convertState.loaded?(convertFee(from)*100).toLocaleString('en-US',{maximumFractionDigits:4})+'%':'—';
- return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-page-head"><button class="app-back hwc-swap-back" type="button" aria-label="Back">‹</button><span class="hwc-swap-header-logo"><img src="assets/1797065831978.png" alt="HEWAD COIN"></span><strong>HEWAD COIN</strong><span class="hwc-swap-page-title">'+x.swapTitle+'</span></div><div class="hwc-swap-shell"><p class="hwc-swap-subtitle">Convert only between HEWAD COIN and USDT.</p>'+balances+error+
+ return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-page-head"><button class="app-back hwc-swap-back" type="button" aria-label="Back">‹</button><strong>'+x.swapTitle+'</strong></div><div class="hwc-swap-shell">'+balances+error+
  '<div class="hwc-swap-field"><div class="hwc-swap-field-head"><span>From</span><span>Available: '+fmt(available,from)+' '+label(from)+'</span></div><div class="hwc-swap-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter amount" value="'+esc(convertState.amount)+'" '+(convertState.busy?'disabled':'')+'><button id="convert-max" type="button" '+(convertState.busy||available<=0?'disabled':'')+'>MAX</button>'+picker('convert-from',from)+'</div></div>'+
  '<div class="hwc-swap-direction-row"><button class="hwc-swap-direction" id="convert-flip" type="button" aria-label="Switch currencies" title="Switch currencies"><span>↑</span><span>↓</span></button></div><div class="hwc-swap-field"><div class="hwc-swap-field-head"><span>To</span><span>Estimated amount</span></div><div class="hwc-swap-input-row"><output id="convert-received">'+(preview?fmt(preview.received,to):'—')+'</output>'+picker('convert-to',to)+'</div></div>'+
  '<div class="hwc-swap-info"><div class="hwc-swap-info-fee"><span>Fee</span><b id="convert-fee">'+fee+'</b></div><div><span>1 '+label(from)+' price</span><b id="convert-rate">'+(rate?'1 '+label(from)+' = '+fmt(rate,to)+' '+label(to):'—')+'</b></div><div class="hwc-swap-info-receive"><span>You receive</span><b id="convert-receive-value">'+(preview?fmt(preview.received,to)+' '+label(to):'—')+'</b></div></div>'+
@@ -5391,6 +5391,39 @@ if(window.supabase&&window.supabase.createClient){
  #hwc-app .home-redesign .home-balance-visual:after{right:7%;width:94px;height:94px;font-size:57px}
 }
 #hwc-app[data-theme="light"] .home-redesign .home-balance-visual:after{filter:brightness(1.02) saturate(1.08)}
+
+/* Swap page: clean system-theme layout; conversion logic and RPC calls remain unchanged. */
+#hwc-app .convert-page.hwc-swap-screen{max-width:560px;margin:0 auto;padding:8px 4px 18px}
+#hwc-app .hwc-swap-page-head{min-height:38px;margin:0 0 12px;justify-content:flex-start;gap:12px}
+#hwc-app .hwc-swap-page-head .hwc-swap-back{background:var(--app-panel);border-color:var(--app-line);color:var(--app-text)}
+#hwc-app .hwc-swap-page-title{margin:0;color:var(--app-text)}
+#hwc-app .hwc-swap-shell{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#hwc-app .hwc-swap-balances{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-muted);box-shadow:none}
+#hwc-app .hwc-swap-balances>span{font-size:11px;font-weight:750;letter-spacing:.4px}
+#hwc-app .hwc-swap-balances>strong{color:var(--app-text);font-size:18px;font-weight:850;direction:ltr}
+#hwc-app .hwc-swap-field{margin:12px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#hwc-app .hwc-swap-field-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 1px 7px;color:var(--app-muted);font-size:12px}
+#hwc-app .hwc-swap-field-head span:first-child{color:var(--app-text);font-size:13px;font-weight:800}
+#hwc-app .hwc-swap-input-row{min-height:58px;display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel)}
+#hwc-app .hwc-swap-input-row input,#hwc-app .hwc-swap-input-row output{min-height:38px;flex:1;min-width:0;width:0;padding:5px 4px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--app-text)!important;font-size:18px;font-weight:800;box-shadow:none!important}
+#hwc-app .hwc-swap-input-row input::placeholder{color:var(--app-muted);font-size:13px}
+#hwc-app .hwc-swap-input-row>button#convert-max{padding:7px 9px;border:1px solid var(--app-line);border-radius:7px;background:transparent;color:var(--app-text);font-size:10px;font-weight:800}
+#hwc-app .hwc-swap-picker-trigger{min-height:40px;padding:6px 8px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-bg);color:var(--app-text);font-size:12px}
+#hwc-app .hwc-swap-picker-menu{border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);box-shadow:0 8px 20px #0002}
+#hwc-app .hwc-swap-picker-menu button{color:var(--app-text)}
+#hwc-app .hwc-swap-direction-row{height:38px;margin:0;display:flex;align-items:center;justify-content:center}
+#hwc-app .hwc-swap-direction{width:34px;height:34px;border:1px solid var(--app-line);border-radius:50%;background:var(--app-panel);color:var(--app-text)}
+#hwc-app .hwc-swap-info{display:grid;gap:0;margin:14px 0;padding:3px 13px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-text);box-shadow:none}
+#hwc-app .hwc-swap-info>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--app-line);font-size:12px}
+#hwc-app .hwc-swap-info>div:last-child{border-bottom:0}
+#hwc-app .hwc-swap-info span{color:var(--app-muted)}
+#hwc-app .hwc-swap-info b{color:var(--app-text);font-size:12px}
+#hwc-app .hwc-swap-info-fee,#hwc-app .hwc-swap-info-fee b,#hwc-app .hwc-swap-info-receive,#hwc-app .hwc-swap-info-receive b{color:var(--app-text)}
+#hwc-app .hwc-swap-primary{width:100%;min-height:46px;margin-top:4px;border:1px solid var(--app-text)!important;border-radius:9px!important;background:var(--app-text)!important;color:var(--app-bg)!important;box-shadow:none!important;font-size:14px;font-weight:850}
+#hwc-app .hwc-swap-primary:disabled{opacity:.45}
+#hwc-app .hwc-swap-confirm-panel{border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-text)}
+#hwc-app .hwc-swap-confirm-line,#hwc-app .hwc-swap-confirm-line b{color:var(--app-text)}
+#hwc-app .hwc-swap-confirm-line.hwc-swap-fee,#hwc-app .hwc-swap-confirm-line.hwc-swap-fee b,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive b{color:var(--app-text)}
 </style>
 
 </body>
