@@ -2096,6 +2096,28 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
   #hwc-app .home-redesign .home-balance-visual{background-size:140% auto!important}
 }
 </style>
+<style id="hwc-home-action-label-fit">
+/* Keep Deposit and Withdraw labels fully inside their own Home action buttons. */
+#hwc-app .home-redesign .home-balance-actions{
+  width:100%!important;min-width:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open{
+  min-width:0!important;width:100%!important;max-width:100%!important;
+  padding-inline:2px!important;gap:3px!important;
+  white-space:nowrap!important;overflow:hidden!important;
+  font-size:10px!important;letter-spacing:-.2px;
+}
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open>span,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open>span{
+  display:block;flex:0 1 auto;min-width:0;white-space:nowrap;
+  font-size:inherit;line-height:1.15;letter-spacing:inherit;
+}
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open svg,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open svg{
+  flex:0 0 13px;width:13px;height:13px;
+}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
