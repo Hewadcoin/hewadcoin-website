@@ -1,7 +1,14 @@
 /* HEWAD COIN — approved four-step KYC flow and verification gates */
 (function () {
   'use strict';
-  if (window.__hwcKycFourStepInitialized) return;
+  // Restore public aliases when the initialized module is requested again.
+  if (window.__hwcKycFourStepInitialized) {
+    if (typeof window.__hwcKycOpen === 'function') {
+      window.renderHwcKycFlow = window.__hwcKycOpen;
+      window.openHwcKyc = window.__hwcKycOpen;
+    }
+    return;
+  }
   let overlay = document.getElementById('kycScreen');
   // Create the overlay even when this script executes in the document head.
   // A detached overlay is safe to initialize now and is attached once body exists.
@@ -28,8 +35,9 @@
   const status = () => String(window.HEWAD_KYC_STATUS || 'not_verified');
   const isApproved = () => status() === 'approved';
   // Publish the opener before optional page enhancements run.
-  window.renderHwcKycFlow = openKyc;
-  window.openHwcKyc = openKyc;
+  window.__hwcKycOpen = openKyc;
+  window.renderHwcKycFlow = window.__hwcKycOpen;
+  window.openHwcKyc = window.__hwcKycOpen;
 
   const style = document.createElement('style');
   style.id = 'hwc-kyc-four-step-styles';
