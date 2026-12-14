@@ -5084,6 +5084,119 @@ if(window.supabase&&window.supabase.createClient){
 #hwc-app[data-theme="dark"] .hwc-swap-page-head,
 #hwc-app:not([data-theme="light"]) .hwc-swap-page-head>strong{color:#fff}
 </style>
+
+<style id="hwc-home-three-column-compact">
+/* Home shortcuts: consistent three-column layout with compact, equal-size tiles. */
+#hwc-app .home-redesign .home-feature-grid,
+#hwc-app .home-options-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:8px!important;
+}
+#hwc-app .home-redesign .home-feature-card{
+  width:100%!important;
+  min-width:0!important;
+  min-height:88px!important;
+  aspect-ratio:auto!important;
+  padding:8px 4px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  border:1px solid var(--app-line)!important;
+  border-radius:12px!important;
+  background:var(--app-panel)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+  text-align:center!important;
+}
+#hwc-app .home-redesign .home-feature-icon,
+#hwc-app .home-redesign .home-feature-icon-large,
+#hwc-app .home-redesign .home-gift-symbol{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  flex:0 0 30px!important;
+  display:grid!important;
+  place-items:center!important;
+  color:var(--app-text)!important;
+  font-size:22px!important;
+}
+#hwc-app .home-redesign .home-feature-icon svg,
+#hwc-app .home-redesign .home-gift-symbol svg{
+  width:25px!important;
+  height:25px!important;
+  max-width:25px!important;
+  max-height:25px!important;
+  color:currentColor!important;
+  stroke:currentColor!important;
+}
+#hwc-app .home-redesign .home-feature-title,
+#hwc-app .home-redesign .home-position-copy,
+#hwc-app .home-redesign .home-gift-copy{
+  position:static!important;
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  color:var(--app-text)!important;
+  font-size:10px!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#hwc-app .home-redesign .home-position-copy strong,
+#hwc-app .home-redesign .home-position-copy b,
+#hwc-app .home-redesign .home-gift-copy strong,
+#hwc-app .home-redesign .home-gift-copy small{
+  display:block!important;
+  color:var(--app-text)!important;
+  font-size:9px!important;
+  line-height:1.25!important;
+}
+#hwc-app .home-redesign .home-gift-claim{display:none!important}
+#hwc-app .home-options-grid>.app-primary-btn{
+  min-height:78px!important;
+  padding:7px 4px!important;
+  gap:5px!important;
+  border:1px solid var(--app-line)!important;
+  border-radius:12px!important;
+  background:var(--app-panel)!important;
+  color:var(--app-text)!important;
+  box-shadow:none!important;
+  font-size:10px!important;
+}
+#hwc-app .home-options-grid .home-option-icon{
+  width:25px!important;
+  height:25px!important;
+  min-width:25px!important;
+  min-height:25px!important;
+  flex:0 0 25px!important;
+  color:var(--app-text)!important;
+}
+#hwc-app .home-options-grid .home-option-icon svg{
+  width:22px!important;
+  height:22px!important;
+  color:currentColor!important;
+  stroke:currentColor!important;
+}
+#hwc-app[data-theme="light"] .home-redesign .home-feature-card,
+#hwc-app[data-theme="light"] .home-options-grid>.app-primary-btn{
+  background:var(--app-panel)!important;
+  color:var(--app-text)!important;
+  border-color:var(--app-line)!important;
+}
+@media(max-width:360px){
+  #hwc-app .home-redesign .home-feature-grid,
+  #hwc-app .home-options-grid{gap:6px!important}
+  #hwc-app .home-redesign .home-feature-card{min-height:80px!important;padding:6px 3px!important}
+  #hwc-app .home-options-grid>.app-primary-btn{min-height:72px!important}
+}
+</style>
+
 </body>
 </html>
 
