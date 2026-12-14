@@ -3284,7 +3284,7 @@ function convertPreview(){
  if(!Number.isFinite(amount)||amount<=0||from===to||!rate)return null;
  const fee=roundAsset(amount*convertFee(from),from),net=roundAsset(amount-fee,from);
  const received=roundAsset(net*rate,to);
- return {amount:roundAsset(amount,from),rate,fee,net,received,available:convertAvailable(from)};
+ return {amount:roundAsset(amount,from),rate,fee,net,received,available:convertAvailable(from),from,to};
 }
 async function loadConvertData(){
  if(convertState.loading)return;
