@@ -1,9 +1,7 @@
 /* HEWAD COIN — approved four-step KYC flow and verification gates */
 (function () {
   'use strict';
-  // Expose the hoisted opener before optional browser APIs or UI setup can fail.
-  window.renderHwcKycFlow = openKyc;
-  window.openHwcKyc = openKyc;
+  if (window.__hwcKycFourStepInitialized) return;
   let overlay = document.getElementById('kycScreen');
   // The KYC module can be requested by the Add KYC button before the legacy
   // page markup has created its overlay. Create it here instead of exiting.
@@ -17,13 +15,12 @@
     document.addEventListener('DOMContentLoaded', function () {
       if (!window.renderHwcKycFlow && !window.openHwcKyc) {
         const retry = document.createElement('script');
-        retry.src = 'hewad-kyc-four-step.js?v=20261213-kyc-repair-3';
+        retry.src = 'hewad-kyc-four-step.js?v=20261214-kyc-repair-5';
         document.head.appendChild(retry);
       }
     }, {once:true});
     return;
   }
-  if (window.renderHwcKycFlow && window.openHwcKyc) return;
   const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
   const regionNames = (() => { try { if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') return new Intl.DisplayNames(['en'], {type:'region'}); } catch (error) { console.warn('Country-name localization unavailable; using ISO codes.', error); } return {of: code => ({AF:'Afghanistan',AL:'Albania',DZ:'Algeria',AR:'Argentina',AU:'Australia',AT:'Austria',BD:'Bangladesh',BE:'Belgium',BR:'Brazil',CA:'Canada',CN:'China',DK:'Denmark',EG:'Egypt',FI:'Finland',FR:'France',DE:'Germany',IN:'India',ID:'Indonesia',IR:'Iran',IQ:'Iraq',IT:'Italy',JP:'Japan',JO:'Jordan',KW:'Kuwait',MY:'Malaysia',NP:'Nepal',NL:'Netherlands',NZ:'New Zealand',NG:'Nigeria',NO:'Norway',OM:'Oman',PK:'Pakistan',QA:'Qatar',RU:'Russia',SA:'Saudi Arabia',SG:'Singapore',ZA:'South Africa',ES:'Spain',SE:'Sweden',CH:'Switzerland',TR:'Turkey',AE:'United Arab Emirates',GB:'United Kingdom',US:'United States',YE:'Yemen'}[code] || code)}; })();
   const countries = countryCodes.map(code=>regionNames.of(code)).filter(Boolean).sort((a,b)=>a.localeCompare(b));
@@ -33,10 +30,6 @@
   const countryFlags = {'Afghanistan':'🇦🇫','Pakistan':'🇵🇰','India':'🇮🇳','Iran':'🇮🇷','United Arab Emirates':'🇦🇪','Saudi Arabia':'🇸🇦','Turkey':'🇹🇷','United States':'🇺🇸','United Kingdom':'🇬🇧','Canada':'🇨🇦','Australia':'🇦🇺','Germany':'🇩🇪','France':'🇫🇷','China':'🇨🇳','Russia':'🇷🇺','Qatar':'🇶🇦','Kuwait':'🇰🇼','Oman':'🇴🇲','Bahrain':'🇧🇭','Malaysia':'🇲🇾','Indonesia':'🇮🇩','Bangladesh':'🇧🇩','Nepal':'🇳🇵'};
   const provinces = ['Badakhshan','Badghis','Baghlan','Balkh','Bamyan','Daykundi','Farah','Faryab','Ghazni','Ghor','Helmand','Herat','Jowzjan','Kabul','Kandahar','Kapisa','Khost','Kunar','Kunduz','Laghman','Logar','Nangarhar','Nimroz','Nuristan','Paktia','Paktika','Panjshir','Parwan','Samangan','Sar-e Pol','Takhar','Uruzgan','Wardak','Zabul'];
   const state = {type:'',step:1,values:{},files:{},previewUrls:{},submitting:false,editing:false};
-  // Register the public opener as soon as its dependencies exist. The function declaration is hoisted;
-  // callers run it only after this script has finished loading.
-  window.renderHwcKycFlow=openKyc;
-  window.openHwcKyc=openKyc;
   function clearKycFiles(){Object.values(state.previewUrls).forEach(url=>URL.revokeObjectURL(url));state.files={};state.previewUrls={};}
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const status = () => String(window.HEWAD_KYC_STATUS || 'not_verified');
@@ -103,9 +96,6 @@
       state.type='';state.step=1;state.values={};clearKycFiles();state.editing=false;renderChoice();
     } catch(error) { console.error('HEWAD KYC status could not be loaded:',error); panel('<div class="hwc-kyc-body" dir="rtl"><h4>د KYC معلومات نه ښکاري</h4><p class="hwc-kyc-help">د سرور له خوا ځواب ترلاسه نه شو. مهرباني وکړئ بیا هڅه وکړئ.</p><p class="hwc-kyc-help" style="overflow-wrap:anywhere">'+esc(error&&error.message||'Connection error')+'</p><button type="button" class="hwc-kyc-yellow" data-kyc-retry style="width:100%;padding:13px;border:0;border-radius:10px;font-weight:900">بیا هڅه وکړئ</button><button type="button" class="hwc-kyc-back" data-kyc-home style="width:100%;margin-top:8px;padding:12px;border-radius:10px">اصلي صفحې ته</button></div>'); }
   }
-  // Publish the opener immediately after its definition, before later UI wiring.
-  window.renderHwcKycFlow=openKyc;
-  window.openHwcKyc=openKyc;
   function renderChoice() {
     panel('<div class="hwc-kyc-body" dir="rtl"><h4>د هویت سند انتخاب کړئ</h4><p class="hwc-kyc-help">د کارت اضافه کولو لپاره د خپل سند ډول وټاکئ.</p><button type="button" class="hwc-kyc-choice" data-kyc-doc="tazkira"><span class="hwc-kyc-choice-icon">▣</span><span class="hwc-kyc-choice-copy"><b>برېښنايي تذکره</b><small>د تذکرې له لارې د هویت تصدیق</small></span><span class="hwc-kyc-choice-count">۴ مرحلې ›</span></button><button type="button" class="hwc-kyc-choice" data-kyc-doc="passport"><span class="hwc-kyc-choice-icon">▤</span><span class="hwc-kyc-choice-copy"><b>پاسپورټ</b><small>د پاسپورټ له لارې د هویت تصدیق</small></span><span class="hwc-kyc-choice-count">۴ مرحلې ›</span></button><p class="hwc-kyc-help">ستاسو شخصي معلومات او اسناد په خوندي ډول ساتل کېږي.</p></div>');
   }
@@ -308,8 +298,6 @@
     submitKyc();
   },true);
 
-  window.renderHwcKycFlow=openKyc;
-  window.openHwcKyc=openKyc;
 
   // Replace the legacy demo KYC click handlers with the production four-step flow.
   document.addEventListener('click',function(event){
@@ -372,4 +360,8 @@
   },true);
   const profileStatus=document.getElementById('profileKycStatus');
   if(profileStatus){const obs=new MutationObserver(()=>{if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';});obs.observe(profileStatus,{childList:true,characterData:true,subtree:true});if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';}
+  // Publish only after the overlay, styles, and event handlers are ready.
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
+  window.__hwcKycFourStepInitialized = true;
 })();
