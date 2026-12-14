@@ -130,7 +130,7 @@
     var userId = user.id;
     Promise.all([
       client.from('wallet_transactions').select('asset,amount,status,created_at').eq('user_id', userId).eq('asset', 'USD').eq('transaction_type', 'deposit').order('created_at', {ascending:false}).limit(50),
-      client.from('wallet_transactions').select('asset,amount,status,created_at').eq('user_id', userId).eq('asset', 'HDC').eq('transaction_type', 'credit').order('created_at', {ascending:false}).limit(50)
+      client.from('wallet_transactions').select('asset,amount,status,created_at,description').eq('user_id', userId).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', {ascending:false}).limit(50)
     ]).then(function (results) {
       if (!panel.isConnected || !window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
       var rows = [];
