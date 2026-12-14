@@ -34,6 +34,9 @@
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const status = () => String(window.HEWAD_KYC_STATUS || 'not_verified');
   const isApproved = () => status() === 'approved';
+  // Publish the opener before optional page enhancements run.
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
 
   const style = document.createElement('style');
   style.id = 'hwc-kyc-four-step-styles';
@@ -332,9 +335,7 @@
   },true);
 
   function countryFlagForName(name){
-    const codes='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV MT MH MR MU MX FM MD MC MN MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
-    const names=new Intl.DisplayNames(['en'],{type:'region'});
-    const code=codes.find(code=>{try{return names.of(code).toLowerCase()===String(name||'').trim().toLowerCase();}catch(e){return false;}});
+    const code=countryCodeFor(name);
     return code?String.fromCodePoint(...[...code].map(ch=>127397+ch.charCodeAt(0))):'🌐';
   }
   function refreshCard(){
@@ -347,9 +348,12 @@
     if(approved){if(number.dataset.memberNumber&&number.textContent!==number.dataset.memberNumber)number.textContent=number.dataset.memberNumber;if(copy)copy.hidden=false;}
     else{if(number.textContent!=='KYC REQUIRED')number.textContent='KYC REQUIRED';if(copy)copy.hidden=true;}
   }
-  const cardObserver=new MutationObserver(refreshCard);
-  ['memberCountry','memberCardNumber','cardKycStatus'].forEach(id=>{const el=document.getElementById(id);if(el)cardObserver.observe(el,{childList:true,characterData:true,subtree:true});});
-  refreshCard();
+  // Optional card observers must never prevent KYC from initializing.
+  if(typeof MutationObserver==='function'){
+    const cardObserver=new MutationObserver(()=>{try{refreshCard();}catch(error){console.warn('KYC member-card enhancement skipped:',error);}});
+    ['memberCountry','memberCardNumber','cardKycStatus'].forEach(id=>{const el=document.getElementById(id);if(el)cardObserver.observe(el,{childList:true,characterData:true,subtree:true});});
+  }
+  try{refreshCard();}catch(error){console.warn('KYC member-card enhancement skipped:',error);}
   document.addEventListener('click',function(event){
     const trigger=event.target&&event.target.closest&&event.target.closest('#hwc-kyc-gate-open,#hwcu-add-kyc,[data-open="kyc"]');
     if(!trigger)return;
@@ -359,9 +363,6 @@
     catch(error){console.error('KYC could not be opened:',error);if(typeof showNotice==='function')showNotice(error&&error.message||'KYC could not be opened.');}
   },true);
   const profileStatus=document.getElementById('profileKycStatus');
-  if(profileStatus){const obs=new MutationObserver(()=>{if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';});obs.observe(profileStatus,{childList:true,characterData:true,subtree:true});if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';}
-  // Publish only after the overlay, styles, and event handlers are ready.
-  window.renderHwcKycFlow = openKyc;
-  window.openHwcKyc = openKyc;
+  if(profileStatus){if(typeof MutationObserver==='function'){const obs=new MutationObserver(()=>{if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';});obs.observe(profileStatus,{childList:true,characterData:true,subtree:true});}if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';}
   window.__hwcKycFourStepInitialized = true;
 })();
