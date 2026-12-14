@@ -1717,6 +1717,29 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
  #hwc-app .profile-option-copy strong{font-size:15px}
  #hwc-app .profile-option-copy small{font-size:12px}
 }
+
+/* Profile theme-native text and line colors: black in light mode, white in dark mode. */
+#hwc-app .profile-page,
+#hwc-app .profile-detail-page,
+#hwc-app .telegram-page{--profile-ink:var(--app-text)}
+#hwc-app .profile-page :is(h1,h2,h3,p,span,strong,small,label,li,dt,dd,b,em),
+#hwc-app .profile-detail-page :is(h1,h2,h3,p,span,strong,small,label,li,dt,dd,b,em),
+#hwc-app .telegram-page :is(h1,h2,h3,p,span,strong,small,label,li,dt,dd,b,em){color:var(--profile-ink)!important}
+#hwc-app .profile-page :is(.profile-status,.profile-permission.allowed,.profile-invited-count,.profile-option-arrow,.profile-option-icon),
+#hwc-app .profile-detail-page :is(.profile-status,.profile-permission.allowed,.profile-invited-count,.profile-option-arrow,.profile-option-icon),
+#hwc-app .telegram-page :is(.telegram-status-pill:not(.off),.telegram-message.success){color:var(--profile-ink)!important}
+#hwc-app .profile-page :is(.profile-identity-card,.profile-option-card,.profile-status),
+#hwc-app .profile-detail-page :is(.telegram-panel,.telegram-meta-row,.telegram-code,.app-text-input,.profile-status),
+#hwc-app .telegram-page :is(.telegram-panel,.telegram-meta-row,.telegram-code,.app-text-input,.telegram-status-pill:not(.off)){border-color:var(--profile-ink)!important}
+#hwc-app .profile-page :is(.profile-option-card,.profile-status),
+#hwc-app .profile-detail-page :is(.telegram-panel,.telegram-meta-row,.telegram-code,.app-text-input,.profile-status),
+#hwc-app .telegram-page :is(.telegram-panel,.telegram-meta-row,.telegram-code,.app-text-input,.telegram-status-pill:not(.off)){color:var(--profile-ink)!important}
+#hwc-app .profile-page :is(.app-back,.app-primary-btn),
+#hwc-app .profile-detail-page :is(.app-back,.app-primary-btn),
+#hwc-app .telegram-page :is(.app-back,.app-primary-btn){color:var(--profile-ink)!important;border-color:var(--profile-ink)!important}
+#hwc-app .profile-page svg [stroke],
+#hwc-app .profile-detail-page svg [stroke],
+#hwc-app .telegram-page svg [stroke]{stroke:var(--profile-ink)!important}
 </style>
 <style>
 #hwc-app .transactions-page{gap:12px}
