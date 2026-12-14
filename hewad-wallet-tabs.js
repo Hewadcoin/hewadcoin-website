@@ -8,7 +8,7 @@
 
   var copy = {
     en: {
-      usdtDeposit:'USDT Deposit', hdcDeposit:'Hewad Coin Deposit', afnDeposit:'AFN Deposit',
+      usdtDeposit:'USDT Deposit', hdcDeposit:'Hewad Coin Deposit', afnDeposit:'AFN Deposit', history:'History', historyEmpty:'No deposit history yet.', historyError:'Deposit history is temporarily unavailable.', usdDepositType:'Dollar deposit', hdcReceivedType:'Hewad Coin received',
       usdtWithdraw:'USDT Withdraw', hdcWithdraw:'Hewad Coin Withdraw', afnWithdraw:'AFN Withdraw',
       coming:'COMING SOON', hdcIntro:'Share either your account email or referral code with the sender. They can send HDC using Send Hewad.',
       email:'Account Email Address', referral:'Referral Code', copy:'Copy', copied:'Copied',
@@ -18,7 +18,7 @@
       soon:'This service is being prepared.'
     },
     ps: {
-      usdtDeposit:'د USDT ډیپازېټ', hdcDeposit:'د هيواد کوين ډیپازېټ', afnDeposit:'د افغانیو ډیپازېټ',
+      usdtDeposit:'د USDT ډیپازېټ', hdcDeposit:'د هيواد کوين ډیپازېټ', afnDeposit:'د افغانیو ډیپازېټ', history:'تاریخچه', historyEmpty:'تر اوسه د ډیپازېټ تاریخچه نشته.', historyError:'د ډیپازېټ تاریخچه لنډمهاله نه ښکاري.', usdDepositType:'د ډالرو ډیپازېټ', hdcReceivedType:'هيواد کوين ترلاسه شو',
       usdtWithdraw:'د USDT ویډرا', hdcWithdraw:'د هيواد کوين ویډرا', afnWithdraw:'د افغانیو ویډرا',
       coming:'ژر راځي', hdcIntro:'خپل برېښنالیک یا ریفرل کوډ لېږونکي ته ورکړئ. هغه د Send Hewad له لارې HDC درلېږلی شي.',
       email:'د اکاونټ برېښنالیک', referral:'ریفرل کوډ', copy:'کاپي', copied:'کاپي شو',
@@ -28,7 +28,7 @@
       soon:'دا خدمت د چمتو کېدو په حال کې دی.'
     },
     fa: {
-      usdtDeposit:'واریز USDT', hdcDeposit:'واریز هیواد کوین', afnDeposit:'واریز افغانی',
+      usdtDeposit:'واریز USDT', hdcDeposit:'واریز هیواد کوین', afnDeposit:'واریز افغانی', history:'تاریخچه', historyEmpty:'هنوز سابقه واریزی ثبت نشده است.', historyError:'تاریخچه واریز موقتاً در دسترس نیست.', usdDepositType:'واریز دالر', hdcReceivedType:'دریافت هيواد کوين',
       usdtWithdraw:'برداشت USDT', hdcWithdraw:'برداشت هیواد کوین', afnWithdraw:'برداشت افغانی',
       coming:'به‌زودی', hdcIntro:'ایمیل حساب یا کد معرفی خود را با فرستنده شریک کنید. او می‌تواند از طریق Send Hewad برای شما HDC بفرستد.',
       email:'ایمیل حساب', referral:'کد معرفی', copy:'کپی', copied:'کپی شد',
@@ -38,7 +38,7 @@
       soon:'این خدمت در حال آماده‌سازی است.'
     },
     ar: {
-      usdtDeposit:'إيداع USDT', hdcDeposit:'إيداع هيواد كوين', afnDeposit:'إيداع AFN',
+      usdtDeposit:'إيداع USDT', hdcDeposit:'إيداع هيواد كوين', afnDeposit:'إيداع AFN', history:'السجل', historyEmpty:'لا يوجد سجل إيداع بعد.', historyError:'سجل الإيداع غير متاح مؤقتاً.', usdDepositType:'إيداع الدولار', hdcReceivedType:'استلام هيواد كوين',
       usdtWithdraw:'سحب USDT', hdcWithdraw:'سحب هيواد كوين', afnWithdraw:'سحب AFN',
       coming:'قريباً', hdcIntro:'شارك بريد حسابك الإلكتروني أو رمز الإحالة مع المرسل. يمكنه إرسال HDC إليك عبر Send Hewad.',
       email:'البريد الإلكتروني للحساب', referral:'رمز الإحالة', copy:'نسخ', copied:'تم النسخ',
@@ -119,6 +119,36 @@
         if (panel.isConnected && referralNode) referralNode.textContent = words().unavailable;
       });
   }
+
+  function getDepositHistoryPanel() {
+    var x = words(), panel = document.createElement('section');
+    panel.className = 'hwc-wallet-state hwc-wallet-history hwc-wallet-tab-panel';
+    panel.hidden = true;
+    panel.innerHTML = '<p>' + escapeHtml(x.loading) + '</p>';
+    var user = window.hwcCurrentUser, client = window.hwcSupabase;
+    if (!user || !user.id || !client) { panel.innerHTML = '<p>' + escapeHtml(x.unavailable) + '</p>'; return panel; }
+    var userId = user.id;
+    Promise.all([
+      client.from('wallet_transactions').select('asset,amount,status,created_at').eq('user_id', userId).eq('asset', 'USD').eq('transaction_type', 'deposit').order('created_at', {ascending:false}).limit(50),
+      client.from('wallet_transactions').select('asset,amount,status,created_at,description').eq('user_id', userId).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', {ascending:false}).limit(50)
+    ]).then(function (results) {
+      if (!panel.isConnected || !window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
+      var rows = [];
+      results.forEach(function (result, index) {
+        if (!result.error && Array.isArray(result.data)) result.data.forEach(function (row) { rows.push({row:row,label:index === 0 ? x.usdDepositType : x.hdcReceivedType}); });
+      });
+      rows.sort(function (a,b) { return new Date(b.row.created_at || 0) - new Date(a.row.created_at || 0); });
+      var html = rows.map(function (item) {
+        var row=item.row, stamp=row.created_at?new Date(row.created_at).toLocaleString():'';
+        var status=String(row.status||'pending').replace(/[_-]/g,' ');
+        return '<article class="hwc-wallet-history-row"><div><strong>'+escapeHtml(item.label)+'</strong><small>'+escapeHtml(stamp)+' · '+escapeHtml(status)+'</small></div><b>'+escapeHtml((Number(row.amount||0)>0?'+':'')+Number(row.amount||0).toLocaleString('en-US',{maximumFractionDigits:8})+' '+String(row.asset||''))+'</b></article>';
+      }).join('');
+      var failed=results.every(function(result){return !!result.error;});
+      panel.innerHTML=failed?'<p>'+escapeHtml(x.historyError)+'</p>':(html||'<p>'+escapeHtml(x.historyEmpty)+'</p>');
+    }).catch(function(){if(panel.isConnected)panel.innerHTML='<p>'+escapeHtml(x.historyError)+'</p>';});
+    return panel;
+  }
+
   function installTabs(page, type) {
     if (!page || page.dataset.hwcWalletTabs === '1') return;
     var header = page.querySelector(type === 'withdraw' ? '.hwcu-head' : '.app-page-head');
@@ -141,7 +171,7 @@
         button(x.hdcWithdraw, 'hdc', false) + button(x.afnWithdraw, 'afn', false);
     } else {
       tabs.innerHTML = button(x.usdtDeposit, 'usdt', true) +
-        button(x.hdcDeposit, 'hdc', false) + button(x.afnDeposit, 'afn', false);
+        button(x.hdcDeposit, 'hdc', false) + button(x.afnDeposit, 'afn', false) + button(x.history, 'history', false);
     }
     var hdc = type === 'deposit' ? getHdcDepositPanel() : soonPanel(x.hdcWithdrawNote);
     hdc.classList.add('hwc-wallet-tab-panel');
@@ -149,6 +179,7 @@
     var afn = soonPanel(x.afnNote);
     afn.classList.add('hwc-wallet-tab-panel');
     afn.hidden = true;
+    var historyPanel = type === 'deposit' ? getDepositHistoryPanel() : null;
     var balanceCard = type === 'withdraw' ? body.querySelector('.hwcu-balance') : null;
     if (balanceCard) body.removeChild(balanceCard);
     if (balanceCard) page.appendChild(balanceCard);
@@ -156,6 +187,7 @@
     page.appendChild(body);
     page.appendChild(hdc);
     page.appendChild(afn);
+    if (historyPanel) page.appendChild(historyPanel);
     page.dataset.hwcWalletTabs = '1';
     tabs.addEventListener('click', function (event) {
       var tab = event.target.closest('[data-wallet-tab]');
@@ -173,6 +205,7 @@
       body.hidden = selected !== 'usdt';
       hdc.hidden = selected !== 'hdc';
       afn.hidden = selected !== 'afn';
+      if (historyPanel) historyPanel.hidden = selected !== 'history';
     });
   }
   function applyStyles() {
@@ -196,8 +229,13 @@
       '#hwc-app .hwc-wallet-tab-panel.hwc-wallet-state{border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel);color:var(--app-text);padding:14px!important}',
       '#hwc-app .hwc-wallet-tab-panel .hwc-wallet-detail{border-color:var(--app-line)}',
       '#hwc-app .hwc-wallet-tab-panel .hwc-wallet-detail button{border-color:var(--app-line);background:transparent;color:var(--app-text)}',
-      '#hwc-app .hwc-wallet-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin:0 0 12px}',
-      '#hwc-app .hwc-wallet-tab{min-width:0;min-height:48px;padding:7px 3px;border:1px solid rgba(40,31,8,.35);border-radius:9px;background:rgba(255,255,255,.18);color:#17130b;font-size:clamp(9px,2.7vw,12px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}',
+      '#hwc-app .hwc-wallet-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--app-line)}',
+      '#hwc-app .hwc-wallet-history-row>div{display:grid;gap:4px;min-width:0}',
+      '#hwc-app .hwc-wallet-history-row strong{font-size:12px;overflow-wrap:anywhere}',
+      '#hwc-app .hwc-wallet-history-row small{font-size:10px;color:var(--app-muted)}',
+      '#hwc-app .hwc-wallet-history-row>b{font-size:12px;white-space:nowrap;direction:ltr}',
+      '#hwc-app .hwc-wallet-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;margin:0 0 12px}',
+      '#hwc-app .hwc-wallet-tab{min-width:0;min-height:38px;padding:5px 2px;border:1px solid rgba(40,31,8,.35);border-radius:8px;background:rgba(255,255,255,.18);color:#17130b;font-size:clamp(8px,2.45vw,11px);font-weight:900;line-height:1.2;overflow-wrap:anywhere}',
       '#hwc-app .hwc-wallet-tab.active{background:#17130b;color:#f7d978;border-color:#17130b}',
       '#hwc-app .hwc-wallet-tab-body{display:grid;gap:12px;min-width:0}',
       '#hwc-app .hwc-wallet-state{display:grid;gap:14px;align-content:start;min-height:180px;padding:16px 2px;color:inherit}',
