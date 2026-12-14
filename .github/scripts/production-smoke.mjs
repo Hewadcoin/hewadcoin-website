@@ -62,7 +62,7 @@ try {
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
   assert(inline.includes(".select('first_name,last_name,mobile_number,avatar_url,country,referral_code,kyc_status,account_status,created_at,card_created_at')"), 'Member profile query must use the existing created_at registration timestamp');
-  const telegramMigration = await readFile(new URL('../../supabase/migrations/20261214131000_fix_profile_and_telegram_link_permissions.sql', import.meta.url), 'utf8');
+  const telegramMigration = await readFile(new URL('../../supabase/migrations/20261214131153_fix_member_profile_and_telegram_link_permissions.sql', import.meta.url), 'utf8');
   assert(telegramMigration.includes('telegram_account_links_select_own') && telegramMigration.includes('telegram_account_links_delete_own'), 'Telegram link migration must restrict reads and deletes to the signed-in owner');
   assert(telegramMigration.includes('GRANT SELECT, DELETE ON TABLE public.telegram_account_links TO authenticated'), 'Telegram link migration must grant only the required authenticated operations');
   const profileStart = inline.indexOf("if(key==='profile'){");
