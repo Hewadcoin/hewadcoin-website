@@ -2044,6 +2044,17 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 }
 </style>
 
+
+<style id="hwc-home-requested-card-refine">
+/* Home-only refinements. */
+#hwc-app .home-redesign .home-balance-visual{background-image:linear-gradient(90deg,rgba(20,14,5,.10),rgba(8,8,8,.04)),url("assets/home/active-stake/1797238509540.png")!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
+#hwc-app .home-redesign .home-balance-visual:before{background:linear-gradient(90deg,rgba(33,24,8,.72),rgba(33,24,8,.12) 58%,transparent)!important}
+#hwc-app .home-redesign .home-balance-actions>button.home-deposit-open,#hwc-app .home-redesign .home-balance-actions>button.home-withdraw-open,#hwc-app .home-redesign .home-balance-actions>button.home-swap-open{background:transparent!important;color:var(--app-text)!important;border:1px solid var(--app-line)!important;box-shadow:none!important;border-radius:10px!important;font-weight:750!important}
+#hwc-app .home-redesign .home-balance-actions>button .home-option-icon{background:transparent!important;color:inherit!important;box-shadow:none!important}
+#hwc-app .home-redesign .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#hwc-app .home-redesign .home-feature-card:not(#home-stakes-open):not(#home-referral-open)>img{display:none!important}
+#hwc-app .home-redesign #home-active-stake-open .home-feature-icon,#hwc-app .home-redesign #home-profit-open .home-feature-icon{display:grid!important}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -4016,10 +4027,10 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '<div class="home-currency-cell"><span class="home-currency-logo usd" aria-hidden="true">$</span><span class="home-currency-copy"><small>DOLLAR</small><b>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</b></span></div>'+
 '</section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">HEWAD COIN</h2><div class="home-feature-grid">'+
-'<button type="button" class="home-feature-card" id="home-active-stake-open"><img src="assets/home/active-stake/1797238509540.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Active Stake</span></button>'+
+'<button type="button" class="home-feature-card" id="home-active-stake-open"><span class="home-feature-icon">'+homeIcon('staking')+'</span><span class="home-feature-title">Active Stake</span></button>'+
+'<button type="button" class="home-feature-card" id="home-profit-open"><span class="home-feature-icon">'+homeIcon('staking')+'</span><span class="home-feature-title">Profit</span></button>'+
 '<button type="button" class="home-feature-card" id="home-stakes-open"><img src="assets/home/stakes/1797238855462.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Stakes</span></button>'+
 '<button type="button" class="home-feature-card" id="home-referral-open"'+(approved?'':' disabled aria-disabled="true"')+'><img src="assets/home/referral/1797239012000.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Referral</span></button>'+
-'<button type="button" class="home-feature-card" id="home-profit-open"><span class="home-feature-icon">'+homeIcon('staking')+'</span><span class="home-feature-title">Profit</span></button>'+
 '</div></section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">Earn More</h2><div class="home-feature-grid">'+
 '<button type="button" class="home-feature-card" id="home-gift-open">'+homeIcon('gift')+'<span class="home-feature-title">Gift</span></button>'+
