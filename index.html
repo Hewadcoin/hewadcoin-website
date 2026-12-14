@@ -3253,7 +3253,7 @@ const convertText={
  ar:{title:'تحويل الأصول',swapTitle:'تبادل',subtitle:'التحويل بين AFN وUSD وHDC.',send:'أنت ترسل',receive:'أنت تستلم',amount:'المبلغ',rate:'سعر الصرف',fee:'رسوم التحويل',net:'صافي المبلغ',review:'مراجعة التحويل',confirm:'تأكيد التحويل',cancel:'إلغاء',from:'من',to:'إلى',loading:'جارٍ تحميل الأسعار والرسوم…',unavailable:'أسعار التحويل غير متاحة حالياً.',enter:'أدخل مبلغاً لمعاينة التحويل.',same:'اختر عملتين مختلفتين.',insufficient:'المبلغ يتجاوز رصيدك المتاح.',available:'الرصيد المتاح',reviewTitle:'مراجعة التحويل',result:'اكتمل التحويل بنجاح.',error:'تعذر إتمام التحويل.',noRate:'لم يقم المسؤول بإعداد سعر هذا التحويل.',working:'جارٍ التنفيذ…',close:'إغلاق',feeOff:'بلا رسوم',updated:'يتم تحميل الأسعار والرسوم من إعدادات المنصة.'}
 };
 const convertState={rates:[],fees:{},wallet:null,loaded:false,loading:false,error:'',from:'USD',to:'HDC',amount:'',review:false,busy:false,message:'',success:false,completed:null};
-const currencyScale=a=>a==='HDC'?8:2;
+const currencyScale=a=>8;
 const roundAsset=(n,a)=>{const p=10**currencyScale(a);return Math.round((Number(n)+Number.EPSILON)*p)/p;};
 function convertRate(from,to){
  const rows=convertState.rates||[];
