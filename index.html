@@ -284,7 +284,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 
 /* HEWAD COIN home redesign — isolated visual layer; existing data and route handlers are retained. */
 #hwc-app .home-redesign{display:grid;gap:16px;margin:0 auto;max-width:720px}
-#hwc-app .home-balance-card{direction:ltr;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"details visual" "actions actions" "currencies currencies";gap:12px;padding:14px;border:1px solid rgba(217,170,61,.58);border-radius:22px;background:linear-gradient(115deg,#17130b 0%,#211808 52%,#090909 100%);box-shadow:0 12px 30px #0008;color:#fff}
+#hwc-app .home-balance-card{direction:ltr;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"details visual" "actions actions";gap:12px;padding:14px;border:1px solid rgba(217,170,61,.58);border-radius:22px;background:linear-gradient(115deg,#17130b 0%,#211808 52%,#090909 100%);box-shadow:0 12px 30px #0008;color:#fff}
 #hwc-app .home-balance-visual{grid-area:visual;position:relative;min-height:145px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(90deg,rgba(18,14,7,.08),rgba(8,8,8,.02)),url("assets/1797065831978.png") center/contain no-repeat}
 #hwc-app .home-balance-visual:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211808 0%,rgba(33,24,8,.82) 14%,rgba(33,24,8,.24) 52%,transparent 100%);pointer-events:none}
 #hwc-app .home-balance-details{direction:ltr;text-align:left;grid-area:details;position:relative;z-index:1;align-self:center;display:grid;gap:12px;min-width:0;padding:5px 2px}
@@ -294,6 +294,20 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .home-balance-value strong{font-size:clamp(19px,4.4vw,30px);line-height:1.15;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #hwc-app .home-balance-status{justify-self:start;max-width:100%;font-size:10px}
 #hwc-app .home-balance-actions{grid-area:actions;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;direction:ltr}
+
+/* Home balance refinements: neutral action controls and separate currency tiles. */
+#hwc-app .home-balance-actions button{border:1px solid var(--app-border,rgba(255,255,255,.22));background:transparent!important;color:var(--app-text,#fff)!important;box-shadow:none!important;border-radius:10px;font-weight:750}
+#hwc-app .home-balance-actions button svg{color:inherit;stroke:currentColor}
+#hwc-app .home-balance-actions button:active{background:transparent!important;opacity:.72}
+#hwc-app .home-currency-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;direction:ltr;margin-top:-5px}
+#hwc-app .home-currency-cell{background:var(--app-panel,rgba(255,255,255,.035));border:1px solid var(--app-border,rgba(255,255,255,.16));box-shadow:none}
+#hwc-app .home-currency-logo.hdc{background:none;background-color:rgba(217,170,61,.16);color:var(--app-text);border:1px solid rgba(217,170,61,.4)}
+#hwc-app .home-currency-logo.hdc:before{content:"H";font-weight:950;font-size:15px}
+#hwc-app .home-currency-logo.usd{background:transparent;color:var(--app-text);border:1px solid var(--app-border,rgba(255,255,255,.25));font-size:17px}
+#hwc-app .home-currency-copy small{color:var(--app-muted,var(--app-text));opacity:.75}
+#hwc-app .home-currency-copy b{color:var(--app-text)}
+#hwc-app[data-theme="light"] .home-balance-actions button{color:#20232a!important;border-color:rgba(0,0,0,.18)}
+#hwc-app[data-theme="light"] .home-currency-logo.hdc,#hwc-app[data-theme="light"] .home-currency-logo.usd{color:#20232a}
 #hwc-app .home-balance-actions button{min-width:0;min-height:42px;padding:7px 3px;border:1px solid rgba(105,190,126,.58);border-radius:12px;background:transparent;color:#e9f4e9;font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:6px}
 #hwc-app .home-balance-actions button:active{background:rgba(70,170,100,.13)}
 #hwc-app .home-balance-actions svg{width:17px;height:17px;flex:0 0 17px}
@@ -3862,10 +3876,11 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '<button type="button" class="home-deposit-open" id="home-deposit-open">'+homeIcon('deposit')+'<span>Deposit</span></button>'+
 '<button type="button" class="home-withdraw-open" id="home-withdraw-open">'+homeIcon('withdraw')+'<span>Withdraw</span></button>'+
 '<button type="button" class="home-swap-open" id="home-swap-open">'+homeIcon('convert')+'<span>Swap</span></button>'+
-'</div><div class="home-currency-pair">'+
+'</div></section>'+
+'<section class="home-currency-pair" aria-label="Currency balances">'+
 '<div class="home-currency-cell"><span class="home-currency-logo hdc" aria-hidden="true"></span><span class="home-currency-copy"><small>HEWAD COIN</small><b>'+(showVerifiedDetails?esc(Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0)).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC':'—')+'</b></span></div>'+
 '<div class="home-currency-cell"><span class="home-currency-logo usd" aria-hidden="true">$</span><span class="home-currency-copy"><small>DOLLAR</small><b>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</b></span></div>'+
-'</div></section>'+
+'</section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">HEWAD COIN</h2><div class="home-feature-grid">'+
 '<button type="button" class="home-feature-card" id="home-active-stake-open"><img src="assets/home/active-stake/1797238509540.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Active Stake</span></button>'+
 '<button type="button" class="home-feature-card" id="home-stakes-open"><img src="assets/home/stakes/1797238855462.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Stakes</span></button>'+
