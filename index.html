@@ -3324,7 +3324,7 @@ function renderConvert(esc){
  return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-page-head"><button class="app-back hwc-swap-back" type="button" aria-label="Back">‹</button><strong>'+x.swapTitle+'</strong></div><div class="hwc-swap-shell">'+balances+error+
  '<div class="hwc-swap-field"><div class="hwc-swap-field-head"><span>From</span><span>Available: '+fmt(available,from)+' '+label(from)+'</span></div><div class="hwc-swap-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter amount" value="'+esc(convertState.amount)+'" '+(convertState.busy?'disabled':'')+'><button id="convert-max" type="button" '+(convertState.busy||available<=0?'disabled':'')+'>MAX</button>'+picker('convert-from',from)+'</div></div>'+
  '<div class="hwc-swap-direction-row"><button class="hwc-swap-direction" id="convert-flip" type="button" aria-label="Switch currencies" title="Switch currencies"><span>↑</span><span>↓</span></button></div><div class="hwc-swap-field"><div class="hwc-swap-field-head"><span>To</span><span>Estimated amount</span></div><div class="hwc-swap-input-row"><output id="convert-received">'+(preview?fmt(preview.received,to):'—')+'</output>'+picker('convert-to',to)+'</div></div>'+
- '<div class="hwc-swap-info"><div class="hwc-swap-info-fee"><span>Fee</span><b id="convert-fee">'+fee+'</b></div><div><span>1 '+label(from)+' price</span><b id="convert-rate">'+(rate?'1 '+label(from)+' = '+fmt(rate,to)+' '+label(to):'—')+'</b></div><div class="hwc-swap-info-receive"><span>You receive</span><b id="convert-receive-value">'+(preview?fmt(preview.received,to)+' '+label(to):'—')+'</b></div></div>'+
+ '<div class="hwc-swap-info"><div class="hwc-swap-info-fee"><span>Fee</span><b id="convert-fee">'+fee+'</b></div><div><span>1 '+label(from)+' price</span><b id="convert-rate">'+(rate?'1 '+label(from)+' = '+fmt(rate,to)+' '+label(to):'—')+'</b></div><div><span>1 '+label(to)+' price</span><b id="convert-inverse-rate">'+(convertRate(to,from)?'1 '+label(to)+' = '+fmt(convertRate(to,from),from)+' '+label(from):'—')+'</b></div><div class="hwc-swap-info-receive"><span>You receive</span><b id="convert-receive-value">'+(preview?fmt(preview.received,to)+' '+label(to):'—')+'</b></div></div>'+
  '<button class="hwc-swap-primary hwc-swap-convert" id="convert-review" type="button" '+(!preview||convertState.busy||preview.amount>preview.available?'disabled':'')+'>Convert</button></div></section>';
 }
 async function confirmConvert(){
@@ -5414,6 +5414,10 @@ if(window.supabase&&window.supabase.createClient){
 #hwc-app .hwc-swap-confirm-line,#hwc-app .hwc-swap-confirm-line b{color:var(--app-text)}
 #hwc-app .hwc-swap-confirm-line.hwc-swap-fee,#hwc-app .hwc-swap-confirm-line.hwc-swap-fee b,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive b{color:var(--app-text)}
 
+/* Swap fee is emphasized in red; both conversion directions remain visible. */
+#hwc-app .hwc-swap-info .hwc-swap-info-fee,
+#hwc-app .hwc-swap-info .hwc-swap-info-fee span,
+#hwc-app .hwc-swap-info .hwc-swap-info-fee b{color:#ef4444!important}
 /* Swap currency labels are fixed; only the center switch button changes direction. */
 #hwc-app .hwc-swap-picker-static{min-height:40px;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--app-text);font-size:12px;font-weight:850;white-space:nowrap}
 #hwc-app .hwc-swap-picker-static .hwc-swap-coin-logo{width:23px;height:23px;flex:0 0 23px}
