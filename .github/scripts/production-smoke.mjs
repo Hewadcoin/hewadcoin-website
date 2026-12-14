@@ -60,6 +60,11 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
+  assert(inline.includes(".select('first_name,last_name,mobile_number,avatar_url,country,referral_code,kyc_status,account_status,created_at,card_created_at')"), 'Member profile query must use the existing created_at registration timestamp');
+  const telegramMigration = await readFile(new URL('../../supabase/migrations/20261214131000_fix_profile_and_telegram_link_permissions.sql', import.meta.url), 'utf8');
+  assert(telegramMigration.includes('telegram_account_links_select_own') && telegramMigration.includes('telegram_account_links_delete_own'), 'Telegram link migration must restrict reads and deletes to the signed-in owner');
+  assert(telegramMigration.includes('GRANT SELECT, DELETE ON TABLE public.telegram_account_links TO authenticated'), 'Telegram link migration must grant only the required authenticated operations');
   const profileStart = inline.indexOf("if(key==='profile'){");
   const profileEnd = inline.indexOf("}else if(key==='profile-kyc'){", profileStart);
   assert(profileStart >= 0 && profileEnd > profileStart, 'Member Profile routes are missing');
@@ -97,6 +102,8 @@ try {
     walletBalancesHiddenUntilCardActivation: true,
     existingKycQueryAndRefreshPreserved: true,
     threeWalletBalancesPreserved: true,
+    memberProfileQueryUsesExistingCreatedAtColumn: true,
+    telegramLinkOwnerOnlyReadDeletePolicyPresent: true,
     noCardNumberPhotoOrPinInPageScript: true,
   };
   if (pageErrors.length) failures.push(...pageErrors.map(message => 'Browser error: ' + message));
