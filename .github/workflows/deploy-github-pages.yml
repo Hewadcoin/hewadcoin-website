@@ -32,8 +32,8 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist/assets
-          cp index.html hewad-leaderboard.js hewad-withdraw-upgrade.js hewad-kyc-four-step.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
-          for script in hewad-leaderboard.js hewad-withdraw-upgrade.js hewad-kyc-four-step.js hewad-sport.js hewad-wallet-tabs.js; do test -s "dist/$script"; done
+          cp index.html hewad-leaderboard.js hewad-withdraw-unified.js hewad-kyc-four-step.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
+          for script in hewad-leaderboard.js hewad-withdraw-unified.js hewad-kyc-four-step.js hewad-sport.js hewad-wallet-tabs.js; do test -s "dist/$script"; done
           if [ -d assets ]; then cp -R assets/. dist/assets/; fi
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
