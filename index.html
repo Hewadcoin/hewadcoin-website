@@ -4166,7 +4166,7 @@ if(key==='profile'){
  })();
 }else if(key==='profile-kyc'){
  const t=profileT(),client=window.hwcSupabase,user=window.hwcCurrentUser;
- const services=[['Mining',t.mining],['Deposit',t.deposit],['Staking',t.staking],['Gift',t.gift]],approved=memberKycUnlocked(),status=String(window.HEWAD_KYC_STATUS||'').toLowerCase();
+ const services=[['Mining',t.mining],['Deposit',t.deposit],['Withdraw',t.withdraw],['Staking',t.staking],['Gift',t.gift]],approved=memberKycUnlocked(),status=String(window.HEWAD_KYC_STATUS||'').toLowerCase();
  const statusLabel=approved?t.verified:(status==='pending'||status==='under_review'?t.pending:t.unverified);
  const permissionRows=services.map(item=>'<div class="telegram-meta-row"><span>'+esc(item[1])+'</span><strong class="profile-permission '+(approved?'allowed':'locked')+'">'+(approved?'✓ '+esc(t.yes):'✕ '+esc(t.no))+'</strong></div>').join('');
  content.innerHTML='<section class="app-page profile-detail-page">'+profileBack(t.kyc)+'<div class="telegram-panel"><div class="telegram-status-head"><strong>'+esc(t.status)+'</strong><span class="telegram-status-pill '+(approved?'':'off')+'">'+esc(statusLabel)+'</span></div><div class="telegram-meta" id="profile-kyc-meta"><div class="telegram-help">'+esc(t.loading)+'</div></div></div><div class="telegram-panel"><strong>'+esc(t.services)+'</strong><div class="telegram-meta">'+permissionRows+'</div></div></section>';
