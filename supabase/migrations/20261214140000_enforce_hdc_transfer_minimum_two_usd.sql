@@ -15,7 +15,7 @@ DECLARE
     '  end if;' || chr(10) ||
     '  if v_gross * v_usd_rate < 2 then' || chr(10) ||
     '    raise exception ''Minimum HDC transfer is the amount equivalent to 2 USD.'';' || chr(10) ||
-    '  end if;' || chr(10)
+    '  end if;' || chr(10);
 BEGIN
   v_send := pg_get_functiondef('hewad_api.hdc_send_hewad_v2(text,numeric,uuid,text)'::regprocedure);
   v_send := replace(v_send, '  v_net numeric(30,8);', '  v_net numeric(30,8);' || chr(10) || '  v_usd_rate numeric(30,8);');
@@ -27,8 +27,8 @@ BEGIN
   EXECUTE v_send;
 
   v_legacy := pg_get_functiondef('hewad_api.hdc_send_hewad(text,numeric,text)'::regprocedure);
-  v_legacy := replace(v_legacy, '  v_net numeric(30,8);', '  v_net numeric(30,8);\n  v_usd_rate numeric(30,8);');
-  v_legacy := replace(v_legacy, '  v_gross := round(p_amount, 8);', '  v_gross := round(p_amount, 8);\n' || v_check);
+  v_legacy := replace(v_legacy, '  v_net numeric(30,8);', '  v_net numeric(30,8);' || chr(10) || '  v_usd_rate numeric(30,8);');
+  v_legacy := replace(v_legacy, '  v_gross := round(p_amount, 8);', '  v_gross := round(p_amount, 8);' || chr(10) || v_check);
   IF position('v_usd_rate numeric(30,8)' in v_legacy) = 0
      OR position('v_gross * v_usd_rate < 2' in v_legacy) = 0 THEN
     RAISE EXCEPTION 'Legacy HDC minimum-transfer guard was not applied.';
