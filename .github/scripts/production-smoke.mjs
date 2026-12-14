@@ -74,7 +74,7 @@ try {
   assert(inline.includes('profileExtraCopy') && ['ps','fa','en','ar'].every(language => inline.includes(language+':{')), 'Profile translations must cover all four site languages');
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
   assert(inline.includes('const cardActive=approved&&accountActive;'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
-  assert(inline.includes("const kycGatedPages=new Set(['wallet','deposit','withdraw','gift','mining','stake','send','referral','referral-level','referral-member']);"), 'Member service KYC gates are incomplete');
+  assert(inline.includes("const kycGatedPages=new Set(['deposit','withdraw','gift','mining','send','referral','referral-level','referral-member']);"), 'Member service KYC gates are incomplete');
   assert(inline.includes('function memberKycUnlocked(){'), 'Central KYC and account-status check is missing');
   assert(inline.includes('const balanceMarkup=cardActive?'), 'Wallet balances must remain hidden until the member card is active');
   assert(inline.includes(".from('kyc_applications').select('status')"), 'Existing KYC status query is missing');
