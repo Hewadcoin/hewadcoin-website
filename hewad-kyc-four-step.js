@@ -2,12 +2,18 @@
 (function () {
   'use strict';
   // Restore public aliases when the initialized module is requested again.
-  if (window.__hwcKycFourStepInitialized) {
-    if (typeof window.__hwcKycOpen === 'function') {
-      window.renderHwcKycFlow = window.__hwcKycOpen;
-      window.openHwcKyc = window.__hwcKycOpen;
-    }
+  if (window.__hwcKycFourStepInitialized &&
+      typeof window.__hwcKycOpen === 'function') {
+    window.renderHwcKycFlow = window.__hwcKycOpen;
+    window.openHwcKyc = window.__hwcKycOpen;
     return;
+  }
+  // Recover from a stale "initialized" flag left by an earlier partial load.
+  // If the flag exists without the actual opener, the old guard returned early
+  // forever and the Add KYC gate could never register the form entry point.
+  if (window.__hwcKycFourStepInitialized) {
+    console.warn('Recovering incomplete KYC initialization: opener is missing.');
+    window.__hwcKycFourStepInitialized = false;
   }
   // Register the hoisted opener immediately, before DOM setup, localization,
   // optional enhancements, or any other code that may fail on mobile browsers.
