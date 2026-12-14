@@ -148,6 +148,9 @@
     var afn = soonPanel(x.afnNote);
     afn.classList.add('hwc-wallet-tab-panel');
     afn.hidden = true;
+    var balanceCard = type === 'withdraw' ? body.querySelector('.hwcu-balance') : null;
+    if (balanceCard) body.removeChild(balanceCard);
+    if (balanceCard) page.appendChild(balanceCard);
     page.appendChild(tabs);
     page.appendChild(body);
     page.appendChild(hdc);
@@ -180,6 +183,7 @@
       '#hwc-app .hwc-withdraw-upgrade{max-width:none!important}',
       '#hwc-app .hwcu-page{display:flex!important;flex-direction:column;gap:12px}',
       '#hwc-app .hwcu-page .hwcu-card,#hwc-app .hwcu-page .hwcu-form,#hwc-app .hwcu-page .hwcu-balance,#hwc-app .hwcu-page .hwcu-options,#hwc-app .hwcu-page .hwcu-summary{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}',
+      '#hwc-app .hwcu-page .hwcu-balance{padding:12px 14px!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(40,31,8,.28)!important;border-radius:12px!important}',
       '#hwc-app .deposit-page .deposit-panel,#hwc-app .deposit-page .wallet-address-panel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}',
       '#hwc-app .hwc-wallet-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin:0 0 12px}',
       '#hwc-app .hwc-wallet-tab{min-width:0;min-height:48px;padding:7px 3px;border:1px solid rgba(40,31,8,.35);border-radius:9px;background:rgba(255,255,255,.18);color:#17130b;font-size:clamp(9px,2.7vw,12px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}',
