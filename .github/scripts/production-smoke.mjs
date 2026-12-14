@@ -32,7 +32,7 @@ try {
     return { loaded: image.complete && image.naturalWidth > 0, width: image.naturalWidth, height: image.naturalHeight, source: image.currentSrc };
   });
   assert(logo.loaded, 'HEWAD brand image did not load');
-  assert(/\\.(?:webp|png)(?:$|\\?)/i.test(logo.source), 'Unexpected HEWAD brand image format');
+  assert(/\.(?:webp|png)(?:$|\?)/i.test(logo.source), 'Unexpected HEWAD brand image format');
   await page.locator('#hwc-auth').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#hwc-app').waitFor({ state: 'attached', timeout: 15000 });
   await page.locator('#app-content').waitFor({ state: 'attached', timeout: 15000 });
