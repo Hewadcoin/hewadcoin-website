@@ -2208,6 +2208,49 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .home-redesign .home-balance-actions{margin-top:2px}
 @media(max-width:380px){#hwc-app .home-redesign .home-balance-visual{min-height:140px;background-size:contain!important}#hwc-app .home-position-copy{right:45%}#hwc-app .home-gift-symbol{width:46px;height:46px}}
 </style>
+
+<style id="hwc-home-actions-inline-alignment">
+/* Match Deposit and Withdraw icon/label alignment to the Swap action. */
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open,
+#hwc-app .home-redesign .home-balance-actions>button#home-swap-open{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open>svg,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open>svg,
+#hwc-app .home-redesign .home-balance-actions>button#home-swap-open>svg{
+  display:block!important;
+  position:static!important;
+  inset:auto!important;
+  flex:0 0 15px!important;
+  width:15px!important;height:15px!important;
+  margin:0!important;transform:none!important;
+}
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open>span,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open>span,
+#hwc-app .home-redesign .home-balance-actions>button#home-swap-open>span{
+  display:inline-block!important;
+  position:static!important;
+  flex:0 1 auto!important;
+  width:auto!important;min-width:0!important;
+  margin:0!important;white-space:nowrap!important;
+  line-height:1.15!important;
+}
+@media(max-width:380px){
+ #hwc-app .home-redesign .home-balance-actions>button#home-deposit-open,
+ #hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open,
+ #hwc-app .home-redesign .home-balance-actions>button#home-swap-open{gap:3px!important;font-size:10px!important}
+ #hwc-app .home-redesign .home-balance-actions>button#home-deposit-open>svg,
+ #hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open>svg,
+ #hwc-app .home-redesign .home-balance-actions>button#home-swap-open>svg{width:13px!important;height:13px!important;flex-basis:13px!important}
+}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
