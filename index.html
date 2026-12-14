@@ -2055,6 +2055,36 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .home-redesign .home-feature-card:not(#home-stakes-open):not(#home-referral-open)>img{display:none!important}
 #hwc-app .home-redesign #home-active-stake-open .home-feature-icon,#hwc-app .home-redesign #home-profit-open .home-feature-icon{display:grid!important}
 </style>
+<style id="hwc-home-neutral-deposit-withdraw">
+/* Keep the Home Deposit and Withdraw actions visually neutral in every state. */
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open,
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open:hover,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open:hover,
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open:focus,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open:focus,
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open:focus-visible,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open:focus-visible,
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open:active,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open:active {
+  --tile-accent: var(--app-line);
+  --tile-glow: transparent;
+  --tile-shadow: transparent;
+  border: 1px solid var(--app-line) !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--app-text) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#hwc-app .home-redesign .home-balance-actions>button#home-deposit-open .home-option-icon,
+#hwc-app .home-redesign .home-balance-actions>button#home-withdraw-open .home-option-icon {
+  background: transparent !important;
+  color: inherit !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
