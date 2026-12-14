@@ -73,7 +73,7 @@
   function drawList(host,o,T){
     const cat=state.category,d=state.cache[cat]||{},members=d.top_members||[];
     const rows=members.map(function(x,i){
-      return '<button type="button" class="hwc-lb-row" data-lb-index="'+i+'"><span class="hwc-lb-row-main"><span class="hwc-lb-rank">#'+fmt(x.rank,0)+'</span><span class="hwc-lb-member-name">'+esc(x.name||'HEWAD Member')+'</span></span><strong class="hwc-lb-row-metric">'+esc(metric(x,cat,T))+'</strong><span class="hwc-lb-row-foot">'+esc(T.viewMore)+' ›</span></button>';
+      return '<button type="button" class="hwc-lb-row" data-lb-index="'+i+'"><span class="hwc-lb-row-main"><span class="hwc-lb-rank">'+esc(rankLabel(x.rank))+'</span><span class="hwc-lb-member-name">'+esc(x.name||'HEWAD Member')+'</span></span><strong class="hwc-lb-row-metric">'+esc(metric(x,cat,T))+'</strong><span class="hwc-lb-row-foot">'+esc(T.viewMore)+' ›</span></button>';
     }).join('');
     host.innerHTML='<div class="hwc-lb-list-head"><strong>'+esc(cat==='stake'?T.stake:cat==='referral'?T.referral:T.hewad)+'</strong><span class="hwc-lb-count">'+fmt(d.total_members,0)+' / 500</span></div><div class="hwc-lb-list">'+(rows||'<div class="hwc-lb-state">'+esc(T.empty)+'</div>')+'</div>';
     host.querySelectorAll('[data-lb-index]').forEach(function(b){b.addEventListener('click',function(){const x=members[Number(b.dataset.lbIndex)];if(x&&o.onOpenMember)o.onOpenMember(cat,x);});});
