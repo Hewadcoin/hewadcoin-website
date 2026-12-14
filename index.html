@@ -2118,6 +2118,55 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
   flex:0 0 13px;width:13px;height:13px;
 }
 </style>
+<style id="hwc-simple-hdc-usdt-swap">
+#hwc-app .app-page.hwc-swap-screen{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 112px);margin:0;padding:clamp(14px,4vw,28px)!important;background:linear-gradient(155deg,#f6d56b 0%,#e8b83f 52%,#d99a20 100%);color:#17130b;border:0;border-radius:0;display:flex;justify-content:center;align-items:flex-start}
+#hwc-app .hwc-swap-shell{width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:13px}
+#hwc-app .hwc-swap-shell h1{margin:0;color:#17130b;font-size:25px;font-weight:950;text-align:center}
+#hwc-app .hwc-swap-subtitle{margin:-7px 0 3px;color:#51401b;font-size:12px;text-align:center}
+#hwc-app .hwc-swap-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#hwc-app .hwc-swap-balances>div{min-width:0;display:flex;align-items:center;gap:8px;padding:10px;border:1px solid rgba(65,45,8,.22);border-radius:13px;background:rgba(255,249,222,.62)}
+#hwc-app .hwc-swap-balances span:not(.hwc-swap-coin-logo){min-width:0;display:grid;gap:3px}
+#hwc-app .hwc-swap-balances small{font-size:9px;font-weight:900;color:#6b511c;letter-spacing:.45px}
+#hwc-app .hwc-swap-balances b{font-size:12px;color:#211a0c;overflow-wrap:anywhere}
+#hwc-app .hwc-swap-coin-logo{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:50%;overflow:hidden}
+#hwc-app .hwc-swap-hdc-logo{background:#fff}
+#hwc-app .hwc-swap-hdc-logo img{width:100%;height:100%;object-fit:contain}
+#hwc-app .hwc-swap-usdt-logo{background:#26a17b}
+#hwc-app .hwc-swap-usdt-logo svg{width:100%;height:100%;display:block}
+#hwc-app .hwc-swap-field{padding:13px;border:1px solid rgba(73,52,12,.2);border-radius:15px;background:rgba(255,250,230,.78);box-shadow:0 4px 12px rgba(83,55,8,.08)}
+#hwc-app .hwc-swap-field-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#51401b;font-size:11px;font-weight:850}
+#hwc-app .hwc-swap-input-row{display:flex;align-items:center;gap:8px;min-width:0}
+#hwc-app .hwc-swap-input-row input,#hwc-app .hwc-swap-input-row output{box-sizing:border-box;min-width:0;flex:1;width:0;padding:9px 2px;border:0;outline:0;background:transparent;color:#17130b;font-size:clamp(19px,5vw,25px);font-weight:900;font-variant-numeric:tabular-nums}
+#hwc-app .hwc-swap-input-row input::placeholder{color:#8d7a4e;font-size:16px}
+#hwc-app .hwc-swap-input-row output{display:block;overflow-wrap:anywhere}
+#hwc-app .hwc-swap-input-row>button#convert-max{padding:7px 10px;border:1px solid rgba(30,120,76,.35);border-radius:8px;background:#e0f3e8;color:#087447;font-size:10px;font-weight:950}
+#hwc-app .hwc-swap-picker{position:relative;flex:0 0 auto}
+#hwc-app .hwc-swap-picker-trigger{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid rgba(76,57,18,.18);border-radius:10px;background:#fff8df;color:#20190b;font-size:12px;font-weight:950}
+#hwc-app .hwc-swap-picker-trigger .hwc-swap-coin-logo,#hwc-app .hwc-swap-picker-menu .hwc-swap-coin-logo{width:23px;height:23px;flex-basis:23px}
+#hwc-app .hwc-swap-picker-menu{display:none;position:absolute;z-index:30;right:0;top:calc(100% + 5px);min-width:130px;padding:5px;border:1px solid rgba(70,48,9,.2);border-radius:11px;background:#fff9e7;box-shadow:0 8px 20px #0003}
+#hwc-app .hwc-swap-picker-menu.open{display:grid;gap:4px}
+#hwc-app .hwc-swap-picker-menu button{display:flex;align-items:center;gap:7px;padding:7px;border:0;border-radius:8px;background:transparent;color:#21190b;text-align:left;font-size:12px}
+#hwc-app .hwc-swap-info{display:grid;gap:8px;padding:12px 14px;border:1px solid rgba(73,52,12,.18);border-radius:13px;background:rgba(40,30,10,.92);color:#fff}
+#hwc-app .hwc-swap-info>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px}
+#hwc-app .hwc-swap-info b{font-size:12px;text-align:right}
+#hwc-app .hwc-swap-info-fee,#hwc-app .hwc-swap-info-fee b{color:#ff7777}
+#hwc-app .hwc-swap-info-receive,#hwc-app .hwc-swap-info-receive b{color:#43e58b}
+#hwc-app .hwc-swap-primary{width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#20bd69,#07934d);color:#fff;font-size:15px;font-weight:950;box-shadow:0 5px 14px rgba(0,105,55,.25)}
+#hwc-app .hwc-swap-primary:disabled{opacity:.45;box-shadow:none}
+#hwc-app .hwc-swap-confirm-panel{display:grid;gap:10px;padding:15px;border:1px solid rgba(73,52,12,.2);border-radius:14px;background:rgba(255,250,230,.88)}
+#hwc-app .hwc-swap-confirm-line{display:flex;justify-content:space-between;gap:12px;color:#332710;font-size:12px}
+#hwc-app .hwc-swap-confirm-line b{text-align:right;overflow-wrap:anywhere}
+#hwc-app .hwc-swap-confirm-line.hwc-swap-fee,#hwc-app .hwc-swap-confirm-line.hwc-swap-fee b{color:#d52d2d}
+#hwc-app .hwc-swap-confirm-line.hwc-swap-receive,#hwc-app .hwc-swap-confirm-line.hwc-swap-receive b{color:#07934d}
+#hwc-app .hwc-swap-confirm-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:9px}
+#hwc-app .hwc-swap-back{min-height:46px;border:1px solid rgba(45,34,12,.25);border-radius:11px;background:rgba(255,255,255,.45);color:#261d0b;font-weight:850}
+#hwc-app .hwc-swap-error{margin:0;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.65);color:#b42323;font-size:11px;overflow-wrap:anywhere}
+#hwc-app .hwc-swap-success{width:100%;max-width:560px;margin:auto;display:grid;gap:14px;text-align:center}
+#hwc-app .hwc-swap-success h2{margin:0;color:#17130b}
+#hwc-app .hwc-swap-success p{margin:0;color:#51401b;font-size:12px}
+#hwc-app .hwc-swap-success-mark{width:62px;height:62px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:#19a95e;color:white;font-size:35px;font-weight:950}
+@media(max-width:380px){#hwc-app .app-page.hwc-swap-screen{padding:12px!important}#hwc-app .hwc-swap-field{padding:10px}#hwc-app .hwc-swap-input-row{gap:5px}#hwc-app .hwc-swap-picker-trigger{gap:4px;padding:6px}#hwc-app .hwc-swap-balances>div{padding:8px;gap:6px}}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -3002,7 +3051,7 @@ const convertText={
  fa:{title:'تبدیل دارایی‌ها',subtitle:'تبدیل میان AFN، USD و HDC.',send:'شما می‌پردازید',receive:'شما دریافت می‌کنید',amount:'مقدار',rate:'نرخ تبدیل',fee:'کارمزد تبدیل',net:'مقدار خالص',review:'بازبینی تبدیل',confirm:'تأیید تبدیل',cancel:'لغو',from:'از',to:'به',loading:'در حال دریافت نرخ‌ها و کارمزدها…',unavailable:'نرخ تبدیل در حال حاضر در دسترس نیست.',enter:'برای محاسبه، مقدار را وارد کنید.',same:'دو ارز متفاوت انتخاب کنید.',insufficient:'مقدار از موجودی قابل استفاده بیشتر است.',available:'موجودی قابل استفاده',reviewTitle:'بازبینی تبدیل شما',result:'تبدیل با موفقیت انجام شد.',error:'تبدیل انجام نشد.',noRate:'نرخ این تبدیل توسط مدیر تنظیم نشده است.',working:'در حال پردازش…',close:'بستن',feeOff:'بدون کارمزد',updated:'نرخ‌ها و کارمزدها از تنظیمات سیستم دریافت می‌شوند.'},
  ar:{title:'تحويل الأصول',subtitle:'التحويل بين AFN وUSD وHDC.',send:'أنت ترسل',receive:'أنت تستلم',amount:'المبلغ',rate:'سعر الصرف',fee:'رسوم التحويل',net:'صافي المبلغ',review:'مراجعة التحويل',confirm:'تأكيد التحويل',cancel:'إلغاء',from:'من',to:'إلى',loading:'جارٍ تحميل الأسعار والرسوم…',unavailable:'أسعار التحويل غير متاحة حالياً.',enter:'أدخل مبلغاً لمعاينة التحويل.',same:'اختر عملتين مختلفتين.',insufficient:'المبلغ يتجاوز رصيدك المتاح.',available:'الرصيد المتاح',reviewTitle:'مراجعة التحويل',result:'اكتمل التحويل بنجاح.',error:'تعذر إتمام التحويل.',noRate:'لم يقم المسؤول بإعداد سعر هذا التحويل.',working:'جارٍ التنفيذ…',close:'إغلاق',feeOff:'بلا رسوم',updated:'يتم تحميل الأسعار والرسوم من إعدادات المنصة.'}
 };
-const convertState={rates:[],fees:{},wallet:null,loaded:false,loading:false,error:'',from:'USD',to:'HDC',amount:'',review:false,busy:false,message:'',success:false,completed:null};
+const convertState={rates:[],fees:{},wallet:null,loaded:false,loading:false,error:'',from:'HDC',to:'USD',amount:'',review:false,busy:false,message:'',success:false,completed:null};
 const currencyScale=a=>a==='HDC'?8:2;
 const roundAsset=(n,a)=>{const p=10**currencyScale(a);return Math.round((Number(n)+Number.EPSILON)*p)/p;};
 function convertRate(from,to){
@@ -3044,12 +3093,12 @@ async function loadConvertData(){
   const [rates,wallet,...feeResults]=await Promise.all([
    client.from('exchange_rates').select('base_asset,quote_asset,rate,active,updated_at').eq('active',true).order('updated_at',{ascending:false}),
    client.from('wallets').select('balance_usd,balance_hwc,balance_afn,reserved_usd,reserved_hwc,reserved_afn,staked_afn').eq('user_id',user.id).maybeSingle(),
-   ...['AFN','USD','HDC'].map(asset=>client.rpc('hwc_get_convert_fee_policy',{p_asset:asset}))
+   ...['USD','HDC'].map(asset=>client.rpc('hwc_get_convert_fee_policy',{p_asset:asset}))
   ]);
   if(rates.error)throw rates.error;
   if(wallet.error)throw wallet.error;
   convertState.rates=rates.data||[];convertState.wallet=wallet.data||{};
-  ['AFN','USD','HDC'].forEach((asset,i)=>{const r=feeResults[i];if(r.error)throw r.error;convertState.fees[asset]=Array.isArray(r.data)?r.data[0]:r.data;});
+  ['USD','HDC'].forEach((asset,i)=>{const r=feeResults[i];if(r.error)throw r.error;convertState.fees[asset]=Array.isArray(r.data)?r.data[0]:r.data;});
   convertState.loaded=true;
  }catch(error){convertState.error=error&&error.message||'Unable to load conversion settings.';}
  finally{convertState.loading=false;convertState.loaded=true;if(active==='convert')render('convert',false);}
@@ -3058,27 +3107,24 @@ function renderConvert(esc){
  const x=convertText[document.documentElement.lang]||convertText.en;
  const preview=convertPreview(),rate=convertRate(convertState.from,convertState.to);
  const fmt=(n,a)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:currencyScale(a)});
- const assets=['AFN','USD','HDC'];
- const currencyPicker=(id,selected,choices)=>'<div class="convert-currency-picker"><button class="convert-currency-trigger" id="'+id+'-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-menu"><span>'+selected+'</span><span class="convert-currency-chevron" aria-hidden="true">▾</span></button><div class="convert-currency-menu" id="'+id+'-menu" role="listbox" aria-label="'+(id==='convert-from'?esc(x.from):esc(x.to))+'">'+choices.map(a=>'<button class="convert-currency-option" type="button" role="option" data-currency-picker="'+id+'" data-value="'+a+'" aria-selected="'+(a===selected?'true':'false')+'"><span>'+a+'</span><span class="convert-currency-check">'+(a===selected?'✓':'')+'</span></button>').join('')+'</div></div>';
- const fromPicker=currencyPicker('convert-from',convertState.from,assets.filter(a=>a!==convertState.from));
- const toPicker=currencyPicker('convert-to',convertState.to,assets.filter(a=>a!==convertState.from&&a!==convertState.to));
- const feePercent=(convertFee(convertState.from)*100).toLocaleString('en-US',{maximumFractionDigits:4})+'%';
- const amount=esc(convertState.amount),available=convertAvailable(convertState.from);
- const error=convertState.error?'<p class="convert-message error">'+esc(convertState.error)+'</p>':'';
- const msg=convertState.message?'<p class="convert-message '+(convertState.success?'success':'error')+'" role="status">'+esc(convertState.message)+'</p>':'';
- const summaryData=convertState.completed||preview;
- const summary=summaryData?'<p>'+x.send+': <b>'+fmt(summaryData.amount,summaryData.from)+' '+summaryData.from+'</b></p><p>'+x.fee+': <b>'+fmt(summaryData.fee,summaryData.from)+' '+summaryData.from+'</b></p><p>'+x.net+': <b>'+fmt(summaryData.net,summaryData.from)+' '+summaryData.from+'</b></p><p>'+x.receive+': <b>'+fmt(summaryData.received,summaryData.to)+' '+summaryData.to+'</b></p><p>'+x.rate+': <b>1 '+summaryData.from+' = '+fmt(summaryData.rate,summaryData.to)+' '+summaryData.to+'</b></p>':'';
- if(convertState.success)return '<section class="app-page convert-page"><div class="convert-success-page"><div class="convert-success-mark" aria-hidden="true">✓</div><h2>Congratulations!</h2><p class="convert-subtitle">'+esc(x.result)+'</p><div class="convert-success-amount">'+(convertState.message?esc(convertState.message.replace(x.result+' ','').replace(/\\.$/,'')):'')+'</div><div class="convert-review-panel">'+summary+'</div><button class="app-primary-btn convert-review" id="convert-success-done" type="button">'+esc(x.close)+'</button></div></section>';
- if(convertState.review)return '<section class="app-page convert-page"><div class="convert-review-page"><h2>'+esc(x.reviewTitle)+'</h2><div class="convert-review-panel">'+summary+'</div>'+error+msg+'<div class="convert-review-actions"><button class="convert-cancel" id="convert-cancel" type="button">'+esc(x.cancel)+'</button><button class="app-primary-btn" id="convert-confirm" type="button" '+(convertState.busy?'disabled':'')+'>'+(convertState.busy?esc(x.working):esc(x.confirm))+'</button></div></div></section>';
- return '<section class="app-page convert-page"><div class="app-page-head"><h1 class="app-page-title">'+x.title+'</h1></div>'+
- '<p class="convert-subtitle">'+x.subtitle+'</p>'+error+
- '<div class="convert-balance-card">'+x.available+': '+fmt(available,convertState.from)+' '+convertState.from+'</div>'+
- '<div class="convert-workspace"><div class="convert-card"><div class="convert-field-head"><label for="convert-amount">'+x.send+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><div class="convert-amount-wrap"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="'+amount+'" '+(convertState.busy?'disabled':'')+'><button class="convert-max" id="convert-max" type="button" '+(convertState.busy||available<=0?'disabled':'')+'>MAX</button></div>'+fromPicker+'</div></div>'+
- '<div class="convert-switch-row"><button class="convert-switch" type="button" id="convert-flip" aria-label="Switch currencies">⇅</button></div>'+
- '<div class="convert-card"><div class="convert-field-head"><label for="convert-to">'+x.receive+'</label><span>'+x.amount+'</span></div><div class="convert-input-row"><output id="convert-received">'+(preview?fmt(preview.received,convertState.to):'—')+'</output>'+toPicker+'</div></div>'+
- '<div class="convert-details"><div><span>'+x.rate+'</span><strong>'+(rate?('1 '+convertState.from+' = '+fmt(rate,convertState.to)+' '+convertState.to):'—')+'</strong></div><div><span>'+x.fee+'</span><strong>'+(convertState.loaded?feePercent:'—')+'</strong></div><div><span>'+x.net+'</span><strong>'+(preview?fmt(preview.net,convertState.from)+' '+convertState.from:'—')+'</strong></div></div>'+
- '<p class="convert-hint">'+(convertState.loading?x.loading:convertState.loaded?x.updated:x.unavailable)+'</p>'+
- '<button class="app-primary-btn convert-review" id="convert-review" type="button" '+(!preview||convertState.busy||preview.amount>preview.available?'disabled':'')+'>'+x.review+'</button>'+msg+'</div></section>';
+ const label=a=>a==='USD'?'USDT':'HDC';
+ const logo=a=>a==='HDC'?'<span class="hwc-swap-coin-logo hwc-swap-hdc-logo"><img src="assets/1797065831978.png" alt="HEWAD COIN"></span>':'<span class="hwc-swap-coin-logo hwc-swap-usdt-logo" aria-label="Tether USDT"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#26A17B"/><path fill="#fff" d="M10 10h20v5h-7.3v3.2c5.3.3 9.2 1.2 9.2 2.4s-3.9 2.1-9.2 2.4V31h-5.4v-8c-5.3-.3-9.2-1.2-9.2-2.4s3.9-2.1 9.2-2.4V15H10zm10 9.1c-5.7 0-10.3.6-10.3 1.3s4.6 1.3 10.3 1.3 10.3-.6 10.3-1.3S25.7 19.1 20 19.1z"/></svg></span>';
+ const assets=['HDC','USD'];
+ const picker=(id,selected)=>'<div class="hwc-swap-picker"><button class="hwc-swap-picker-trigger" id="'+id+'-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-menu">'+logo(selected)+'<b>'+label(selected)+'</b><span aria-hidden="true">⌄</span></button><div class="hwc-swap-picker-menu" id="'+id+'-menu" role="listbox">'+assets.filter(a=>a!==selected).map(a=>'<button type="button" role="option" data-currency-picker="'+id+'" data-value="'+a+'">'+logo(a)+'<b>'+label(a)+'</b></button>').join('')+'</div></div>';
+ const from=convertState.from,to=convertState.to,available=convertAvailable(from);
+ const balances='<div class="hwc-swap-balances"><div>'+logo('HDC')+'<span><small>HDC BALANCE</small><b>'+fmt(convertAvailable('HDC'),'HDC')+' HDC</b></span></div><div>'+logo('USD')+'<span><small>USDT BALANCE</small><b>'+fmt(convertAvailable('USD'),'USD')+' USDT</b></span></div></div>';
+ const error=convertState.error?'<p class="hwc-swap-error" role="alert">'+esc(convertState.error)+'</p>':'';
+ const msg=convertState.message?'<p class="hwc-swap-error" role="status">'+esc(convertState.message)+'</p>':'';
+ const data=convertState.completed||preview;
+ const summary=data?'<div class="hwc-swap-confirm-line"><span>You send</span><b>'+fmt(data.amount,data.from)+' '+label(data.from)+'</b></div><div class="hwc-swap-confirm-line hwc-swap-fee"><span>Fee</span><b>'+fmt(data.fee,data.from)+' '+label(data.from)+'</b></div><div class="hwc-swap-confirm-line"><span>Exchange rate</span><b>1 '+label(data.from)+' = '+fmt(data.rate,data.to)+' '+label(data.to)+'</b></div><div class="hwc-swap-confirm-line hwc-swap-receive"><span>You receive</span><b>'+fmt(data.received,data.to)+' '+label(data.to)+'</b></div>':'';
+ if(convertState.success)return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-success"><div class="hwc-swap-success-mark">✓</div><h2>Conversion successful</h2><p>Your balance has been updated.</p><div class="hwc-swap-confirm-panel">'+summary+'</div><button class="hwc-swap-primary" id="convert-success-done" type="button">Done</button></div></section>';
+ if(convertState.review)return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-shell"><h1>Confirm conversion</h1><p class="hwc-swap-subtitle">Review the details before confirming.</p><div class="hwc-swap-confirm-panel">'+summary+'</div>'+error+msg+'<div class="hwc-swap-confirm-actions"><button class="hwc-swap-back" id="convert-cancel" type="button">Back</button><button class="hwc-swap-primary" id="convert-confirm" type="button" '+(convertState.busy?'disabled':'')+'>'+(convertState.busy?'Processing…':'✓ Confirm')+'</button></div></div></section>';
+ const fee=preview?fmt(preview.fee,from)+' '+label(from):convertState.loaded?(convertFee(from)*100).toLocaleString('en-US',{maximumFractionDigits:4})+'%':'—';
+ return '<section class="app-page convert-page hwc-swap-screen"><div class="hwc-swap-shell"><h1>Swap</h1><p class="hwc-swap-subtitle">Convert only between HEWAD COIN and USDT.</p>'+balances+error+
+ '<div class="hwc-swap-field"><div class="hwc-swap-field-head"><span>From</span><span>Available: '+fmt(available,from)+' '+label(from)+'</span></div><div class="hwc-swap-input-row"><input id="convert-amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter amount" value="'+esc(convertState.amount)+'" '+(convertState.busy?'disabled':'')+'><button id="convert-max" type="button" '+(convertState.busy||available<=0?'disabled':'')+'>MAX</button>'+picker('convert-from',from)+'</div></div>'+
+ '<div class="hwc-swap-field"><div class="hwc-swap-field-head"><span>To</span><span>Estimated amount</span></div><div class="hwc-swap-input-row"><output id="convert-received">'+(preview?fmt(preview.received,to):'—')+'</output>'+picker('convert-to',to)+'</div></div>'+
+ '<div class="hwc-swap-info"><div class="hwc-swap-info-fee"><span>Fee</span><b id="convert-fee">'+fee+'</b></div><div><span>1 '+label(from)+' price</span><b id="convert-rate">'+(rate?'1 '+label(from)+' = '+fmt(rate,to)+' '+label(to):'—')+'</b></div><div class="hwc-swap-info-receive"><span>You receive</span><b id="convert-receive-value">'+(preview?fmt(preview.received,to)+' '+label(to):'—')+'</b></div></div>'+
+ '<button class="hwc-swap-primary hwc-swap-convert" id="convert-review" type="button" '+(!preview||convertState.busy||preview.amount>preview.available?'disabled':'')+'>Convert</button></div></section>';
 }
 async function confirmConvert(){
  const amount=Number(convertState.amount),from=convertState.from,to=convertState.to;
@@ -4160,24 +4206,27 @@ const adminControlOpen=content.querySelector('#home-admin-control-open');if(admi
    if(toggle&&menu)toggle.addEventListener('click',event=>{
     event.stopPropagation();
     const opening=!menu.classList.contains('open');
-    content.querySelectorAll('.convert-currency-menu').forEach(m=>m.classList.remove('open'));
-    content.querySelectorAll('.convert-currency-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));
-    if(opening){menu.classList.add('open');toggle.setAttribute('aria-expanded','true');}
+    content.querySelectorAll('.hwc-swap-picker-menu').forEach(m=>m.classList.remove('open'));
+    if(opening)menu.classList.add('open');
    });
   });
   content.querySelectorAll('[data-currency-picker]').forEach(option=>option.addEventListener('click',()=>{
-   const id=option.dataset.currencyPicker,value=option.dataset.value;
-   if(id==='convert-from'){
-    convertState.from=value;
-    if(convertState.to===value)convertState.to=['AFN','USD','HDC'].find(a=>a!==value);
-   }else convertState.to=value;
-   convertState.review=false;convertState.message='';
-   render('convert',false);
+   const id=option.dataset.currencyPicker,value=option.dataset.value,other=value==='HDC'?'USD':'HDC';
+   if(id==='convert-from'){convertState.from=value;if(convertState.to===value)convertState.to=other;}
+   else{convertState.to=value;if(convertState.from===value)convertState.from=other;}
+   convertState.review=false;convertState.message='';render('convert',false);
   }));
-  if(amount)amount.addEventListener('input',()=>{convertState.amount=amount.value;convertState.success=false;convertState.completed=null;convertState.message='';const p=convertPreview();const out=content.querySelector('#convert-received');if(out)out.textContent=p?Number(p.received).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.to)}):'—';const btn=content.querySelector('#convert-review');if(btn)btn.disabled=!p||convertState.busy||p.amount>p.available;const net=content.querySelector('.convert-details div:last-child strong');if(net)net.textContent=p?Number(p.net).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.from)})+' '+convertState.from:'—';});
-   const maxButton=content.querySelector('#convert-max');if(maxButton)maxButton.addEventListener('click',()=>{if(convertState.busy)return;const balance=convertAvailable(convertState.from);convertState.amount=String(balance);if(amount){amount.value=convertState.amount;amount.dispatchEvent(new Event('input',{bubbles:true}));}});
-  const flip=content.querySelector('#convert-flip');if(flip)flip.addEventListener('click',()=>{const v=convertState.from;convertState.from=convertState.to;convertState.to=v;convertState.review=false;render('convert',false);});
-  const review=content.querySelector('#convert-review');if(review)review.addEventListener('click',()=>{convertState.review=true;convertState.success=false;render('convert',false);});
+  if(amount)amount.addEventListener('input',()=>{
+   convertState.amount=amount.value;convertState.success=false;convertState.completed=null;convertState.message='';
+   const p=convertPreview(),out=content.querySelector('#convert-received'),fee=content.querySelector('#convert-fee'),recv=content.querySelector('#convert-receive-value'),btn=content.querySelector('#convert-review');
+   if(out)out.textContent=p?Number(p.received).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.to)}):'—';
+   if(fee)fee.textContent=p?Number(p.fee).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.from)})+' '+(convertState.from==='USD'?'USDT':'HDC'):(convertState.loaded?(convertFee(convertState.from)*100)+'%':'—');
+   if(recv)recv.textContent=p?Number(p.received).toLocaleString('en-US',{maximumFractionDigits:currencyScale(convertState.to)})+' '+(convertState.to==='USD'?'USDT':'HDC'):'—';
+   if(btn)btn.disabled=!p||convertState.busy||p.amount>p.available;
+  });
+  const maxButton=content.querySelector('#convert-max');
+  if(maxButton)maxButton.addEventListener('click',()=>{if(convertState.busy)return;const balance=convertAvailable(convertState.from);convertState.amount=String(balance);if(amount){amount.value=convertState.amount;amount.dispatchEvent(new Event('input',{bubbles:true}));}});
+  const review=content.querySelector('#convert-review');if(review)review.addEventListener('click',()=>{convertState.review=true;render('convert',false);});
   const cancel=content.querySelector('#convert-cancel');if(cancel)cancel.addEventListener('click',()=>{convertState.review=false;render('convert',false);});
   const confirm=content.querySelector('#convert-confirm');if(confirm)confirm.addEventListener('click',confirmConvert);
   const successDone=content.querySelector('#convert-success-done');if(successDone)successDone.addEventListener('click',()=>{convertState.success=false;convertState.completed=null;convertState.message='';render('home',true);});
