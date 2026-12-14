@@ -3266,8 +3266,8 @@ function renderStakePage(esc){
  if(stakeState.view==='overview'){
   body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark"><span class="stake-crescent">☪</span></div><h2>Islamic Staking <span class="stake-crescent">☪</span></h2><strong>Sharia-compliant Mudarabah</strong></section>'+
    '<section class="stake-risk-card stake-risk-yellow"><strong>⚠️ '+esc(z.risk)+'</strong><p>'+esc(z.riskText)+'</p></section>'+
-   '<section class="stake-overview-stats stake-total-green"><div><small>'+esc(z.investors)+'</small><b>'+(stakeState.globalInvestors==null?'—':Math.trunc(stakeState.globalInvestors).toLocaleString('en-US'))+'</b></div><div><small>'+esc(z.coins)+'</small><b>'+(stakeState.globalTotal==null?'—':fmtStat(stakeState.globalTotal))+' <span>HDC</span></b></div></section>'+
-   '<section class="stake-overview-actions"><button type="button" class="stake-choice stake-choice-green" data-stake-view="stake">'+esc(z.stake)+'</button><button type="button" class="stake-choice stake-choice-blue" data-stake-view="positions">'+esc(z.positions)+'</button><button type="button" class="stake-choice stake-choice-red" data-stake-view="history">'+esc(z.history)+'</button></section>';
+   '<section class="stake-overview-actions"><button type="button" class="stake-choice stake-choice-blue stake-choice-positions-first" data-stake-view="positions">'+esc(z.positions)+'</button><button type="button" class="stake-choice stake-choice-green stake-choice-stake-now" data-stake-view="stake">'+esc(z.stake)+'</button><button type="button" class="stake-choice stake-choice-red" data-stake-view="history">'+esc(z.history)+'</button></section>'+
+   '<section class="stake-overview-stats stake-total-green"><div><small>'+esc(z.investors)+'</small><b>'+(stakeState.globalInvestors==null?'—':Math.trunc(stakeState.globalInvestors).toLocaleString('en-US'))+'</b></div><div><small>'+esc(z.coins)+'</small><b>'+(stakeState.globalTotal==null?'—':fmtStat(stakeState.globalTotal))+' <span>HDC</span></b></div></section>';
  }else if(stakeState.view==='stake'){
   const closed=stakeState.positions.filter(p=>p.status!=='active').length;
   body='<section class="stake-overview-hero stake-islamic-hero"><div class="stake-overview-mark">☪</div><h2>Islamic Staking ☪</h2><strong>Sharia-compliant Mudarabah</strong></section>'+
@@ -4313,6 +4313,13 @@ if(window.supabase&&window.supabase.createClient){
 
 </style>
 
+
+<style id="hewad-islamic-staking-action-order-v1">
+/* Overview actions: My Positions first; Stake Now follows system theme with a green outline. */
+#hwc-app .stake-overview-actions .stake-choice-positions-first{order:1}
+#hwc-app .stake-overview-actions .stake-choice-stake-now{order:2;background:var(--app-panel)!important;color:var(--app-text)!important;border:1px solid #20bd70!important;box-shadow:none!important;text-shadow:none!important}
+#hwc-app .stake-overview-actions .stake-choice-stake-now:active{filter:brightness(.96);transform:none}
+</style>
 </body>
 </html>
 
