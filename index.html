@@ -1633,6 +1633,31 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .gift-page-simple .gift-history-item b{color:#25bd69}
 #hwc-app .gift-page-simple .gift-history-item small{color:var(--app-muted)}
 @media(max-width:380px){#hwc-app .gift-page-simple{padding-top:14px;gap:11px}#hwc-app .gift-logo{width:116px;height:116px}}
+
+
+/* Theme consistency: native controls and neutral form text follow the active app theme. */
+#hwc-auth{color-scheme:dark}
+#hwc-auth[data-theme="light"]{color-scheme:light}
+#hwc-app{color-scheme:dark}
+#hwc-app[data-theme="light"]{color-scheme:light}
+#hwc-app[data-theme="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){
+  color:var(--app-text)!important;
+  background-color:var(--app-panel)!important;
+  border-color:var(--app-line);
+}
+#hwc-app[data-theme="light"] :is(select, .admin-control-form select, .bm-form select, .um-form select) option,
+#hwc-app[data-theme="light"] :is(select, .admin-control-form select, .bm-form select, .um-form select) optgroup{
+  color:var(--app-text)!important;
+  background-color:var(--app-panel)!important;
+}
+#hwc-app[data-theme="light"] .home-options-grid>.app-primary-btn{
+  color:var(--app-text)!important;
+}
+#hwc-auth[data-theme="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){
+  color:#211e17;
+  background-color:#f8f6f0;
+}
+
 </style>
 <style id="hwc-profile-v2-styles">
 /* Premium, full-width member Profile experience */
