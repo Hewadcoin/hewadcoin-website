@@ -43,6 +43,13 @@ try {
   assert(shell.authVisible, 'Authentication screen is not visible before login');
   assert(shell.appAttached && shell.appHiddenBeforeLogin, 'App shell should be attached but hidden before login');
   assert(shell.contentAttached && shell.kycScreenAttached, 'App content or KYC screen is missing');
+  const firstPartyScripts = await page.locator('script[src]').evaluateAll(nodes => nodes
+    .map(node => new URL(node.src, location.href))
+    .filter(url => url.origin === location.origin && /\\.js$/i.test(url.pathname))
+    .map(url => url.pathname));
+  const duplicateFirstPartyScripts = firstPartyScripts.filter((path, index) => firstPartyScripts.indexOf(path) !== index);
+  assert.deepEqual(duplicateFirstPartyScripts, [], 'First-party JavaScript files must not be included more than once');
+  assert.equal(firstPartyScripts.filter(path => path.endsWith('/hewad-withdraw-unified.js')).length, 1, 'Unified Withdraw script must be loaded exactly once');
   assert.equal(shell.bottomTabs, 5, 'Main navigation should retain its five tabs');
   const navOrder = await page.locator('#hwc-app .app-bottomnav').evaluate(nav => ({
     direction: getComputedStyle(nav).direction,
