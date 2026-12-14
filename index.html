@@ -2309,6 +2309,60 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
  #hwc-app .home-redesign .home-balance-actions>button#home-swap-open>svg{width:13px!important;height:13px!important;flex-basis:13px!important}
 }
 </style>
+<style id="hwc-home-final-green-visuals">
+#hwc-app .home-redesign .home-feature-card,
+#hwc-app .home-redesign .home-referral-card{
+  border:1px solid rgba(49,190,116,.42)!important;
+  background:radial-gradient(ellipse at 50% 42%,rgba(34,174,104,.13),transparent 58%),linear-gradient(145deg,#111d17,#0a100d 82%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 18px #0007!important;
+}
+#hwc-app .home-redesign .home-feature-card:before{content:none!important;animation:none!important;background:none!important}
+#hwc-app .home-redesign .home-feature-card:after{
+  border:1px solid rgba(49,190,116,.12)!important;
+  box-shadow:inset 0 0 18px rgba(39,190,113,.045)!important;
+  background:linear-gradient(180deg,rgba(39,190,113,.025),transparent 58%,rgba(0,0,0,.35))!important;
+}
+#hwc-app .home-redesign .home-feature-card .home-feature-icon{color:#35d58b!important}
+#hwc-app .home-redesign .home-feature-card .home-feature-icon svg,
+#hwc-app .home-redesign .home-feature-card>.home-option-icon svg{
+  width:clamp(48px,13vw,76px)!important;height:clamp(48px,13vw,76px)!important;
+  color:#35d58b!important;stroke:#35d58b!important;stroke-width:1.65!important;
+  filter:drop-shadow(0 0 12px rgba(39,200,121,.28))!important;
+}
+#hwc-app .home-redesign .home-feature-card .home-option-icon{
+  width:76px!important;height:76px!important;border-radius:22px!important;
+  border:1px solid rgba(49,190,116,.25)!important;
+  background:linear-gradient(145deg,rgba(39,200,121,.15),rgba(39,200,121,.035))!important;
+  box-shadow:inset 0 1px 5px rgba(255,255,255,.04),0 0 18px rgba(39,200,121,.08)!important;
+}
+#hwc-app .home-redesign .home-feature-card .home-feature-title{color:#f5fff8!important;text-shadow:0 1px 5px #000!important}
+#hwc-app .home-redesign .home-feature-card .home-staking-wordmark,
+#hwc-app .home-redesign .home-feature-card .home-position-copy b{color:#72dca2!important}
+#hwc-app .home-redesign .home-feature-card.home-daily-gift-card .home-gift-symbol{color:#35d58b!important}
+#hwc-app .home-redesign .home-feature-card.home-daily-gift-card .home-gift-symbol svg{stroke:#35d58b!important;filter:drop-shadow(0 0 10px rgba(39,200,121,.25))!important}
+#hwc-app .home-redesign .home-feature-card.home-daily-gift-card .home-gift-claim{color:#72dca2!important}
+#hwc-app .home-redesign .home-balance-visual{
+  background:radial-gradient(circle at 58% 48%,rgba(39,200,121,.12),transparent 52%),linear-gradient(135deg,rgba(20,35,29,.45),rgba(10,15,20,.08))!important;
+}
+#hwc-app .home-redesign .home-balance-visual:before{background:linear-gradient(90deg,rgba(33,24,8,.28),rgba(33,24,8,.04) 58%,transparent)!important}
+#hwc-app .home-redesign .home-balance-visual:after{
+  content:"H";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:clamp(66px,15vw,94px);height:clamp(66px,15vw,94px);display:grid;place-items:center;
+  border:2px solid rgba(49,190,116,.34);border-radius:50%;color:#51d995;
+  font-size:clamp(35px,8vw,52px);font-weight:950;text-shadow:0 0 16px rgba(39,200,121,.38);
+  box-shadow:inset 0 0 18px rgba(39,200,121,.12),0 0 25px rgba(39,200,121,.1);
+  background:radial-gradient(circle,rgba(39,200,121,.12),rgba(10,20,15,.08));
+}
+#hwc-app .home-redesign .home-currency-logo.hdc{
+  background:none!important;background-color:rgba(39,200,121,.12)!important;
+  border:1px solid rgba(49,190,116,.4)!important;color:#55d995!important;
+}
+#hwc-app .home-redesign .home-currency-logo.hdc:before{content:"H"!important;font-size:15px!important;font-weight:950}
+#hwc-app[data-theme="light"] .home-redesign .home-feature-card{
+  background:linear-gradient(145deg,#f4fff8,#eaf7ef)!important;border-color:rgba(25,145,79,.35)!important;
+}
+#hwc-app[data-theme="light"] .home-redesign .home-feature-card .home-feature-title{color:#17271e!important;text-shadow:none!important}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
