@@ -2167,6 +2167,47 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .hwc-swap-success-mark{width:62px;height:62px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:#19a95e;color:white;font-size:35px;font-weight:950}
 @media(max-width:380px){#hwc-app .app-page.hwc-swap-screen{padding:12px!important}#hwc-app .hwc-swap-field{padding:10px}#hwc-app .hwc-swap-input-row{gap:5px}#hwc-app .hwc-swap-picker-trigger{gap:4px;padding:6px}#hwc-app .hwc-swap-balances>div{padding:8px;gap:6px}}
 </style>
+
+<style id="hwc-home-green-gift-referral-visuals">
+/* Lightweight Home card artwork: CSS shapes and the existing local HDC mark only. */
+#hwc-app .home-redesign .home-feature-card{background:#101510;border:1px solid rgba(125,150,125,.36);box-shadow:0 7px 18px #0007}
+#hwc-app .home-redesign .home-feature-card:before{content:none!important;animation:none!important;background:none!important}
+#hwc-app .home-redesign .home-feature-card:after{inset:0;border:1px solid rgba(180,195,180,.13);box-shadow:inset 0 0 16px rgba(0,0,0,.18);background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 58%,rgba(0,0,0,.16))}
+#hwc-app .home-redesign .home-feature-card .home-feature-title{z-index:3;bottom:12px;left:12px;right:12px;text-align:left;font-size:14px}
+#hwc-app .home-redesign .home-active-position-card{background:radial-gradient(circle at 74% 44%,#27352b 0,#111a14 48%,#0b100c 100%);border-color:rgba(124,190,132,.56)}
+#hwc-app .home-hdc-coin-mark{position:absolute;top:16%;right:12%;width:clamp(66px,20vw,104px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#f5d77c,#b47d22 47%,#4d3512 78%,#1b160d);box-shadow:0 8px 20px #0008,inset 0 2px 4px #fff8;border:2px solid #d8ad4d;z-index:2}
+#hwc-app .home-hdc-coin-mark img{width:76%;height:76%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 1px 2px #0008)}
+#hwc-app .home-position-copy{position:absolute;top:23%;left:12%;right:43%;display:grid;gap:8px;z-index:2;color:#edf5ed}
+#hwc-app .home-position-copy strong{font-size:clamp(10px,2.8vw,14px);letter-spacing:1.2px;line-height:1.35}
+#hwc-app .home-position-copy b{font-size:clamp(9px,2.4vw,12px);letter-spacing:.8px;color:#9ed6a6}
+#hwc-app .home-redesign .home-staking-card{background:radial-gradient(circle at 50% 36%,#25372b,#101811 70%);border-color:rgba(105,175,119,.52)}
+#hwc-app .home-staking-card .home-hdc-coin-mark{top:13%;left:50%;right:auto;transform:translateX(-50%);width:clamp(64px,18vw,92px)}
+#hwc-app .home-staking-wordmark{position:absolute;top:65%;left:10px;right:10px;text-align:center;color:#d8f0dc;font-size:clamp(10px,3vw,14px);font-weight:900;letter-spacing:1.8px;z-index:2;text-shadow:0 2px 8px #000}
+#hwc-app .home-redesign .home-referral-card{background:linear-gradient(145deg,#092f1d,#0b6a3c 55%,#07351f);border:2px solid rgba(225,88,88,.82);box-shadow:0 0 0 1px rgba(225,88,88,.12),0 7px 18px #0007}
+#hwc-app .home-referral-people{position:absolute;inset:13% 8% 18%;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:8%;pointer-events:none}
+#hwc-app .home-referral-people i{position:relative;display:block;width:24%;height:54%;border-radius:48% 48% 20% 20%;background:linear-gradient(100deg,#0b8c4b,#34d887 48%,#08723c);box-shadow:inset 0 2px 7px #baffd255,0 7px 15px #001b0d99}
+#hwc-app .home-referral-people i:before{content:"";position:absolute;width:58%;aspect-ratio:1;left:21%;top:-43%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#9fffc3,#22bd6e 56%,#08713d);box-shadow:inset 0 2px 5px #e1ffe866}
+#hwc-app .home-referral-people i:nth-child(2){height:73%;width:27%;background:linear-gradient(100deg,#08743e,#45e492 50%,#08703a)}
+#hwc-app .home-referral-people i:nth-child(2):before{width:62%;left:19%;top:-38%}
+#hwc-app .home-redesign .home-referral-card .home-feature-title{color:#effff3}
+#hwc-app .home-redesign .home-daily-gift-card{background:linear-gradient(135deg,#087c48,#11b96b 54%,#075e39);border-color:rgba(108,234,164,.65)}
+#hwc-app .home-gift-symbol{position:absolute;top:14%;left:10%;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:rgba(220,255,231,.18);color:#eaffef;z-index:2}
+#hwc-app .home-gift-symbol svg{width:30px;height:30px;stroke:currentColor}
+#hwc-app .home-gift-claim{position:absolute;top:17%;right:9%;z-index:2;padding:8px 15px;border-radius:30px;background:rgba(224,255,235,.18);color:#f1fff5;font-size:14px;font-weight:850}
+#hwc-app .home-gift-claim b{margin-left:6px;font-size:18px}
+#hwc-app .home-gift-copy{position:absolute;left:10%;right:10%;top:52%;z-index:2;display:grid;gap:7px;color:#f5fff7}
+#hwc-app .home-gift-copy strong{font-size:clamp(18px,4.8vw,24px);font-weight:900}
+#hwc-app .home-gift-copy small{font-size:clamp(11px,3vw,14px);line-height:1.5;color:#d9fbe4}
+/* Balance card: show the complete coin artwork, soften but retain its clear boundary. */
+#hwc-app .home-redesign .home-balance-card{grid-template-columns:.96fr 1.04fr;gap:9px;border-color:rgba(217,170,61,.36);box-shadow:0 10px 24px #0007}
+#hwc-app .home-redesign .home-balance-visual{min-height:154px;background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important}
+#hwc-app .home-redesign .home-balance-visual:before{background:linear-gradient(90deg,rgba(33,24,8,.22),rgba(33,24,8,.06) 55%,transparent)}
+#hwc-app .home-redesign .home-balance-details{gap:10px}
+#hwc-app .home-redesign .home-balance-value strong{font-size:clamp(17px,4vw,27px)}
+#hwc-app .home-redesign .home-balance-value span{font-size:9px}
+#hwc-app .home-redesign .home-balance-actions{margin-top:2px}
+@media(max-width:380px){#hwc-app .home-redesign .home-balance-visual{min-height:140px;background-size:contain!important}#hwc-app .home-position-copy{right:45%}#hwc-app .home-gift-symbol{width:46px;height:46px}}
+</style>
 </head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
@@ -4136,13 +4177,13 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '<div class="home-currency-cell"><span class="home-currency-logo usd" aria-hidden="true">$</span><span class="home-currency-copy"><small>DOLLAR</small><b>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</b></span></div>'+
 '</section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">HEWAD COIN</h2><div class="home-feature-grid">'+
-'<button type="button" class="home-feature-card" id="home-active-stake-open"><span class="home-feature-icon">'+homeIcon('staking')+'</span><span class="home-feature-title">Active Stake</span></button>'+
+'<button type="button" class="home-feature-card home-active-position-card" id="home-active-stake-open"><span class="home-hdc-coin-mark"><img src="assets/1797065831978.png" alt="HEWAD COIN" loading="lazy" decoding="async"></span><span class="home-position-copy"><strong>ACTIVE POSITION</strong><b>HEWAD COIN</b></span><span class="home-feature-title">Active Position</span></button>'+
 '<button type="button" class="home-feature-card" id="home-profit-open"><span class="home-feature-icon">'+homeIcon('staking')+'</span><span class="home-feature-title">Profit</span></button>'+
-'<button type="button" class="home-feature-card" id="home-stakes-open"><img src="assets/home/stakes/1797238855462.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Stakes</span></button>'+
-'<button type="button" class="home-feature-card" id="home-referral-open"'+(approved?'':' disabled aria-disabled="true"')+'><img src="assets/home/referral/1797239012000.png" alt="" loading="lazy" decoding="async"><span class="home-feature-title">Referral</span></button>'+
+'<button type="button" class="home-feature-card home-staking-card" id="home-stakes-open"><span class="home-hdc-coin-mark"><img src="assets/1797065831978.png" alt="HEWAD COIN" loading="lazy" decoding="async"></span><span class="home-staking-wordmark">HEWAD COIN</span><span class="home-feature-title">Stakes</span></button>'+
+'<button type="button" class="home-feature-card home-referral-card" id="home-referral-open"'+(approved?'':' disabled aria-disabled="true"')+'><span class="home-referral-people" aria-hidden="true"><i></i><i></i><i></i></span><span class="home-feature-title">Referral</span></button>'+
 '</div></section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">Earn More</h2><div class="home-feature-grid">'+
-'<button type="button" class="home-feature-card" id="home-gift-open">'+homeIcon('gift')+'<span class="home-feature-title">Gift</span></button>'+
+'<button type="button" class="home-feature-card home-daily-gift-card" id="home-gift-open"><span class="home-gift-symbol">'+homeIcon('gift')+'</span><span class="home-gift-claim">Claim <b>→</b></span><span class="home-gift-copy"><strong>Daily Gift</strong><small>Claim your daily HDC reward</small></span></button>'+
 '<button type="button" class="home-feature-card" data-home-page="transactions">'+homeIcon('transactions')+'<span class="home-feature-title">Transaction</span></button>'+
 '<button type="button" class="home-feature-card" id="home-leaderboard-open">'+homeIcon('leaderboard')+'<span class="home-feature-title">Leaderboard</span></button>'+
 '<button type="button" class="home-feature-card" id="home-support-open">'+homeIcon('send')+'<span class="home-feature-title">Support</span></button>'+
