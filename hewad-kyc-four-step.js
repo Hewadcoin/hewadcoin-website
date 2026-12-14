@@ -48,7 +48,7 @@
   style.textContent += '#kycScreen{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0!important;z-index:20!important;display:flex;align-items:stretch!important;justify-content:stretch!important;overflow-x:hidden!important;overflow-y:auto!important;background:rgba(2,7,8,.82)!important;backdrop-filter:blur(7px)!important;-webkit-overflow-scrolling:touch}#kycScreen .hwc-kyc-premium-panel{box-sizing:border-box;width:100%!important;max-width:none!important;min-height:100%!important;height:auto!important;margin:0!important;overflow:visible!important}#kycScreen[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
   // The full-screen layout uses display:flex!important; explicitly honor the hidden attribute when KYC is closed.
   style.textContent += '#kycScreen[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
-  // Personal-information fields must each occupy their own full-width row.
+\n  // Green percentage progress indicator advances with each KYC step.\n  style.textContent += '.hwc-kyc-progress-head{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#dcece4;font-size:10px}.hwc-kyc-progress-head b{color:#65e6a0;font-size:12px;font-weight:900}.hwc-kyc-progress-track{height:6px;width:100%;margin-top:5px;overflow:hidden;border-radius:99px;background:#ffffff30;direction:rtl}.hwc-kyc-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#25a66b,#6be7a4);transition:width .35s ease} ';\n    // Personal-information fields must each occupy their own full-width row.
   style.textContent += '.hwc-kyc-body form:has(input[name="document_number"]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}.hwc-kyc-body form:has(input[name="document_number"])>label{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:9px 0!important}.hwc-kyc-body form:has(input[name="document_number"])>label input,.hwc-kyc-body form:has(input[name="document_number"])>label select{width:100%!important;box-sizing:border-box!important}';
   document.head.appendChild(style);
 
@@ -119,7 +119,7 @@
   }
   function greenCard() {
     let dots=''; for(let i=1;i<=4;i++){dots+='<span class="'+(i===state.step?'active':i<state.step?'complete':'')+'">'+(i<state.step?'✓':i)+'</span>';if(i<4)dots+='<i></i>';}
-    return '<div class="hwc-kyc-green-card" dir="rtl"><h3>د '+(state.type==='tazkira'?'تذکرې':'پاسپورټ')+' تصدیق</h3><p>د هویت د تایید څلور مرحلې</p><div class="hwc-kyc-steps">'+dots+'</div></div>';
+    const percent=state.step*25;\n    return '<div class="hwc-kyc-green-card" dir="rtl"><h3>د '+(state.type==='tazkira'?'تذکرې':'پاسپورټ')+' تصدیق</h3><p>د هویت د تایید څلور مرحلې</p><div class="hwc-kyc-progress-head"><span>پرمختګ</span><b>'+percent+'٪</b></div><div class="hwc-kyc-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div><div class="hwc-kyc-steps">'+dots+'</div></div>';
   }
   function stepHelp(){
     const titles=['شخصي معلومات','د استوګنې معلومات','د اسنادو عکسونه','وروستۍ بیاکتنه'];
