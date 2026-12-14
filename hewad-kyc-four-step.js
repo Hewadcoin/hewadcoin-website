@@ -9,6 +9,12 @@
     }
     return;
   }
+  // Register the hoisted opener immediately, before DOM setup, localization,
+  // optional enhancements, or any other code that may fail on mobile browsers.
+  // The browser fires the script load event only after this file has evaluated.
+  window.__hwcKycOpen = openKyc;
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
   let overlay = document.getElementById('kycScreen');
   // Create the overlay even when this script executes in the document head.
   // A detached overlay is safe to initialize now and is attached once body exists.
