@@ -124,6 +124,8 @@
     var header = page.querySelector(type === 'withdraw' ? '.hwcu-head' : '.app-page-head');
     if (!header) return;
     var x = words();
+    var pageTitle = page.querySelector(type === 'withdraw' ? '.hwcu-head h1' : '.app-page-title');
+    if (type === 'deposit' && pageTitle) pageTitle.textContent = x.usdtDeposit;
     var body = document.createElement('div');
     body.className = 'hwc-wallet-tab-body';
     var children = Array.prototype.slice.call(page.children);
@@ -208,17 +210,5 @@
   var observer = new MutationObserver(scan);
   observer.observe(host, {childList:true, subtree:true});
   scan();
-  var languageObserver = new MutationObserver(function () {
-    var deposit = host.querySelector('.app-page.deposit-page');
-    var withdraw = host.querySelector('.hwc-withdraw-upgrade .hwcu-page');
-    if (deposit && deposit.dataset.hwcWalletTabs === '1') {
-      deposit.dataset.hwcWalletTabs = '0';
-      scan();
-    }
-    if (withdraw && withdraw.dataset.hwcWalletTabs === '1') {
-      withdraw.dataset.hwcWalletTabs = '0';
-      scan();
-    }
-  });
-  languageObserver.observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+
 })();
