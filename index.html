@@ -3401,12 +3401,12 @@ async function confirmConvert(){
 }
 
  const depositText={
-  en:{entry:'Deposit USD',title:'USD Deposit',subtitle:'Deposit USDT on BNB Smart Chain (BEP20). It is credited to your USD wallet after the secure treasury sweep is confirmed.',network:'Network',asset:'Deposit asset',minimum:'Minimum deposit',confirmations:'Confirmation requirement',confirmValue:'15 incoming + 15 treasury sweep confirmations',address:'Your personal deposit address',copy:'Copy deposit address',copied:'Address copied.',loading:'Preparing your secure deposit address…',retry:'Try again',warning:'Send USDT only on BNB Smart Chain (BEP20). Do not send BNB or tokens on another network. Minimum deposit is 1 USDT. Your USD wallet is credited after the incoming transfer and treasury sweep are verified and confirmed.',history:'Deposit History',empty:'No deposits recorded yet.',credited:'Completed',pending:'Pending',approved:'Approved',rejected:'Rejected',failed:'Failed',view:'View transaction',errorHistory:'Deposit history is temporarily unavailable.'},
-  ps:{entry:'د ډالرو ډیپازېټ',title:'د ډالرو ډیپازېټ',subtitle:'USDT یوازې د BNB Smart Chain (BEP20) له لارې ولېږئ؛ له بلې شبکې د ډالرو لېږل د پیسو د ضایع کېدو لامل کېږي!',network:'شبکه',asset:'د ډیپازېټ کوین',minimum:'لږ تر لږه اندازه',confirmations:'د تایید شرط',confirmValue:'۱۵ د اصلي لېږد + ۱۵ د خزانې د انتقال تاییدونه',address:'ستاسو ځانګړی ډیپازېټ ادرس',copy:'د ډیپازېټ ادرس کاپي کړئ',copied:'ادرس کاپي شو.',loading:'ستاسو خوندي ادرس چمتو کېږي…',retry:'بیا هڅه',warning:'یوازې USDT د BNB Smart Chain (BEP20) له لارې ولېږئ. BNB یا د بلې شبکې ټوکن مه لېږئ. لږ تر لږه اندازه 1 USDT ده. ستاسو USD والټ ته پیسې د لېږد او د خزانې د خوندي انتقال له تایید وروسته اضافه کېږي.',history:'د ډیپازېټ تاریخچه',empty:'تر اوسه کوم ډیپازېټ نه دی ثبت شوی.',credited:'بشپړ شوی',pending:'تر کار لاندې',approved:'تایید شوی',rejected:'رد شوی',failed:'ناکام',view:'تراکنش وګورئ',errorHistory:'د ډیپازېټ تاریخچه اوس نه ښکاري.'},
-  fa:{entry:'واریز دلار',title:'واریز دلار',subtitle:'USDT را از طریق شبکه BNB Smart Chain (BEP20) ارسال کنید. پس از تأیید انتقال امن خزانه، مبلغ به کیف پول USD شما افزوده می‌شود.',network:'شبکه',asset:'دارایی واریز',minimum:'حداقل واریز',confirmations:'شرط تأیید',confirmValue:'۱۵ تأیید انتقال ورودی + ۱۵ تأیید انتقال خزانه',address:'آدرس اختصاصی واریز شما',copy:'کپی آدرس واریز',copied:'آدرس کپی شد.',loading:'در حال آماده‌سازی آدرس امن واریز…',retry:'تلاش دوباره',warning:'فقط USDT را از شبکه BNB Smart Chain (BEP20) ارسال کنید. BNB یا توکن‌های شبکه‌های دیگر را نفرستید. حداقل واریز 1 USDT است. مبلغ پس از تأیید انتقال ورودی و انتقال امن به خزانه به کیف پول USD افزوده می‌شود.',history:'تاریخچه واریز',empty:'هنوز هیچ واریزی ثبت نشده است.',credited:'تکمیل‌شده',pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده',failed:'ناموفق',view:'مشاهده تراکنش',errorHistory:'تاریخچه واریز موقتاً در دسترس نیست.'},
-  ar:{entry:'إيداع بالدولار',title:'إيداع الدولار',subtitle:'أرسل USDT عبر شبكة BNB Smart Chain (BEP20). ستتم إضافة المبلغ إلى محفظة USD بعد تأكيد التحويل الآمن إلى الخزينة.',network:'الشبكة',asset:'أصل الإيداع',minimum:'الحد الأدنى للإيداع',confirmations:'متطلبات التأكيد',confirmValue:'15 لتأكيد الإيداع + 15 لتأكيد تحويل الخزينة',address:'عنوان الإيداع الشخصي',copy:'نسخ عنوان الإيداع',copied:'تم نسخ العنوان.',loading:'جارٍ تجهيز عنوان الإيداع الآمن…',retry:'إعادة المحاولة',warning:'أرسل USDT فقط عبر BNB Smart Chain (BEP20). لا ترسل BNB أو رموزاً عبر شبكة أخرى. الحد الأدنى هو 1 USDT. تتم إضافة المبلغ إلى محفظة USD بعد التحقق من التحويل الوارد وتحويل الخزينة وتأكيدهما.',history:'سجل الإيداعات',empty:'لم يتم تسجيل أي إيداع بعد.',credited:'مكتمل',pending:'قيد الانتظار',approved:'تمت الموافقة',rejected:'مرفوض',failed:'فشل',view:'عرض المعاملة',errorHistory:'سجل الإيداع غير متاح مؤقتاً.'}
+  en:{entry:'Deposit USD',title:'USD Deposit',subtitle:'Deposit USDT on BNB Smart Chain (BEP20). It is credited to your USD wallet after the secure treasury sweep is confirmed.',network:'Network',asset:'Deposit asset',minimum:'Minimum deposit',confirmations:'Confirmation requirement',confirmValue:'15 incoming + 15 treasury sweep confirmations',address:'Your personal deposit address',copy:'Copy deposit address',copied:'Address copied.',loading:'Preparing your secure deposit address…',retry:'Try again',warning:'Send USDT only on BNB Smart Chain (BEP20). Do not send BNB or tokens on another network. Minimum deposit is 1 USDT. Your USD wallet is credited after the incoming transfer and treasury sweep are verified and confirmed.',history:'Deposit History',empty:'No deposits recorded yet.',credited:'Completed',pending:'Pending',approved:'Approved',rejected:'Rejected',failed:'Failed',view:'View transaction',errorHistory:'Deposit history is temporarily unavailable.',historyLoading:'Loading deposit history…'},
+  ps:{entry:'د ډالرو ډیپازېټ',title:'د ډالرو ډیپازېټ',subtitle:'USDT یوازې د BNB Smart Chain (BEP20) له لارې ولېږئ؛ له بلې شبکې د ډالرو لېږل د پیسو د ضایع کېدو لامل کېږي!',network:'شبکه',asset:'د ډیپازېټ کوین',minimum:'لږ تر لږه اندازه',confirmations:'د تایید شرط',confirmValue:'۱۵ د اصلي لېږد + ۱۵ د خزانې د انتقال تاییدونه',address:'ستاسو ځانګړی ډیپازېټ ادرس',copy:'د ډیپازېټ ادرس کاپي کړئ',copied:'ادرس کاپي شو.',loading:'ستاسو خوندي ادرس چمتو کېږي…',retry:'بیا هڅه',warning:'یوازې USDT د BNB Smart Chain (BEP20) له لارې ولېږئ. BNB یا د بلې شبکې ټوکن مه لېږئ. لږ تر لږه اندازه 1 USDT ده. ستاسو USD والټ ته پیسې د لېږد او د خزانې د خوندي انتقال له تایید وروسته اضافه کېږي.',history:'د ډیپازېټ تاریخچه',empty:'تر اوسه کوم ډیپازېټ نه دی ثبت شوی.',credited:'بشپړ شوی',pending:'تر کار لاندې',approved:'تایید شوی',rejected:'رد شوی',failed:'ناکام',view:'تراکنش وګورئ',errorHistory:'د ډیپازېټ تاریخچه اوس نه ښکاري.',historyLoading:'د ډیپازېټ تاریخچه لوډېږي…'},
+  fa:{entry:'واریز دلار',title:'واریز دلار',subtitle:'USDT را از طریق شبکه BNB Smart Chain (BEP20) ارسال کنید. پس از تأیید انتقال امن خزانه، مبلغ به کیف پول USD شما افزوده می‌شود.',network:'شبکه',asset:'دارایی واریز',minimum:'حداقل واریز',confirmations:'شرط تأیید',confirmValue:'۱۵ تأیید انتقال ورودی + ۱۵ تأیید انتقال خزانه',address:'آدرس اختصاصی واریز شما',copy:'کپی آدرس واریز',copied:'آدرس کپی شد.',loading:'در حال آماده‌سازی آدرس امن واریز…',retry:'تلاش دوباره',warning:'فقط USDT را از شبکه BNB Smart Chain (BEP20) ارسال کنید. BNB یا توکن‌های شبکه‌های دیگر را نفرستید. حداقل واریز 1 USDT است. مبلغ پس از تأیید انتقال ورودی و انتقال امن به خزانه به کیف پول USD افزوده می‌شود.',history:'تاریخچه واریز',empty:'هنوز هیچ واریزی ثبت نشده است.',credited:'تکمیل‌شده',pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده',failed:'ناموفق',view:'مشاهده تراکنش',errorHistory:'تاریخچه واریز موقتاً در دسترس نیست.',historyLoading:'در حال بارگذاری تاریخچه واریز…'},
+  ar:{entry:'إيداع بالدولار',title:'إيداع الدولار',subtitle:'أرسل USDT عبر شبكة BNB Smart Chain (BEP20). ستتم إضافة المبلغ إلى محفظة USD بعد تأكيد التحويل الآمن إلى الخزينة.',network:'الشبكة',asset:'أصل الإيداع',minimum:'الحد الأدنى للإيداع',confirmations:'متطلبات التأكيد',confirmValue:'15 لتأكيد الإيداع + 15 لتأكيد تحويل الخزينة',address:'عنوان الإيداع الشخصي',copy:'نسخ عنوان الإيداع',copied:'تم نسخ العنوان.',loading:'جارٍ تجهيز عنوان الإيداع الآمن…',retry:'إعادة المحاولة',warning:'أرسل USDT فقط عبر BNB Smart Chain (BEP20). لا ترسل BNB أو رموزاً عبر شبكة أخرى. الحد الأدنى هو 1 USDT. تتم إضافة المبلغ إلى محفظة USD بعد التحقق من التحويل الوارد وتحويل الخزينة وتأكيدهما.',history:'سجل الإيداعات',empty:'لم يتم تسجيل أي إيداع بعد.',credited:'مكتمل',pending:'قيد الانتظار',approved:'تمت الموافقة',rejected:'مرفوض',failed:'فشل',view:'عرض المعاملة',errorHistory:'سجل الإيداع غير متاح مؤقتاً.',historyLoading:'جارٍ تحميل سجل الإيداع…'}
  };
- const depositState={loading:false,loaded:false,address:'',info:null,error:'',history:[],historyError:''};
+ const depositState={loading:false,loaded:false,address:'',info:null,error:'',history:[],historyError:'',historyLoading:false};
  function renderDeposit(esc){
   const x=depositText[document.documentElement.lang]||depositText.en;
   const error=depositState.error?'<p class="deposit-message error" role="alert">'+esc(depositState.error)+'</p>':'';
@@ -3419,7 +3419,7 @@ async function confirmConvert(){
    const status=String(row.status||'pending').toLowerCase();
    const statusLabel=x[status]||(status==='completed'?x.credited:status.replace(/[_-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));
    return '<div class="deposit-history-row"><div><b>'+esc(statusLabel)+'</b><small>'+esc(stamp)+' '+link+'</small></div><strong>+'+esc(amount)+' USD</strong></div>';
-  }).join(''):'<div class="deposit-history-empty">'+esc(x.empty)+'</div>';
+  }).join(''):'<div class="deposit-history-empty">'+esc(depositState.historyLoading?x.historyLoading:x.empty)+'</div>';
   const addressBlock=depositState.address?'<section class="wallet-address-panel"><div class="wallet-qr-wrap"><div class="wallet-qr-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><defs><path id="deposit-qr-circle" d="M125,125 m-105,0 a105,105 0 1,1 210,0 a105,105 0 1,1 -210,0"/></defs><text><textPath href="#deposit-qr-circle">HEWAD COIN • SECURE BEP20 DEPOSIT • </textPath></text></svg><div class="wallet-qr-code" id="deposit-qr-code" role="img" aria-label="Personal BEP20 deposit QR code"></div></div><div class="wallet-qr-caption">'+esc((walletText[document.documentElement.lang]||walletText.en).qr)+'</div></div><p class="wallet-qr-caption">'+esc((walletText[document.documentElement.lang]||walletText.en).qrNote)+'</p><div class="wallet-address-head"><strong>'+esc(x.address)+'</strong><span class="wallet-network-tag">BEP20 · BSC</span></div><code class="wallet-address-value">'+esc(depositState.address)+'</code><button class="wallet-copy" id="deposit-copy" type="button">'+esc((walletText[document.documentElement.lang]||walletText.en).copy)+'</button></section>':'';
   const loading=depositState.loading?'<p class="deposit-message">'+esc(x.loading)+'</p>':'';
   const retry=depositState.error&&!depositState.loading?'<button class="app-primary-btn deposit-retry" id="deposit-retry" type="button">'+esc(x.retry)+'</button>':'';
@@ -3429,12 +3429,23 @@ async function confirmConvert(){
  async function loadDepositData(force){
   if(depositState.loading)return;
   if(depositState.loaded&&!force)return;
-  depositState.loading=true;depositState.error='';depositState.historyError='';
+  const client=window.hwcSupabase,user=window.hwcCurrentUser;
+  if(!client||!user){
+   depositState.loading=false;depositState.loaded=true;depositState.error='Please sign in again.';
+   if(['deposit','wallet'].includes(active))render(active,false);
+   return;
+  }
+  const userId=user.id;
+  depositState.loading=true;depositState.error='';depositState.historyError='';depositState.historyLoading=false;
   if(['deposit','wallet'].includes(active))render(active,false);
+  const controller=new AbortController();
+  let timeoutId=null,timedOut=false;
   try{
-   const client=window.hwcSupabase,user=window.hwcCurrentUser;
-   if(!client||!user)throw new Error('Please sign in again.');
-   const response=await client.functions.invoke('hewad-bsc-deposit-address',{body:{}});
+   const response=await Promise.race([
+    client.functions.invoke('hewad-bsc-deposit-address',{body:{},signal:controller.signal}),
+    new Promise((_,reject)=>{timeoutId=window.setTimeout(()=>{timedOut=true;controller.abort();reject(new Error('Deposit address request timed out. Please try again.'));},15000);})
+   ]);
+   if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==userId){depositState.loading=false;return;}
    if(response.error){
     let message=response.error.message||'Deposit address request failed.';
     try{const payload=await response.error.context.json();if(payload&&payload.error)message=payload.error;}catch(e){}
@@ -3444,11 +3455,38 @@ async function confirmConvert(){
    if(!result||!/^0x[a-f0-9]{40}$/i.test(String(result.address||'')))throw new Error(result&&result.error||'The deposit service returned an invalid address.');
    if(result.network!=='BSC'||result.asset!=='USDT'||Number(result.chain_id)!==56)throw new Error('The deposit network response did not match BSC USDT.');
    depositState.address=String(result.address);depositState.info=result;
-   const historyResult=await client.from('wallet_transactions').select('amount,status,created_at,reference').eq('user_id',user.id).eq('asset','USD').eq('transaction_type','deposit').order('created_at',{ascending:false});
+   depositState.loading=false;depositState.loaded=true;depositState.historyLoading=true;
+   if(['deposit','wallet'].includes(active))render(active,false);
+   loadDepositHistory(client,userId);
+  }catch(error){
+   if(window.hwcCurrentUser&&window.hwcCurrentUser.id===userId){
+    depositState.error=timedOut?'Deposit address request timed out. Please try again.':error&&error.message||'Deposit address request failed.';
+    depositState.loading=false;depositState.loaded=true;
+    if(['deposit','wallet'].includes(active))render(active,false);
+   }else depositState.loading=false;
+  }finally{
+   if(timeoutId!==null)window.clearTimeout(timeoutId);
+  }
+ }
+ async function loadDepositHistory(client,userId){
+  let timeoutId=null;
+  try{
+   const historyResult=await Promise.race([
+    client.from('wallet_transactions').select('amount,status,created_at,reference').eq('user_id',userId).eq('asset','USD').eq('transaction_type','deposit').order('created_at',{ascending:false}),
+    new Promise((_,reject)=>{timeoutId=window.setTimeout(()=>reject(new Error('Deposit history request timed out.')),10000);})
+   ]);
+   if(!window.hwcCurrentUser||window.hwcCurrentUser.id!==userId)return;
    if(historyResult.error)depositState.historyError=historyResult.error.message||'History unavailable.';
    else depositState.history=historyResult.data||[];
-  }catch(error){depositState.error=error&&error.message||'Deposit address request failed.';}
-  finally{depositState.loading=false;depositState.loaded=true;if(['deposit','wallet'].includes(active))render(active,false);}
+  }catch(error){
+   if(window.hwcCurrentUser&&window.hwcCurrentUser.id===userId)depositState.historyError=error&&error.message||'History unavailable.';
+  }finally{
+   if(timeoutId!==null)window.clearTimeout(timeoutId);
+   if(window.hwcCurrentUser&&window.hwcCurrentUser.id===userId){
+    depositState.historyLoading=false;
+    if(active==='deposit')render(active,false);
+   }
+  }
  }
  async function copyDepositAddress(){
   if(!depositState.address)return;

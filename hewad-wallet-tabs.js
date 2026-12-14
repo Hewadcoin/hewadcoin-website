@@ -87,8 +87,8 @@
     var panel = document.createElement('section');
     panel.className = 'hwc-wallet-state hwc-hdc-receive';
     panel.innerHTML = '<p>' + escapeHtml(x.hdcIntro) + '</p>' +
-      '<div class="hwc-wallet-detail"><span>' + escapeHtml(x.email) + '</span><strong data-hdc-email>—</strong><button type="button" data-copy-field="email">' + escapeHtml(x.copy) + '</button></div>' +
-      '<div class="hwc-wallet-detail"><span>' + escapeHtml(x.referral) + '</span><strong data-hdc-referral>—</strong><button type="button" data-copy-field="referral">' + escapeHtml(x.copy) + '</button></div>';
+      '<div class="hwc-wallet-detail"><span>' + escapeHtml(x.referral) + '</span><strong data-hdc-referral>—</strong><button type="button" data-copy-field="referral">' + escapeHtml(x.copy) + '</button></div>' +
+      '<div class="hwc-wallet-detail"><span>' + escapeHtml(x.email) + '</span><strong data-hdc-email>—</strong><button type="button" data-copy-field="email">' + escapeHtml(x.copy) + '</button></div>';
     loadMemberReceiveDetails(panel);
     panel.addEventListener('click', function (event) {
       var b = event.target.closest('[data-copy-field]');
@@ -135,6 +135,7 @@
     var tabs = document.createElement('nav');
     tabs.className = 'hwc-wallet-tabs';
     tabs.setAttribute('aria-label', type === 'withdraw' ? 'Withdrawal currency' : 'Deposit currency');
+    tabs.setAttribute('data-wallet-type', type);
     if (type === 'withdraw') {
       tabs.innerHTML = button(x.usdtWithdraw, 'usdt', true) +
         button(x.hdcWithdraw, 'hdc', false) + button(x.afnWithdraw, 'afn', false);
@@ -179,12 +180,22 @@
     var style = document.createElement('style');
     style.id = 'hwc-wallet-tabs-style';
     style.textContent = [
-      '#hwc-app .app-page.deposit-page,#hwc-app .hwc-withdraw-upgrade,#hwc-app .hwcu-page{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 110px);margin:0;padding:14px 12px 24px!important;border:0!important;border-radius:0!important;background:#f2c94c!important;box-shadow:none!important}',
+      '#hwc-app .app-page.deposit-page{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 110px);margin:0;padding:14px 12px 24px!important;border:0!important;border-radius:0!important;background:var(--app-bg)!important;color:var(--app-text)!important;box-shadow:none!important}',
+      '#hwc-app .hwc-withdraw-upgrade,#hwc-app .hwcu-page{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 110px);margin:0;padding:14px 12px 24px!important;border:0!important;border-radius:0!important;background:#f2c94c!important;box-shadow:none!important}',
       '#hwc-app .hwc-withdraw-upgrade{max-width:none!important}',
       '#hwc-app .hwcu-page{display:flex!important;flex-direction:column;gap:12px}',
       '#hwc-app .hwcu-page .hwcu-card,#hwc-app .hwcu-page .hwcu-form,#hwc-app .hwcu-page .hwcu-balance,#hwc-app .hwcu-page .hwcu-options,#hwc-app .hwcu-page .hwcu-summary{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}',
       '#hwc-app .hwcu-page .hwcu-balance{padding:12px 14px!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(40,31,8,.28)!important;border-radius:12px!important}',
-      '#hwc-app .deposit-page .deposit-panel,#hwc-app .deposit-page .wallet-address-panel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}',
+      '#hwc-app .app-page.deposit-page .deposit-panel,#hwc-app .app-page.deposit-page .wallet-address-panel{background:var(--app-panel)!important;color:var(--app-text)!important;border:1px solid var(--app-line)!important;border-radius:12px!important;box-shadow:none!important;padding:13px!important}',
+      '#hwc-app .app-page.deposit-page .deposit-label,#hwc-app .app-page.deposit-page .deposit-value,#hwc-app .app-page.deposit-page .wallet-address-head strong{color:var(--app-text)!important}',
+      '#hwc-app .app-page.deposit-page .wallet-network-tag{border-color:var(--app-line)!important;color:var(--app-text)!important}',
+      '#hwc-app .app-page.deposit-page .wallet-address-value{background:var(--app-bg)!important;color:var(--app-text)!important;border-color:var(--app-line)!important}',
+      '#hwc-app .app-page.deposit-page .wallet-copy{background:transparent!important;color:var(--app-text)!important;border-color:var(--app-line)!important}',
+      '#hwc-app .hwc-wallet-tabs[data-wallet-type="deposit"] .hwc-wallet-tab{border-color:var(--app-line)!important;background:var(--app-panel)!important;color:var(--app-text)!important}',
+      '#hwc-app .hwc-wallet-tabs[data-wallet-type="deposit"] .hwc-wallet-tab.active{background:var(--app-text)!important;color:var(--app-bg)!important;border-color:var(--app-text)!important}',
+      '#hwc-app .hwc-wallet-tab-panel.hwc-wallet-state{border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel);color:var(--app-text);padding:14px!important}',
+      '#hwc-app .hwc-wallet-tab-panel .hwc-wallet-detail{border-color:var(--app-line)}',
+      '#hwc-app .hwc-wallet-tab-panel .hwc-wallet-detail button{border-color:var(--app-line);background:transparent;color:var(--app-text)}',
       '#hwc-app .hwc-wallet-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin:0 0 12px}',
       '#hwc-app .hwc-wallet-tab{min-width:0;min-height:48px;padding:7px 3px;border:1px solid rgba(40,31,8,.35);border-radius:9px;background:rgba(255,255,255,.18);color:#17130b;font-size:clamp(9px,2.7vw,12px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}',
       '#hwc-app .hwc-wallet-tab.active{background:#17130b;color:#f7d978;border-color:#17130b}',
