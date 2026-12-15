@@ -438,7 +438,7 @@ BEGIN
         updated_at = now()
     WHERE user_id = v_uid;
   ELSE
-    IF v_wallet.balance_hwc - v_wallet.reserved_hwc - v_wallet.staked_hwc < v_amount THEN
+    IF v_wallet.balance_hwc - v_wallet.reserved_hwc < v_amount THEN
       RAISE EXCEPTION 'Insufficient available HDC balance.';
     END IF;
     UPDATE public.wallets
