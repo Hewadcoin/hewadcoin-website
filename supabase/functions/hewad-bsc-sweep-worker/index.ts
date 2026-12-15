@@ -93,9 +93,10 @@ Deno.serve(async (req: Request) => {
     const recovered = [];
     for (const row of recoveryRows || []) {
       if (row.status === "confirmed" && row.sweep_tx_hash) {
-        const { error: finalizedError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: row.id });
+        const { data: finalized, error: finalizedError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: row.id });
         if (finalizedError) throw finalizedError;
-        recovered.push({ job_id: row.id, status: "confirmed_and_credited" });
+        const finalizedState = (finalized ?? {}) as Record<string, unknown>;
+        recovered.push({ job_id: row.id, status: finalizedState.credited === true ? "confirmed_and_credited" : finalizedState.held_for_kyc === true ? "held_for_kyc" : "awaiting_finalization" });
       } else if (row.status === "manual_review" && !row.sweep_tx_hash) {
         // No saved sweep hash means this row is deliberately non-retryable; do not broadcast again.
         recovered.push({ job_id: row.id, status: "manual_review" });
@@ -111,9 +112,10 @@ Deno.serve(async (req: Request) => {
           if (confirmations >= 15) {
             const { error: recoveredUpdateError } = await admin.from("bsc_deposit_sweep_jobs").update({ status: "confirmed", confirmed_at: now(), locked_at: null, last_error: null, updated_at: now() }).eq("id", row.id);
             if (recoveredUpdateError) throw recoveredUpdateError;
-            const { error: recoveredCreditError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: row.id });
+            const { data: recoveredCredit, error: recoveredCreditError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: row.id });
             if (recoveredCreditError) throw recoveredCreditError;
-            recovered.push({ job_id: row.id, status: "confirmed_and_credited", sweep_tx_hash: hash, confirmations });
+            const recoveredCreditState = (recoveredCredit ?? {}) as Record<string, unknown>;
+            recovered.push({ job_id: row.id, status: recoveredCreditState.credited === true ? "confirmed_and_credited" : recoveredCreditState.held_for_kyc === true ? "held_for_kyc" : "awaiting_finalization", sweep_tx_hash: hash, confirmations });
           } else {
             recovered.push({ job_id: row.id, status: "awaiting_confirmations", sweep_tx_hash: hash, confirmations });
           }
@@ -217,9 +219,10 @@ Deno.serve(async (req: Request) => {
       if (sweepConfirmations >= 15) {
         const { error: completeError } = await admin.from("bsc_deposit_sweep_jobs").update({ status: "confirmed", confirmed_at: now(), locked_at: null, last_error: null, updated_at: now() }).eq("id", job.id);
         if (completeError) throw completeError;
-        const { error: creditError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: job.id });
+        const { data: creditResult, error: creditError } = await admin.rpc("hwc_finalize_bsc_usdt_deposit", { p_sweep_job_id: job.id });
         if (creditError) throw creditError;
-        return json({ ok: true, mode: "process", job_id: job.id, status: "confirmed_and_credited", gas_funding_tx_hash: job.gas_funding_tx_hash, sweep_tx_hash: sweepTx.hash, amount_usdt: formatUnits(amount, 18), confirmations: sweepConfirmations, transactions_sent: gasFundingSent ? 2 : 1 });
+        const creditState = (creditResult ?? {}) as Record<string, unknown>;
+        return json({ ok: true, mode: "process", job_id: job.id, status: creditState.credited === true ? "confirmed_and_credited" : creditState.held_for_kyc === true ? "held_for_kyc" : "awaiting_finalization", gas_funding_tx_hash: job.gas_funding_tx_hash, sweep_tx_hash: sweepTx.hash, amount_usdt: formatUnits(amount, 18), confirmations: sweepConfirmations, transactions_sent: gasFundingSent ? 2 : 1 });
       }
       return json({ ok: true, mode: "process", job_id: job.id, status: "submitted", sweep_tx_hash: sweepTx.hash, amount_usdt: formatUnits(amount, 18), confirmations: sweepConfirmations, message: "Sweep broadcast; waiting for 15 confirmations.", transactions_sent: gasFundingSent ? 2 : 1 });
     } catch (error) {

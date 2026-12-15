@@ -2911,6 +2911,30 @@ async function adminControlLoadOption(module,option,root){
   if(module.id==='kyc'){
    const statusByOption={'Pending Verification':'pending','Approved KYC':'approved','Rejected KYC':'rejected'};
    if(option==='KYC Overview'){
+    const conflictResult=await client.rpc('hwc_admin_list_kyc_identity_conflicts');
+    if(conflictResult.error)throw conflictResult.error;
+    const conflictReports=Array.isArray(conflictResult.data)?conflictResult.data:[];
+    if(conflictReports.length){
+     const reportText=conflictReports.map((report,index)=>{
+      const existingDate=report.existing_reviewed_at||report.existing_submitted_at;
+      return (index+1)+'. Applicant: '+(report.applicant_name||'Member')+
+       '\nDocument: '+(report.document_type||'Identity document')+' — '+(report.document_number||'')+
+       '\nExisting account: '+(report.existing_name||'Member')+' ('+(report.existing_user_id||'')+')'+
+       '\nExisting status: '+(report.existing_status||'unknown')+
+       '\nExisting account date: '+(existingDate?new Date(existingDate).toLocaleString():'Not recorded')+
+       '\nDuplicate attempt: '+(report.attempted_at?new Date(report.attempted_at).toLocaleString():'Not recorded');
+     }).join('\n\n');
+     window.alert('DUPLICATE KYC DOCUMENT REPORT\n\n'+reportText+
+      '\n\nThe second account is blocked. One identity document cannot verify two accounts.');
+     for(const report of conflictReports){
+      const adminMessage=window.prompt('Optional message to send to '+(report.applicant_name||'the applicant')+'. Leave blank to keep the automatic duplicate notice only:','');
+      if(adminMessage===null)continue;
+      const reviewed=await client.rpc('hwc_admin_resolve_kyc_identity_conflict',{
+       p_report_id:report.report_id,p_admin_note:adminMessage.trim()||null
+      });
+      if(reviewed.error)throw reviewed.error;
+     }
+    }
     const counts=await Promise.all(['pending','approved','rejected'].map(async status=>{
      const result=await client.from('kyc_applications').select('id',{count:'exact',head:true}).eq('status',status);
      if(result.error)throw result.error;

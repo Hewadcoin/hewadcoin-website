@@ -243,13 +243,13 @@
     if(state.submitting)return;state.submitting=true;
     const button=overlay.querySelector('[data-kyc-submit]');if(button){button.disabled=true;button.textContent='لېږل کېږي…';}
     const uploaded=[];
+    const paths={};
     let saved=false;
     try{
       const profileResult=await hwcSupabase.from('profiles').select('mobile_number').eq('id',hwcCurrentUser.id).maybeSingle();
       if(profileResult.error)throw profileResult.error;
       const keys=state.type==='tazkira'?['front','back','selfie']:['passport_page','selfie'];
       const kinds=state.type==='tazkira'?['front','back','selfie']:['passport','selfie'];
-      const paths={};
       for(let i=0;i<keys.length;i++){
         const file=state.files[keys[i]],safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-70);
         const path=hwcCurrentUser.id+'/'+Date.now()+'_'+kinds[i]+'_'+safe;
@@ -275,9 +275,25 @@
       try{if(typeof loadHwcProfile==='function')await loadHwcProfile(hwcCurrentUser);}catch(refreshError){console.warn('KYC saved; profile refresh will retry later:',refreshError);}
       renderStatus('pending','');
     }catch(error){
-      if(!saved){for(const path of uploaded){try{await hwcSupabase.storage.from('kyc-documents').remove([path]);}catch(_){}}}
-      const duplicate=error&&(error.code==='23505'||/kyc_one_active_document|already linked to another account/i.test(error.message||''));
-      const message=duplicate?'دا د تذکرې یا پاسپورټ شمېره له مخکې د بل حساب لپاره ثبت شوې ده. هر سند یوازې د یوه حساب لپاره کارېدلی شي.':(error&&error.message?error.message:'KYC submission failed.');
+      const errorText=String(error&&error.message||'');
+      const duplicateDocument=/DUPLICATE_KYC_DOCUMENT|prevent_kyc_identity_reuse|kyc_one_(active|approved)_document|already linked to another account/i.test(errorText);
+      const duplicatePending=/kyc.*pending|pending.*kyc|one_pending_kyc/i.test(errorText);
+      let conflictReported=false;
+      if(duplicateDocument){
+        try{
+          const report=await hwcSupabase.rpc('hwc_report_duplicate_kyc_attempt',{
+            p_document_type:state.type==='tazkira'?'National ID / Tazkira':'Passport',
+            p_document_number:state.values.document_number,
+            p_first_name:state.values.first_name,
+            p_last_name:state.values.last_name,
+            p_document_paths:paths
+          });
+          if(report.error)throw report.error;
+          conflictReported=!!(report.data&&report.data.reported);
+        }catch(reportError){console.error('Duplicate KYC report could not be recorded:',reportError);}
+      }
+      if(!saved&&!conflictReported){for(const path of uploaded){try{await hwcSupabase.storage.from('kyc-documents').remove([path]);}catch(_){}}}
+      const message=duplicateDocument?'دا د تذکرې یا پاسپورټ شمېره له مخکې د بل حساب لپاره ثبت شوې ده. هر سند یوازې د یوه حساب لپاره کارېدلی شي.':(duplicatePending?'ستاسو د KYC یوه غوښتنه لا تر ارزونې لاندې ده. د هغې پایلې ته انتظار وکړئ.':(error&&error.message?error.message:'KYC submission failed.'));
       console.error('HEWAD KYC submission failed:',error);
       if(typeof showNotice==='function')showNotice('د KYC غوښتنه ونه لېږل شوه: '+message);
       const form=overlay.querySelector('#hwcKycStepForm');
