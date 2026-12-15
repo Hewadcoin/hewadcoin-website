@@ -7,3 +7,9 @@ verify_jwt = false
 # OAuth discovery is handled by the MCP middleware; it validates user tokens.
 [functions.hewadcoin-mcp]
 verify_jwt = false
+
+# Supabase Cloud must also have OAuth 2.1 enabled in Authentication > OAuth Server.
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent/"
+allow_dynamic_registration = false
