@@ -351,3 +351,178 @@ BEGIN
   EXECUTE v_def;
 END;
 $migration$;
+
+
+-- AFN is intentionally stored to two decimal places. Keep the legacy swap
+-- endpoint aligned with that precision, enforce KYC/feature controls, and
+-- record debits as negative ledger entries.
+CREATE OR REPLACE FUNCTION private.hwc_afn_swap(
+  p_direction text,
+  p_amount numeric
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_settings public.afn_wallet_settings%rowtype;
+  v_wallet public.wallets%rowtype;
+  v_amount numeric;
+  v_fee numeric;
+  v_net numeric;
+  v_rate numeric;
+  v_out numeric;
+  v_input_scale integer;
+  v_output_scale integer;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Authentication required.' USING errcode = '42501';
+  END IF;
+  IF p_direction NOT IN ('AFN_TO_HDC', 'HDC_TO_AFN') THEN
+    RAISE EXCEPTION 'Invalid swap direction.';
+  END IF;
+  IF public.hwc_site_feature_state('dashboard.afn_wallet') IS DISTINCT FROM 'on'
+     OR public.hwc_site_feature_state('site.wallet') IS DISTINCT FROM 'on' THEN
+    RAISE EXCEPTION 'AFN Wallet is temporarily unavailable.' USING errcode = '55000';
+  END IF;
+  IF p_direction = 'AFN_TO_HDC'
+     AND public.hwc_site_feature_state('site.wallet.hdc_balance') IS DISTINCT FROM 'on' THEN
+    RAISE EXCEPTION 'HDC wallet operations are temporarily unavailable.' USING errcode = '55000';
+  END IF;
+  IF p_direction = 'HDC_TO_AFN'
+     AND public.hwc_site_feature_state('site.wallet.afn_balance') IS DISTINCT FROM 'on' THEN
+    RAISE EXCEPTION 'AFN wallet operations are temporarily unavailable.' USING errcode = '55000';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = v_uid AND p.account_status = 'active' AND p.kyc_status = 'approved'
+  ) THEN
+    RAISE EXCEPTION 'An active account with approved KYC is required for AFN Wallet swaps.' USING errcode = '42501';
+  END IF;
+  IF p_amount IS NULL OR p_amount <= 0 OR p_amount > 100000000000 THEN
+    RAISE EXCEPTION 'Enter a valid amount.';
+  END IF;
+
+  v_input_scale := CASE WHEN p_direction = 'AFN_TO_HDC' THEN 2 ELSE 8 END;
+  v_output_scale := CASE WHEN p_direction = 'AFN_TO_HDC' THEN 8 ELSE 2 END;
+  v_amount := round(p_amount, v_input_scale);
+  IF v_amount <= 0 THEN RAISE EXCEPTION 'Enter a valid amount.'; END IF;
+
+  SELECT * INTO v_settings FROM public.afn_wallet_settings WHERE id = true;
+  IF NOT FOUND THEN RAISE EXCEPTION 'AFN exchange rate is not configured.'; END IF;
+  v_rate := v_settings.usd_to_afn * v_settings.hdc_to_usdt;
+  IF v_rate IS NULL OR v_rate <= 0 THEN RAISE EXCEPTION 'AFN exchange rate is invalid.'; END IF;
+
+  v_fee := round(v_amount * 0.01, v_input_scale);
+  v_net := round(v_amount - v_fee, v_input_scale);
+  IF v_net <= 0 THEN RAISE EXCEPTION 'Amount is too small after the swap fee.'; END IF;
+  IF p_direction = 'AFN_TO_HDC' THEN
+    v_out := round(v_net / v_rate, v_output_scale);
+  ELSE
+    v_out := round(v_net * v_rate, v_output_scale);
+  END IF;
+  IF v_out <= 0 THEN RAISE EXCEPTION 'Converted amount is below the supported precision.'; END IF;
+
+  SELECT * INTO v_wallet FROM public.wallets WHERE user_id = v_uid FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Wallet not found.'; END IF;
+
+  IF p_direction = 'AFN_TO_HDC' THEN
+    IF v_wallet.balance_afn - v_wallet.reserved_afn - v_wallet.staked_afn < v_amount THEN
+      RAISE EXCEPTION 'Insufficient available AFN balance.';
+    END IF;
+    UPDATE public.wallets
+    SET balance_afn = balance_afn - v_amount,
+        balance_hwc = balance_hwc + v_out,
+        updated_at = now()
+    WHERE user_id = v_uid;
+  ELSE
+    IF v_wallet.balance_hwc - v_wallet.reserved_hwc - v_wallet.staked_hwc < v_amount THEN
+      RAISE EXCEPTION 'Insufficient available HDC balance.';
+    END IF;
+    UPDATE public.wallets
+    SET balance_hwc = balance_hwc - v_amount,
+        balance_afn = balance_afn + v_out,
+        updated_at = now()
+    WHERE user_id = v_uid;
+  END IF;
+
+  INSERT INTO public.wallet_transactions(
+    user_id, asset, amount, transaction_type, status, description, reference, created_by
+  ) VALUES (
+    v_uid,
+    CASE WHEN p_direction = 'AFN_TO_HDC' THEN 'AFN' ELSE 'HDC' END,
+    -v_amount, 'debit', 'completed', 'AFN Wallet swap · gross input',
+    gen_random_uuid()::text, v_uid
+  ), (
+    v_uid,
+    CASE WHEN p_direction = 'AFN_TO_HDC' THEN 'HDC' ELSE 'AFN' END,
+    v_out, 'credit', 'completed', 'AFN Wallet swap · net output',
+    gen_random_uuid()::text, v_uid
+  );
+
+  RETURN jsonb_build_object(
+    'direction', p_direction,
+    'input', v_amount,
+    'fee', v_fee,
+    'fee_percent', 1,
+    'output', v_out,
+    'rate_hdc_afn', v_rate
+  );
+END;
+$function$;
+
+-- Private audit trail for deterministic historical ledger corrections.
+CREATE TABLE IF NOT EXISTS private.wallet_reconciliation_audit (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid,
+  asset text NOT NULL,
+  source_type text NOT NULL,
+  source_id text,
+  old_value numeric NOT NULL,
+  new_value numeric NOT NULL,
+  reason text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE private.wallet_reconciliation_audit ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE private.wallet_reconciliation_audit FROM PUBLIC, anon, authenticated;
+
+-- The legacy AFN swap stored gross debit inputs as positive values, even though
+-- it had already deducted those amounts from the wallet. Correct the ledger sign.
+INSERT INTO private.wallet_reconciliation_audit(
+  user_id, asset, source_type, source_id, old_value, new_value, reason
+)
+SELECT user_id, asset, 'wallet_transaction', id::text, amount, -abs(amount),
+       'Corrected positive AFN Wallet gross-input debit to negative ledger amount.'
+FROM public.wallet_transactions
+WHERE description = 'AFN Wallet swap · gross input'
+  AND transaction_type = 'debit'
+  AND amount > 0;
+
+UPDATE public.wallet_transactions
+SET amount = -abs(amount)
+WHERE description = 'AFN Wallet swap · gross input'
+  AND transaction_type = 'debit'
+  AND amount > 0;
+
+-- AFN wallet balances use two decimal places. Historical legacy swap outputs
+-- were recorded at eight decimals although the wallet stored two; align the
+-- ledger with the actual wallet precision without changing wallet balances.
+INSERT INTO private.wallet_reconciliation_audit(
+  user_id, asset, source_type, source_id, old_value, new_value, reason
+)
+SELECT user_id, asset, 'wallet_transaction', id::text, amount, round(amount, 2),
+       'Aligned historical AFN swap output ledger precision with the two-decimal AFN wallet.'
+FROM public.wallet_transactions
+WHERE description = 'AFN Wallet swap · net output'
+  AND transaction_type = 'credit'
+  AND asset = 'AFN'
+  AND amount <> round(amount, 2);
+
+UPDATE public.wallet_transactions
+SET amount = round(amount, 2)
+WHERE description = 'AFN Wallet swap · net output'
+  AND transaction_type = 'credit'
+  AND asset = 'AFN'
+  AND amount <> round(amount, 2);
