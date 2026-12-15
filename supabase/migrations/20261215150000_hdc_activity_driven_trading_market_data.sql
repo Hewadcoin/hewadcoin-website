@@ -64,9 +64,18 @@ raw_events AS (
     AND (wt.transaction_type='withdrawal' OR wt.description ILIKE '%withdrawal completed%')
     AND wt.asset IN ('HDC','USD','AFN')
 ),
+first_stake AS (
+  SELECT min(wt.created_at) AS first_at
+  FROM public.wallet_transactions wt
+  WHERE wt.asset='HDC' AND wt.status='completed'
+    AND wt.transaction_type='debit' AND wt.amount < 0
+    AND wt.description='HDC Digital Staking principal locked'
+),
 events AS (
-  SELECT * FROM raw_events
-  WHERE event_at IS NOT NULL AND amount > 0
+  SELECT re.* FROM raw_events re
+  CROSS JOIN first_stake fs
+  WHERE re.event_at IS NOT NULL AND re.amount > 0
+    AND re.event_at >= COALESCE(fs.first_at,re.event_at)
 ),
 event_moves AS (
   SELECT e.*,
