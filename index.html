@@ -7285,25 +7285,23 @@ async function renderWebsiteChatView(container, onBack){
  }
 
  async function handleDeleteOwnMessage(msg){
-  if(!msg || !msg.id || msg.sender_role !== 'user') return;
+  if(!msg || !msg.id || !['member','user'].includes(String(msg.sender_role || ''))) return;
   try{
    const nowIso = new Date().toISOString();
-   let updated = false;
-   const {error: rpcErr} = await client.rpc('hwc_delete_support_message', {p_message_id: msg.id});
-   if(!rpcErr){
-    updated = true;
-   }else{
-    const {error: upErr} = await client.from('support_messages')
-     .update({deleted_at: nowIso, message: ''})
-     .eq('id', msg.id)
-     .eq('sender_id', user.id);
-    if(upErr) throw upErr;
-    updated = true;
+   const {data: updatedRow, error: upErr} = await client.from('support_messages')
+    .update({deleted_at: nowIso, message: ''})
+    .eq('id', msg.id)
+    .eq('sender_id', user.id)
+    .select('id')
+    .maybeSingle();
+   if(upErr) throw upErr;
+   if(!updatedRow) throw new Error(t.retry);
+   if(msg.attachment_path){
+    const {error: storageErr} = await client.storage.from('support-attachments').remove([msg.attachment_path]);
+    if(storageErr) console.warn('Support attachment cleanup failed:', storageErr);
    }
-   if(updated){
-    messagesCache = messagesCache.map(m => m.id === msg.id ? {...m, deleted_at: nowIso, message: ''} : m);
-    await renderMessages(false);
-   }
+   messagesCache = messagesCache.map(m => m.id === msg.id ? {...m, deleted_at: nowIso, message: ''} : m);
+   await renderMessages(false);
   }catch(err){
    pushAppNotificationToast(t.webChat, (err && err.message) || t.retry);
   }
@@ -8003,7 +8001,7 @@ window.HewadLeaderboard={
 (function(){
 'use strict';
 
-const REWARD_PER_TAP = 25;
+const REWARD_PER_TAP = 0.1;
 const MAX_DAILY_TAPS = 250;
 const PERIOD_MS = 24 * 60 * 60 * 1000;
 
@@ -8020,7 +8018,7 @@ const dgI18n = {
   progressLabel: 'د مایننګ پرمختګ',
   earnedLabel: 'ترلاسه شوی HDC',
   remainingLabel: 'پاتې ټاپونه',
-  rewardInfo: 'هر معتبر ټاپ: 25 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
+  rewardInfo: 'هر معتبر ټاپ: 0.1 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'د ډالۍ کوډ',
   giftCodePh: 'د ډالۍ کوډ ولیکئ',
@@ -8052,7 +8050,7 @@ const dgI18n = {
   progressLabel: 'پیشرفت ماینینگ',
   earnedLabel: 'HDC کسب‌شده',
   remainingLabel: 'ضربه‌های باقی‌مانده',
-  rewardInfo: 'پاداش هر ضربه معتبر: 25 HDC · حداکثر: 250 ضربه / 24 ساعت',
+  rewardInfo: 'پاداش هر ضربه معتبر: 0.1 HDC · حداکثر: 250 ضربه / 24 ساعت',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'کد هدیه',
   giftCodePh: 'کد هدیه را وارد کنید',
@@ -8084,7 +8082,7 @@ const dgI18n = {
   progressLabel: 'Mining Progress',
   earnedLabel: 'Earned HDC',
   remainingLabel: 'Remaining Taps',
-  rewardInfo: 'Reward per valid tap: 25 HDC · Max: 250 taps / 24h',
+  rewardInfo: 'Reward per valid tap: 0.1 HDC · Max: 250 taps / 24h',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'Gift Code',
   giftCodePh: 'Enter gift code',
@@ -8116,7 +8114,7 @@ const dgI18n = {
   progressLabel: 'تقدم التعدين',
   earnedLabel: 'HDC المكتسب',
   remainingLabel: 'النقرات المتبقية',
-  rewardInfo: 'المكافأة لكل نقرة صحيحة: 25 HDC · الحد الأقصى: 250 نقرة / 24 ساعة',
+  rewardInfo: 'المكافأة لكل نقرة صحيحة: 0.1 HDC · الحد الأقصى: 250 نقرة / 24 ساعة',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'رمز الهدية',
   giftCodePh: 'أدخل رمز الهدية',
@@ -8187,14 +8185,8 @@ function loadLocalDgState(userId){
   const raw = localStorage.getItem(getDgStorageKey(userId));
   if(!raw) return;
   const parsed = JSON.parse(raw);
-  if(parsed && typeof parsed === 'object'){
-   if(parsed.windowStart && (Date.now() - Number(parsed.windowStart)) < PERIOD_MS){
-    dgWindowStart = Number(parsed.windowStart);
-    dgTapsInWindow = Math.min(MAX_DAILY_TAPS, Number(parsed.tapsInWindow || 0));
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
-   if(Array.isArray(parsed.miningHistory)) dgMiningHistoryRows = parsed.miningHistory;
-   if(Array.isArray(parsed.giftHistory)) dgGiftHistoryRows = parsed.giftHistory;
+  if(parsed && typeof parsed === 'object' && Array.isArray(parsed.giftHistory)){
+   dgGiftHistoryRows = parsed.giftHistory;
   }
  }catch(_){}
 }
@@ -8202,10 +8194,6 @@ function loadLocalDgState(userId){
 function saveLocalDgState(userId){
  try{
   localStorage.setItem(getDgStorageKey(userId), JSON.stringify({
-   windowStart: dgWindowStart,
-   tapsInWindow: dgTapsInWindow,
-   earnedInWindow: dgEarnedInWindow,
-   miningHistory: dgMiningHistoryRows,
    giftHistory: dgGiftHistoryRows
   }));
  }catch(_){}
@@ -8215,23 +8203,50 @@ async function syncDgFromBackend(userId){
  const client = window.hwcSupabase;
  if(!client || !userId) return;
  try{
-  const {data: claims} = await client
+  const {data: status, error: statusError} = await client.rpc('hwc_mining_status', {});
+  if(!statusError && status && typeof status === 'object'){
+   dgTapsInWindow = Math.max(0, Math.min(MAX_DAILY_TAPS, Number(status.clicks_today) || 0));
+   dgEarnedInWindow = Math.max(0, Number(status.earned_today) || 0);
+  }
+ }catch(_){}
+ try{
+  const {data: rows, error} = await client
+   .from('mining_daily_stats')
+   .select('mining_date,clicks_count,reward_total')
+   .eq('user_id', userId)
+   .order('mining_date', {ascending:false})
+   .limit(30);
+  if(!error && Array.isArray(rows)){
+   dgMiningHistoryRows = rows.filter(r => Number(r.clicks_count || 0) > 0).map(r => ({
+    period_key: String(r.mining_date),
+    date_label: dgFmtDate(String(r.mining_date) + 'T12:00:00'),
+    period_label: '24 Hours',
+    total_earned: Number(r.reward_total || 0),
+    status: dgI18n[dgLang].statusCredited
+   }));
+  }
+ }catch(_){}
+ try{
+  const {data: claims, error} = await client
    .from('gift_claims')
-   .select('id,code,amount,asset,created_at,claim_date')
+   .select('id,amount,asset,created_at,claim_date,gift_codes(code)')
    .eq('user_id', userId)
    .order('created_at', {ascending:false})
    .limit(50);
-  if(Array.isArray(claims) && claims.length){
-   dgGiftHistoryRows = claims.map(c => ({
-    id: c.id,
-    code: c.code || 'GIFT',
-    reward: Number(c.amount || 0),
-    created_at: c.created_at || c.claim_date || new Date().toISOString(),
-    status: dgI18n[dgLang].statusCredited
-   }));
-   saveLocalDgState(userId);
+  if(!error && Array.isArray(claims)){
+   dgGiftHistoryRows = claims.map(c => {
+    const gift = Array.isArray(c.gift_codes) ? c.gift_codes[0] : c.gift_codes;
+    return {
+     id: c.id,
+     code: gift && gift.code || 'GIFT',
+     reward: Number(c.amount || 0),
+     created_at: c.created_at || c.claim_date || new Date().toISOString(),
+     status: dgI18n[dgLang].statusCredited
+    };
+   });
   }
  }catch(_){}
+ saveLocalDgState(userId);
 }
 
 function navigateDgSubPage(target, pushHistory){
@@ -8268,7 +8283,7 @@ async function handleDgTap(){
  const t = dgI18n[dgLang] || dgI18n.ps;
  const client = window.hwcSupabase;
  const user = window.hwcCurrentUser;
- if(!user){
+ if(!user || !client){
   dgFeedback = t.giftInvalid;
   dgFeedbackType = 'error';
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -8280,48 +8295,19 @@ async function handleDgTap(){
  renderDailyGiftPage(document.getElementById('app-content'));
 
  try{
-  let serverHandled = false;
-  if(client){
-   try{
-    const {data, error} = await client.rpc('hwc_daily_gift_tap_25', {});
-    if(!error && data && typeof data === 'object'){
-     serverHandled = true;
-     if(Number.isFinite(Number(data.taps_count))) dgTapsInWindow = Number(data.taps_count);
-     if(Number.isFinite(Number(data.earned_hdc))) dgEarnedInWindow = Number(data.earned_hdc);
-     if(Array.isArray(data.mining_history)) dgMiningHistoryRows = data.mining_history;
-    }
-   }catch(_){}
-  }
-
-  if(!serverHandled){
-   const now = Date.now();
-   if(!dgWindowStart || (now - dgWindowStart) >= PERIOD_MS){
-    if(dgWindowStart && dgTapsInWindow > 0){
-     const periodEndIso = new Date(dgWindowStart + PERIOD_MS).toISOString();
-     const periodKey = 'period-' + dgWindowStart;
-     if(!dgMiningHistoryRows.some(r => r.period_key === periodKey)){
-      dgMiningHistoryRows.unshift({
-       period_key: periodKey,
-       date_label: dgFmtDate(periodEndIso),
-       period_label: t.period24h,
-       total_earned: dgTapsInWindow * REWARD_PER_TAP,
-       status: t.statusCredited
-      });
-     }
-    }
-    dgWindowStart = now;
-    dgTapsInWindow = 0;
-    dgEarnedInWindow = 0;
-   }
-   if(dgTapsInWindow >= MAX_DAILY_TAPS){
-    dgFeedback = t.limitReached;
-    dgFeedbackType = 'error';
-   }else{
-    dgTapsInWindow += 1;
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
-  }
-  saveLocalDgState(user.id);
+  const {data, error} = await client.rpc('hwc_mining_click', {});
+  if(error) throw error;
+  const result = Array.isArray(data) ? data[0] : data;
+  if(!result || typeof result !== 'object') throw new Error(t.giftInvalid);
+  dgTapsInWindow = Math.max(0, Math.min(MAX_DAILY_TAPS, Number(result.clicks_today) || 0));
+  dgEarnedInWindow = Math.max(0, Number(result.earned_today) || 0);
+  dgFeedback = '';
+  dgFeedbackType = '';
+  await syncDgFromBackend(user.id);
+  window.dispatchEvent(new Event('hwc-wallet-updated'));
+ }catch(err){
+  dgFeedback = err && err.message ? err.message : t.giftInvalid;
+  dgFeedbackType = 'error';
  }finally{
   dgBusy = false;
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -8571,9 +8557,14 @@ window.addEventListener('popstate', function(e){
 
 window.hwcRenderDailyGift = function(targetContainer){
  const uid = window.hwcCurrentUser && window.hwcCurrentUser.id;
+ const target = targetContainer || document.getElementById('app-content');
  loadLocalDgState(uid);
- syncDgFromBackend(uid);
- renderDailyGiftPage(targetContainer || document.getElementById('app-content'));
+ renderDailyGiftPage(target);
+ if(uid){
+  syncDgFromBackend(uid).then(()=>{
+   if(target && target.querySelector('.hwc-dg-shell')) renderDailyGiftPage(target);
+  });
+ }
 };
 })();
 </script>
