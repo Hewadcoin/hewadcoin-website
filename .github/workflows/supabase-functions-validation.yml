@@ -25,3 +25,5 @@ jobs:
         uses: denoland/setup-deno@v2
       - name: Test bounded rate limiters
         run: deno test supabase/functions/hewad-ai-web/rate-limit.test.ts supabase/functions/hewad-admin-password-reset/attempt-limiter.test.ts
+      - name: Type-check BSC deposit sweep worker
+        run: deno check supabase/functions/hewad-bsc-sweep-worker/index.ts
