@@ -4388,7 +4388,7 @@ function bindChartInteractions(){
  content.querySelectorAll('[data-chart-action]').forEach(btn=>btn.addEventListener('click',()=>{const a=btn.dataset.chartAction;if(a==='zoom-in')st.zoom=Math.min(4,st.zoom*1.25);else if(a==='zoom-out')st.zoom=Math.max(.6,st.zoom/1.25);else{st.zoom=1;st.offset=0;}const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();}));
  if(!svg||svg.dataset.panBound)return;svg.dataset.panBound='1';let sx=0,so=0,drag=false;
  svg.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;so=st.offset;svg.setPointerCapture(e.pointerId);svg.classList.add('is-dragging');});
- svg.addEventListener('pointermove',()=>{});
+ svg.addEventListener('pointermove',e=>{if(drag)svg.style.transform='translateX('+(e.clientX-sx)+'px)';});
  svg.addEventListener('pointerup',e=>{if(drag){const count=Math.max(18,Math.floor(120/st.zoom));st.offset=Math.max(0,Math.min(420-count,so+Math.round((e.clientX-sx)/svg.clientWidth*count*-1)));}drag=false;const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();});
  svg.addEventListener('pointercancel',()=>{drag=false;});
  svg.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(.6,Math.min(4,st.zoom*(e.deltaY<0?1.12:.89)));const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();},{passive:false});
