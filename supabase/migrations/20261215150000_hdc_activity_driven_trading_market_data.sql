@@ -112,12 +112,17 @@ current_index AS (
 ),
 window_params AS (
   SELECT bp.period,bp.bucket_seconds,
-    CASE bp.period
-      WHEN '24h' THEN now()-interval '24 hours'
-      WHEN '1w' THEN now()-interval '7 days'
-      WHEN '1m' THEN now()-interval '30 days'
-      WHEN '1y' THEN now()-interval '365 days'
-      ELSE COALESCE((SELECT min(event_at) FROM indexed_events),now())
+    CASE
+      WHEN bp.period='all' THEN COALESCE((SELECT min(event_at) FROM indexed_events),now())
+      ELSE greatest(
+        CASE bp.period
+          WHEN '24h' THEN now()-interval '24 hours'
+          WHEN '1w' THEN now()-interval '7 days'
+          WHEN '1m' THEN now()-interval '30 days'
+          ELSE now()-interval '365 days'
+        END,
+        COALESCE((SELECT min(event_at) FROM indexed_events),now())
+      )
     END AS start_at
   FROM base_params bp
 ),
