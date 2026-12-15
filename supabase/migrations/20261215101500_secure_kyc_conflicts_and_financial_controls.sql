@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS private.kyc_identity_conflict_reports (
   document_paths jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(document_paths) = 'object'),
   existing_first_name text NOT NULL,
   existing_last_name text NOT NULL,
-  existing_status text NOT NULL CHECK (existing_status IN ('pending', 'approved')),
+  existing_status text NOT NULL CHECK (existing_status IN ('pending', 'approved', 'rejected')),
   existing_submitted_at timestamptz NOT NULL,
   existing_reviewed_at timestamptz,
   status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved')),
@@ -129,7 +129,7 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required.' USING errcode = '42501';
   END IF;
-  IF p_document_type NOT IN ('National ID / Tazkira', 'Passport') THEN
+  IF p_document_type IS NULL OR p_document_type NOT IN ('National ID / Tazkira', 'Passport') THEN
     RAISE EXCEPTION 'Unsupported identity document type.';
   END IF;
   v_normalized := upper(regexp_replace(btrim(coalesce(p_document_number, '')), '[^[:alnum:]]+', '', 'g'));
@@ -162,7 +162,7 @@ BEGIN
   SELECT * INTO v_existing
   FROM public.kyc_applications k
   WHERE k.user_id <> v_uid
-    AND k.status IN ('pending', 'approved')
+    AND k.status IN ('pending', 'approved', 'rejected')
     AND upper(regexp_replace(coalesce(k.national_id_number, ''), '[^[:alnum:]]+', '', 'g')) = v_normalized
   ORDER BY (k.status = 'approved') DESC, k.reviewed_at DESC NULLS LAST, k.created_at ASC
   LIMIT 1;
