@@ -4299,81 +4299,37 @@ function bnStats24(){
  };
 }
 function bnMA(full,i,p){if(i+1<p)return null;let s=0;for(let k=i-p+1;k<=i;k++)s+=full[k].close;return s/p;}
-function bnDemoState(){
- if(!window.__hwcDemoChartState)window.__hwcDemoChartState={period:'24h',zoom:1,offset:0,series:{},lastActivity:'',timer:null};
- return window.__hwcDemoChartState;
-}
-function bnDemoInterval(period){
- return ({'1h':60000,'4h':240000,'24h':900000,'1d':3600000,'1w':10800000,'1m':43200000,'1y':604800000,'all':86400000})[period]||900000;
-}
+function bnDemoState(){if(!window.__hwcDemoChartState)window.__hwcDemoChartState={period:'24h',zoom:1,offset:0,series:{},lastActivity:'',timer:null};return window.__hwcDemoChartState;}
+function bnDemoInterval(p){return ({'1h':60000,'4h':240000,'24h':900000,'1d':3600000,'1w':10800000,'1m':43200000,'1y':604800000,'all':86400000})[p]||900000;}
 function bnBuildDemoSeries(period){
- const state=bnDemoState(),existing=state.series[period];
- if(existing&&existing.length)return existing;
- const count=240,interval=bnDemoInterval(period),now=Date.now(),rate=Number(tradingStats&&tradingStats.price)||1;
- let seed=period.split('').reduce((a,x)=>a+x.charCodeAt(0),173);
+ const st=bnDemoState(),rate=Number(tradingStats&&tradingStats.price)||1,old=st.series[period];
+ if(old&&old.length){const anchor=st.rateAnchor&&st.rateAnchor[period]||old[old.length-1].close;if(Math.abs(rate-anchor)/Math.max(anchor,.0000001)>.03){const scale=rate/anchor;old.forEach(c=>{c.open*=scale;c.high*=scale;c.low*=scale;c.close*=scale;});if(!st.rateAnchor)st.rateAnchor={};st.rateAnchor[period]=rate;}return old;}
+ const count=240,interval=bnDemoInterval(period),now=Date.now();let seed=period.split('').reduce((v,x)=>v+x.charCodeAt(0),173);
  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- let price=rate*(0.94+rnd()*0.12),out=[];
- const activity=bnNorm(tradingCandles);
- const bias=activity.slice(-12).reduce((s,x)=>s+(x.close>x.open?1:x.close<x.open?-1:0),0);
- for(let i=0;i<count;i++){
-  const open=price,noise=(rnd()-.49)*.0032,trend=(rnd()-.5)*.0012;
-  let impulse=noise+trend+(i>count-18?bias*.000035:0);
-  if(i>count-18&&activity.length){const a=activity[(i-(count-18))%activity.length];if(a)impulse+=(a.close>a.open?.0009:a.close<a.open?-.0009:0);}
-  const close=Math.max(rate*.55,open*(1+impulse));
-  const wick=Math.max(open,close)*(.00035+rnd()*.0015);
-  const low=Math.min(open,close)*(1-(.00035+rnd()*.0015));
-  const high=Math.max(open,close)+wick;
-  out.push({time:now-(count-1-i)*interval,open,high,low,close,volume:100+rnd()*900,demo:true});
-  price=close;
- }
- state.series[period]=out;
- return out;
+ let price=rate*(.94+rnd()*.12),out=[],activity=bnNorm(tradingCandles),bias=activity.slice(-12).reduce((s,x)=>s+(x.close>x.open?1:x.close<x.open?-1:0),0);
+ for(let i=0;i<count;i++){const open=price,impulse=(rnd()-.49)*.0032+(rnd()-.5)*.0012+(i>count-18?bias*.000035:0);const close=Math.max(rate*.55,open*(1+impulse));const high=Math.max(open,close)*(1+.00035+rnd()*.0015),low=Math.min(open,close)*(1-.00035-rnd()*.0015);out.push({time:now-(count-1-i)*interval,open,high,low,close,volume:100+rnd()*900,demo:true});price=close;}
+ st.series[period]=out;if(!st.rateAnchor)st.rateAnchor={};st.rateAnchor[period]=rate;return out;
 }
 function bnTickDemo(){
- const state=bnDemoState(),period=state.period||tradingPeriod||'24h',series=bnBuildDemoSeries(period);
- if(!series.length)return;
- const last=series[series.length-1],rate=Number(tradingStats&&tradingStats.price)||last.close;
- const activity=bnNorm(tradingCandles),latest=activity.length?activity[activity.length-1]:null;
- const signature=latest?[latest.time,latest.open,latest.close].join(':'):'none';
+ const st=bnDemoState(),p=st.period||tradingPeriod||'24h',series=bnBuildDemoSeries(p);if(!series.length)return;
+ const last=series[series.length-1],activity=bnNorm(tradingCandles),latest=activity.length?activity[activity.length-1]:null,signature=latest?[latest.time,latest.open,latest.close].join(':'):'none';
  let impulse=(Math.random()-.49)*.0018;
- if(signature!==state.lastActivity&&latest){
-  state.lastActivity=signature;
-  impulse+=latest.close>latest.open?.0025:latest.close<latest.open?-.0025:0;
- }
- const open=last.close,close=Math.max(rate*.45,open*(1+impulse));
- const high=Math.max(open,close)*(1+.0004+Math.random()*.0018);
- const low=Math.min(open,close)*(1-.0004-Math.random()*.0018);
- series.push({time:Date.now(),open,high,low,close,volume:80+Math.random()*920,demo:true});
+ if(signature!==st.lastActivity&&latest){st.lastActivity=signature;impulse+=latest.close>latest.open?.003:latest.close<latest.open?-.003:0;}
+ const open=last.close,close=Math.max((Number(tradingStats&&tradingStats.price)||open)*.45,open*(1+impulse));
+ series.push({time:Date.now(),open,high:Math.max(open,close)*(1+.0004+Math.random()*.0018),low:Math.min(open,close)*(1-.0004-Math.random()*.0018),close,volume:80+Math.random()*920,demo:true});
  if(series.length>420)series.shift();
- if(active==='trading'){
-  const node=content.querySelector('.bn-chart');
-  if(node)node.innerHTML=renderTradingChart(period);
-  bindChartInteractions();
- }
+ if(active==='trading'){const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(p);bindChartInteractions();}
 }
 function renderTradingChart(period){
- const state=bnDemoState();state.period=period;
- const all=bnBuildDemoSeries(period),count=Math.max(18,Math.floor(120/state.zoom));
- const end=Math.max(1,all.length-state.offset),start=Math.max(0,end-count),view=all.slice(start,end);
- const W=900,H=430,L=16,R=82,T=22,B=350,VH=58,plotW=W-L-R,plotH=B-T;
- if(!view.length)return '<div class="app-empty">Chart data is loading…</div>';
- let lo=Math.min(...view.map(x=>x.low)),hi=Math.max(...view.map(x=>x.high));
- const pad=(hi-lo)*.09||hi*.01;lo-=pad;hi+=pad;
- const y=v=>T+(hi-v)/(hi-lo)*plotH,step=plotW/view.length,bw=Math.max(2,Math.min(12,step*.68));
- const maxVol=Math.max(1,...view.map(x=>x.volume));
- let svg='';
- for(let i=0;i<=5;i++){const val=lo+(hi-lo)*i/5,yy=y(val);svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="rgba(130,145,160,.22)" stroke-width="1"/><text x="'+(W-R+8)+'" y="'+(yy+4)+'" class="bn-axis">'+bnP(val)+'</text>';}
- for(let i=0;i<view.length;i++){
-  const c=view[i],x=L+step*i+step/2,up=c.close>=c.open,col=up?BN_UP:BN_DOWN,yo=y(c.open),yc=y(c.close),top=Math.min(yo,yc),body=Math.max(1,Math.abs(yo-yc)),vol=Math.max(1,c.volume/maxVol*VH);
-  svg+='<line x1="'+x+'" x2="'+x+'" y1="'+y(c.high)+'" y2="'+y(c.low)+'" stroke="'+col+'" stroke-width="1.4"/><rect x="'+(x-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+body+'" rx=".6" fill="'+col+'"/>';
-  svg+='<rect x="'+(x-bw/2)+'" y="'+(B+VH-vol)+'" width="'+bw+'" height="'+vol+'" fill="'+col+'" opacity=".55"/>';
- }
- const last=view[view.length-1],lastY=y(last.close),lastCol=last.close>=last.open?BN_UP:BN_DOWN;
- svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+lastY+'" y2="'+lastY+'" stroke="'+lastCol+'" stroke-dasharray="5 4" opacity=".8"/><rect x="'+(W-R+2)+'" y="'+(lastY-10)+'" width="'+(R-4)+'" height="20" rx="3" fill="'+lastCol+'"/><text x="'+(W-4)+'" y="'+(lastY+4)+'" text-anchor="end" fill="#fff" font-size="11" font-weight="700">'+bnP(last.close)+'</text>';
- const hiC=view.reduce((a,b)=>b.high>a.high?b:a),loC=view.reduce((a,b)=>b.low<a.low?b:a);
- const highX=L+step*view.indexOf(hiC)+step/2,lowX=L+step*view.indexOf(loC)+step/2;
- svg+='<text x="'+highX+'" y="'+Math.max(13,y(hiC.high)-8)+'" text-anchor="middle" class="bn-extreme">H '+bnP(hiC.high)+'</text><text x="'+lowX+'" y="'+Math.min(B-2,y(loC.low)+15)+'" text-anchor="middle" class="bn-extreme">L '+bnP(loC.low)+'</text>';
- const labels=[0,.25,.5,.75,1].map(q=>{const i=Math.min(view.length-1,Math.floor((view.length-1)*q)),d=new Date(view[i].time);return '<text x="'+(L+step*i+step/2)+'" y="421" text-anchor="middle" class="bn-axis">'+(period==='1h'||period==='4h'||period==='24h'?d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([], {month:'short',day:'numeric'}))+'</text>';}).join('');
+ const st=bnDemoState();st.period=period;const all=bnBuildDemoSeries(period),count=Math.max(18,Math.floor(120/st.zoom)),end=Math.max(1,all.length-st.offset),start=Math.max(0,end-count),view=all.slice(start,end);
+ const W=900,H=430,L=16,R=82,T=22,B=350,VH=58,pw=W-L-R,ph=B-T;if(!view.length)return '<div class="app-empty">Chart data is loading…</div>';
+ let lo=Math.min(...view.map(c=>c.low)),hi=Math.max(...view.map(c=>c.high));const pad=(hi-lo)*.09||hi*.01;lo-=pad;hi+=pad;const y=v=>T+(hi-v)/(hi-lo)*ph,step=pw/view.length,bw=Math.max(2,Math.min(12,step*.68)),maxVol=Math.max(1,...view.map(c=>c.volume));let svg='';
+ for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5,yy=y(v);svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="rgba(130,145,160,.22)"/><text x="'+(W-R+8)+'" y="'+(yy+4)+'" class="bn-axis">'+bnP(v)+'</text>';}
+ view.forEach((c,i)=>{const x=L+step*i+step/2,up=c.close>=c.open,col=up?BN_UP:BN_DOWN,yo=y(c.open),yc=y(c.close),vol=Math.max(1,c.volume/maxVol*VH);svg+='<line x1="'+x+'" x2="'+x+'" y1="'+y(c.high)+'" y2="'+y(c.low)+'" stroke="'+col+'" stroke-width="1.4"/><rect x="'+(x-bw/2)+'" y="'+Math.min(yo,yc)+'" width="'+bw+'" height="'+Math.max(1,Math.abs(yo-yc))+'" rx=".6" fill="'+col+'"/><rect x="'+(x-bw/2)+'" y="'+(B+VH-vol)+'" width="'+bw+'" height="'+vol+'" fill="'+col+'" opacity=".55"/>';});
+ const last=view[view.length-1],ly=y(last.close),lc=last.close>=last.open?BN_UP:BN_DOWN;svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ly+'" y2="'+ly+'" stroke="'+lc+'" stroke-dasharray="5 4"/><rect x="'+(W-R+2)+'" y="'+(ly-10)+'" width="'+(R-4)+'" height="20" rx="3" fill="'+lc+'"/><text x="'+(W-4)+'" y="'+(ly+4)+'" text-anchor="end" fill="#fff" font-size="11" font-weight="700">'+bnP(last.close)+'</text>';
+ const hc=view.reduce((a,b)=>b.high>a.high?b:a),lcandle=view.reduce((a,b)=>b.low<a.low?b:a),hx=L+step*view.indexOf(hc)+step/2,lx=L+step*view.indexOf(lcandle)+step/2;
+ svg+='<text x="'+hx+'" y="'+Math.max(13,y(hc.high)-8)+'" text-anchor="middle" class="bn-extreme">H '+bnP(hc.high)+'</text><text x="'+lx+'" y="'+Math.min(B-2,y(lcandle.low)+15)+'" text-anchor="middle" class="bn-extreme">L '+bnP(lcandle.low)+'</text>';
+ const labels=[0,.25,.5,.75,1].map(q=>{const i=Math.min(view.length-1,Math.floor((view.length-1)*q)),d=new Date(view[i].time);return '<text x="'+(L+step*i+step/2)+'" y="421" text-anchor="middle" class="bn-axis">'+(['1h','4h','24h'].includes(period)?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'}))+'</text>';}).join('');
  return '<div class="bn-chart-tools"><button type="button" data-chart-action="zoom-in" aria-label="Zoom in">＋</button><button type="button" data-chart-action="zoom-out" aria-label="Zoom out">−</button><button type="button" data-chart-action="reset" aria-label="Reset chart">↺</button><span>Drag to pan · Scroll to zoom</span></div><svg class="bn-candle-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="HDC/USD illustrative demo candlestick chart" preserveAspectRatio="none">'+svg+labels+'</svg><div class="bn-demo-note">DEMO MARKET · Illustrative movement only · No real trades or price feed</div>';
 }
 function renderTrading(esc){
@@ -4385,34 +4341,8 @@ function renderTrading(esc){
  return '<section class="app-page hwc-trading-page bn-trading" dir="ltr">'+
   '<header class="bn-head"><div class="bn-pair">'+coin+'<b>HDC/USD</b><small style="color:#0ecb81;font-size:9px;font-weight:700;line-height:1">LIVE</small><span class="bn-chg '+cls+'">'+(up?'+':'')+S.chg.toFixed(2)+'%</span></div>'+
   '<div class="bn-top"><div class="bn-price"><strong class="'+cls+'">'+bnP(S.price)+'</strong><small>≈ $'+bnP(S.price)+' · '+esc(x.refBadge)+'</small></div>'+
-  '<div class="bn-24h"><div><small>'+esc(b.high)+'</small><b>'+bnP(S.high)+'</b></div><div><small>'+esc(b.volH)function bindChartInteractions(){
- const state=bnDemoState(),svg=content.querySelector('.bn-candle-svg');
- content.querySelectorAll('[data-chart-action]').forEach(b=>b.addEventListener('click',()=>{
-  const a=b.dataset.chartAction;
-  if(a==='zoom-in')state.zoom=Math.min(4,state.zoom*1.25);
-  else if(a==='zoom-out')state.zoom=Math.max(.6,state.zoom/1.25);
-  else {state.zoom=1;state.offset=0;}
-  const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);
-  bindChartInteractions();
- }));
- if(!svg||svg.dataset.panBound)return;svg.dataset.panBound='1';
- let startX=0,startOffset=0,drag=false;
- svg.addEventListener('pointerdown',e=>{drag=true;startX=e.clientX;startOffset=state.offset;svg.setPointerCapture(e.pointerId);svg.classList.add('is-dragging');});
- svg.addEventListener('pointermove',e=>{if(!drag)return;});
- svg.addEventListener('pointerup',e=>{if(drag){const dx=e.clientX-startX,count=Math.max(18,Math.floor(120/state.zoom));state.offset=Math.max(0,Math.min(420-count,startOffset+Math.round(dx/svg.clientWidth*count*-1)));}drag=false;const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();});
- svg.addEventListener('pointercancel',()=>{drag=false;svg.classList.remove('is-dragging');});
- svg.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.6,Math.min(4,state.zoom*(e.deltaY<0?1.12:.89)));const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();},{passive:false});
-}
-function bindTradingControls(){
- content.querySelectorAll('[data-trading-period]').forEach(button=>button.addEventListener('click',()=>{
-  tradingPeriod=button.dataset.tradingPeriod;const state=bnDemoState();state.period=tradingPeriod;state.offset=0;
-  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  content.innerHTML=renderTrading(esc);bindTradingControls();loadTradingMarketData();
- }));
- bindChartInteractions();
- const state=bnDemoState();
- if(!state.timer)state.timer=setInterval(bnTickDemo,3500);
-}k,label])=>'<button type="button" data-trading-period="'+k+'" class="'+(tradingPeriod===k?'active':'')+'" aria-pressed="'+(tradingPeriod===k)+'">'+esc(label)+'</button>').join('')+'</div>'+
+  '<div class="bn-24h"><div><small>'+esc(b.high)+'</small><b>'+bnP(S.high)+'</b></div><div><small>'+esc(b.volH)+'</small><b>'+bnVol(S.volH)+'</b></div><div><small>'+esc(b.low)+'</small><b>'+bnP(S.low)+'</b></div><div><small>'+esc(b.volU)+'</small><b>'+Number(S.volU).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})+'</b></div></div></div></header>'+
+  '<div class="bn-tabs" role="group" aria-label="Time filters">'+[['1h','1H'],['4h','4H'],['24h',x.day],['1d','1D'],['1w',x.week],['1m',x.month],['1y',x.year],['all',x.all]].map(([k,label])=>'<button type="button" data-trading-period="'+k+'" class="'+(tradingPeriod===k?'active':'')+'" aria-pressed="'+(tradingPeriod===k)+'">'+esc(label)+'</button>').join('')+'</div>'+
   '<div class="bn-chart">'+renderTradingChart(tradingPeriod)+'</div>'+
  '</section>';
 }
@@ -4453,14 +4383,19 @@ function bindTradingLive(client){
   window.__hwcTradingPoller=setInterval(()=>{if(active==='trading')loadTradingMarketData();},5000);
  }
 }
+function bindChartInteractions(){
+ const st=bnDemoState(),svg=content.querySelector('.bn-candle-svg');
+ content.querySelectorAll('[data-chart-action]').forEach(btn=>btn.addEventListener('click',()=>{const a=btn.dataset.chartAction;if(a==='zoom-in')st.zoom=Math.min(4,st.zoom*1.25);else if(a==='zoom-out')st.zoom=Math.max(.6,st.zoom/1.25);else{st.zoom=1;st.offset=0;}const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();}));
+ if(!svg||svg.dataset.panBound)return;svg.dataset.panBound='1';let sx=0,so=0,drag=false;
+ svg.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;so=st.offset;svg.setPointerCapture(e.pointerId);svg.classList.add('is-dragging');});
+ svg.addEventListener('pointermove',()=>{});
+ svg.addEventListener('pointerup',e=>{if(drag){const count=Math.max(18,Math.floor(120/st.zoom));st.offset=Math.max(0,Math.min(420-count,so+Math.round((e.clientX-sx)/svg.clientWidth*count*-1)));}drag=false;const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();});
+ svg.addEventListener('pointercancel',()=>{drag=false;});
+ svg.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(.6,Math.min(4,st.zoom*(e.deltaY<0?1.12:.89)));const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();},{passive:false});
+}
 function bindTradingControls(){
- content.querySelectorAll('[data-trading-period]').forEach(button=>button.addEventListener('click',()=>{
-  tradingPeriod=button.dataset.tradingPeriod;
-  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  content.innerHTML=renderTrading(esc);
-  bindTradingControls();
-  loadTradingMarketData();
- }));
+ content.querySelectorAll('[data-trading-period]').forEach(btn=>btn.addEventListener('click',()=>{tradingPeriod=btn.dataset.tradingPeriod;const st=bnDemoState();st.period=tradingPeriod;st.offset=0;const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));content.innerHTML=renderTrading(esc);bindTradingControls();loadTradingMarketData();}));
+ bindChartInteractions();const st=bnDemoState();if(!st.timer)st.timer=setInterval(bnTickDemo,3500);
 }
 function render(key,push,fromHomeDeposit){
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
