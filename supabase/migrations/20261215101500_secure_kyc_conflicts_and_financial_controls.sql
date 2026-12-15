@@ -490,57 +490,58 @@ CREATE TABLE IF NOT EXISTS private.wallet_reconciliation_audit (
 ALTER TABLE private.wallet_reconciliation_audit ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.wallet_reconciliation_audit FROM PUBLIC, anon, authenticated;
 
-LOCK TABLE public.wallets IN SHARE ROW EXCLUSIVE MODE;
-LOCK TABLE public.wallet_transactions IN SHARE ROW EXCLUSIVE MODE;
 
--- The legacy AFN swap stored gross debit inputs as positive values, even though
--- it had already deducted those amounts from the wallet. Correct the ledger sign.
-INSERT INTO private.wallet_reconciliation_audit(
-  user_id, asset, source_type, source_id, old_value, new_value, reason
-)
-SELECT user_id, asset, 'wallet_transaction', id::text, amount, -abs(amount),
-       'Corrected positive AFN Wallet gross-input debit to negative ledger amount.'
-FROM public.wallet_transactions
-WHERE description = 'AFN Wallet swap · gross input'
-  AND transaction_type = 'debit'
-  AND amount > 0;
-
-UPDATE public.wallet_transactions
-SET amount = -abs(amount)
-WHERE description = 'AFN Wallet swap · gross input'
-  AND transaction_type = 'debit'
-  AND amount > 0;
-
--- AFN wallet balances use two decimal places. Historical legacy swap outputs
--- were recorded at eight decimals although the wallet stored two; align the
--- ledger with the actual wallet precision without changing wallet balances.
-INSERT INTO private.wallet_reconciliation_audit(
-  user_id, asset, source_type, source_id, old_value, new_value, reason
-)
-SELECT user_id, asset, 'wallet_transaction', id::text, amount, round(amount, 2),
-       'Aligned historical AFN swap output ledger precision with the two-decimal AFN wallet.'
-FROM public.wallet_transactions
-WHERE description = 'AFN Wallet swap · net output'
-  AND transaction_type = 'credit'
-  AND asset = 'AFN'
-  AND amount <> round(amount, 2);
-
-UPDATE public.wallet_transactions
-SET amount = round(amount, 2)
-WHERE description = 'AFN Wallet swap · net output'
-  AND transaction_type = 'credit'
-  AND asset = 'AFN'
-  AND amount <> round(amount, 2);
-
-
--- Reconcile only small historical precision deltas against the completed
--- transaction ledger. Lock both tables so no wallet write can race this repair.
--- Users with an in-flight withdrawal that was already debited are excluded.
+-- Apply all historical corrections under one lock/transaction so wallet writes
+-- cannot race the ledger repair.
 DO $reconcile$
 DECLARE
   v_row record;
   v_new_balance numeric;
 BEGIN
+  LOCK TABLE public.wallets IN SHARE ROW EXCLUSIVE MODE;
+  LOCK TABLE public.wallet_transactions IN SHARE ROW EXCLUSIVE MODE;
+
+  -- Correct positive values incorrectly recorded as debit amounts by the
+  -- legacy AFN swap. The wallet had already been debited.
+  INSERT INTO private.wallet_reconciliation_audit(
+    user_id, asset, source_type, source_id, old_value, new_value, reason
+  )
+  SELECT user_id, asset, 'wallet_transaction', id::text, amount, -abs(amount),
+         'Corrected positive AFN Wallet gross-input debit to negative ledger amount.'
+  FROM public.wallet_transactions
+  WHERE description = 'AFN Wallet swap · gross input'
+    AND transaction_type = 'debit'
+    AND amount > 0;
+
+  UPDATE public.wallet_transactions
+  SET amount = -abs(amount)
+  WHERE description = 'AFN Wallet swap · gross input'
+    AND transaction_type = 'debit'
+    AND amount > 0;
+
+  -- AFN wallet balances use two decimal places. Align legacy AFN swap output
+  -- rows with the actual precision stored in the wallet.
+  INSERT INTO private.wallet_reconciliation_audit(
+    user_id, asset, source_type, source_id, old_value, new_value, reason
+  )
+  SELECT user_id, asset, 'wallet_transaction', id::text, amount, round(amount, 2),
+         'Aligned historical AFN swap output ledger precision with the two-decimal AFN wallet.'
+  FROM public.wallet_transactions
+  WHERE description = 'AFN Wallet swap · net output'
+    AND transaction_type = 'credit'
+    AND asset = 'AFN'
+    AND amount <> round(amount, 2);
+
+  UPDATE public.wallet_transactions
+  SET amount = round(amount, 2)
+  WHERE description = 'AFN Wallet swap · net output'
+    AND transaction_type = 'credit'
+    AND asset = 'AFN'
+    AND amount <> round(amount, 2);
+
+  -- Reconcile only small historical precision deltas against completed
+  -- ledger entries. Do not touch accounts with incomplete transactions or
+  -- withdrawals that have already debited the wallet.
   FOR v_row IN
     WITH ledger AS (
       SELECT user_id, asset, round(sum(amount), 8) AS ledger_balance
