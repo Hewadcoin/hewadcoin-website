@@ -140,8 +140,8 @@ BEGIN
     RAISE EXCEPTION 'Invalid KYC document references.';
   END IF;
   IF EXISTS (
-    SELECT 1 FROM jsonb_object_keys(v_paths) AS k
-    WHERE k NOT IN ('front', 'back', 'selfie', 'passport_page')
+    SELECT 1 FROM jsonb_object_keys(v_paths) AS keys(key_name)
+    WHERE key_name NOT IN ('front', 'back', 'selfie', 'passport_page')
   ) THEN
     RAISE EXCEPTION 'Invalid KYC document reference type.';
   END IF;
