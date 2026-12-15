@@ -2477,10 +2477,18 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 #hwc-app .telegram-generated-code{display:grid;gap:5px;padding:10px;border:1px solid var(--app-line,rgba(255,255,255,.14));border-radius:9px;text-align:center;user-select:text}
 #hwc-app .telegram-generated-code strong{font-size:22px;letter-spacing:.14em}
 #hwc-app .telegram-disconnect-btn{margin-top:18px;background:#b4232d!important;border-color:#b4232d!important;color:#fff!important}
-</style></head>
+</style><style id="hwc-auth-brand-copy">
+.hwc-brand{gap:7px}
+.hwc-welcome-line{margin:3px 0 0;color:#e2bd58;font-size:13px;font-weight:800;letter-spacing:.25px;text-shadow:0 1px 7px rgba(220,170,45,.55),0 0 14px rgba(220,170,45,.2)}
+.hwc-tagline{margin:0;color:#b98a27;font-size:12px;font-weight:750;letter-spacing:.35px;text-shadow:0 1px 5px rgba(212,157,32,.48),0 0 12px rgba(212,157,32,.16)}
+.hwc-form-area{margin-top:auto!important;margin-bottom:clamp(8px,2vh,18px)!important}
+.hwc-trust-line{margin:2px 0 0;text-align:center;color:#b98a27;font-size:11px;font-weight:750;letter-spacing:1.15px;text-shadow:0 1px 5px rgba(212,157,32,.5),0 0 12px rgba(212,157,32,.2)}
+#hwc-auth[data-theme="light"] .hwc-welcome-line,#hwc-auth[data-theme="light"] .hwc-tagline,#hwc-auth[data-theme="light"] .hwc-trust-line{color:#986b12;text-shadow:0 1px 5px rgba(152,107,18,.22)}
+</style>
+</head>
 <body>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
-<header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><img class="hwc-logo" src="assets/1797065831978.png" alt="HEWAD COIN gold H coin emblem"><h1 class="hwc-brand-name">HEWAD COIN</h1></div></header>
+<header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><img class="hwc-logo" src="assets/1797065831978.png" alt="HEWAD COIN gold H coin emblem"><h1 class="hwc-brand-name">HEWAD COIN</h1><p class="hwc-welcome-line">Welcome to Hewad Coin</p><p class="hwc-tagline">The Future of Crypto</p><p class="hwc-tagline">Digital Staking</p></div></header>
 <section class="hwc-form-area" id="hwc-form-area" aria-live="polite"></section><footer class="hwc-footer" id="hwc-footer"><span>HEWAD COIN · Secure Account Access</span></footer>
 </main></section>
 <script>
@@ -2507,7 +2515,7 @@ function render(){const t=w[lang],rtl=lang!=='en';document.documentElement.lang=
 const backButton=document.getElementById('hwc-back');backButton.hidden=true;backButton.setAttribute('aria-label',t.back);document.documentElement.dir=rtl?'rtl':'ltr';root.dir=rtl?'rtl':'ltr';
 const footer=document.getElementById('hwc-footer');footer.style.display=page==='home'?'none':'flex';
 if(page==='home'){
- area.innerHTML='<div class="auth-home-actions"><button type="button" class="submit-btn login-btn" id="home-login">'+t.login+'</button><button type="button" class="submit-btn create-btn" id="home-create">'+t.create+'</button><button type="button" class="hwc-auth-btn hwc-google" id="google-signin"><span class="hwc-google-mark">G</span><span class="hwc-google-label">'+t.google+'</span></button></div><p class="auth-message" id="auth-message" role="status"></p>';
+ area.innerHTML='<div class="auth-home-actions"><button type="button" class="submit-btn login-btn" id="home-login">'+t.login+'</button><button type="button" class="submit-btn create-btn" id="home-create">'+t.create+'</button><button type="button" class="hwc-auth-btn hwc-google" id="google-signin"><span class="hwc-google-mark">G</span><span class="hwc-google-label">'+t.google+'</span></button><p class="hwc-trust-line">Secure • Smart • Global</p></div><p class="auth-message" id="auth-message" role="status"></p>';
  document.getElementById('home-login').onclick=()=>{history.pushState({hwcPage:'login'},'','#login');page='login';render()};
  document.getElementById('home-create').onclick=()=>{history.pushState({hwcPage:'create'},'','#create');page='create';render()};
  return;
