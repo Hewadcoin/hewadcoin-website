@@ -325,3 +325,29 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.hwc_admin_resolve_kyc_identity_conflict(uuid,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.hwc_admin_resolve_kyc_identity_conflict(uuid,text) TO authenticated;
+
+
+-- Never credit an on-chain deposit if the account's KYC has since been revoked
+-- or the account has been suspended. The confirmed sweep remains retryable;
+-- the scheduled worker credits it automatically if the account becomes eligible.
+DO $migration$
+DECLARE
+  v_def text;
+  v_old_decl text := ' v_request uuid;';
+  v_new_decl text := ' v_request uuid;' || E'\n v_kyc_status text;\n v_account_status text;';
+  v_old_guard text := ' if v_event.status=''credited'' then\n   return jsonb_build_object(''credited'',true,''duplicate'',true,''amount'',v_event.amount);\n end if;';
+  v_new_guard text;
+BEGIN
+  v_def := pg_get_functiondef('public.hwc_finalize_bsc_usdt_deposit(uuid)'::regprocedure);
+  IF position(v_old_decl in v_def) = 0 OR position(v_old_guard in v_def) = 0 THEN
+    RAISE EXCEPTION 'Could not locate the BSC deposit finalization guard.';
+  END IF;
+  v_new_guard := v_old_guard || E'\n select p.kyc_status,p.account_status into v_kyc_status,v_account_status\n from public.profiles p where p.id=v_job.user_id;\n if not found or v_kyc_status is distinct from ''approved'' or v_account_status is distinct from ''active'' then\n   return jsonb_build_object(''credited'',false,''held_for_kyc'',true,''reason'',''KYC approval and an active account are required before wallet credit.'');\n end if;';
+  v_def := replace(v_def, v_old_decl, v_new_decl);
+  v_def := replace(v_def, v_old_guard, v_new_guard);
+  IF position('held_for_kyc' in v_def) = 0 THEN
+    RAISE EXCEPTION 'BSC KYC credit hold guard was not installed.';
+  END IF;
+  EXECUTE v_def;
+END;
+$migration$;
