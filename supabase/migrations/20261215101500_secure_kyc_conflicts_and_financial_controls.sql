@@ -526,3 +526,80 @@ WHERE description = 'AFN Wallet swap · net output'
   AND transaction_type = 'credit'
   AND asset = 'AFN'
   AND amount <> round(amount, 2);
+
+
+-- Reconcile only small historical precision deltas against the completed
+-- transaction ledger. Lock both tables so no wallet write can race this repair.
+-- Users with an in-flight withdrawal that was already debited are excluded.
+LOCK TABLE public.wallets IN SHARE ROW EXCLUSIVE MODE;
+LOCK TABLE public.wallet_transactions IN SHARE ROW EXCLUSIVE MODE;
+
+DO $reconcile$
+DECLARE
+  v_row record;
+  v_new_balance numeric;
+BEGIN
+  FOR v_row IN
+    WITH ledger AS (
+      SELECT user_id, asset, round(sum(amount), 8) AS ledger_balance
+      FROM public.wallet_transactions
+      WHERE status = 'completed' AND asset IN ('USD', 'AFN')
+      GROUP BY user_id, asset
+    ),
+    candidates AS (
+      SELECT w.user_id, 'USD'::text AS asset,
+             w.balance_usd::numeric AS old_balance, l.ledger_balance
+      FROM public.wallets w
+      JOIN ledger l ON l.user_id = w.user_id AND l.asset = 'USD'
+      WHERE abs(w.balance_usd - l.ledger_balance) > 0.00000001
+        AND abs(w.balance_usd - l.ledger_balance) <= 0.05
+        AND NOT EXISTS (
+          SELECT 1 FROM public.wallet_transactions wt
+          WHERE wt.user_id = w.user_id AND wt.asset = 'USD' AND wt.status <> 'completed'
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM public.withdrawal_requests wr
+          WHERE wr.user_id = w.user_id AND wr.asset = 'USD'
+            AND wr.status IN ('pending', 'approved') AND wr.balance_debited_at IS NOT NULL
+        )
+      UNION ALL
+      SELECT w.user_id, 'AFN'::text AS asset,
+             w.balance_afn::numeric AS old_balance, round(l.ledger_balance, 2) AS ledger_balance
+      FROM public.wallets w
+      JOIN ledger l ON l.user_id = w.user_id AND l.asset = 'AFN'
+      WHERE abs(w.balance_afn - round(l.ledger_balance, 2)) > 0.00000001
+        AND abs(w.balance_afn - round(l.ledger_balance, 2)) <= 0.05
+        AND NOT EXISTS (
+          SELECT 1 FROM public.wallet_transactions wt
+          WHERE wt.user_id = w.user_id AND wt.asset = 'AFN' AND wt.status <> 'completed'
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM public.withdrawal_requests wr
+          WHERE wr.user_id = w.user_id AND wr.asset = 'AFN'
+            AND wr.status IN ('pending', 'approved') AND wr.balance_debited_at IS NOT NULL
+        )
+    )
+    SELECT * FROM candidates
+    FOR UPDATE
+  LOOP
+    v_new_balance := CASE WHEN v_row.asset = 'AFN'
+                          THEN round(v_row.ledger_balance, 2)
+                          ELSE round(v_row.ledger_balance, 8) END;
+    INSERT INTO private.wallet_reconciliation_audit(
+      user_id, asset, source_type, source_id, old_value, new_value, reason
+    ) VALUES (
+      v_row.user_id, v_row.asset, 'wallet_balance', v_row.user_id::text,
+      v_row.old_balance, v_new_balance,
+      'Reconciled a small historical precision delta to the completed wallet transaction ledger.'
+    );
+
+    IF v_row.asset = 'USD' THEN
+      UPDATE public.wallets SET balance_usd = v_new_balance, updated_at = now()
+      WHERE user_id = v_row.user_id;
+    ELSE
+      UPDATE public.wallets SET balance_afn = v_new_balance, updated_at = now()
+      WHERE user_id = v_row.user_id;
+    END IF;
+  END LOOP;
+END;
+$reconcile$;
