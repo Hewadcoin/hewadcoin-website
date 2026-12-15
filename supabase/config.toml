@@ -3,3 +3,7 @@ verify_jwt = true
 
 [functions.hewad-account-deletion-worker]
 verify_jwt = false
+
+# OAuth discovery is handled by the MCP middleware; it validates user tokens.
+[functions.hewadcoin-mcp]
+verify_jwt = false
