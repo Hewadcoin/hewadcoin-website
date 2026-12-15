@@ -4337,7 +4337,7 @@ function renderTrading(esc){
  const S=bnStats24(),up=S.chg>=0,cls=up?'up':'down',isReal=bnNorm(tradingCandles).length>1;
  const coin='<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#hwc-a-coin"/></svg>';
  return '<section class="app-page hwc-trading-page bn-trading" dir="ltr">'+
-  '<header class="bn-head"><div class="bn-pair">'+coin+'<b>'+esc(x.pair)+'</b><span class="bn-chg '+cls+'">'+(up?'+':'')+S.chg.toFixed(2)+'%</span></div>'+
+  '<header class="bn-head"><div class="bn-pair">'+coin+'<b>'+esc(x.pair)+'</b><small style="color:#0ecb81;font-size:9px;font-weight:700;line-height:1">LIVE</small><span class="bn-chg '+cls+'">'+(up?'+':'')+S.chg.toFixed(2)+'%</span></div>'+
   '<div class="bn-top"><div class="bn-price"><strong class="'+cls+'">'+bnP(S.price)+'</strong><small>≈ $'+bnP(S.price)+' · '+esc(x.refBadge)+'</small></div>'+
   '<div class="bn-24h"><div><small>'+esc(b.high)+'</small><b>'+bnP(S.high)+'</b></div><div><small>'+esc(b.volH)+'</small><b>'+bnVol(S.volH)+'</b></div><div><small>'+esc(b.low)+'</small><b>'+bnP(S.low)+'</b></div><div><small>'+esc(b.volU)+'</small><b>'+Number(S.volU).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})+'</b></div></div></div></header>'+
   '<div class="bn-tabs" role="group" aria-label="Time filters">'+[['24h',x.day],['1w',x.week],['1m',x.month],['1y',x.year],['all',x.all]].map(([k,label])=>'<button type="button" data-trading-period="'+k+'" class="'+(tradingPeriod===k?'active':'')+'" aria-pressed="'+(tradingPeriod===k)+'">'+esc(label)+'</button>').join('')+'</div>'+
