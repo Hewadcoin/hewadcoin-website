@@ -4383,7 +4383,7 @@ function renderTrading(esc){
  const S=bnStats24(),up=S.chg>=0,cls=up?'up':'down',isReal=bnNorm(tradingCandles).length>1;
  const coin='<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#hwc-a-coin"/></svg>';
  return '<section class="app-page hwc-trading-page bn-trading" dir="ltr">'+
-  '<header class="bn-head"><div class="bn-pair">'+coin+'<b>'+esc(x.pair)+'</b><small style="color:#0ecb81;font-size:9px;font-weight:700;line-height:1">LIVE</small><span class="bn-chg '+cls+'">'+(up?'+':'')+S.chg.toFixed(2)+'%</span></div>'+
+  '<header class="bn-head"><div class="bn-pair">'+coin+'<b>HDC/USD</b><small style="color:#0ecb81;font-size:9px;font-weight:700;line-height:1">LIVE</small><span class="bn-chg '+cls+'">'+(up?'+':'')+S.chg.toFixed(2)+'%</span></div>'+
   '<div class="bn-top"><div class="bn-price"><strong class="'+cls+'">'+bnP(S.price)+'</strong><small>≈ $'+bnP(S.price)+' · '+esc(x.refBadge)+'</small></div>'+
   '<div class="bn-24h"><div><small>'+esc(b.high)+'</small><b>'+bnP(S.high)+'</b></div><div><small>'+esc(b.volH)function bindChartInteractions(){
  const state=bnDemoState(),svg=content.querySelector('.bn-candle-svg');
@@ -4398,8 +4398,8 @@ function renderTrading(esc){
  if(!svg||svg.dataset.panBound)return;svg.dataset.panBound='1';
  let startX=0,startOffset=0,drag=false;
  svg.addEventListener('pointerdown',e=>{drag=true;startX=e.clientX;startOffset=state.offset;svg.setPointerCapture(e.pointerId);svg.classList.add('is-dragging');});
- svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-startX;const count=Math.max(18,Math.floor(120/state.zoom));state.offset=Math.max(0,Math.min(420-count,startOffset+Math.round(dx/svg.clientWidth*count*-1)));const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);});
- svg.addEventListener('pointerup',()=>{drag=false;svg.classList.remove('is-dragging');});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;});
+ svg.addEventListener('pointerup',e=>{if(drag){const dx=e.clientX-startX,count=Math.max(18,Math.floor(120/state.zoom));state.offset=Math.max(0,Math.min(420-count,startOffset+Math.round(dx/svg.clientWidth*count*-1)));}drag=false;const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();});
  svg.addEventListener('pointercancel',()=>{drag=false;svg.classList.remove('is-dragging');});
  svg.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.6,Math.min(4,state.zoom*(e.deltaY<0?1.12:.89)));const node=content.querySelector('.bn-chart');if(node)node.innerHTML=renderTradingChart(tradingPeriod);bindChartInteractions();},{passive:false});
 }
