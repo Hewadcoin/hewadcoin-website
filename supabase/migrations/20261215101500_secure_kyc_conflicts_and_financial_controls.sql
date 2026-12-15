@@ -580,7 +580,6 @@ BEGIN
         )
     )
     SELECT * FROM candidates
-    FOR UPDATE
   LOOP
     v_new_balance := CASE WHEN v_row.asset = 'AFN'
                           THEN round(v_row.ledger_balance, 2)
