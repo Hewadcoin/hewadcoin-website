@@ -349,7 +349,7 @@ DECLARE
   v_def text;
   v_old_decl text := ' v_request uuid;';
   v_new_decl text := ' v_request uuid;' || E'\n v_kyc_status text;\n v_account_status text;';
-  v_old_guard text := ' if v_event.status=''credited'' then\n   return jsonb_build_object(''credited'',true,''duplicate'',true,''amount'',v_event.amount);\n end if;';
+  v_old_guard text := E' if v_event.status=''credited'' then\n   return jsonb_build_object(''credited'',true,''duplicate'',true,''amount'',v_event.amount);\n end if;';
   v_new_guard text;
 BEGIN
   v_def := pg_get_functiondef('public.hwc_finalize_bsc_usdt_deposit(uuid)'::regprocedure);
