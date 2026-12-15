@@ -4267,7 +4267,7 @@ const tradingText={
   statsWaiting:'—'
  }
 };
-let tradingPeriod='24h',tradingStats=null,tradingCandles=[],tradingMarketRequest=0;
+let tradingPeriod='24h',tradingStats=null,tradingCandles=[],tradingMarketRequest=0,tradingMarketLoading=false;
 
 const bnText={
  en:{high:'24h High',low:'24h Low',volH:'24h Vol(HDC)',volU:'24h Vol(USDT)'},
@@ -4346,7 +4346,8 @@ function renderTrading(esc){
 }
 
 async function loadTradingMarketData(){
- const client=window.hwcSupabase;if(!client)return;
+ const client=window.hwcSupabase;if(!client||tradingMarketLoading)return;
+ tradingMarketLoading=true;
  const requestId=++tradingMarketRequest,period=tradingPeriod;
  try{
   const result=await client.rpc('hwc_public_trading_market_data',{p_period:period});
@@ -4362,6 +4363,8 @@ async function loadTradingMarketData(){
   }
  }catch(error){
   console.warn('HDC activity chart data is unavailable:',error&&error.message);
+ }finally{
+  tradingMarketLoading=false;
  }
 }
 function bindTradingLive(client){
@@ -4375,7 +4378,7 @@ function bindTradingLive(client){
   }catch(error){console.warn('HDC trading realtime subscription unavailable:',error&&error.message);}
  }
  if(!window.__hwcTradingPoller){
-  window.__hwcTradingPoller=setInterval(()=>{if(active==='trading')loadTradingMarketData();},30000);
+  window.__hwcTradingPoller=setInterval(()=>{if(active==='trading')loadTradingMarketData();},5000);
  }
 }
 function bindTradingControls(){
