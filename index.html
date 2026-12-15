@@ -4300,6 +4300,19 @@ function bnStats24(){
 }
 function bnMA(full,i,p){if(i+1<p)return null;let s=0;for(let k=i-p+1;k<=i;k++)s+=full[k].close;return s/p;}
 function bnDemoState(){if(!window.__hwcDemoChartState)window.__hwcDemoChartState={period:'24h',zoom:1,offset:0,series:{},lastActivity:'',timer:null};return window.__hwcDemoChartState;}
+function bnQueueDemoActivity(row){
+ if(!row||String(row.status||'').toLowerCase()!=='completed')return;
+ const type=String(row.transaction_type||'').toLowerCase(),desc=String(row.description||'').toLowerCase();
+ let direction=0;
+ if(desc.includes('staking principal locked'))direction=-1;
+ else if(type==='withdrawal'||desc.includes('withdrawal completed'))direction=-1;
+ else if(desc.startsWith('asset conversion'))direction=1;
+ else if(type==='deposit'||(type==='credit'&&desc.includes('deposit')&&desc.includes('approved')))direction=1;
+ else if(desc.includes('mining')&&desc.includes('reward'))direction=1;
+ else if(desc.includes('gift')&&desc.includes('reward'))direction=1;
+ else if(desc.startsWith('daily staking profit'))direction=1;
+ if(direction){const st=bnDemoState();st.pendingDirections=(st.pendingDirections||[]);st.pendingDirections.push(direction);if(st.pendingDirections.length>30)st.pendingDirections.shift();}
+}
 function bnDemoInterval(p){return ({'1h':60000,'4h':240000,'24h':900000,'1d':3600000,'1w':10800000,'1m':43200000,'1y':604800000,'all':86400000})[p]||900000;}
 function bnBuildDemoSeries(period){
  const st=bnDemoState(),rate=Number(tradingStats&&tradingStats.price)||1,old=st.series[period];
@@ -4314,7 +4327,8 @@ function bnTickDemo(){
  const st=bnDemoState(),p=st.period||tradingPeriod||'24h',series=bnBuildDemoSeries(p);if(!series.length)return;
  const last=series[series.length-1],activity=bnNorm(tradingCandles),latest=activity.length?activity[activity.length-1]:null,signature=latest?[latest.time,latest.open,latest.close].join(':'):'none';
  let impulse=(Math.random()-.49)*.0018;
- if(signature!==st.lastActivity&&latest){st.lastActivity=signature;impulse+=latest.close>latest.open?.003:latest.close<latest.open?-.003:0;}
+ if(signature!==st.lastActivity&&latest){st.lastActivity=signature;}
+ const queued=st.pendingDirections||[];if(queued.length){const direction=queued.shift();impulse+=direction*.004;}
  const open=last.close,close=Math.max((Number(tradingStats&&tradingStats.price)||open)*.45,open*(1+impulse));
  series.push({time:Date.now(),open,high:Math.max(open,close)*(1+.0004+Math.random()*.0018),low:Math.min(open,close)*(1-.0004-Math.random()*.0018),close,volume:80+Math.random()*920,demo:true});
  if(series.length>420)series.shift();
@@ -4374,7 +4388,7 @@ function bindTradingLive(client){
   window.__hwcTradingLiveBound=true;
   try{
    window.__hwcTradingChannel=client.channel('hwc-trading-market-live')
-    .on('postgres_changes',{event:'*',schema:'public',table:'wallet_transactions'},()=>{if(active==='trading')loadTradingMarketData();})
+    .on('postgres_changes',{event:'*',schema:'public',table:'wallet_transactions'},payload=>{bnQueueDemoActivity(payload&&payload.new);if(active==='trading')loadTradingMarketData();})
     .on('postgres_changes',{event:'*',schema:'public',table:'exchange_rates'},()=>{if(active==='trading')loadTradingMarketData();})
     .subscribe();
   }catch(error){console.warn('HDC trading realtime subscription unavailable:',error&&error.message);}
