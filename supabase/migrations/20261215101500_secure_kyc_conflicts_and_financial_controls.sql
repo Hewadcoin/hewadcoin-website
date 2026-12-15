@@ -488,6 +488,9 @@ CREATE TABLE IF NOT EXISTS private.wallet_reconciliation_audit (
 ALTER TABLE private.wallet_reconciliation_audit ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.wallet_reconciliation_audit FROM PUBLIC, anon, authenticated;
 
+LOCK TABLE public.wallets IN SHARE ROW EXCLUSIVE MODE;
+LOCK TABLE public.wallet_transactions IN SHARE ROW EXCLUSIVE MODE;
+
 -- The legacy AFN swap stored gross debit inputs as positive values, even though
 -- it had already deducted those amounts from the wallet. Correct the ledger sign.
 INSERT INTO private.wallet_reconciliation_audit(
@@ -531,9 +534,6 @@ WHERE description = 'AFN Wallet swap · net output'
 -- Reconcile only small historical precision deltas against the completed
 -- transaction ledger. Lock both tables so no wallet write can race this repair.
 -- Users with an in-flight withdrawal that was already debited are excluded.
-LOCK TABLE public.wallets IN SHARE ROW EXCLUSIVE MODE;
-LOCK TABLE public.wallet_transactions IN SHARE ROW EXCLUSIVE MODE;
-
 DO $reconcile$
 DECLARE
   v_row record;
