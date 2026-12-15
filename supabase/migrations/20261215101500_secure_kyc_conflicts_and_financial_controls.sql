@@ -1,5 +1,7 @@
 -- Security hardening for financial actions and duplicate KYC attempts.
--- No wallet balances, account records, or existing transactions are changed.
+-- No external transfers, payouts, deposits, or staking transactions are executed.
+-- Historical AFN ledger sign/precision errors and small ledger-backed rounding
+-- deltas are corrected below and recorded in a private audit table.
 
 -- Conversion must enforce the same server-side KYC and feature controls as the UI.
 DO $migration$
