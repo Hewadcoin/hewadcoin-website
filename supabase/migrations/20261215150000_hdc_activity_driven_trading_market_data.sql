@@ -234,7 +234,7 @@ CROSS JOIN candle_json cj;
 $function$;
 
 REVOKE ALL ON FUNCTION public.hwc_public_trading_market_data(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.hwc_public_trading_market_data(text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.hwc_public_trading_market_data(text) TO authenticated;
 COMMENT ON FUNCTION public.hwc_public_trading_market_data(text) IS
 'Returns only aggregate HDC activity-derived illustrative candles and current admin USD reference rate. It never exposes user-level transaction data and is not a spot/futures market feed.';
 
