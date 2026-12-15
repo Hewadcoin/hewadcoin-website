@@ -7,6 +7,10 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $function$
 WITH
+caller AS (
+  SELECT auth.uid() AS user_id,
+         COALESCE((auth.jwt()->>'is_anonymous')::boolean,false) AS is_anonymous
+),
 rate_data AS (
   SELECT
     COALESCE((SELECT r.rate FROM public.exchange_rates r
@@ -230,7 +234,9 @@ SELECT jsonb_build_object(
 FROM rate_data rd
 CROSS JOIN current_index ci
 CROSS JOIN stats_raw sr
-CROSS JOIN candle_json cj;
+CROSS JOIN candle_json cj
+CROSS JOIN caller c
+WHERE c.user_id IS NOT NULL AND NOT c.is_anonymous;
 $function$;
 
 REVOKE ALL ON FUNCTION public.hwc_public_trading_market_data(text) FROM PUBLIC;
