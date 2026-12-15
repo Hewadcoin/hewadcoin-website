@@ -57,7 +57,7 @@ Deno.serve(
             title: "Get my HEWAD COIN profile",
             description:
               "Read only the currently authenticated member's basic HEWAD COIN profile. Never returns another member's data or identity documents.",
-            inputSchema: {},
+            inputSchema: z.object({}),
             annotations: {
               readOnlyHint: true,
               destructiveHint: false,
@@ -90,7 +90,7 @@ Deno.serve(
             title: "Get my wallet summary",
             description:
               "Read-only summary of the authenticated member's own HDC, USD, and AFN wallet balances, reserved amounts, and staked amounts. Cannot change any balance or initiate a financial operation.",
-            inputSchema: {},
+            inputSchema: z.object({}),
             annotations: {
               readOnlyHint: true,
               destructiveHint: false,
@@ -177,7 +177,7 @@ Deno.serve(
             title: "Get my KYC status",
             description:
               "Read only the authenticated member's latest KYC application status and dates. Never returns national ID numbers, date of birth, document paths, selfies, or uploaded files.",
-            inputSchema: {},
+            inputSchema: z.object({}),
             annotations: {
               readOnlyHint: true,
               destructiveHint: false,
