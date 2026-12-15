@@ -1,0 +1,327 @@
+-- Security hardening for financial actions and duplicate KYC attempts.
+-- No wallet balances, account records, or existing transactions are changed.
+
+-- Conversion must enforce the same server-side KYC and feature controls as the UI.
+DO $migration$
+DECLARE
+  v_def text;
+  v_old text := '  if v_uid is null then raise exception ''Authentication required.''; end if;';
+  v_new text;
+BEGIN
+  v_def := pg_get_functiondef('private.hwc_convert_assets(text,text,numeric)'::regprocedure);
+  v_new := v_old || E'\n  if public.hwc_site_feature_state(''dashboard.convert'') is distinct from ''on'' then\n    raise exception ''Asset conversion is temporarily unavailable.'' using errcode = ''55000'';\n  end if;\n  if not exists (select 1 from public.profiles p where p.id = v_uid and p.account_status = ''active'' and p.kyc_status = ''approved'') then\n    raise exception ''An active account with approved KYC is required for asset conversion.'' using errcode = ''42501'';\n  end if;';
+  IF position(v_old in v_def) = 0 THEN
+    RAISE EXCEPTION 'Could not locate the authentication guard in private.hwc_convert_assets.';
+  END IF;
+  v_def := replace(v_def, v_old, v_new);
+  IF position('hwc_site_feature_state(''dashboard.convert'')' in v_def) = 0
+     OR position('kyc_status = ''approved''' in v_def) = 0 THEN
+    RAISE EXCEPTION 'Conversion KYC/feature guards were not installed.';
+  END IF;
+  EXECUTE v_def;
+END;
+$migration$;
+
+-- Route legacy admin wallet adjustments through the audited, available-balance-safe RPC.
+CREATE OR REPLACE FUNCTION public.admin_adjust_wallet(
+  p_user_id uuid,
+  p_asset text,
+  p_amount numeric,
+  p_description text
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_asset text;
+  v_direction text;
+  v_note text;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Administrator access required.' USING errcode = '42501';
+  END IF;
+  IF p_user_id IS NULL OR p_amount IS NULL OR p_amount = 0 THEN
+    RAISE EXCEPTION 'Enter a valid user and non-zero adjustment amount.';
+  END IF;
+  v_asset := CASE upper(coalesce(p_asset, ''))
+    WHEN 'USD' THEN 'USDT'
+    ELSE upper(coalesce(p_asset, ''))
+  END;
+  IF v_asset NOT IN ('HDC', 'USDT', 'AFN') THEN
+    RAISE EXCEPTION 'Unsupported wallet asset.';
+  END IF;
+  v_direction := CASE WHEN p_amount > 0 THEN 'add' ELSE 'subtract' END;
+  v_note := nullif(left(btrim(coalesce(p_description, '')), 500), '');
+  PERFORM public.admin_adjust_user_balance(
+    p_user_id,
+    v_asset,
+    v_direction,
+    abs(p_amount),
+    coalesce(v_note, 'Legacy admin wallet adjustment')
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_adjust_wallet(uuid,text,numeric,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_adjust_wallet(uuid,text,numeric,text) TO authenticated;
+
+-- The V14 client uses the idempotent hdc_send_hewad_v2 endpoint.
+-- Disable the legacy non-idempotent endpoint so retries cannot double-send.
+REVOKE ALL ON FUNCTION public.hdc_send_hewad(text,numeric,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION hewad_api.hdc_send_hewad(text,numeric,text) FROM PUBLIC, anon, authenticated;
+
+-- Store duplicate-document attempts in a private table so an attempted second
+-- account is blocked, the member is notified, and KYC administrators can review it.
+CREATE TABLE IF NOT EXISTS private.kyc_identity_conflict_reports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  attempted_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  existing_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  applicant_first_name text NOT NULL,
+  applicant_last_name text NOT NULL,
+  document_type text NOT NULL CHECK (document_type IN ('National ID / Tazkira', 'Passport')),
+  document_number text NOT NULL,
+  document_paths jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(document_paths) = 'object'),
+  existing_first_name text NOT NULL,
+  existing_last_name text NOT NULL,
+  existing_status text NOT NULL CHECK (existing_status IN ('pending', 'approved')),
+  existing_submitted_at timestamptz NOT NULL,
+  existing_reviewed_at timestamptz,
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved')),
+  admin_note text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  reviewed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  reviewed_at timestamptz
+);
+
+ALTER TABLE private.kyc_identity_conflict_reports ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE private.kyc_identity_conflict_reports FROM PUBLIC, anon, authenticated;
+
+CREATE UNIQUE INDEX IF NOT EXISTS kyc_identity_conflict_open_uidx
+ON private.kyc_identity_conflict_reports (
+  attempted_user_id,
+  upper(regexp_replace(btrim(document_number), '[^[:alnum:]]+', '', 'g'))
+)
+WHERE status = 'open';
+
+CREATE OR REPLACE FUNCTION public.hwc_report_duplicate_kyc_attempt(
+  p_document_type text,
+  p_document_number text,
+  p_first_name text,
+  p_last_name text,
+  p_document_paths jsonb DEFAULT '{}'::jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_normalized text;
+  v_existing public.kyc_applications%rowtype;
+  v_report_id uuid;
+  v_path text;
+  v_is_new boolean := false;
+  v_paths jsonb := coalesce(p_document_paths, '{}'::jsonb);
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Authentication required.' USING errcode = '42501';
+  END IF;
+  IF p_document_type NOT IN ('National ID / Tazkira', 'Passport') THEN
+    RAISE EXCEPTION 'Unsupported identity document type.';
+  END IF;
+  v_normalized := upper(regexp_replace(btrim(coalesce(p_document_number, '')), '[^[:alnum:]]+', '', 'g'));
+  IF length(v_normalized) < 4 OR length(v_normalized) > 64 THEN
+    RAISE EXCEPTION 'Enter a valid identity document number.';
+  END IF;
+  IF jsonb_typeof(v_paths) IS DISTINCT FROM 'object' THEN
+    RAISE EXCEPTION 'Invalid KYC document references.';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM jsonb_object_keys(v_paths) AS k
+    WHERE k NOT IN ('front', 'back', 'selfie', 'passport_page')
+  ) THEN
+    RAISE EXCEPTION 'Invalid KYC document reference type.';
+  END IF;
+  FOR v_path IN SELECT value FROM jsonb_each_text(v_paths) LOOP
+    IF v_path IS NULL OR v_path NOT LIKE v_uid::text || '/%' THEN
+      RAISE EXCEPTION 'KYC document references must belong to the signed-in account.' USING errcode = '42501';
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1 FROM storage.objects o
+      WHERE o.bucket_id = 'kyc-documents' AND o.name = v_path
+    ) THEN
+      RAISE EXCEPTION 'A submitted KYC document could not be found.';
+    END IF;
+  END LOOP;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(v_uid::text || ':' || v_normalized, 0));
+
+  SELECT * INTO v_existing
+  FROM public.kyc_applications k
+  WHERE k.user_id <> v_uid
+    AND k.status IN ('pending', 'approved')
+    AND upper(regexp_replace(coalesce(k.national_id_number, ''), '[^[:alnum:]]+', '', 'g')) = v_normalized
+  ORDER BY (k.status = 'approved') DESC, k.reviewed_at DESC NULLS LAST, k.created_at ASC
+  LIMIT 1;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'No matching duplicate identity document was found.';
+  END IF;
+
+  SELECT r.id INTO v_report_id
+  FROM private.kyc_identity_conflict_reports r
+  WHERE r.attempted_user_id = v_uid
+    AND upper(regexp_replace(btrim(r.document_number), '[^[:alnum:]]+', '', 'g')) = v_normalized
+    AND r.status = 'open'
+  FOR UPDATE;
+
+  IF v_report_id IS NULL THEN
+    INSERT INTO private.kyc_identity_conflict_reports (
+      attempted_user_id, existing_user_id, applicant_first_name, applicant_last_name,
+      document_type, document_number, document_paths, existing_first_name,
+      existing_last_name, existing_status, existing_submitted_at, existing_reviewed_at
+    ) VALUES (
+      v_uid, v_existing.user_id, left(btrim(coalesce(p_first_name, '')), 120),
+      left(btrim(coalesce(p_last_name, '')), 120), p_document_type,
+      btrim(p_document_number), v_paths, coalesce(v_existing.first_name, ''),
+      coalesce(v_existing.last_name, ''), v_existing.status, v_existing.created_at,
+      v_existing.reviewed_at
+    )
+    RETURNING id INTO v_report_id;
+    v_is_new := true;
+  ELSE
+    UPDATE private.kyc_identity_conflict_reports
+    SET existing_user_id = v_existing.user_id,
+        applicant_first_name = left(btrim(coalesce(p_first_name, '')), 120),
+        applicant_last_name = left(btrim(coalesce(p_last_name, '')), 120),
+        document_type = p_document_type,
+        document_number = btrim(p_document_number),
+        document_paths = v_paths,
+        existing_first_name = coalesce(v_existing.first_name, ''),
+        existing_last_name = coalesce(v_existing.last_name, ''),
+        existing_status = v_existing.status,
+        existing_submitted_at = v_existing.created_at,
+        existing_reviewed_at = v_existing.reviewed_at
+    WHERE id = v_report_id;
+  END IF;
+
+  IF v_is_new THEN
+    INSERT INTO public.notifications(user_id, title, body, notification_type)
+    VALUES (
+      v_uid,
+      'Duplicate identity document detected',
+      'The Tazkira or passport number you submitted is already linked to another HEWAD COIN account. One identity document can verify only one account. Your second verification request was blocked. Contact support if you believe this is an error.',
+      'kyc'
+    );
+  END IF;
+
+  RETURN jsonb_build_object('reported', true, 'report_id', v_report_id);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.hwc_report_duplicate_kyc_attempt(text,text,text,text,jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.hwc_report_duplicate_kyc_attempt(text,text,text,text,jsonb) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.hwc_admin_list_kyc_identity_conflicts()
+RETURNS TABLE (
+  report_id uuid,
+  applicant_name text,
+  document_type text,
+  document_number text,
+  existing_user_id uuid,
+  existing_name text,
+  existing_status text,
+  existing_submitted_at timestamptz,
+  existing_reviewed_at timestamptz,
+  attempted_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.admin_mgmt_has_permission('kyc_management') THEN
+    RAISE EXCEPTION 'KYC Management permission required.' USING errcode = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT
+    r.id,
+    concat_ws(' ', r.applicant_first_name, r.applicant_last_name),
+    r.document_type,
+    r.document_number,
+    r.existing_user_id,
+    concat_ws(' ', r.existing_first_name, r.existing_last_name),
+    r.existing_status,
+    r.existing_submitted_at,
+    r.existing_reviewed_at,
+    r.created_at
+  FROM private.kyc_identity_conflict_reports r
+  WHERE r.status = 'open'
+  ORDER BY r.created_at DESC
+  LIMIT 50;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.hwc_admin_list_kyc_identity_conflicts() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.hwc_admin_list_kyc_identity_conflicts() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.hwc_admin_resolve_kyc_identity_conflict(
+  p_report_id uuid,
+  p_admin_note text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_admin uuid := auth.uid();
+  v_report private.kyc_identity_conflict_reports%rowtype;
+  v_note text := nullif(left(btrim(coalesce(p_admin_note, '')), 1000), '');
+BEGIN
+  IF v_admin IS NULL OR NOT public.admin_mgmt_has_permission('kyc_management') THEN
+    RAISE EXCEPTION 'KYC Management permission required.' USING errcode = '42501';
+  END IF;
+  IF p_report_id IS NULL OR (p_admin_note IS NOT NULL AND length(p_admin_note) > 1000) THEN
+    RAISE EXCEPTION 'Invalid duplicate KYC report review.';
+  END IF;
+  SELECT * INTO v_report
+  FROM private.kyc_identity_conflict_reports
+  WHERE id = p_report_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Duplicate KYC report not found.';
+  END IF;
+  IF v_report.status <> 'open' THEN
+    RAISE EXCEPTION 'This duplicate KYC report has already been reviewed.';
+  END IF;
+
+  UPDATE private.kyc_identity_conflict_reports
+  SET status = 'resolved', admin_note = v_note, reviewed_by = v_admin, reviewed_at = now()
+  WHERE id = p_report_id;
+
+  IF v_note IS NOT NULL THEN
+    INSERT INTO public.notifications(user_id, title, body, notification_type)
+    VALUES (v_report.attempted_user_id, 'Message from HEWAD COIN KYC team', v_note, 'kyc');
+  END IF;
+
+  INSERT INTO public.admin_audit_logs(actor_user_id, target_user_id, action, details)
+  VALUES (
+    v_admin, v_report.attempted_user_id, 'kyc_duplicate_identity_report_reviewed',
+    jsonb_build_object(
+      'report_id', v_report.id,
+      'existing_user_id', v_report.existing_user_id,
+      'document_type', v_report.document_type,
+      'admin_note_sent', v_note IS NOT NULL
+    )
+  );
+
+  RETURN jsonb_build_object('success', true, 'status', 'resolved');
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.hwc_admin_resolve_kyc_identity_conflict(uuid,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.hwc_admin_resolve_kyc_identity_conflict(uuid,text) TO authenticated;
