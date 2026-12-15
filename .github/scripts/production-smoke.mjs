@@ -85,10 +85,11 @@ try {
   assert(inline.includes("services=[['Mining',t.mining],['Deposit',t.deposit],['Withdraw',t.withdraw],['Staking',t.staking],['Gift',t.gift]]"), 'KYC service permission list must retain the server-side withdrawal verification requirement');
   assert(inline.includes('profileExtraCopy') && ['ps','fa','en','ar'].every(language => inline.includes(language+':{')), 'Profile translations must cover all four site languages');
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
-  assert(inline.includes('const cardActive=approved&&accountActive;'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
+  assert(inline.includes('const cardActive=superAdminKycExempt||(approved&&accountActive);'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
   assert(inline.includes("const kycGatedPages=new Set(['deposit','gift','mining','referral','referral-level','referral-member']);"), 'KYC-gated member services are incomplete or withdrawals were re-gated');
   assert(inline.includes('function memberKycUnlocked(){'), 'Central KYC and account-status check is missing');
-  assert(inline.includes('const balanceMarkup=cardActive?'), 'Wallet balances must remain hidden until the member card is active');
+  // Wallet values are intentionally gated by approved KYC (or the existing super-admin exemption), not by the Active Card label.
+  assert(inline.includes('const balanceMarkup=(showVerifiedDetails?activeCardLabel:'), 'Wallet balances must remain hidden until KYC is verified or an approved exemption applies');
   assert(inline.includes(".from('kyc_applications').select('status')"), 'Existing KYC status query is missing');
   assert(inline.includes('hwc-kyc-status-change'), 'Existing KYC refresh event is missing');
   assert(['balance_usd','balance_hwc','balance_afn'].every(field => inline.includes(field)), 'Member card balances are incomplete');
