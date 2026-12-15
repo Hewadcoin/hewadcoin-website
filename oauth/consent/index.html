@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Authorize Claude — HEWAD COIN</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#151515;--text:#f7e7b4;--muted:#b9aa83;--gold:#d9aa3d;--line:rgba(217,170,61,.42)}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 8%,rgba(181,126,22,.18),transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,460px);border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:26px;box-shadow:0 18px 60px #0008}
+    h1{font-size:22px;margin:0 0 8px;text-align:center;color:#f4cf72}
+    .sub,.muted{color:var(--muted);line-height:1.55;text-align:center}
+    .brand{text-align:center;font-weight:900;letter-spacing:1.4px;color:#f4cf72;margin-bottom:20px}
+    .panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin:18px 0}
+    label{display:block;font-size:13px;margin:12px 0 6px;color:var(--muted)}
+    input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#090909;color:var(--text);font:inherit}
+    button{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#ffe27a,#e59a08);color:#211400;font-weight:800;font-size:15px;margin-top:12px;cursor:pointer}
+    button.secondary{background:transparent;color:var(--text)}
+    button:disabled{opacity:.55;cursor:wait}
+    #message{min-height:22px;text-align:center;color:var(--muted);font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+    #consent,#login{display:none}
+    ul{padding-left:20px;color:var(--muted);line-height:1.7}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .actions button{margin-top:0}
+    .deny{background:#25211a!important;color:var(--text)!important}
+    a{color:#f4cf72}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">HEWAD COIN</div>
+  <h1>Connect Claude</h1>
+  <p class="sub">Review and approve access to your own HEWAD COIN account.</p>
+  <section id="login">
+    <div class="panel">
+      <strong>Sign in to continue</strong>
+      <p class="muted">Use your existing HEWAD COIN account. Your password is sent directly to Supabase Auth over HTTPS and is never stored on this page.</p>
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button id="sign-in">Sign in</button>
+    </div>
+  </section>
+  <section id="consent">
+    <div class="panel">
+      <p><strong>Requesting application:</strong> <span id="client-name">Claude</span></p>
+      <p><strong>Redirect destination:</strong> <span id="redirect-uri"></span></p>
+      <p><strong>Requested permissions:</strong></p>
+      <ul id="scopes"><li>Read your own HEWAD COIN account information</li></ul>
+    </div>
+    <p class="muted">Approval allows read-only access to the account tools listed in this request. It does not authorize transfers, withdrawals, balance changes, account deletion, or admin actions. You can deny this request.</p>
+    <div class="actions">
+      <button class="deny" id="deny">Deny</button>
+      <button id="approve">Approve access</button>
+    </div>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://qjclffmzkqfgqbbawhaz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const params = new URLSearchParams(location.search);
+  const authorizationId = params.get('authorization_id');
+  const login = document.getElementById('login');
+  const consent = document.getElementById('consent');
+  const message = document.getElementById('message');
+  const approve = document.getElementById('approve');
+  const deny = document.getElementById('deny');
+  let busy = false;
+
+  function say(text) { message.textContent = text; }
+  function setBusy(value) {
+    busy = value;
+    approve.disabled = value;
+    deny.disabled = value;
+    document.getElementById('sign-in').disabled = value;
+  }
+  function showLogin() { login.style.display = 'block'; consent.style.display = 'none'; }
+  function showConsent() { login.style.display = 'none'; consent.style.display = 'block'; }
+
+  async function loadAuthorization() {
+    if (!authorizationId) { say('Missing authorization request. Start the connection again from Claude.'); return; }
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) { say('Could not check your sign-in session. Please reload.'); return; }
+    if (!sessionData.session) { showLogin(); return; }
+
+    const { data, error } = await client.auth.oauth.getAuthorizationDetails(authorizationId);
+    if (error || !data) { say(error?.message || 'This authorization request is invalid or expired.'); return; }
+    if (!('authorization_id' in data)) {
+      if (data.redirect_url) location.assign(data.redirect_url);
+      else say('Authorization was already completed. Return to Claude.');
+      return;
+    }
+    document.getElementById('client-name').textContent = data.client?.name || 'Claude';
+    document.getElementById('redirect-uri').textContent = data.redirect_uri || 'Verified OAuth redirect';
+    const scopes = document.getElementById('scopes');
+    scopes.replaceChildren();
+    const requested = String(data.scope || '').split(' ').filter(Boolean);
+    const safeLabels = {
+      openid: 'Confirm your account identity',
+      email: 'Share your account email address',
+      profile: 'Share basic profile information'
+    };
+    (requested.length ? requested : ['Read your own HEWAD COIN account information']).forEach(scope => {
+      const li = document.createElement('li');
+      li.textContent = safeLabels[scope] || scope;
+      scopes.appendChild(li);
+    });
+    showConsent();
+  }
+
+  document.getElementById('sign-in').addEventListener('click', async () => {
+    if (busy) return;
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) { say('Enter your email and password.'); return; }
+    setBusy(true); say('Signing in securely…');
+    try {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await loadAuthorization();
+    } catch (error) { say(error?.message || 'Sign-in failed.'); }
+    finally { setBusy(false); }
+  });
+
+  async function decide(action) {
+    if (busy) return;
+    setBusy(true); say(action === 'approve' ? 'Approving access…' : 'Denying access…');
+    try {
+      const method = action === 'approve' ? 'approveAuthorization' : 'denyAuthorization';
+      const { data, error } = await client.auth.oauth[method](authorizationId);
+      if (error) throw error;
+      if (!data?.redirect_url) throw new Error('Supabase did not return an authorization redirect.');
+      location.assign(data.redirect_url);
+    } catch (error) { say(error?.message || 'Could not complete this authorization.'); setBusy(false); }
+  }
+  approve.addEventListener('click', () => decide('approve'));
+  deny.addEventListener('click', () => decide('deny'));
+  client.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') { showLogin(); say('Sign in to review this request.'); }
+  });
+  loadAuthorization().catch(error => say(error?.message || 'Could not load authorization details.'));
+})();
+</script>
+</body>
+</html>
