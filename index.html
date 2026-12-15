@@ -7131,7 +7131,7 @@ async function renderWebsiteChatView(container, onBack){
   '<section class="hwc-wschat-shell" aria-label="'+esc(t.webChat)+'">' +
    '<header class="hwc-wschat-header">' +
     '<button type="button" class="hwc-wschat-back" id="hwc-wschat-back-btn" aria-label="'+esc(t.back)+'">‹</button>' +
-    '<div class="hwc-wschat-brand-logo"><img src="'+esc(logoUrl)+'" alt="" onerror="this.remove();this.parentElement.textContent='H';"></div>' +
+    '<div class="hwc-wschat-brand-logo"><img src="'+esc(logoUrl)+'" alt="" onerror="this.remove();this.parentElement.textContent=\'H\';"></div>' +
     '<div class="hwc-wschat-head-info">' +
      '<div class="hwc-wschat-head-title-row"><span class="hwc-wschat-head-title">'+esc(t.supportTeam)+'</span><span class="hwc-wschat-official-tag">'+esc(t.officialSupport)+'</span></div>' +
      '<span class="hwc-wschat-presence '+(isOnline?'is-online':'')+'" id="hwc-wschat-presence"><i class="hwc-wschat-presence-dot"></i><span>'+esc(isOnline?t.online:t.offline)+'</span></span>' +
