@@ -56,7 +56,7 @@ try {
     tabs: Array.from(nav.querySelectorAll('.app-tab'), tab => tab.dataset.tab),
   }));
   assert.equal(navOrder.direction, 'ltr', 'Main navigation must remain left-to-right in every language');
-  assert.deepEqual(navOrder.tabs, ['home', 'wallet', 'convert', 'sport', 'profile'], 'Main navigation order changed');
+  assert.deepEqual(navOrder.tabs, ['home', 'wallet', 'trading', 'sport', 'profile'], 'Main navigation order changed');
   assert.equal(shell.iframeCount, 0, 'Current app shell should not depend on an iframe');
 
   const languages = await page.locator('#hwc-language-menu .hwc-language-option').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-language')));
