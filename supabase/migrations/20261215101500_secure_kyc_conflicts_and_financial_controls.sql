@@ -135,7 +135,7 @@ BEGIN
     RAISE EXCEPTION 'Unsupported identity document type.';
   END IF;
   v_normalized := upper(regexp_replace(btrim(coalesce(p_document_number, '')), '[^[:alnum:]]+', '', 'g'));
-  IF length(v_normalized) < 4 OR length(v_normalized) > 64 THEN
+  IF length(v_normalized) < 4 OR length(v_normalized) > 100 THEN
     RAISE EXCEPTION 'Enter a valid identity document number.';
   END IF;
   IF jsonb_typeof(v_paths) IS DISTINCT FROM 'object' THEN
@@ -146,6 +146,18 @@ BEGIN
     WHERE key_name NOT IN ('front', 'back', 'selfie', 'passport_page')
   ) THEN
     RAISE EXCEPTION 'Invalid KYC document reference type.';
+  END IF;
+  IF nullif(btrim(coalesce(p_first_name, '')), '') IS NULL
+     OR nullif(btrim(coalesce(p_last_name, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'Applicant name is required.';
+  END IF;
+  IF p_document_type = 'National ID / Tazkira'
+     AND (NOT (v_paths ? 'front') OR NOT (v_paths ? 'back') OR NOT (v_paths ? 'selfie')) THEN
+    RAISE EXCEPTION 'All Tazkira evidence files are required.';
+  END IF;
+  IF p_document_type = 'Passport'
+     AND (NOT (v_paths ? 'passport_page') OR NOT (v_paths ? 'selfie')) THEN
+    RAISE EXCEPTION 'All passport evidence files are required.';
   END IF;
   FOR v_path IN SELECT value FROM jsonb_each_text(v_paths) LOOP
     IF v_path IS NULL OR v_path NOT LIKE v_uid::text || '/%' THEN
