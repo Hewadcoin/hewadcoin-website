@@ -4695,8 +4695,8 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '<button type="button" class="home-swap-open" id="home-swap-open">'+homeIcon('convert')+'<span>'+esc(mw.swap)+'</span></button>'+
 '</div></section>'+
 '<section class="home-currency-pair" aria-label="Currency balances">'+
-'<div class="home-currency-cell"><span class="home-currency-logo hdc" aria-hidden="true"></span><span class="home-currency-copy"><small>'+esc(mw.hdc)+'</small><b>'+(showVerifiedDetails?esc(Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0)).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC':'—')+'</b></span></div>'+
 '<div class="home-currency-cell"><span class="home-currency-logo usd" aria-hidden="true">$</span><span class="home-currency-copy"><small>'+esc(mw.dollar)+'</small><b>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</b></span></div>'+
+'<div class="home-currency-cell"><span class="home-currency-logo hdc" aria-hidden="true"></span><span class="home-currency-copy"><small>'+esc(mw.hdc)+'</small><b>'+(showVerifiedDetails?esc(Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0)).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC':'—')+'</b></span></div>'+
 '</section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">'+esc(mw.hdc)+'</h2><div class="home-feature-grid">'+
 '<button type="button" class="home-feature-card home-active-position-card" id="home-active-stake-open"><span class="home-feature-icon home-feature-icon-large">'+homeArt('activePosition')+'</span><span class="home-position-copy"><strong>'+esc(mw.activePosition)+'</strong><b>'+esc(mw.hdc)+'</b></span><span class="home-feature-title">'+esc(mw.activePosition)+'</span></button>'+
@@ -4706,7 +4706,7 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '</div></section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">'+esc(mw.earnMore)+'</h2><div class="home-feature-grid">'+
 '<button type="button" class="home-feature-card home-daily-gift-card" id="home-gift-open"><span class="home-gift-symbol">'+homeArt('gift')+'</span><span class="home-gift-claim">'+esc(mw.claim)+' <b>→</b></span><span class="home-gift-copy"><strong>'+esc(mw.dailyGift)+'</strong><small>'+esc(mw.dailyGiftSub)+'</small></span></button>'+
-'<button type="button" class="home-feature-card" data-home-page="transactions">'+homeArt('transaction')+'<span class="home-feature-title">'+esc(mw.transactions)+'</span></button>'+
+'<button type="button" class="home-feature-card home-mining-open" id="home-mining-open">'+homeIcon('mining')+'<span class="home-feature-title">'+esc(titleFor('mining'))+'</span></button>'+'<button type="button" class="home-feature-card" data-home-page="transactions">'+homeArt('transaction')+'<span class="home-feature-title">'+esc(mw.transactions)+'</span></button>'+
 '<button type="button" class="home-feature-card" id="home-leaderboard-open">'+homeArt('leaderboard')+'<span class="home-feature-title">'+esc(mw.leaderboard)+'</span></button>'+
 '<button type="button" class="home-feature-card" id="home-support-open">'+homeArt('support')+'<span class="home-feature-title">'+esc(mw.support)+'</span></button>'+
 '</div></section>'+
@@ -5478,7 +5478,7 @@ if(window.supabase&&window.supabase.createClient){
 </style>
 
 <script src="hewad-withdraw-unified.js?v=20261214-1509"></script>
-<script src="hewad-wallet-tabs.js"></script>
+<script src="hewad-wallet-tabs.js?v=20261215-deposit-freeze-fix-1"></script>
 
 
 <script src="./hewad-sport.js"></script>
@@ -8574,5 +8574,13 @@ window.hwcRenderDailyGift = function(targetContainer){
 })();
 </script>
 
+
+<style id="hwc-targeted-balance-mining-fixes">
+/* Targeted fixes only: balance order, Mining logo fit, and no other page styling. */
+#hwc-app .home-redesign .home-currency-pair{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;width:100%;min-width:0;}
+#hwc-app .home-redesign .home-currency-cell{width:100%;min-width:0;}
+#hwc-app[data-page="mining"] .mining-tap-btn{overflow:hidden;padding:0;}
+#hwc-app[data-page="mining"] .mining-logo-mark{display:block;width:100%!important;height:100%!important;max-width:none;max-height:none;object-fit:cover;border-radius:50%;transform:scale(1.06);filter:none;pointer-events:none;}
+</style>
 </body>
 </html>
