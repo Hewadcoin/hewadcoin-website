@@ -49,7 +49,9 @@ try {
     .map(url => url.pathname));
   const duplicateFirstPartyScripts = firstPartyScripts.filter((path, index) => firstPartyScripts.indexOf(path) !== index);
   assert.deepEqual(duplicateFirstPartyScripts, [], 'First-party JavaScript files must not be included more than once');
-  assert.equal(firstPartyScripts.filter(path => path.endsWith('/hewad-withdraw-unified.js')).length, 1, 'Unified Withdraw script must load exactly once');
+  const withdrawModuleCount = await page.locator('script#hwc-inline-hewad-withdraw-unified-js').count();
+  assert.equal(withdrawModuleCount, 1, 'Unified Withdraw module must be inlined exactly once');
+  assert.equal(firstPartyScripts.filter(path => path.endsWith('/hewad-withdraw-unified.js')).length, 0, 'Unified Withdraw must not also load as an external script');
   assert.equal(shell.bottomTabs, 5, 'Main navigation should retain its five tabs');
   const navOrder = await page.locator('#hwc-app .app-bottomnav').evaluate(nav => ({
     direction: getComputedStyle(nav).direction,
@@ -65,6 +67,79 @@ try {
   await page.locator('#hwc-language-menu.open').waitFor({ state: 'visible', timeout: 5000 });
   await page.locator('#hwc-language-menu [data-language="en"]').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
+  await page.evaluate(() => {
+    const profile = {
+      first_name: 'Smoke',
+      last_name: 'Member',
+      country: 'Afghanistan',
+      referral_code: 'SMOKE',
+      kyc_status: 'not_verified',
+      account_status: 'pending',
+      created_at: '2026-01-01T00:00:00.000Z',
+      card_created_at: null,
+    };
+    const wallet = {
+      balance_usd: 0,
+      balance_hwc: 0,
+      balance_afn: 0,
+      reserved_usd: 0,
+      reserved_hwc: 0,
+      reserved_afn: 0,
+      staked_usd: 0,
+      staked_hwc: 0,
+      staked_afn: 0,
+    };
+    const fakeClient = {
+      from(table) {
+        const query = {
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          limit() { return this; },
+          maybeSingle() {
+            const data = table === 'profiles' ? profile : table === 'wallets' ? wallet : null;
+            return Promise.resolve({ data, error: null });
+          },
+        };
+        return query;
+      },
+      rpc: async () => ({ data: false, error: null }),
+      channel() {
+        const channel = { on() { return this; }, subscribe() { return this; } };
+        return channel;
+      },
+      removeChannel: async () => ({}),
+      functions: { invoke: async () => ({ data: null, error: new Error('not expected in pending-KYC smoke test') }) },
+    };
+    window.hwcSupabase = fakeClient;
+    window.hwcCurrentUser = { id: '00000000-0000-4000-8000-000000000001', user_metadata: { full_name: 'Smoke Member' } };
+    if (typeof window.hwcOpenAuthenticatedApp !== 'function') throw new Error('Authenticated app opener is missing');
+    window.hwcOpenAuthenticatedApp(window.hwcCurrentUser);
+  });
+  try {
+    await page.waitForFunction(() => {
+      const app = document.getElementById('hwc-app');
+      return !!app && !app.hidden && app.dataset.page === 'home';
+    }, null, { timeout: 10000 });
+  } catch (error) {
+    const state = await page.evaluate(() => {
+      const app = document.getElementById('hwc-app');
+      const content = document.getElementById('app-content');
+      return {
+        openerType: typeof window.hwcOpenAuthenticatedApp,
+        appHidden: app?.hidden,
+        appDisplay: app ? getComputedStyle(app).display : null,
+        appPage: app?.dataset.page || null,
+        opening: app?.dataset.hwcOpening || null,
+        contentPresent: !!content,
+        contentText: content?.innerText?.slice(0, 500) || '',
+        memberCardCount: document.querySelectorAll('#app-content .app-member-card').length,
+      };
+    });
+    throw new Error('Authenticated Home transition failed: ' + JSON.stringify({ state, pageErrors, error: error.message }));
+  }
+  assert.equal(await page.locator('#app-content .home-redesign').count(), 1, 'Approved v10 Home layout must render after authentication');
+  assert.equal(await page.locator('#app-content #home-deposit-open').count(), 1, 'Home Deposit action must be available after authentication');
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
@@ -86,7 +161,7 @@ try {
   assert(inline.includes('profileExtraCopy') && ['ps','fa','en','ar'].every(language => inline.includes(language+':{')), 'Profile translations must cover all four site languages');
   assert(inline.includes('const activeCardLabel=cardActive?\'<span class="app-member-status"'), 'Active Card mark implementation is missing');
   assert(inline.includes('const cardActive=superAdminKycExempt||(approved&&accountActive);'), 'Active Card must activate after approved KYC and an active account, even with zero balance');
-  assert(inline.includes("const kycGatedPages=new Set(['deposit','gift','mining','referral','referral-level','referral-member']);"), 'KYC-gated member services are incomplete or withdrawals were re-gated');
+  assert(inline.includes("const kycGatedPages=new Set(['deposit','withdraw','withdraw-home','withdraw-afn','gift','mining','stake','referral','referral-level','referral-member']);"), 'KYC-gated member services must match the approved v10 policy');
   assert(inline.includes('function memberKycUnlocked(){'), 'Central KYC and account-status check is missing');
   // Wallet values are intentionally gated by approved KYC (or the existing super-admin exemption), not by the Active Card label.
   assert(inline.includes('const balanceMarkup=(showVerifiedDetails?activeCardLabel:'), 'Wallet balances must remain hidden until KYC is verified or an approved exemption applies');
@@ -98,6 +173,7 @@ try {
   report.checks = {
     homepageLoaded: true,
     mobileAuthVisible: true,
+    authenticatedHomeTransitionPassed: true,
     appShellAttachedAndHiddenUntilLogin: true,
     appContentAndKycScreenPresent: true,
     fiveMainNavigationTabsPresent: true,

@@ -27,5 +27,15 @@ jobs:
         with:
           languages: javascript-typescript
           build-mode: none
+          config-file: ./.github/codeql/codeql-config.yml
       - name: Run CodeQL analysis
         uses: github/codeql-action/analyze@v4
+        with:
+          output: artifacts/codeql-sarif
+      - name: Archive CodeQL SARIF for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-${{ github.run_id }}
+          path: artifacts/codeql-sarif
+          if-no-files-found: ignore
