@@ -2980,7 +2980,144 @@ const observer=new MutationObserver(attach);observer.observe(area,{childList:tru
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
-<script src="./hewad-leaderboard.js?v=20261214-loader-refresh-1" onerror="window.__hwcLeaderboardLoadError=true"></script>
+<script id="hwc-inline-hewad-leaderboard-js">
+(function () {
+  'use strict';
+  if (window.HewadLeaderboard) return;
+  const state = { category:'stake', userId:null, cache:Object.create(null), loading:Object.create(null) };
+  const categories = ['stake','referral','hewad'];
+  const words = {
+    en:{title:'LEADERBOARD',subtitle:'Discover the leading members of HEWAD COIN',viewMe:'VIEW ME',top:'TOP 500 MEMBERS',stake:'STAKE LEADER',referral:'REFERRAL LEADER',hewad:'HEWAD LEADER',loading:'Loading live rankings…',retry:'TRY AGAIN',empty:'No ranked members yet.',noRank:'You are not ranked in this category yet.',viewMore:'VIEW MORE',staked:'Staked Coins',totalPositions:'Total Positions',activePositions:'Active Positions',upcoming:'Upcoming Date',invited:'Invited Members',active:'Active Members',verified:'Verified Members',totalCommission:'Total Commission',received:'Received Commission',remaining:'Remaining Commission',score:'Hewad Score',hewadStaked:'Hewad Staked Coins',activeReferrals:'Active Referrals',earnedCommission:'Earned Commission',members:'Members',points:'Points',error:'Leaderboard data could not be loaded.',personal:'YOUR RANKING',back:'Back',refresh:'Refresh'},
+    ps:{title:'د غړو درجه‌بندي',subtitle:'د HEWAD COIN مخکښ غړي وګورئ',viewMe:'خپل مقام وګوره',top:'لومړي ۵۰۰ غړي',stake:'د سټېک مشران',referral:'د ریفرل مشران',hewad:'د هيواد مشران',loading:'ژوندۍ درجه‌بندي لوډ کېږي…',retry:'بیا هڅه',empty:'تر اوسه درجه‌بندي شوي غړي نشته.',noRank:'تاسو په دې برخه کې لا مقام نه لرئ.',viewMore:'نور وګوره',staked:'سټېک شوي کواینونه',totalPositions:'ټول پوزیشنونه',activePositions:'فعال پوزیشنونه',upcoming:'راتلونکې نېټه',invited:'رابلل شوي کسان',active:'فعال کسان',verified:'تایید شوي کسان',totalCommission:'ټول کمېشن',received:'ترلاسه شوی کمېشن',remaining:'پاتې کمېشن',score:'د هيواد نمرې',hewadStaked:'د هيواد سټېک شوي کواینونه',activeReferrals:'فعال ریفرلونه',earnedCommission:'ترلاسه شوی کمېشن',members:'کسان',points:'نمرې',error:'د Leaderboard معلومات نه شول لوډ کېدای.',personal:'ستاسو مقامونه',back:'شاته',refresh:'تازه کول'},
+    fa:{title:'رتبه‌بندی اعضا',subtitle:'اعضای برتر HEWAD COIN را ببینید',viewMe:'مشاهده رتبه من',top:'۵۰۰ عضو برتر',stake:'رهبران استیک',referral:'رهبران دعوت',hewad:'رهبران هيواد',loading:'رتبه‌بندی زنده در حال بارگذاری…',retry:'تلاش دوباره',empty:'هنوز عضوی رتبه‌بندی نشده است.',noRank:'شما هنوز در این بخش رتبه ندارید.',viewMore:'مشاهده بیشتر',staked:'کوین‌های استیک‌شده',totalPositions:'مجموع پوزیشن‌ها',activePositions:'پوزیشن‌های فعال',upcoming:'تاریخ بعدی',invited:'اعضای دعوت‌شده',active:'اعضای فعال',verified:'اعضای تأییدشده',totalCommission:'مجموع کمیسیون',received:'کمیسیون دریافت‌شده',remaining:'کمیسیون باقی‌مانده',score:'امتیاز هيواد',hewadStaked:'کوین‌های استیک‌شده هيواد',activeReferrals:'دعوت‌های فعال',earnedCommission:'کمیسیون کسب‌شده',members:'عضو',points:'امتیاز',error:'اطلاعات رتبه‌بندی بارگذاری نشد.',personal:'رتبه من',back:'بازگشت',refresh:'تازه‌سازی'},
+    ar:{title:'تصنيف الأعضاء',subtitle:'اكتشف الأعضاء الأوائل في HEWAD COIN',viewMe:'اعرف ترتيبي',top:'أفضل 500 عضو',stake:'قادة التخزين',referral:'قادة الإحالة',hewad:'قادة هيواد',loading:'جارٍ تحميل التصنيف المباشر…',retry:'إعادة المحاولة',empty:'لا يوجد أعضاء مصنفون بعد.',noRank:'ليس لديك ترتيب في هذه الفئة بعد.',viewMore:'عرض المزيد',staked:'العملات المخزنة',totalPositions:'إجمالي المراكز',activePositions:'المراكز النشطة',upcoming:'التاريخ القادم',invited:'الأعضاء المدعوون',active:'الأعضاء النشطون',verified:'الأعضاء الموثقون',totalCommission:'إجمالي العمولة',received:'العمولة المستلمة',remaining:'العمولة المتبقية',score:'نقاط هيواد',hewadStaked:'عملات هيواد المخزنة',activeReferrals:'الإحالات النشطة',earnedCommission:'العمولة المكتسبة',members:'أعضاء',points:'نقاط',error:'تعذر تحميل بيانات التصنيف.',personal:'ترتيبي',back:'رجوع',refresh:'تحديث'}
+  };
+  function t(lang){return words[lang]||words.en;}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});}
+  function fmt(v,max){const n=Number(v||0);return Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:max==null?4:max}):'0';}
+  function hdc(v){return fmt(v,8)+' HDC';}
+  function rankLabel(v){const n=Number(v||0),medal=n===1?'🥇':n===2?'🥈':n===3?'🥉':'🏅';return medal+' #'+fmt(n,0);}
+  function date(v,lang){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString(lang||'en',{year:'numeric',month:'short',day:'numeric'});}
+  function styles(){
+    if(document.getElementById('hwc-leaderboard-styles'))return;
+    const s=document.createElement('style');s.id='hwc-leaderboard-styles';
+    s.textContent='#hwc-app .hwc-lb-page{width:100%;max-width:760px;margin:0 auto;padding:12px 14px 24px;color:var(--app-text)}'
+    +'#hwc-app .home-leaderboard-open{--tile-accent:#43ce87;--tile-glow:#185c3c;--tile-shadow:#43ce8744}'
+    +'#hwc-app .hwc-lb-head{display:flex;align-items:center;gap:10px;margin:0 0 13px}'
+    +'#hwc-app .hwc-lb-back{width:34px;height:32px;flex:0 0 34px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);color:var(--app-text);font-size:21px;cursor:pointer}'
+    +'#hwc-app .hwc-lb-title{min-width:0;flex:1;margin:0;font-size:23px;font-weight:900}'
+    +'#hwc-app .hwc-lb-subtitle{margin:0 0 14px;color:var(--app-muted);font-size:14px;line-height:1.6}'
+    +'#hwc-app .hwc-lb-viewme{width:100%;min-height:47px;margin:0 0 15px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(47,190,112,.5);border-radius:11px;background:rgba(38,170,95,.09);color:var(--app-text);font:800 15px system-ui;cursor:pointer}'
+    +'#hwc-app .hwc-lb-viewme strong{color:#2bc777}'
+    +'#hwc-app .hwc-lb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 15px}'
+    +'#hwc-app .hwc-lb-tab{min-width:0;min-height:41px;padding:7px 4px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);color:var(--app-muted);font:800 12px/1.35 system-ui;cursor:pointer}'
+    +'#hwc-app .hwc-lb-tab[aria-pressed=true]{border-color:#2ebd76;background:rgba(38,170,95,.12);color:#2bc777}'
+    +'#hwc-app .hwc-lb-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}'
+    +'#hwc-app .hwc-lb-list-head strong{font-size:16px;font-weight:900}'
+    +'#hwc-app .hwc-lb-count{color:var(--app-muted);font-size:12px}'
+    +'#hwc-app .hwc-lb-refresh{border:0;background:transparent;color:#2bc777;font:700 12px system-ui;cursor:pointer}'
+    +'#hwc-app .hwc-lb-row{width:100%;min-height:67px;padding:11px 3px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 9px;align-items:center;border:0;border-bottom:1px solid var(--app-line);border-radius:0;background:transparent;color:var(--app-text);text-align:start;cursor:pointer}'
+    +'#hwc-app .hwc-lb-row:active{background:rgba(38,170,95,.07)}'
+    +'#hwc-app .hwc-lb-row-main{min-width:0;display:flex;align-items:center;gap:10px}'
+    +'#hwc-app .hwc-lb-rank{width:58px;flex:0 0 58px;color:var(--app-muted);font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}'
+    +'#hwc-app .hwc-lb-row:nth-child(1) .hwc-lb-rank{color:#d6ad46}#hwc-app .hwc-lb-row:nth-child(2) .hwc-lb-rank{color:#aab4c1}#hwc-app .hwc-lb-row:nth-child(3) .hwc-lb-rank{color:#b77a4c}'
+    +'#hwc-app .hwc-lb-member-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:800}'
+    +'#hwc-app .hwc-lb-row-metric{color:#2bc777;font-size:15px;font-weight:900;direction:ltr;text-align:end;white-space:nowrap}'
+    +'#hwc-app .hwc-lb-row-foot{grid-column:2;display:flex;justify-content:flex-end;gap:5px;color:var(--app-muted);font-size:11px}'
+    +'#hwc-app .hwc-lb-state{padding:22px 12px;color:var(--app-muted);font-size:14px;line-height:1.8;text-align:center}'
+    +'#hwc-app .hwc-lb-state button{margin-top:9px;padding:8px 14px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text);font-weight:800}'
+    +'#hwc-app .hwc-lb-detail-name{margin:0 0 3px;font-size:25px;font-weight:900}'
+    +'#hwc-app .hwc-lb-detail-kicker{margin:0 0 14px;color:var(--app-muted);font-size:12px;font-weight:800;letter-spacing:.8px}'
+    +'#hwc-app .hwc-lb-detail-list{border-top:1px solid var(--app-line)}'
+    +'#hwc-app .hwc-lb-detail-row{min-height:49px;padding:12px 2px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--app-line)}'
+    +'#hwc-app .hwc-lb-detail-row span{color:var(--app-muted);font-size:14px}#hwc-app .hwc-lb-detail-row strong{color:var(--app-text);font-size:15px;font-weight:850;text-align:end}#hwc-app .hwc-lb-detail-row strong.hwc-lb-green{color:#2bc777}'
+    +'#hwc-app .hwc-lb-me-section{margin:0 0 17px}#hwc-app .hwc-lb-me-section h2{margin:0 0 7px;font-size:16px;font-weight:900}'
+    +'#hwc-app .hwc-lb-me-rank{width:100%;padding:12px 3px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--app-line);background:transparent;color:var(--app-text);text-align:start;cursor:pointer}'
+    +'#hwc-app .hwc-lb-me-rank b{font-size:17px}#hwc-app .hwc-lb-me-rank small{display:block;margin-top:3px;color:var(--app-muted);font-size:12px}#hwc-app .hwc-lb-me-rank strong{color:#2bc777;font-size:14px;white-space:nowrap}@media(min-width:600px){#hwc-app .hwc-lb-page{padding-inline:22px}}';
+    document.head.appendChild(s);
+  }
+  function head(T,title,back){return '<div class="hwc-lb-head"><button class="hwc-lb-back" type="button" aria-label="'+esc(T.back)+'">‹</button><h1 class="hwc-lb-title">'+esc(title)+'</h1></div>';}
+  function bindBack(c,o){const b=c.querySelector('.hwc-lb-back');if(b)b.addEventListener('click',function(){if(o.onBack)o.onBack();});}
+  function metric(x,cat,T){return cat==='stake'?hdc(x.staked_coins):cat==='referral'?fmt(x.invited_members,0)+' '+T.members:fmt(x.hewad_score,2)+' '+T.points;}
+  function fetchData(client,cat,force,userId){
+    const requestKey=String(userId||'')+'|'+cat;
+    if(!force&&state.userId===userId&&state.cache[cat])return Promise.resolve(state.cache[cat]);
+    if(!force&&state.loading[requestKey])return state.loading[requestKey];
+    state.loading[requestKey]=client.rpc('hwc_member_leaderboard',{p_category:cat}).then(function(r){
+      if(r.error)throw r.error;const d=r.data||{};if(!Array.isArray(d.top_members))d.top_members=[];
+      if(state.userId===userId)state.cache[cat]=d;return d;
+    }).finally(function(){delete state.loading[requestKey];});
+    return state.loading[requestKey];
+  }
+  function showState(host,T,msg,retry){
+    host.innerHTML='<div class="hwc-lb-state">'+esc(msg)+(retry?'<br><button type="button" class="hwc-lb-retry">'+esc(T.retry)+'</button>':'')+'</div>';
+    const b=host.querySelector('.hwc-lb-retry');if(b)b.addEventListener('click',retry);
+  }
+  function drawList(host,o,T){
+    const cat=state.category,d=state.cache[cat]||{},members=d.top_members||[];
+    const rows=members.map(function(x,i){
+      return '<button type="button" class="hwc-lb-row" data-lb-index="'+i+'"><span class="hwc-lb-row-main"><span class="hwc-lb-rank">'+esc(rankLabel(x.rank))+'</span><span class="hwc-lb-member-name">'+esc(x.name||'HEWAD Member')+'</span></span><strong class="hwc-lb-row-metric">'+esc(metric(x,cat,T))+'</strong><span class="hwc-lb-row-foot">'+esc(T.viewMore)+' ›</span></button>';
+    }).join('');
+    host.innerHTML='<div class="hwc-lb-list-head"><strong>'+esc(cat==='stake'?T.stake:cat==='referral'?T.referral:T.hewad)+'</strong><span class="hwc-lb-count">'+fmt(d.total_members,0)+' / 500</span></div><div class="hwc-lb-list">'+(rows||'<div class="hwc-lb-state">'+esc(T.empty)+'</div>')+'</div>';
+    host.querySelectorAll('[data-lb-index]').forEach(function(b){b.addEventListener('click',function(){const x=members[Number(b.dataset.lbIndex)];if(x&&o.onOpenMember)o.onOpenMember(cat,x);});});
+  }
+  function loadList(c,o,T){
+    const host=c.querySelector('.hwc-lb-list-host');if(state.cache[state.category]){drawList(host,o,T);return;}
+    showState(host,T,T.loading,null);
+    fetchData(o.client,state.category,false,o.user.id).then(function(){
+      const app=document.getElementById('hwc-app');if(state.userId===o.user.id&&window.hwcCurrentUser&&window.hwcCurrentUser.id===o.user.id&&app&&app.dataset.page==='leaderboard')drawList(host,o,T);
+    }).catch(function(){
+      const app=document.getElementById('hwc-app');if(app&&app.dataset.page==='leaderboard')showState(host,T,T.error,function(){loadList(c,o,T);});
+    });
+  }
+  function detailRows(x,cat,T,lang){
+    const rows=[];
+    if(cat==='stake'){
+      rows.push([T.staked,hdc(x.staked_coins),true],[T.totalPositions,fmt(x.total_positions,0),false],[T.activePositions,fmt(x.active_positions,0),false],[T.upcoming,date(x.upcoming_date,lang),false]);
+    }else if(cat==='referral'){
+      rows.push([T.invited,fmt(x.invited_members,0),false],[T.active,fmt(x.active_members,0),false],[T.verified,fmt(x.verified_members,0),false],[T.totalCommission,hdc(x.total_commission),true],[T.received,hdc(x.received_commission),false],[T.remaining,hdc(x.remaining_commission),false]);
+    }else{
+      rows.push([T.score,fmt(x.hewad_score,2)+' '+T.points,true],[T.hewadStaked,hdc(x.hewad_staked),true],[T.totalPositions,fmt(x.total_positions,0),false],[T.activePositions,fmt(x.active_positions,0),false],[T.activeReferrals,fmt(x.score_active_referrals,0),false],[T.earnedCommission,hdc(x.hewad_commission),true]);
+    }
+    return rows.map(function(r){return '<div class="hwc-lb-detail-row"><span>'+esc(r[0])+'</span><strong'+(r[2]?' class="hwc-lb-green"':'')+'>'+esc(r[1])+'</strong></div>';}).join('');
+  }
+  function renderMember(c,o,T){
+    const sel=window.__hwcLeaderboardSelected;
+    if(!sel||!sel.item){c.innerHTML='<div class="hwc-lb-page">'+head(T,T.title)+'</div>';bindBack(c,o);return;}
+    const x=sel.item,cat=sel.category,title=cat==='stake'?T.stake:cat==='referral'?T.referral:T.hewad;
+    c.innerHTML='<div class="hwc-lb-page">'+head(T,T.title)+'<h2 class="hwc-lb-detail-name">'+esc(x.name||'HEWAD Member')+'</h2><p class="hwc-lb-detail-kicker">'+esc(title)+' · '+rankLabel(x.rank)+'</p><div class="hwc-lb-detail-list">'+detailRows(x,cat,T,o.lang)+'</div></div>';
+    bindBack(c,o);
+  }
+  function renderMe(c,o,T){
+    c.innerHTML='<div class="hwc-lb-page">'+head(T,T.personal)+'<p class="hwc-lb-subtitle">'+esc(T.subtitle)+'</p><div class="hwc-lb-me-host"><div class="hwc-lb-state">'+esc(T.loading)+'</div></div></div>';
+    bindBack(c,o);
+    const host=c.querySelector('.hwc-lb-me-host');
+    Promise.all(categories.map(function(cat){return fetchData(o.client,cat,false,o.user.id);})).then(function(){
+      const app=document.getElementById('hwc-app');if(state.userId!==o.user.id||!window.hwcCurrentUser||window.hwcCurrentUser.id!==o.user.id||!app||app.dataset.page!=='leaderboard-me')return;
+      host.innerHTML=categories.map(function(cat){
+        const d=state.cache[cat]||{},x=d.my_rank,title=cat==='stake'?T.stake:cat==='referral'?T.referral:T.hewad;
+        return '<section class="hwc-lb-me-section"><h2>'+esc(title)+'</h2><button type="button" class="hwc-lb-me-rank" data-lb-me="'+cat+'"><span><b>'+(x?rankLabel(x.rank):esc(T.noRank))+'</b><small>'+esc(x?x.name||'':T.noRank)+'</small></span><strong>'+esc(x?metric(x,cat,T):'—')+'</strong></button></section>';
+      }).join('');
+      host.querySelectorAll('[data-lb-me]').forEach(function(b){b.addEventListener('click',function(){const cat=b.dataset.lbMe,x=(state.cache[cat]||{}).my_rank;if(x&&o.onOpenMember)o.onOpenMember(cat,x);});});
+    }).catch(function(){showState(host,T,T.error,function(){renderMe(c,o,T);});});
+  }
+  function render(c,o){
+    styles();const T=t(o.lang);
+    if(o.user&&state.userId!==o.user.id){state.userId=o.user.id;state.cache=Object.create(null);}
+    if(!o.client||!o.user){c.innerHTML='<div class="hwc-lb-page">'+head(T,T.title)+'<div class="hwc-lb-state">'+esc(T.error)+'</div></div>';bindBack(c,o);return;}
+    if(o.page==='leaderboard-member'){renderMember(c,o,T);return;}
+    if(o.page==='leaderboard-me'){renderMe(c,o,T);return;}
+    c.innerHTML='<div class="hwc-lb-page">'+head(T,T.title)+'<p class="hwc-lb-subtitle">'+esc(T.subtitle)+'</p><button type="button" class="hwc-lb-viewme" id="hwc-lb-view-me"><strong>'+esc(T.viewMe)+'</strong><span>›</span></button><div class="hwc-lb-tabs" role="group" aria-label="'+esc(T.title)+'">'+categories.map(function(cat){const label=cat==='stake'?T.stake:cat==='referral'?T.referral:T.hewad;return '<button type="button" class="hwc-lb-tab" data-lb-category="'+cat+'" aria-pressed="'+(state.category===cat?'true':'false')+'">'+esc(label)+'</button>';}).join('')+'</div><div class="hwc-lb-list-head"><strong>'+esc(T.top)+'</strong><button type="button" class="hwc-lb-refresh" id="hwc-lb-refresh">'+esc(T.refresh)+'</button></div><div class="hwc-lb-list-host"></div></div>';
+    bindBack(c,o);
+    const me=c.querySelector('#hwc-lb-view-me');if(me)me.addEventListener('click',function(){if(o.onOpenMe)o.onOpenMe();});
+    c.querySelectorAll('[data-lb-category]').forEach(function(b){b.addEventListener('click',function(){state.category=b.dataset.lbCategory;c.querySelectorAll('[data-lb-category]').forEach(function(tab){tab.setAttribute('aria-pressed',tab===b?'true':'false');});loadList(c,o,T);});});
+    const refresh=c.querySelector('#hwc-lb-refresh');if(refresh)refresh.addEventListener('click',function(){delete state.cache[state.category];loadList(c,o,T);});
+    loadList(c,o,T);
+  }
+  styles();
+  window.HewadLeaderboard={render:render};
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -6044,7 +6181,437 @@ if(window.supabase&&window.supabase.createClient){
 })();
 </script>
 <div id="kycScreen" hidden></div>
-<script src="hewad-kyc-four-step.js?v=20261214-kyc-repair-24"></script>
+<script id="hwc-inline-hewad-kyc-four-step-js">
+/* HEWAD COIN — approved four-step KYC flow and verification gates */
+(function () {
+  'use strict';
+  // Restore public aliases when the initialized module is requested again.
+  if (window.__hwcKycFourStepInitialized &&
+      typeof window.__hwcKycOpen === 'function') {
+    window.renderHwcKycFlow = window.__hwcKycOpen;
+    window.openHwcKyc = window.__hwcKycOpen;
+    return;
+  }
+  // Recover from a stale "initialized" flag left by an earlier partial load.
+  // If the flag exists without the actual opener, the old guard returned early
+  // forever and the Add KYC gate could never register the form entry point.
+  if (window.__hwcKycFourStepInitialized) {
+    console.warn('Recovering incomplete KYC initialization: opener is missing.');
+    window.__hwcKycFourStepInitialized = false;
+  }
+  // Register the hoisted opener immediately, before DOM setup, localization,
+  // optional enhancements, or any other code that may fail on mobile browsers.
+  // The browser fires the script load event only after this file has evaluated.
+  window.__hwcKycOpen = openKyc;
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
+  let overlay = document.getElementById('kycScreen');
+  // Create the overlay even when this script executes in the document head.
+  // A detached overlay is safe to initialize now and is attached once body exists.
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'kycScreen';
+    overlay.hidden = true;
+    if (document.body) document.body.appendChild(overlay);
+    else document.addEventListener('DOMContentLoaded', function () {
+      if (!overlay.isConnected && document.body) document.body.appendChild(overlay);
+    }, {once:true});
+  }
+  const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+  const regionNames = (() => { try { if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') return new Intl.DisplayNames(['en'], {type:'region'}); } catch (error) { console.warn('Country-name localization unavailable; using ISO codes.', error); } return {of: code => ({AF:'Afghanistan',AL:'Albania',DZ:'Algeria',AR:'Argentina',AU:'Australia',AT:'Austria',BD:'Bangladesh',BE:'Belgium',BR:'Brazil',CA:'Canada',CN:'China',DK:'Denmark',EG:'Egypt',FI:'Finland',FR:'France',DE:'Germany',IN:'India',ID:'Indonesia',IR:'Iran',IQ:'Iraq',IT:'Italy',JP:'Japan',JO:'Jordan',KW:'Kuwait',MY:'Malaysia',NP:'Nepal',NL:'Netherlands',NZ:'New Zealand',NG:'Nigeria',NO:'Norway',OM:'Oman',PK:'Pakistan',QA:'Qatar',RU:'Russia',SA:'Saudi Arabia',SG:'Singapore',ZA:'South Africa',ES:'Spain',SE:'Sweden',CH:'Switzerland',TR:'Turkey',AE:'United Arab Emirates',GB:'United Kingdom',US:'United States',YE:'Yemen'}[code] || code)}; })();
+  const countries = countryCodes.map(code=>regionNames.of(code)).filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  const countryCodeFor = name => countryCodes.find(code=>regionNames.of(code).toLowerCase()===String(name||'').trim().toLowerCase());
+  const flagForCountry = name => { const code=countryCodeFor(name); return code ? String.fromCodePoint(...[...code].map(ch=>127397+ch.charCodeAt(0))) : ''; };
+  const dialCodes = {'Afghanistan':'+93','Pakistan':'+92','India':'+91','Iran':'+98','United Arab Emirates':'+971','Saudi Arabia':'+966','Turkey':'+90','United States':'+1','United Kingdom':'+44','Canada':'+1','Australia':'+61','Germany':'+49','France':'+33','China':'+86','Russia':'+7','Qatar':'+974','Kuwait':'+965','Oman':'+968','Bahrain':'+973','Malaysia':'+60','Indonesia':'+62','Bangladesh':'+880','Nepal':'+977'};
+  const countryFlags = {'Afghanistan':'🇦🇫','Pakistan':'🇵🇰','India':'🇮🇳','Iran':'🇮🇷','United Arab Emirates':'🇦🇪','Saudi Arabia':'🇸🇦','Turkey':'🇹🇷','United States':'🇺🇸','United Kingdom':'🇬🇧','Canada':'🇨🇦','Australia':'🇦🇺','Germany':'🇩🇪','France':'🇫🇷','China':'🇨🇳','Russia':'🇷🇺','Qatar':'🇶🇦','Kuwait':'🇰🇼','Oman':'🇴🇲','Bahrain':'🇧🇭','Malaysia':'🇲🇾','Indonesia':'🇮🇩','Bangladesh':'🇧🇩','Nepal':'🇳🇵'};
+  const provinces = ['Badakhshan','Badghis','Baghlan','Balkh','Bamyan','Daykundi','Farah','Faryab','Ghazni','Ghor','Helmand','Herat','Jowzjan','Kabul','Kandahar','Kapisa','Khost','Kunar','Kunduz','Laghman','Logar','Nangarhar','Nimroz','Nuristan','Paktia','Paktika','Panjshir','Parwan','Samangan','Sar-e Pol','Takhar','Uruzgan','Wardak','Zabul'];
+  const state = {type:'',step:1,values:{},files:{},previewUrls:{},submitting:false,editing:false,opening:false};
+  function clearKycFiles(){Object.values(state.previewUrls).forEach(url=>URL.revokeObjectURL(url));state.files={};state.previewUrls={};}
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const status = () => String(window.HEWAD_KYC_STATUS || 'not_verified');
+  const isApproved = () => status() === 'approved';
+  // Publish the opener before optional page enhancements run.
+  window.__hwcKycOpen = openKyc;
+  window.renderHwcKycFlow = window.__hwcKycOpen;
+  window.openHwcKyc = window.__hwcKycOpen;
+
+  const style = document.createElement('style');
+  style.id = 'hwc-kyc-four-step-styles';
+  style.textContent = '#kycScreen{z-index:100000;padding:12px 10px;align-items:flex-start;background:rgba(2,7,8,.82);backdrop-filter:blur(7px)}#kycScreen .hwc-kyc-premium-panel{width:min(100%,520px);padding:15px 14px 18px;border:1px solid #d3b45d;border-radius:20px;background:var(--hwc-card,#151a20);color:var(--hwc-text,#f4f1e9);box-shadow:0 22px 70px #0009}.hwc-kyc-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.hwc-kyc-topline b{font-size:11px;letter-spacing:1.6px;color:#d9b75c}.hwc-kyc-home{border:0;background:transparent;color:#d9b75c;font-size:11px;font-weight:800;padding:6px 0}.hwc-kyc-green-card{min-height:112px;border-radius:15px;padding:13px 15px;background:linear-gradient(135deg,#176044,#0c382b 72%,#102b24);color:#fff;box-shadow:inset 0 1px #ffffff30,0 8px 20px #0003}.hwc-kyc-green-card h3{margin:0 0 5px;color:#fff;font-size:16px;letter-spacing:0}.hwc-kyc-green-card p{margin:0;color:#dcece4;font-size:10px;line-height:1.5}.hwc-kyc-steps{display:flex;align-items:center;gap:7px;margin-top:12px}.hwc-kyc-steps span{width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:grid;place-items:center;background:#ffffff25;color:#fff;font-size:10px;font-weight:900}.hwc-kyc-steps span.active{background:#f2c94c;color:#1b1b1b}.hwc-kyc-steps span.complete{background:#25a66b;color:#fff}.hwc-kyc-steps i{height:2px;flex:1;background:#ffffff35}.hwc-kyc-body{padding:12px 2px 0}.hwc-kyc-body h4{margin:3px 0 8px;font-size:14px;color:var(--hwc-text,#f4f1e9)}.hwc-kyc-help{margin:0 0 10px;color:var(--hwc-muted,#aab1bc);font-size:10px;line-height:1.55}.hwc-kyc-body label{display:block;margin:10px 0;color:var(--hwc-text,#e8e8e8);font-size:11px;font-weight:750}.hwc-kyc-body input,.hwc-kyc-body select{box-sizing:border-box;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--hwc-border,#454b55);border-radius:10px;background:var(--hwc-input-bg,#10151b);color:var(--hwc-text,#fff);font:inherit;font-size:12px}.hwc-kyc-body input[type=file]{padding:9px;font-size:10px}.hwc-kyc-file-camera,.hwc-kyc-file-gallery{display:none!important}.hwc-kyc-photo-grid{display:grid;grid-template-columns:1fr!important;gap:16px}.hwc-kyc-photo{width:100%;box-sizing:border-box;padding:16px;border:1px solid #b99743;border-radius:16px;background:linear-gradient(145deg,#c9a33a12,#c9a33a05)}.hwc-kyc-photo b{font-size:14px;margin-bottom:10px}.hwc-kyc-photo small{font-size:11px;min-height:0}.hwc-kyc-photo-preview{display:flex;align-items:center;justify-content:center;width:100%;height:230px;margin:10px 0 12px;overflow:hidden;border:1px dashed #a78a42;border-radius:13px;background:#0c1218;color:var(--hwc-muted,#aab1bc)}.hwc-kyc-photo-preview img{display:block;width:100%;height:100%;object-fit:contain}.hwc-kyc-photo-actions button{min-height:46px;font-size:12px}.hwc-country-suggestions{display:grid;gap:5px;margin-top:6px;max-height:190px;overflow:auto}.hwc-country-suggestions button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--hwc-border,#454b55);border-radius:9px;background:var(--hwc-card-2,#1c232b);color:var(--hwc-text,#fff);text-align:left;font-size:12px}.hwc-country-flag{font-size:20px}.hwc-kyc-photo{min-width:0;padding:10px 7px;border:1px dashed #a78a42;border-radius:11px;background:#c9a33a0b}.hwc-kyc-photo b{display:block;margin-bottom:5px;font-size:10px;color:#d8b85d}.hwc-kyc-photo small{display:block;min-height:26px;color:var(--hwc-muted,#aab1bc);font-size:9px;line-height:1.35}.hwc-kyc-actions{display:flex;gap:9px;margin-top:15px}.hwc-kyc-actions button{flex:1;min-width:0;border:0;border-radius:11px;padding:12px 9px;font-size:11px;font-weight:900;cursor:pointer}.hwc-kyc-yellow{background:linear-gradient(135deg,#ffe28a,#d6a52c);color:#241b08;box-shadow:0 5px 14px #c99b2933}.hwc-kyc-back{background:transparent;border:1px solid var(--hwc-border,#454b55)!important;color:var(--hwc-text,#e9e9e9)}.hwc-kyc-choice{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:14px;border:1px solid var(--hwc-border,#414751);border-radius:14px;background:var(--hwc-card-2,#1c232b);color:var(--hwc-text,#fff);text-align:left}.hwc-kyc-choice-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:#c69b2b20;color:#e3c16a;font-size:25px}.hwc-kyc-choice-copy{flex:1;min-width:0}.hwc-kyc-choice-copy b{display:block;font-size:12px}.hwc-kyc-choice-copy small{display:block;margin-top:4px;color:var(--hwc-muted,#aab1bc);font-size:10px}.hwc-kyc-choice-count{font-size:9px;color:#d8b75c;font-weight:800}.hwc-kyc-review{display:grid;gap:7px}.hwc-kyc-review-row{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--hwc-border,#414751);border-radius:9px;font-size:10px}.hwc-kyc-review-row span{color:var(--hwc-muted,#aab1bc)}.hwc-kyc-review-row b{max-width:62%;text-align:right;overflow-wrap:anywhere}.hwc-kyc-status{padding:20px 12px;text-align:center;border:1px solid #c59a3c55;border-radius:14px;background:#c59a3c0d}.hwc-kyc-status strong{display:block;margin-bottom:7px;color:#e4c56d;font-size:15px}.hwc-kyc-status p{margin:0;color:var(--hwc-muted,#aab1bc);font-size:11px;line-height:1.6}.hwc-country-dial{min-width:42px;height:27px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid #f1d27a;background:linear-gradient(135deg,#f9e5a0,#b17b13 50%,#fff0ac);color:#251a08;font-size:10px;font-weight:900}.hwc-copy[hidden]{display:none!important}body.theme-light #kycScreen .hwc-kyc-premium-panel{background:#fff;color:#202630}body.theme-light .hwc-kyc-body h4,body.theme-light .hwc-kyc-body label{color:#202630}body.theme-light .hwc-kyc-body input,body.theme-light .hwc-kyc-body select{background:#f7f8fa;color:#202630;border-color:#d9dde4}body.theme-light .hwc-kyc-choice{background:#f8f9fb;color:#202630;border-color:#e0e3e8}body.theme-light .hwc-kyc-review-row{border-color:#e0e3e8}@media(max-width:370px){.hwc-kyc-photo-grid{grid-template-columns:1fr!important}.hwc-kyc-photo small{min-height:0}.hwc-kyc-green-card{min-height:106px}.hwc-kyc-photo-preview{height:210px}}#kycScreen{position:fixed!important;inset:0!important;width:100vw;height:100vh;height:100dvh;padding:0!important;align-items:stretch!important;justify-content:stretch!important;overflow-y:auto;overflow-x:hidden}#kycScreen .hwc-kyc-premium-panel{box-sizing:border-box;width:100%!important;max-width:none!important;min-height:100vh;min-height:100dvh;height:auto;border:0;border-radius:0;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));box-shadow:none;overflow:visible}.hwc-kyc-topline{flex:0 0 auto}.hwc-kyc-green-card{width:100%;box-sizing:border-box}.hwc-kyc-step-help{margin-top:12px;padding:12px 14px;border:1px solid var(--hwc-border,#414751);border-radius:12px;background:var(--hwc-card-2,#1c232b)}.hwc-kyc-step-help b{display:block;margin-bottom:5px;color:#d8b75c;font-size:12px}.hwc-kyc-step-help p{margin:0;color:var(--hwc-muted,#aab1bc);font-size:11px;line-height:1.65}.hwc-kyc-photo-actions{display:flex;gap:7px;margin-top:9px}.hwc-kyc-photo-actions button{flex:1;padding:9px 6px;border:1px solid #b99743;border-radius:9px;background:#c69b2b18;color:var(--hwc-text,#fff);font-size:10px;font-weight:800}.hwc-kyc-photo small.hwc-uploaded{color:#39b979;font-weight:800}.hwc-kyc-photo small.hwc-uploaded:before{content:"✓ ";font-size:14px}.hwc-kyc-review-photo{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--hwc-border,#414751);border-radius:10px}.hwc-kyc-review-photo img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:#222}.hwc-kyc-review-photo b{font-size:10px;overflow-wrap:anywhere}.hwc-kyc-confirm{display:flex!important;align-items:flex-start;gap:9px;padding:12px;border:1px solid #299a66;border-radius:10px;background:#16834b12;font-size:11px!important;line-height:1.5}.hwc-kyc-confirm input{width:18px!important;height:18px!important;flex:0 0 18px;margin:0!important;accent-color:#25a66b}.hwc-kyc-submit{background:linear-gradient(135deg,#25a66b,#117448);color:#fff;box-shadow:0 5px 14px #16834b33}.hwc-kyc-edit{background:transparent;border:1px solid #d3b45d!important;color:#d8b75c}.hwc-kyc-edit-options{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.hwc-kyc-edit-options button{padding:12px;border:1px solid var(--hwc-border,#454b55);border-radius:10px;background:var(--hwc-card-2,#1c232b);color:var(--hwc-text,#fff);font-weight:800;text-align:right}@media(min-width:700px){#kycScreen .hwc-kyc-premium-panel{padding-left:clamp(24px,6vw,90px);padding-right:clamp(24px,6vw,90px)}.hwc-kyc-body,.hwc-kyc-step-help{max-width:1100px;width:100%;margin-left:auto;margin-right:auto}.hwc-kyc-green-card{max-width:1100px;margin-left:auto;margin-right:auto}.hwc-kyc-photo-grid{grid-template-columns:1fr!important}.hwc-kyc-photo-preview{height:300px}}';
+  style.textContent += '#kycScreen #hwcCountryFlagPreview,.hwc-country-flag{display:none!important}.hwc-kyc-body input.hwc-kyc-invalid,.hwc-kyc-body select.hwc-kyc-invalid{border:1px solid #ef4444!important;box-shadow:0 0 0 2px #ef444433!important;background:#2b1114!important}.hwc-kyc-body label.hwc-kyc-label-invalid{color:#ff7777!important}.hwc-kyc-error-hint{display:block!important;color:#ff6868!important;font-size:10px!important;font-weight:850!important;margin-top:5px!important;text-align:right!important}.hwc-kyc-celebration{position:relative;overflow:hidden;text-align:center;padding:22px 14px;margin-bottom:12px;border:1px solid rgba(255,196,0,.35);border-radius:16px;background:rgba(255,196,0,.07)}.hwc-kyc-party{font-size:38px;display:block;margin-bottom:8px}.hwc-kyc-confirm.hwc-kyc-confirm-invalid{display:block!important;padding:10px!important;border:1px solid #ef4444!important;border-radius:10px!important;background:#3b1115!important;box-shadow:0 0 0 2px #ef444433!important}.hwc-kyc-confirm-error{display:block!important;color:#ff6868!important;font-size:11px!important;font-weight:900!important;margin-top:7px!important;text-align:right!important;direction:ltr!important}.hwc-kyc-confirm-invalid:after{content:"← د تایید نښه حتمي ده";display:block;color:#ff7777;font-size:10px;font-weight:900;margin-top:6px}.hwc-kyc-confirm-invalid input[type=checkbox]{accent-color:#ef4444!important;outline:2px solid #ef4444!important;outline-offset:2px;border-radius:4px}.hwc-kyc-photo.hwc-kyc-photo-invalid{border-color:#ef4444!important;box-shadow:0 0 0 2px #ef444433!important}.hwc-kyc-photo-invalid:after{content:"دا عکس اړین دی";display:block;color:#ff6868;font-size:11px;font-weight:900;margin-top:8px;text-align:right}';
+  style.textContent += '.hwc-kyc-choose-image{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:10px 11px;border:1px solid #b99743;border-radius:9px;background:#c69b2b0d}.hwc-kyc-choose-image strong{font-size:12px;color:var(--hwc-text,#fff)}.hwc-kyc-choose-image span{font-size:10px;color:var(--hwc-muted,#aab1bc)}.hwc-kyc-photo-preview-small{height:104px!important;margin:8px 0!important;border-style:solid!important}.hwc-kyc-photo-preview-small img{object-fit:contain!important}.hwc-kyc-photo-actions button{min-height:30px!important;padding:6px 8px!important;font-size:10px!important;border-radius:8px!important}.hwc-kyc-photo-actions{gap:7px!important;margin-top:8px!important}';
+  // Keep the original KYC visual design; only expand its panel to the app-content viewport.
+  style.textContent += '#kycScreen{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0!important;z-index:20!important;display:flex;align-items:stretch!important;justify-content:stretch!important;overflow-x:hidden!important;overflow-y:auto!important;background:rgba(2,7,8,.82)!important;backdrop-filter:blur(7px)!important;-webkit-overflow-scrolling:touch}#kycScreen .hwc-kyc-premium-panel{box-sizing:border-box;width:100%!important;max-width:none!important;min-height:100%!important;height:auto!important;margin:0!important;overflow:visible!important}#kycScreen[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  // The full-screen layout uses display:flex!important; explicitly honor the hidden attribute when KYC is closed.
+  style.textContent += '#kycScreen[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+
+  // Green percentage progress indicator advances with each KYC step.
+  style.textContent += '.hwc-kyc-progress-head{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#dcece4;font-size:10px}.hwc-kyc-progress-head b{color:#65e6a0;font-size:12px;font-weight:900}.hwc-kyc-progress-track{height:6px;width:100%;margin-top:5px;overflow:hidden;border-radius:99px;background:#ffffff30;direction:rtl}.hwc-kyc-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#25a66b,#6be7a4);transition:width .35s ease} ';
+    // Keep the KYC panel independently scrollable after photo previews expand; keep navigation actions reachable.
+  style.textContent += '#kycScreen{display:flex!important;align-items:stretch!important;overflow:hidden!important}#kycScreen .hwc-kyc-premium-panel{height:100%!important;min-height:0!important;max-height:100%!important;flex:1 1 auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch!important;padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}#kycScreen .hwc-kyc-actions{position:sticky!important;bottom:0!important;z-index:5!important;padding:10px 0 calc(8px + env(safe-area-inset-bottom))!important;margin:12px 0 0!important;background:linear-gradient(180deg,transparent,var(--hwc-card,#151a20) 22%)!important}#kycScreen .hwc-kyc-photo-grid{min-width:0!important}#kycScreen .hwc-kyc-photo{min-width:0!important}';
+  // Personal-information fields must each occupy their own full-width row.
+  style.textContent += '.hwc-kyc-body form:has(input[name="document_number"]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}.hwc-kyc-body form:has(input[name="document_number"])>label{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:9px 0!important}.hwc-kyc-body form:has(input[name="document_number"])>label input,.hwc-kyc-body form:has(input[name="document_number"])>label select{width:100%!important;box-sizing:border-box!important}';
+  // Each required image is its own clean card; only this KYC page scrolls.
+  style.textContent += '#kycScreen{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;padding:0!important;z-index:20!important;display:block!important;overflow:hidden!important;-webkit-overflow-scrolling:touch!important}#kycScreen .hwc-kyc-premium-panel{display:block!important;box-sizing:border-box;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom))!important}#kycScreen .hwc-kyc-photo-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important;margin:10px 0 0!important;padding:0!important;border:0!important;background:transparent!important}#kycScreen .hwc-kyc-photo{display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:13px!important;border:1px solid #b99743!important;border-radius:14px!important;background:linear-gradient(145deg,#c9a33a12,#c9a33a05)!important}#kycScreen .hwc-kyc-photo b{display:block!important;margin:0!important;font-size:13px!important}#kycScreen .hwc-kyc-photo small{display:block!important;min-height:0!important;font-size:10px!important;line-height:1.5!important}#kycScreen .hwc-kyc-choose-image{display:none!important}#kycScreen .hwc-kyc-photo-preview{width:100%!important;height:170px!important;min-height:0!important;margin:7px 0!important;border:0!important;border-radius:8px!important;background:transparent!important}#kycScreen .hwc-kyc-photo-preview img{width:100%!important;height:100%!important;object-fit:contain!important}#kycScreen .hwc-kyc-photo-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:6px 0 0!important}#kycScreen .hwc-kyc-photo-actions button{display:block!important;width:100%!important;min-width:0!important;min-height:40px!important;padding:9px 8px!important;border:1px solid #b99743!important;border-radius:9px!important;background:#c69b2b18!important;font-size:11px!important;font-weight:850!important}#kycScreen .hwc-kyc-actions{position:sticky!important;bottom:0!important;z-index:5!important;padding:10px 0 calc(8px + env(safe-area-inset-bottom))!important;margin:12px 0 0!important;background:linear-gradient(180deg,transparent,var(--hwc-card,#151a20) 22%)!important}';
+
+  // Keep Previous/Next in normal document flow so they scroll with the form.
+  // Match input text and field backgrounds to the active light/dark theme.
+  style.textContent += '#kycScreen .hwc-kyc-actions{position:static!important;inset:auto!important;bottom:auto!important;z-index:auto!important;padding:0!important;margin:15px 0 8px!important;background:transparent!important;box-shadow:none!important}#kycScreen .hwc-kyc-body input:not([type=file]),#kycScreen .hwc-kyc-body select,#kycScreen .hwc-kyc-body textarea{background:#10151b!important;color:#f5f7fa!important;border-color:#59616d!important;caret-color:#f5f7fa!important;-webkit-text-fill-color:#f5f7fa!important;color-scheme:dark!important}#kycScreen .hwc-kyc-body input::placeholder,#kycScreen .hwc-kyc-body textarea::placeholder{color:#aeb7c3!important;opacity:1!important;-webkit-text-fill-color:#aeb7c3!important}#kycScreen .hwc-kyc-body select option{background:#10151b!important;color:#f5f7fa!important}body.theme-light #kycScreen .hwc-kyc-body input:not([type=file]),body.theme-light #kycScreen .hwc-kyc-body select,body.theme-light #kycScreen .hwc-kyc-body textarea{background:#fff!important;color:#171a20!important;border-color:#cbd2dc!important;caret-color:#171a20!important;-webkit-text-fill-color:#171a20!important;color-scheme:light!important}body.theme-light #kycScreen .hwc-kyc-body input::placeholder,body.theme-light #kycScreen .hwc-kyc-body textarea::placeholder{color:#626b78!important;-webkit-text-fill-color:#626b78!important;opacity:1!important}body.theme-light #kycScreen .hwc-kyc-body select option{background:#fff!important;color:#171a20!important}#kycScreen .hwc-kyc-body input:-webkit-autofill,#kycScreen .hwc-kyc-body input:-webkit-autofill:hover,#kycScreen .hwc-kyc-body input:-webkit-autofill:focus{-webkit-text-fill-color:#f5f7fa!important;box-shadow:0 0 0 1000px #10151b inset!important}body.theme-light #kycScreen .hwc-kyc-body input:-webkit-autofill,body.theme-light #kycScreen .hwc-kyc-body input:-webkit-autofill:hover,body.theme-light #kycScreen .hwc-kyc-body input:-webkit-autofill:focus{-webkit-text-fill-color:#171a20!important;box-shadow:0 0 0 1000px #fff inset!important}';
+  document.head.appendChild(style);
+
+  function closeKyc(goHome) {
+    overlay.hidden = true; overlay.removeAttribute('data-hwc-back-route'); overlay.innerHTML = ''; document.body.style.overflow = ''; window.dispatchEvent(new Event('hwc-kyc-status-change'));
+    if (goHome !== false) {
+      document.querySelectorAll('#dashboard .dash-subpage').forEach(el=>el.classList.remove('active'));
+      const home=document.getElementById('dashboardMain'); if(home)home.classList.add('active');
+      const card=document.getElementById('memberCard'); if(card)card.hidden=false;
+      document.querySelectorAll('.dash-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='dashboard'));
+      window.scrollTo(0,0);
+    }
+  }
+  const kycTranslations={
+    en:{
+      'اصلي صفحې ته':'Back to Home','د KYC سیستم چمتو نه دی':'KYC is not ready','مهرباني وکړئ پاڼه تازه کړئ او بیا هڅه وکړئ.':'Please refresh the page and try again.','بیا هڅه وکړئ':'Try Again','د KYC حالت کتل کېږي…':'Checking KYC status…','مهرباني وکړئ لږ انتظار وکړئ. پاڼه بنده نه ده.':'Please wait. This page is still working.','د KYC معلومات نه ښکاري':'Unable to load KYC information','د سرور له خوا ځواب ترلاسه نه شو. مهرباني وکړئ بیا هڅه وکړئ.':'The server did not respond. Please try again.','د هویت سند انتخاب کړئ':'Choose an identity document','د کارت اضافه کولو لپاره د خپل سند ډول وټاکئ.':'Choose your document type to complete identity verification.','برېښنايي تذکره':'National ID / Tazkira','د تذکرې له لارې د هویت تصدیق':'Verify your identity using your Tazkira','پاسپورټ':'Passport','د پاسپورټ له لارې د هویت تصدیق':'Verify your identity using your passport','۴ مرحلې':'4 Steps','ستاسو شخصي معلومات او اسناد په خوندي ډول ساتل کېږي.':'Your personal information and documents are stored securely.','تذکرې':'Tazkira','پاسپورټ':'Passport','تصدیق':'Verification','د هویت د تایید څلور مرحلې':'Four identity verification steps','شخصي معلومات':'Personal Information','د استوګنې معلومات':'Residence Information','د اسنادو عکسونه':'Document Photos','وروستۍ بیاکتنه':'Final Review','خپل نوم، تخلص، د سند شمېره او د زېږېدو نېټه د خپل سند مطابق ولیکئ.':'Enter your first name, last name, document number and date of birth exactly as shown on your document.','خپل هېواد او ولایت په دقت وټاکئ؛ معلومات باید له اوسني استوګنځي سره سمون ولري.':'Enter your country and region accurately. The information must match your current residence.','د سند روښانه عکس او یوه تازه سلفي واخلئ یا یې له ګالرۍ پورته کړئ.':'Take clear document photos and a recent selfie, or choose them from your gallery.','خپل ټول معلومات او عکسونه وګورئ. که تېروتنه وي اصلاح یې کړئ، که سم وي غوښتنه وسپارئ.':'Review all information and photos. Edit any errors, or submit if everything is correct.','د تذکرې شمېره یا ID':'Tazkira number or ID','د پاسپورټ شمېره یا ID':'Passport number or ID','نوم':'First Name','تخلص':'Last Name','د زېږېدو نېټه':'Date of Birth','د پاسپورټ د ختمېدو نېټه':'Passport Expiry Date','هېواد (په انګلیسي یې ولیکئ)':'Country (enter in English)','ولایت (په انګلیسي یې ولیکئ)':'Province / State (enter in English)','ولسوالۍ (په انګلیسي یې ولیکئ)':'District (enter in English)','Choose Image':'Choose Image','JPG, PNG, WebP · Maximum 10 MB':'JPG, PNG, WebP · Maximum 10 MB','عکس په بریالیتوب چمتو دی':'Photo ready','Gallery':'Gallery','Camera':'Camera','یوازې JPG، PNG یا WebP عکسونه؛ هر عکس تر ۱۰ MB پورې.':'JPG, PNG or WebP images only; maximum 10 MB per image.','مخکینی عکس':'Front Photo','د تذکرې مخ':'Front of Tazkira','شاتنی عکس':'Back Photo','د تذکرې شا':'Back of Tazkira','د معلوماتو لرونکې پاڼې عکس':'Passport Data Page Photo','یوازې هغه پاڼه چې نوم او عکس پکې وي':'The page showing your name and photo only','شخصي سلفي':'Selfie','مخ باید روښانه ښکاره وي':'Your face must be clearly visible','د سند ډول':'Document Type','د تذکرې ID':'Tazkira ID','د ختمېدو نېټه':'Expiry Date','هېواد':'Country','ولایت':'Province / State','ولسوالۍ':'District','د لېږلو وروسته به اډمین ستاسو غوښتنه وارزوي. تر تأیید مخکې حساب تصدیق شوی نه وي.':'After submission, an administrator will review your application. Your account is not verified until approval.','د اصلاح لپاره برخه وټاکئ:':'Choose a section to edit:','شخصي معلومات اصلاح کړئ':'Edit personal information','د استوګنې معلومات اصلاح کړئ':'Edit residence information','د اسنادو عکسونه اصلاح کړئ':'Edit document photos','زه تاییدوم چې پورته معلومات او اسناد زما خپل دي او ټول صحیح دي.':'I confirm that the information and documents above belong to me and are accurate.','مخکینۍ صفحه':'Previous','بلې صفحې ته':'Next','د KYC غوښتنه وسپارئ':'Submit KYC Application','اصلاح':'Edit','دا اړین معلومات ډک کړئ.':'This field is required.','Please confirm this checkbox before submitting.':'Please confirm this checkbox before submitting.','دا اړین معلومات په سمه توګه ډک کړئ.':'Please complete this field correctly.','مهرباني وکړئ سور رنګ شوې برخه بشپړه کړئ.':'Please complete the fields marked in red.','د پاسپورټ د ختمېدو نېټه باید راتلونکې نېټه وي.':'The passport expiry date must be in the future.','عکس باید JPG، PNG یا WebP وي او تر ۱۰ MB زیات نه وي.':'Images must be JPG, PNG or WebP and no larger than 10 MB.','مهرباني وکړئ ټول اړین عکسونه پورته کړئ.':'Please upload all required photos.','مهرباني وکړئ د معلوماتو د سمون تایید نښه کړئ.':'Please confirm that the information is accurate.','لېږل کېږي…':'Submitting…','د KYC غوښتنه ونه لېږل شوه: ':'KYC submission failed: ','د غوښتنې لېږلو کې ستونزه: ':'Submission error: ','دا د تذکرې یا پاسپورټ شمېره له مخکې د بل حساب لپاره ثبت شوې ده. هر سند یوازې د یوه حساب لپاره کارېدلی شي.':'This Tazkira or passport number is already registered to another account. Each document can only be used for one account.','مبارک مو شه!':'Congratulations!','ستاسو د KYC غوښتنه په بریالیتوب ثبت او د HEWAD COIN تخنیکي ټیم ته ولېږل شوه.':'Your KYC application was successfully submitted to the HEWAD COIN technical team.','تخنیکي ټیم به ستاسو اسناد د راتلونکو ۲۴ ساعتونو په موده کې وارزوي. د تایید یا رد پایله به درته ښکاره شي.':'The technical team will review your documents within 24 hours. You will be notified of the approval or rejection result.','هویت مو تأیید شوی':'Your identity is verified','د هویت غوښتنه تر ارزونې لاندې ده':'Identity verification is under review','د KYC بیا غوښتنه':'Resubmit KYC','ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':'Your account is verified and card features are active.','ستاسو غوښتنه تر ارزونې لاندې ده.':'Your application is under review.','ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: ':'Your previous application was rejected. Reason: ','له ملاتړ سره اړیکه ونیسئ':'contact support','بیا غوښتنه وکړئ':'Submit Again','Please log in to continue.':'Please log in to continue.'
+    },
+    ps:{},
+    fa:{
+      'اصلي صفحې ته':'بازگشت به صفحه اصلی','د KYC سیستم چمتو نه دی':'سامانه احراز هویت آماده نیست','مهرباني وکړئ پاڼه تازه کړئ او بیا هڅه وکړئ.':'لطفاً صفحه را تازه کرده و دوباره تلاش کنید.','بیا هڅه وکړئ':'تلاش دوباره','د KYC حالت کتل کېږي…':'وضعیت احراز هویت در حال بررسی است…','مهرباني وکړئ لږ انتظار وکړئ. پاڼه بنده نه ده.':'لطفاً کمی صبر کنید. صفحه همچنان فعال است.','د KYC معلومات نه ښکاري':'بارگذاری اطلاعات احراز هویت ممکن نیست','د سرور له خوا ځواب ترلاسه نه شو. مهرباني وکړئ بیا هڅه وکړئ.':'پاسخی از سرور دریافت نشد. لطفاً دوباره تلاش کنید.','د هویت سند انتخاب کړئ':'سند هویتی را انتخاب کنید','د کارت اضافه کولو لپاره د خپل سند ډول وټاکئ.':'برای تکمیل احراز هویت، نوع سند خود را انتخاب کنید.','برېښنايي تذکره':'تذکره الکترونیکی','د تذکرې له لارې د هویت تصدیق':'تأیید هویت با استفاده از تذکره','پاسپورټ':'گذرنامه','د پاسپورټ له لارې د هویت تصدیق':'تأیید هویت با استفاده از گذرنامه','۴ مرحلې':'۴ مرحله','ستاسو شخصي معلومات او اسناد په خوندي ډول ساتل کېږي.':'اطلاعات شخصی و اسناد شما به‌صورت امن نگهداری می‌شود.','شخصي معلومات':'اطلاعات شخصی','د استوګنې معلومات':'اطلاعات محل سکونت','د اسنادو عکسونه':'تصاویر اسناد','وروستۍ بیاکتنه':'بازبینی نهایی','خپل نوم، تخلص، د سند شمېره او د زېږېدو نېټه د خپل سند مطابق ولیکئ.':'نام، نام خانوادگی، شماره سند و تاریخ تولد را مطابق سند خود وارد کنید.','خپل هېواد او ولایت په دقت وټاکئ؛ معلومات باید له اوسني استوګنځي سره سمون ولري.':'کشور و ولایت خود را دقیق وارد کنید؛ اطلاعات باید با محل سکونت فعلی مطابقت داشته باشد.','د سند روښانه عکس او یوه تازه سلفي واخلئ یا یې له ګالرۍ پورته کړئ.':'تصویر واضح سند و سلفی جدید بگیرید یا از گالری انتخاب کنید.','خپل ټول معلومات او عکسونه وګورئ. که تېروتنه وي اصلاح یې کړئ، که سم وي غوښتنه وسپارئ.':'همه اطلاعات و تصاویر را بررسی کنید؛ در صورت اشتباه اصلاح و در صورت صحت ارسال کنید.','د تذکرې شمېره یا ID':'شماره تذکره یا شناسه','د پاسپورټ شمېره یا ID':'شماره گذرنامه یا شناسه','نوم':'نام','تخلص':'نام خانوادگی','د زېږېدو نېټه':'تاریخ تولد','د پاسپورټ د ختمېدو نېټه':'تاریخ انقضای گذرنامه','هېواد (په انګلیسي یې ولیکئ)':'کشور (به انگلیسی وارد کنید)','ولایت (په انګلیسي یې ولیکئ)':'ولایت (به انگلیسی وارد کنید)','ولسوالۍ (په انګلیسي یې ولیکئ)':'ولسوالی (به انگلیسی وارد کنید)','عکس په بریالیتوب چمتو دی':'تصویر آماده است','مخکینی عکس':'تصویر روی تذکره','د تذکرې مخ':'روی تذکره','شاتنی عکس':'تصویر پشت تذکره','د تذکرې شا':'پشت تذکره','د معلوماتو لرونکې پاڼې عکس':'تصویر صفحه اطلاعات گذرنامه','یوازې هغه پاڼه چې نوم او عکس پکې وي':'فقط صفحه‌ای که نام و عکس دارد','شخصي سلفي':'تصویر سلفی','مخ باید روښانه ښکاره وي':'چهره باید واضح دیده شود','د سند ډول':'نوع سند','د تذکرې ID':'شناسه تذکره','د ختمېدو نېټه':'تاریخ انقضا','هېواد':'کشور','ولایت':'ولایت','ولسوالۍ':'ولسوالی','د لېږلو وروسته به اډمین ستاسو غوښتنه وارزوي. تر تأیید مخکې حساب تصدیق شوی نه وي.':'پس از ارسال، مدیر درخواست شما را بررسی می‌کند. حساب تا زمان تأیید، احراز‌شده نیست.','د اصلاح لپاره برخه وټاکئ:':'بخش موردنظر برای اصلاح را انتخاب کنید:','شخصي معلومات اصلاح کړئ':'اصلاح اطلاعات شخصی','د استوګنې معلومات اصلاح کړئ':'اصلاح اطلاعات محل سکونت','د اسنادو عکسونه اصلاح کړئ':'اصلاح تصاویر اسناد','زه تاییدوم چې پورته معلومات او اسناد زما خپل دي او ټول صحیح دي.':'تأیید می‌کنم که اطلاعات و اسناد بالا متعلق به من و صحیح هستند.','مخکینۍ صفحه':'قبلی','بلې صفحې ته':'بعدی','د KYC غوښتنه وسپارئ':'ارسال درخواست احراز هویت','اصلاح':'ویرایش','دا اړین معلومات ډک کړئ.':'تکمیل این مورد الزامی است.','دا اړین معلومات په سمه توګه ډک کړئ.':'لطفاً این مورد را به‌درستی تکمیل کنید.','مهرباني وکړئ سور رنګ شوې برخه بشپړه کړئ.':'لطفاً بخش‌های مشخص‌شده با رنگ سرخ را تکمیل کنید.','د پاسپورټ د ختمېدو نېټه باید راتلونکې نېټه وي.':'تاریخ انقضای گذرنامه باید در آینده باشد.','عکس باید JPG، PNG یا WebP وي او تر ۱۰ MB زیات نه وي.':'تصاویر باید JPG، PNG یا WebP و حداکثر ۱۰ مگابایت باشند.','مهرباني وکړئ ټول اړین عکسونه پورته کړئ.':'لطفاً همه تصاویر ضروری را بارگذاری کنید.','مهرباني وکړئ د معلوماتو د سمون تایید نښه کړئ.':'لطفاً صحت اطلاعات را تأیید کنید.','لېږل کېږي…':'در حال ارسال…','د KYC غوښتنه ونه لېږل شوه: ':'ارسال درخواست احراز هویت ناموفق بود: ','د غوښتنې لېږلو کې ستونزه: ':'خطا در ارسال درخواست: ','مبارک مو شه!':'تبریک!','ستاسو د KYC غوښتنه په بریالیتوب ثبت او د HEWAD COIN تخنیکي ټیم ته ولېږل شوه.':'درخواست احراز هویت شما با موفقیت ثبت و به تیم فنی HEWAD COIN ارسال شد.','تخنیکي ټیم به ستاسو اسناد د راتلونکو ۲۴ ساعتونو په موده کې وارزوي. د تایید یا رد پایله به درته ښکاره شي.':'تیم فنی مدارک شما را ظرف ۲۴ ساعت آینده بررسی می‌کند و نتیجه اعلام می‌شود.','هویت مو تأیید شوی':'هویت شما تأیید شده است','د هویت غوښتنه تر ارزونې لاندې ده':'درخواست احراز هویت در حال بررسی است','د KYC بیا غوښتنه':'ارسال مجدد درخواست احراز هویت','ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':'حساب شما تأیید شده و امکانات کارت فعال است.','ستاسو غوښتنه تر ارزونې لاندې ده.':'درخواست شما در حال بررسی است.','ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: ':'درخواست قبلی شما رد شده است. دلیل: ','له ملاتړ سره اړیکه ونیسئ':'با پشتیبانی تماس بگیرید','بیا غوښتنه وکړئ':'ارسال دوباره درخواست'
+    },
+    ar:{
+      'اصلي صفحې ته':'العودة إلى الصفحة الرئيسية','د KYC سیستم چمتو نه دی':'نظام التحقق من الهوية غير جاهز','مهرباني وکړئ پاڼه تازه کړئ او بیا هڅه وکړئ.':'يرجى تحديث الصفحة والمحاولة مرة أخرى.','بیا هڅه وکړئ':'إعادة المحاولة','د KYC حالت کتل کېږي…':'جارٍ التحقق من حالة الهوية…','مهرباني وکړئ لږ انتظار وکړئ. پاڼه بنده نه ده.':'يرجى الانتظار قليلاً. الصفحة لا تزال تعمل.','د KYC معلومات نه ښکاري':'تعذر تحميل معلومات التحقق','د سرور له خوا ځواب ترلاسه نه شو. مهرباني وکړئ بیا هڅه وکړئ.':'لم يتم تلقي رد من الخادم. يرجى المحاولة مرة أخرى.','د هویت سند انتخاب کړئ':'اختر وثيقة الهوية','د کارت اضافه کولو لپاره د خپل سند ډول وټاکئ.':'اختر نوع وثيقتك لإكمال التحقق من الهوية.','برېښنايي تذکره':'الهوية الوطنية / التذكرة','د تذکرې له لارې د هویت تصدیق':'تحقق من هويتك باستخدام التذكرة','پاسپورټ':'جواز السفر','د پاسپورټ له لارې د هویت تصدیق':'تحقق من هويتك باستخدام جواز السفر','۴ مرحلې':'٤ خطوات','ستاسو شخصي معلومات او اسناد په خوندي ډول ساتل کېږي.':'يتم حفظ معلوماتك الشخصية ووثائقك بأمان.','شخصي معلومات':'المعلومات الشخصية','د استوګنې معلومات':'معلومات الإقامة','د اسنادو عکسونه':'صور الوثائق','وروستۍ بیاکتنه':'المراجعة النهائية','خپل نوم، تخلص، د سند شمېره او د زېږېدو نېټه د خپل سند مطابق ولیکئ.':'أدخل اسمك واسم العائلة ورقم الوثيقة وتاريخ الميلاد كما تظهر في وثيقتك.','خپل هېواد او ولایت په دقت وټاکئ؛ معلومات باید له اوسني استوګنځي سره سمون ولري.':'أدخل بلدك ومنطقتك بدقة، ويجب أن تطابق المعلومات محل إقامتك الحالي.','د سند روښانه عکس او یوه تازه سلفي واخلئ یا یې له ګالرۍ پورته کړئ.':'التقط صوراً واضحة للوثيقة وصورة شخصية حديثة أو اخترها من المعرض.','خپل ټول معلومات او عکسونه وګورئ. که تېروتنه وي اصلاح یې کړئ، که سم وي غوښتنه وسپارئ.':'راجع جميع المعلومات والصور. صحح الأخطاء أو أرسل الطلب إذا كانت صحيحة.','د تذکرې شمېره یا ID':'رقم التذكرة أو المعرّف','د پاسپورټ شمېره یا ID':'رقم جواز السفر أو المعرّف','نوم':'الاسم الأول','تخلص':'اسم العائلة','د زېږېدو نېټه':'تاريخ الميلاد','د پاسپورټ د ختمېدو نېټه':'تاريخ انتهاء جواز السفر','هېواد (په انګلیسي یې ولیکئ)':'الدولة (أدخلها باللغة الإنجليزية)','ولایت (په انګلیسي یې ولیکئ)':'المقاطعة / الولاية (بالإنجليزية)','ولسوالۍ (په انګلیسي یې ولیکئ)':'المنطقة (بالإنجليزية)','عکس په بریالیتوب چمتو دی':'الصورة جاهزة','مخکینی عکس':'الصورة الأمامية','د تذکرې مخ':'الوجه الأمامي للتذكرة','شاتنی عکس':'الصورة الخلفية','د تذکرې شا':'ظهر التذكرة','د معلوماتو لرونکې پاڼې عکس':'صورة صفحة بيانات جواز السفر','یوازې هغه پاڼه چې نوم او عکس پکې وي':'الصفحة التي تحتوي على الاسم والصورة فقط','شخصي سلفي':'صورة شخصية','مخ باید روښانه ښکاره وي':'يجب أن يكون الوجه واضحاً','د سند ډول':'نوع الوثيقة','د تذکرې ID':'رقم التذكرة','د ختمېدو نېټه':'تاريخ الانتهاء','هېواد':'الدولة','ولایت':'المقاطعة','ولسوالۍ':'المنطقة','د لېږلو وروسته به اډمین ستاسو غوښتنه وارزوي. تر تأیید مخکې حساب تصدیق شوی نه وي.':'بعد الإرسال، سيراجع المسؤول طلبك. لن يتم التحقق من حسابك قبل الموافقة.','د اصلاح لپاره برخه وټاکئ:':'اختر القسم الذي تريد تعديله:','شخصي معلومات اصلاح کړئ':'تعديل المعلومات الشخصية','د استوګنې معلومات اصلاح کړئ':'تعديل معلومات الإقامة','د اسنادو عکسونه اصلاح کړئ':'تعديل صور الوثائق','زه تاییدوم چې پورته معلومات او اسناد زما خپل دي او ټول صحیح دي.':'أؤكد أن المعلومات والوثائق أعلاه تخصني وأنها صحيحة.','مخکینۍ صفحه':'السابق','بلې صفحې ته':'التالي','د KYC غوښتنه وسپارئ':'إرسال طلب التحقق','اصلاح':'تعديل','دا اړین معلومات ډک کړئ.':'هذا الحقل مطلوب.','دا اړین معلومات په سمه توګه ډک کړئ.':'يرجى إكمال هذا الحقل بشكل صحيح.','مهرباني وکړئ سور رنګ شوې برخه بشپړه کړئ.':'يرجى إكمال الحقول المحددة باللون الأحمر.','د پاسپورټ د ختمېدو نېټه باید راتلونکې نېټه وي.':'يجب أن يكون تاريخ انتهاء جواز السفر في المستقبل.','عکس باید JPG، PNG یا WebP وي او تر ۱۰ MB زیات نه وي.':'يجب أن تكون الصور JPG أو PNG أو WebP وألا تتجاوز 10 ميغابايت.','مهرباني وکړئ ټول اړین عکسونه پورته کړئ.':'يرجى تحميل جميع الصور المطلوبة.','مهرباني وکړئ د معلوماتو د سمون تایید نښه کړئ.':'يرجى تأكيد صحة المعلومات.','لېږل کېږي…':'جارٍ الإرسال…','د KYC غوښتنه ونه لېږل شوه: ':'فشل إرسال طلب التحقق: ','د غوښتنې لېږلو کې ستونزه: ':'خطأ في إرسال الطلب: ','مبارک مو شه!':'تهانينا!','ستاسو د KYC غوښتنه په بریالیتوب ثبت او د HEWAD COIN تخنیکي ټیم ته ولېږل شوه.':'تم تسجيل طلب التحقق وإرساله بنجاح إلى الفريق الفني في HEWAD COIN.','تخنیکي ټیم به ستاسو اسناد د راتلونکو ۲۴ ساعتونو په موده کې وارزوي. د تایید یا رد پایله به درته ښکاره شي.':'سيراجع الفريق الفني مستنداتك خلال 24 ساعة وسيتم إبلاغك بالنتيجة.','هویت مو تأیید شوی':'تم التحقق من هويتك','د هویت غوښتنه تر ارزونې لاندې ده':'طلب التحقق قيد المراجعة','د KYC بیا غوښتنه':'إعادة تقديم طلب التحقق','ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':'تم التحقق من حسابك وتفعيل ميزات البطاقة.','ستاسو غوښتنه تر ارزونې لاندې ده.':'طلبك قيد المراجعة.','ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: ':'تم رفض طلبك السابق. السبب: ','له ملاتړ سره اړیکه ونیسئ':'اتصل بالدعم','بیا غوښتنه وکړئ':'إعادة تقديم الطلب'
+    }
+  };
+  function kycLanguage(){const lang=String(document.documentElement.lang||localStorage.getItem('hwc-language')||'ps').toLowerCase();return ['ps','en','fa','ar'].includes(lang)?lang:'ps';}
+  function panel(content) {
+    const lang=kycLanguage(),dict=kycTranslations[lang]||{};
+    if(lang!=='ps'){Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(source=>{content=content.split(source).join(dict[source]);});}
+    // Keep KYC inside the bounded app-content viewport, between the fixed app bars.
+    // The KYC panel itself owns vertical scrolling; the rest of the app stays still.
+    const appContent=document.getElementById('app-content');
+    const appShell=document.getElementById('hwc-app');
+    const kycHost=appContent||appShell||document.body;
+    if(kycHost && overlay.parentElement!==kycHost) kycHost.appendChild(overlay);
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+    const direction=lang==='en'?'ltr':'rtl';
+    const homeLabel=lang==='ps'?'اصلي صفحې ته':lang==='fa'?'بازگشت به صفحه اصلی':lang==='ar'?'العودة إلى الصفحة الرئيسية':'Back to Home';
+    overlay.innerHTML='<div class="kyc-panel hwc-kyc-premium-panel" dir="'+direction+'" lang="'+lang+'" role="dialog" aria-modal="true" aria-label="KYC verification"><div class="hwc-kyc-topline"><b>HEWAD COIN · KYC</b><button class="hwc-kyc-home" type="button" data-kyc-home>'+homeLabel+'</button></div>'+content+'</div>';
+    overlay.setAttribute('data-hwc-back-route', overlay.querySelector('#hwcKycStepForm') ? 'step-' + state.step : 'overview');
+  }
+  function renderStatus(s, reason) {
+    const approved=s==='approved', pending=s==='pending';
+    const celebration=pending?'<div class="hwc-kyc-celebration"><span class="hwc-kyc-party">🎉🥳✨</span><strong>مبارک مو شه!</strong><p>ستاسو د KYC غوښتنه په بریالیتوب ثبت او د HEWAD COIN تخنیکي ټیم ته ولېږل شوه.</p><p>تخنیکي ټیم به ستاسو اسناد د راتلونکو ۲۴ ساعتونو په موده کې وارزوي. د تایید یا رد پایله به درته ښکاره شي.</p></div>':'';
+    panel(celebration+'<div class="hwc-kyc-status"><strong>'+(approved?'✓ هویت مو تأیید شوی':pending?'⏳ د هویت غوښتنه تر ارزونې لاندې ده':'د KYC بیا غوښتنه')+'</strong><p>'+(approved?'ستاسو حساب تصدیق شوی او د کارت اسانتیاوې فعالې دي.':pending?'ستاسو غوښتنه تر ارزونې لاندې ده.':'ستاسو پخوانۍ غوښتنه رد شوې ده. د رد دلیل: '+esc(reason||'له ملاتړ سره اړیکه ونیسئ')+'. تاسو کولای شئ معلومات اصلاح او بیا یې ولېږئ.')+'</p></div>'+(approved||pending?'':'<button type="button" class="hwc-kyc-yellow" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;font-weight:900" data-kyc-restart>بیا غوښتنه وکړئ</button>'));
+  }
+  async function openKyc() {
+    if(state.opening)return;
+    const user=window.hwcCurrentUser,db=window.hwcSupabase;
+    if(!user){if(typeof showNotice==='function')showNotice('Please log in to continue.');return;}
+    if(!db){panel('<div class="hwc-kyc-body" dir="rtl"><h4>د KYC سیستم چمتو نه دی</h4><p class="hwc-kyc-help">مهرباني وکړئ پاڼه تازه کړئ او بیا هڅه وکړئ.</p><button type="button" class="hwc-kyc-yellow" data-kyc-retry style="width:100%;padding:13px;border:0;border-radius:10px;font-weight:900">بیا هڅه وکړئ</button></div>');return;}
+    state.opening=true;
+    panel('<div class="hwc-kyc-body" dir="rtl" role="status"><h4>د KYC حالت کتل کېږي…</h4><p class="hwc-kyc-help">مهرباني وکړئ لږ انتظار وکړئ. پاڼه بنده نه ده.</p><div aria-hidden="true" style="height:5px;border-radius:8px;background:#303744;overflow:hidden"><span style="display:block;width:38%;height:100%;background:#d8b75c;border-radius:8px"></span></div></div>');
+    try {
+      const result=await db.from('kyc_applications').select('status,rejection_reason').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(result.error)throw result.error;
+      const latest=result.data;
+      let current=latest&&latest.status;
+      if(!current){const profileStatus=await db.from('profiles').select('kyc_status').eq('id',user.id).maybeSingle();if(profileStatus.error)throw profileStatus.error;current=profileStatus.data&&profileStatus.data.kyc_status||window.HEWAD_KYC_STATUS||'not_verified';}
+      window.HEWAD_KYC_STATUS=current;window.dispatchEvent(new Event('hwc-kyc-status-change'));
+      if(current==='approved'||current==='pending'){renderStatus(current,latest&&latest.rejection_reason);return;}
+      if(current==='rejected'){renderStatus('rejected',latest&&latest.rejection_reason);return;}
+      state.type='';state.step=1;state.values={};clearKycFiles();state.editing=false;renderChoice();
+    } catch(error) { console.error('HEWAD KYC status could not be loaded:',error); panel('<div class="hwc-kyc-body" dir="rtl"><h4>د KYC معلومات نه ښکاري</h4><p class="hwc-kyc-help">د سرور له خوا ځواب ترلاسه نه شو. مهرباني وکړئ بیا هڅه وکړئ.</p><p class="hwc-kyc-help" style="overflow-wrap:anywhere">'+esc(error&&error.message||'Connection error')+'</p><button type="button" class="hwc-kyc-yellow" data-kyc-retry style="width:100%;padding:13px;border:0;border-radius:10px;font-weight:900">بیا هڅه وکړئ</button><button type="button" class="hwc-kyc-back" data-kyc-home style="width:100%;margin-top:8px;padding:12px;border-radius:10px">اصلي صفحې ته</button></div>'); } finally { state.opening=false; }
+  }
+  function renderChoice() {
+    panel('<div class="hwc-kyc-body hwc-kyc-choice-body" dir="rtl"><h4>د هویت سند انتخاب کړئ</h4><p class="hwc-kyc-help">د کارت اضافه کولو لپاره د خپل سند ډول وټاکئ.</p><button type="button" class="hwc-kyc-choice" data-kyc-doc="tazkira"><span class="hwc-kyc-choice-icon">🪪</span><span class="hwc-kyc-choice-copy"><b>برېښنايي تذکره</b><small>د تذکرې له لارې د هویت تصدیق</small></span><span class="hwc-kyc-choice-count">۴ مرحلې ›</span></button><button type="button" class="hwc-kyc-choice" data-kyc-doc="passport"><span class="hwc-kyc-choice-icon">🛂</span><span class="hwc-kyc-choice-copy"><b>پاسپورټ</b><small>د پاسپورټ له لارې د هویت تصدیق</small></span><span class="hwc-kyc-choice-count">۴ مرحلې ›</span></button><p class="hwc-kyc-help">ستاسو شخصي معلومات او اسناد په خوندي ډول ساتل کېږي.</p></div>');
+  }
+  function greenCard() {
+    let dots=''; for(let i=1;i<=4;i++){dots+='<span class="'+(i===state.step?'active':i<state.step?'complete':'')+'">'+(i<state.step?'✓':i)+'</span>';if(i<4)dots+='<i></i>';}
+    const percent=state.step*25;
+    return '<div class="hwc-kyc-green-card" dir="rtl"><h3>د '+(state.type==='tazkira'?'تذکرې':'پاسپورټ')+' تصدیق</h3><p>د هویت د تایید څلور مرحلې</p><div class="hwc-kyc-progress-head"><span>پرمختګ</span><b>'+percent+'٪</b></div><div class="hwc-kyc-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span style="width:'+percent+'%"></span></div><div class="hwc-kyc-steps">'+dots+'</div></div>';
+  }
+  function stepHelp(){
+    const titles=['شخصي معلومات','د استوګنې معلومات','د اسنادو عکسونه','وروستۍ بیاکتنه'];
+    const hints=['خپل نوم، تخلص، د سند شمېره او د زېږېدو نېټه د خپل سند مطابق ولیکئ.','خپل هېواد او ولایت په دقت وټاکئ؛ معلومات باید له اوسني استوګنځي سره سمون ولري.','د سند روښانه عکس او یوه تازه سلفي واخلئ یا یې له ګالرۍ پورته کړئ.','خپل ټول معلومات او عکسونه وګورئ. که تېروتنه وي اصلاح یې کړئ، که سم وي غوښتنه وسپارئ.'];
+    return '<div class="hwc-kyc-step-help" dir="rtl"><b>'+titles[state.step-1]+'</b><p>'+hints[state.step-1]+'</p></div>';
+  }
+  function renderStep() {
+    const v=state.values; let body='';
+    if(state.step===1){
+      body='<h4>شخصي معلومات</h4><label>د '+(state.type==='tazkira'?'تذکرې':'پاسپورټ')+' شمېره یا ID<input name="document_number" required maxlength="100" value="'+esc(v.document_number)+'"></label><label>نوم<input name="first_name" required maxlength="80" value="'+esc(v.first_name)+'"></label><label>تخلص<input name="last_name" required maxlength="80" value="'+esc(v.last_name)+'"></label><label>د زېږېدو نېټه<input name="date_of_birth" type="date" required value="'+esc(v.date_of_birth)+'"></label>'+(state.type==='passport'?'<label>د پاسپورټ د ختمېدو نېټه<input name="passport_expiry_date" type="date" required value="'+esc(v.passport_expiry_date)+'"></label>':'');
+    } else if(state.step===2){
+      body='<h4>د استوګنې معلومات</h4><label>هېواد (په انګلیسي یې ولیکئ)<input name="country" id="hwcKycCountry" type="text" required maxlength="100" autocomplete="off" placeholder="" value="'+esc(v.country)+'"><div id="hwcCountryFlagPreview" style="display:'+(v.country&&countryCodeFor(v.country)?'flex':'none')+';align-items:center;gap:9px;margin-top:7px;padding:8px 10px;border:1px solid #b99743;border-radius:9px"><span style="font-size:24px">'+flagForCountry(v.country)+'</span><b>'+esc(v.country||'')+'</b></div><div class="hwc-country-suggestions" id="hwcCountrySuggestions" hidden></div></label><label>ولایت (په انګلیسي یې ولیکئ)<input name="province" type="text" required maxlength="100" autocomplete="off" placeholder="" value="'+esc(v.province)+'"></label><label>ولسوالۍ (په انګلیسي یې ولیکئ)<input name="district" type="text" required maxlength="100" autocomplete="off" placeholder="" value="'+esc(v.district)+'"></label>';
+    } else if(state.step===3){
+      const photo=(name,title,help)=>'<div class="hwc-kyc-photo"><b>'+title+'</b><small>'+help+'</small>'+(state.previewUrls[name]?'<div class="hwc-kyc-photo-preview hwc-kyc-photo-preview-small"><img src="'+state.previewUrls[name]+'" alt="'+title+'"></div><small class="hwc-uploaded">عکس په بریالیتوب چمتو دی</small>':'')+'<div class="hwc-kyc-photo-actions"><button type="button" data-kyc-gallery="'+name+'">Gallery</button><button type="button" data-kyc-camera="'+name+'">Camera</button></div><input class="hwc-kyc-file-camera" type="file" name="'+name+'" accept="image/jpeg,image/png,image/webp" capture="'+(name==='selfie'?'user':'environment')+'" hidden><input class="hwc-kyc-file-gallery" type="file" data-file-key="'+name+'" accept="image/jpeg,image/png,image/webp" hidden></div>';
+      body='<h4>د اسنادو عکسونه</h4><p class="hwc-kyc-help">یوازې JPG، PNG یا WebP عکسونه؛ هر عکس تر ۱۰ MB پورې.</p><div class="hwc-kyc-photo-grid">'+(state.type==='tazkira'?photo('front','مخکینی عکس','د تذکرې مخ')+photo('back','شاتنی عکس','د تذکرې شا'):photo('passport_page','د معلوماتو لرونکې پاڼې عکس','یوازې هغه پاڼه چې نوم او عکس پکې وي'))+photo('selfie','شخصي سلفي','مخ باید روښانه ښکاره وي')+'</div>';
+    } else {
+      const rows=[['د سند ډول',state.type==='tazkira'?'برېښنايي تذکره':'پاسپورټ'],[(state.type==='tazkira'?'د تذکرې ID':'د پاسپورټ شمېره'),v.document_number],['نوم',v.first_name],['تخلص',v.last_name],['د زېږېدو نېټه',v.date_of_birth],['هېواد',v.country],['ولایت',v.province],['ولسوالۍ',v.district]];
+      if(state.type==='passport')rows.push(['د ختمېدو نېټه',v.passport_expiry_date]);
+      const names=state.type==='tazkira'?[['مخکینی عکس',state.files.front],['شاتنی عکس',state.files.back],['سلفي عکس',state.files.selfie]]:[['د معلوماتو لرونکې پاڼې عکس',state.files.passport_page],['سلفي عکس',state.files.selfie]];
+      body='<h4>وروستۍ بیاکتنه</h4><div class="hwc-kyc-review">'+rows.map(r=>'<div class="hwc-kyc-review-row"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+names.map(r=>'<div class="hwc-kyc-review-photo"><img src="'+(state.previewUrls[(state.type==='tazkira'?({'مخکینی عکس':'front','شاتنی عکس':'back','سلفي عکس':'selfie'}[r[0]]):({'د معلوماتو لرونکې پاڼې عکس':'passport_page','سلفي عکس':'selfie'}[r[0]]))]||'')+'" alt="'+esc(r[0])+'"><b>'+esc(r[0])+'</b></div>').join('')+'</div><p class="hwc-kyc-help" style="margin-top:10px">د لېږلو وروسته به اډمین ستاسو غوښتنه وارزوي. تر تأیید مخکې حساب تصدیق شوی نه وي.</p>'+(state.editing?'<div class="hwc-kyc-edit-options"><b>د اصلاح لپاره برخه وټاکئ:</b><button type="button" data-kyc-edit-step="1">✏️ شخصي معلومات اصلاح کړئ</button><button type="button" data-kyc-edit-step="2">✏️ د استوګنې معلومات اصلاح کړئ</button><button type="button" data-kyc-edit-step="3">✏️ د اسنادو عکسونه اصلاح کړئ</button></div>':'')+'<label class="hwc-kyc-confirm"><input type="checkbox" name="kyc_confirm" required>زه تاییدوم چې پورته معلومات او اسناد زما خپل دي او ټول صحیح دي.</label>';
+    }
+    const back=state.step>1?'<button type="button" class="hwc-kyc-back" data-kyc-back>مخکینۍ صفحه</button>':'';
+    const action=state.step<4?'<button type="button" class="hwc-kyc-yellow" data-kyc-next>بلې صفحې ته</button>':'<button type="button" class="hwc-kyc-submit" data-kyc-submit>🟢 د KYC غوښتنه وسپارئ</button><button type="button" class="hwc-kyc-edit" data-kyc-edit>✏️ اصلاح</button>';
+    panel(greenCard()+stepHelp()+'<div class="hwc-kyc-body" dir="rtl"><form id="hwcKycStepForm" novalidate>'+body+'<div class="hwc-kyc-actions">'+back+action+'</div></form></div>');
+  }
+  window.hwcKycBack = function () {
+    if (overlay.hidden) return false;
+    if (overlay.querySelector('#hwcKycStepForm') && state.step > 1) {
+      readStep();
+      state.step = Math.max(1, state.step - 1);
+      renderStep();
+      return true;
+    }
+    closeKyc(false);
+    return true;
+  };
+  function readStep(){
+    const form=overlay.querySelector('form'); if(!form)return;
+    const data=new FormData(form);
+    ['document_number','first_name','last_name','date_of_birth','passport_expiry_date','country','province','district'].forEach(k=>{if(data.has(k))state.values[k]=String(data.get(k)||'').trim();});
+  }
+  function clearFieldError(field){
+    if(!field)return;
+    field.classList.remove('hwc-kyc-invalid');field.removeAttribute('aria-invalid');
+    const label=field.closest('label');if(label){label.classList.remove('hwc-kyc-label-invalid');const hint=label.querySelector('.hwc-kyc-error-hint');if(hint)hint.remove();}
+  }
+  function markFieldError(field,message){
+    if(!field)return;
+    field.classList.add('hwc-kyc-invalid');field.setAttribute('aria-invalid','true');
+    const label=field.closest('label');if(label){label.classList.add('hwc-kyc-label-invalid');let hint=label.querySelector('.hwc-kyc-error-hint');if(!hint){hint=document.createElement('small');hint.className='hwc-kyc-error-hint';label.appendChild(hint);}hint.textContent=message||'دا اړین معلومات ډک کړئ.';}
+  }
+  function markConfirmError(confirm){
+    const label=confirm&&confirm.closest('.hwc-kyc-confirm');if(!label)return;
+    label.classList.add('hwc-kyc-confirm-invalid');
+    confirm.setAttribute('aria-invalid','true');
+    let hint=label.querySelector('.hwc-kyc-confirm-error');
+    if(!hint){hint=document.createElement('small');hint.className='hwc-kyc-confirm-error';hint.textContent='Please confirm this checkbox before submitting.';label.appendChild(hint);}
+    label.scrollIntoView({behavior:'smooth',block:'center'});
+    confirm.focus({preventScroll:true});
+  }
+  function clearConfirmError(confirm){
+    const label=confirm&&confirm.closest('.hwc-kyc-confirm');if(label){label.classList.remove('hwc-kyc-confirm-invalid');const hint=label.querySelector('.hwc-kyc-error-hint');if(hint)hint.remove();const confirmHint=label.querySelector('.hwc-kyc-confirm-error');if(confirmHint)confirmHint.remove();}
+    if(confirm)confirm.removeAttribute('aria-invalid');
+  }
+  function validateStep(){
+    const fields=Array.from(overlay.querySelectorAll('.hwc-kyc-body input:not([type=file]),.hwc-kyc-body select'));
+    const invalid=[];
+    for(const field of fields){
+      const empty=field.required&&!String(field.value||'').trim();
+      if(empty||!field.checkValidity()){markFieldError(field,'دا اړین معلومات په سمه توګه ډک کړئ.');invalid.push(field);}
+      else clearFieldError(field);
+    }
+    if(invalid.length){
+      const first=invalid[0];first.scrollIntoView({behavior:'smooth',block:'center'});first.focus({preventScroll:true});
+      if(typeof showNotice==='function')showNotice('مهرباني وکړئ سور رنګ شوې برخه بشپړه کړئ.');
+      return false;
+    }
+    if(state.step===1&&state.type==='passport'&&state.values.passport_expiry_date<=new Date().toISOString().slice(0,10)){if(typeof showNotice==='function')showNotice('د پاسپورټ د ختمېدو نېټه باید راتلونکې نېټه وي.');return false;}
+    return true;
+  }
+  function validateFiles(){
+    const keys=state.type==='tazkira'?['front','back','selfie']:['passport_page','selfie'];
+    let firstMissing=null;
+    for(const key of keys){
+      const trigger=overlay.querySelector('[data-kyc-camera="'+key+'"]');
+      const photo=trigger&&trigger.closest('.hwc-kyc-photo');
+      const file=state.files[key];
+      if(!file){if(photo)photo.classList.add('hwc-kyc-photo-invalid');if(!firstMissing)firstMissing=photo;continue;}
+      if(photo)photo.classList.remove('hwc-kyc-photo-invalid');
+      if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024){if(typeof showNotice==='function')showNotice('عکس باید JPG، PNG یا WebP وي او تر ۱۰ MB زیات نه وي.');return false;}
+    }
+    if(firstMissing){firstMissing.scrollIntoView({behavior:'smooth',block:'center'});if(typeof showNotice==='function')showNotice('مهرباني وکړئ ټول اړین عکسونه پورته کړئ.');return false;}
+    return true;
+  }
+  async function submitKyc(){
+    if(state.submitting)return;state.submitting=true;
+    const button=overlay.querySelector('[data-kyc-submit]');if(button){button.disabled=true;button.textContent='لېږل کېږي…';}
+    const uploaded=[];
+    const paths={};
+    let saved=false;
+    try{
+      const profileResult=await hwcSupabase.from('profiles').select('mobile_number').eq('id',hwcCurrentUser.id).maybeSingle();
+      if(profileResult.error)throw profileResult.error;
+      const keys=state.type==='tazkira'?['front','back','selfie']:['passport_page','selfie'];
+      const kinds=state.type==='tazkira'?['front','back','selfie']:['passport','selfie'];
+      for(let i=0;i<keys.length;i++){
+        const file=state.files[keys[i]],safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-70);
+        const path=hwcCurrentUser.id+'/'+Date.now()+'_'+kinds[i]+'_'+safe;
+        const result=await hwcSupabase.storage.from('kyc-documents').upload(path,file,{upsert:false,contentType:file.type});
+        if(result.error)throw result.error;uploaded.push(path);paths[keys[i]]=path;
+      }
+      const insert=await hwcSupabase.from('kyc_applications').insert({
+        user_id:hwcCurrentUser.id,first_name:state.values.first_name,last_name:state.values.last_name,
+        country:state.values.country,province:state.values.province,district:state.values.district,
+        mobile_number:profileResult.data&&profileResult.data.mobile_number||null,
+        document_type:state.type==='tazkira'?'National ID / Tazkira':'Passport',
+        national_id_number:state.values.document_number,date_of_birth:state.values.date_of_birth,
+        passport_expiry_date:state.type==='passport'?state.values.passport_expiry_date:null,
+        front_document_path:state.type==='tazkira'?paths.front:paths.passport_page,
+        back_document_path:state.type==='tazkira'?paths.back:null,selfie_document_path:paths.selfie
+      }).select('id,status,created_at').single();
+      if(insert.error)throw insert.error;
+      if(!insert.data||insert.data.status!=='pending')throw new Error('KYC request was not saved as pending. Please try again.');
+      saved=true;
+      // Do not publish country/name to the member card before admin approval.
+      // The database review trigger copies the verified identity details only on approval.
+      window.HEWAD_KYC_STATUS='pending';window.dispatchEvent(new Event('hwc-kyc-status-change'));
+      try{if(typeof loadHwcProfile==='function')await loadHwcProfile(hwcCurrentUser);}catch(refreshError){console.warn('KYC saved; profile refresh will retry later:',refreshError);}
+      renderStatus('pending','');
+    }catch(error){
+      const errorText=String(error&&error.message||'');
+      const duplicateDocument=/DUPLICATE_KYC_DOCUMENT|prevent_kyc_identity_reuse|kyc_one_(active|approved)_document|already linked to another account/i.test(errorText);
+      const duplicatePending=/kyc.*pending|pending.*kyc|one_pending_kyc/i.test(errorText);
+      let conflictReported=false;
+      if(duplicateDocument){
+        try{
+          const report=await hwcSupabase.rpc('hwc_report_duplicate_kyc_attempt',{
+            p_document_type:state.type==='tazkira'?'National ID / Tazkira':'Passport',
+            p_document_number:state.values.document_number,
+            p_first_name:state.values.first_name,
+            p_last_name:state.values.last_name,
+            p_document_paths:paths
+          });
+          if(report.error)throw report.error;
+          conflictReported=!!(report.data&&report.data.reported);
+        }catch(reportError){console.error('Duplicate KYC report could not be recorded:',reportError);}
+      }
+      if(!saved&&!conflictReported){for(const path of uploaded){try{await hwcSupabase.storage.from('kyc-documents').remove([path]);}catch(_){}}}
+      const message=duplicateDocument?'دا د تذکرې یا پاسپورټ شمېره له مخکې د بل حساب لپاره ثبت شوې ده. هر سند یوازې د یوه حساب لپاره کارېدلی شي.':(duplicatePending?'ستاسو د KYC یوه غوښتنه لا تر ارزونې لاندې ده. د هغې پایلې ته انتظار وکړئ.':(error&&error.message?error.message:'KYC submission failed.'));
+      console.error('HEWAD KYC submission failed:',error);
+      if(typeof showNotice==='function')showNotice('د KYC غوښتنه ونه لېږل شوه: '+message);
+      const form=overlay.querySelector('#hwcKycStepForm');
+      if(form){let alertBox=form.querySelector('[data-kyc-submit-error]');if(!alertBox){alertBox=document.createElement('p');alertBox.dataset.kycSubmitError='1';alertBox.style.cssText='color:#ff8d8d;font-size:11px;line-height:1.6;padding:10px;border:1px solid #a94442;border-radius:9px';form.insertBefore(alertBox,form.querySelector('.hwc-kyc-actions'));}alertBox.textContent='د غوښتنې لېږلو کې ستونزه: '+message;}
+      if(button){button.disabled=false;button.textContent='🟢 د KYC غوښتنه وسپارئ';}
+    }finally{state.submitting=false;}
+  }
+  overlay.addEventListener('click',function(event){
+    const retry=event.target.closest('[data-kyc-retry]');if(retry){openKyc();return;}
+    const home=event.target.closest('[data-kyc-home]');if(home){closeKyc(true);return;}
+    const restart=event.target.closest('[data-kyc-restart]');if(restart){state.type='';state.step=1;state.values={};clearKycFiles();state.editing=false;renderChoice();return;}
+    const choice=event.target.closest('[data-kyc-doc]');if(choice){state.type=choice.dataset.kycDoc;state.step=1;state.values={};clearKycFiles();state.editing=false;renderStep();return;}
+    const next=event.target.closest('[data-kyc-next]');if(next){readStep();if(!validateStep())return;if(state.step===3&&!validateFiles())return;state.step=Math.min(4,state.step+1);renderStep();return;}
+    const back=event.target.closest('[data-kyc-back]');if(back){readStep();state.step=Math.max(1,state.step-1);renderStep();return;}
+    const edit=event.target.closest('[data-kyc-edit]');if(edit){state.editing=!state.editing;renderStep();return;}
+    const editStep=event.target.closest('[data-kyc-edit-step]');if(editStep){state.step=Number(editStep.dataset.kycEditStep);state.editing=false;renderStep();return;}
+    const camera=event.target.closest('[data-kyc-camera]');if(camera){const input=camera.closest('.hwc-kyc-photo').querySelector('.hwc-kyc-file-camera');if(input)input.click();return;}
+    const gallery=event.target.closest('[data-kyc-gallery]');if(gallery){const input=gallery.closest('.hwc-kyc-photo').querySelector('.hwc-kyc-file-gallery');if(input)input.click();return;}
+    const submit=event.target.closest('[data-kyc-submit]');if(submit){const confirm=overlay.querySelector('[name="kyc_confirm"]');if(!confirm||!confirm.checked){if(typeof showNotice==='function')showNotice('مهرباني وکړئ د معلوماتو د سمون تایید نښه کړئ.');return;}submitKyc();return;}
+  });
+  overlay.addEventListener('input',function(event){
+    const input=event.target;
+    if(input&&input.required&&String(input.value||'').trim()&&input.checkValidity())clearFieldError(input);
+    if(!input||input.name!=='country')return;
+    const box=overlay.querySelector('#hwcCountrySuggestions');if(!box)return;
+    const q=input.value.trim().toLowerCase();
+    const matches=q?countries.filter(name=>name.toLowerCase().includes(q)).slice(0,8):[];
+    box.innerHTML=matches.map(name=>'<button type="button" data-country-suggest="'+esc(name)+'"><span class="hwc-country-flag">'+flagForCountry(name)+'</span><span>'+esc(name)+'</span></button>').join('');
+    box.hidden=!matches.length;
+    const preview=overlay.querySelector('#hwcCountryFlagPreview'),match=countryCodeFor(input.value);
+    if(preview){preview.style.display=match?'flex':'none';if(match)preview.innerHTML='<span style="font-size:24px">'+flagForCountry(input.value)+'</span><b>'+esc(input.value)+'</b>';}
+
+  });
+  overlay.addEventListener('click',function(event){
+    const suggestion=event.target.closest('[data-country-suggest]');if(!suggestion)return;
+    const input=overlay.querySelector('[name="country"]');if(!input)return;
+    input.value=suggestion.dataset.countrySuggest;state.values.country=input.value;
+    const preview=overlay.querySelector('#hwcCountryFlagPreview');if(preview){preview.style.display='flex';preview.innerHTML='<span style="font-size:24px">'+flagForCountry(input.value)+'</span><b>'+esc(input.value)+'</b>';}
+    const box=overlay.querySelector('#hwcCountrySuggestions');if(box){box.hidden=true;box.innerHTML='';}
+  });
+  overlay.addEventListener('change',function(event){
+    const input=event.target;
+    if(input&&input.type==='file'&&input.files&&input.files[0]){const key=input.name||input.dataset.fileKey;const file=input.files[0];if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024){input.value='';if(typeof showNotice==='function')showNotice('عکس باید JPG، PNG یا WebP وي او تر ۱۰ MB زیات نه وي.');return;}if(state.previewUrls[key])URL.revokeObjectURL(state.previewUrls[key]);state.files[key]=file;state.previewUrls[key]=URL.createObjectURL(file);renderStep();}
+    if(input&&input.name==='country'){state.values.country=input.value;state.values.province='';renderStep();}
+  });
+  overlay.addEventListener('change',function(event){
+    if(event.target&&event.target.name==='kyc_confirm'&&event.target.checked)clearConfirmError(event.target);
+  });
+  // Capture the final action before legacy/nested handlers can swallow the click.
+  document.addEventListener('click',function(event){
+    const submit=event.target&&event.target.closest&&event.target.closest('#kycScreen [data-kyc-submit]');
+    if(!submit)return;
+    event.preventDefault();event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    if(state.submitting)return;
+    const confirm=overlay.querySelector('[name="kyc_confirm"]');
+    if(!confirm||!confirm.checked){if(confirm)markConfirmError(confirm);return;}
+    clearConfirmError(confirm);
+    readStep();
+    if(!validateFiles())return;
+    submitKyc();
+  },true);
+
+
+  // Replace the legacy demo KYC click handlers with the production four-step flow.
+  document.addEventListener('click',function(event){
+    const trigger=event.target.closest&&event.target.closest('#addCardBtn,#kycProfileRow');
+    if(!trigger)return;
+    event.preventDefault();event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    openKyc();
+  },true);
+
+  const lockedActions=['Deposit','Withdraw','Gift','Gift Code','Mining','Send Hewad','Send','Referral'];
+  const locked=action=>!isApproved()&&lockedActions.includes(action);
+  const originalOpen=window.openHwcModule;
+  if(typeof originalOpen==='function')window.openHwcModule=async function(action){if(locked(action))return openKyc();return originalOpen.apply(this,arguments);};
+
+  document.addEventListener('click',function(event){
+    const target=event.target;
+    const action=target.closest&&target.closest('[data-action]');
+    const walletAction=target.closest&&target.closest('#walletUsdtDeposit,#walletUsdtWithdraw');
+    if((walletAction||(action&&locked(action.dataset.action)))&&!isApproved()){
+      const requestedAction=action&&String(action.dataset.action||'');
+      if(requestedAction){
+        try{window.sessionStorage.setItem('hwc_pending_kyc_action',JSON.stringify({action:requestedAction,createdAt:Date.now()}));}
+        catch(storageError){console.warn('Could not retain the requested KYC destination:',storageError);}
+      }else if(walletAction){
+        const walletMap={walletUsdtDeposit:'Deposit',walletUsdtWithdraw:'Withdraw'};
+        const walletName=walletMap[walletAction.id];
+        if(walletName){try{window.sessionStorage.setItem('hwc_pending_kyc_action',JSON.stringify({action:walletName,createdAt:Date.now()}));}catch(storageError){}}
+      }
+      event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();openKyc();
+    }
+  },true);
+
+  function countryFlagForName(name){
+    const code=countryCodeFor(name);
+    return code?String.fromCodePoint(...[...code].map(ch=>127397+ch.charCodeAt(0))):'🌐';
+  }
+  function refreshCard(){
+    const country=document.getElementById('memberCountry'),dial=document.getElementById('memberDialCode');
+    const statusEl=document.getElementById('cardKycStatus'),number=document.getElementById('memberCardNumber'),copy=document.getElementById('copyCardNumber');
+    if(dial&&country){const selected=country.textContent.trim();const flag=countryFlagForName(selected);const code=dialCodes[selected]||'';dial.textContent=code?flag+' '+code:flag;dial.setAttribute('aria-label',selected+' country flag and calling code');}
+    if(!number||!statusEl)return;
+    if(number.textContent.trim()!=='KYC REQUIRED'&&number.textContent.trim()!=='—')number.dataset.memberNumber=number.textContent.trim();
+    const approved=window.HEWAD_KYC_STATUS==='approved'||statusEl.textContent.trim()==='ACTIVE';
+    if(approved){if(number.dataset.memberNumber&&number.textContent!==number.dataset.memberNumber)number.textContent=number.dataset.memberNumber;if(copy)copy.hidden=false;}
+    else{if(number.textContent!=='KYC REQUIRED')number.textContent='KYC REQUIRED';if(copy)copy.hidden=true;}
+  }
+  // Optional card observers must never prevent KYC from initializing.
+  if(typeof MutationObserver==='function'){
+    const cardObserver=new MutationObserver(()=>{try{refreshCard();}catch(error){console.warn('KYC member-card enhancement skipped:',error);}});
+    ['memberCountry','memberCardNumber','cardKycStatus'].forEach(id=>{const el=document.getElementById(id);if(el)cardObserver.observe(el,{childList:true,characterData:true,subtree:true});});
+  }
+  try{refreshCard();}catch(error){console.warn('KYC member-card enhancement skipped:',error);}
+  document.addEventListener('click',function(event){
+    const trigger=event.target&&event.target.closest&&event.target.closest('#hwc-kyc-gate-open,#hwcu-add-kyc,[data-open="kyc"]');
+    if(!trigger)return;
+    event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    const open=window.renderHwcKycFlow||window.openHwcKyc||openKyc;
+    try{const result=open();if(result&&typeof result.catch==='function')result.catch(function(error){console.error('KYC could not be opened:',error);if(typeof showNotice==='function')showNotice(error&&error.message||'KYC could not be opened.');});}
+    catch(error){console.error('KYC could not be opened:',error);if(typeof showNotice==='function')showNotice(error&&error.message||'KYC could not be opened.');}
+  },true);
+  const profileStatus=document.getElementById('profileKycStatus');
+  if(profileStatus){if(typeof MutationObserver==='function'){const obs=new MutationObserver(()=>{if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';});obs.observe(profileStatus,{childList:true,characterData:true,subtree:true});}if(profileStatus.textContent.trim()==='Not Verified')profileStatus.textContent='Unverified';}
+  // Publish the opener for the app gate and dynamically loaded entry points.
+  // Keep one stable function reference so repeat script loads restore the same API.
+  window.__hwcKycOpen = openKyc;
+  window.renderHwcKycFlow = openKyc;
+  window.openHwcKyc = openKyc;
+  window.__hwcKycFourStepInitialized = true;
+})();
+</script>
 
 
 <style id="hewad-profile-approved-design-v1">
@@ -6537,11 +7104,446 @@ if(window.supabase&&window.supabase.createClient){
 }
 </style>
 
-<script src="hewad-withdraw-unified.js?v=20261214-1509"></script>
-<script src="hewad-wallet-tabs.js"></script>
+<script id="hwc-inline-hewad-withdraw-unified-js">
+/* HEWAD COIN unified Withdraw page: monochrome, four languages, secure existing RPCs. */
+(function(){
+'use strict';
+var app=document.getElementById('hwc-app'),host=app&&app.querySelector('#app-content');
+if(!app||!host||window.__hwcUnifiedWithdrawLoaded)return;window.__hwcUnifiedWithdrawLoaded=true;
+var T={
+en:{title:'Withdraw',welcome:'Welcome to HEWAD COIN Withdraw',afn:'AFN Balance',usd:'USD Balance',hdc:'HDC Balance',dollar:'Dollar Withdraw',coin:'Hewad Coin (HDC) Withdraw',afnTab:'AFN Withdraw',soon:'Coming Soon',method:'Withdrawal Method',binance:'Binance ID',bep20:'BEP20',binancePh:'Enter Binance ID',wallet:'BEP20 Wallet Address',walletPh:'Enter BEP20 wallet address',amount:'Enter Amount (USD)',amountH:'Enter Amount (HDC)',max:'MAX',available:'Available Balance',daily:'Daily Limit',noDaily:'No daily limit configured',fee:'Fee',net:'Net Transfer',submit:'Submit Withdrawal Request',recipientMethod:'Recipient Method',email:'Email Address',referral:'Referral Code',emailPh:'Enter recipient email',refPh:'Enter referral code',verify:'Verifying account…',verified:'Verified account',notFound:'Recipient not found or not eligible',lookupError:'Could not verify recipient',confirm:'Confirm HDC Transfer',invalid:'Enter a valid amount',insufficient:'Insufficient available balance',badBinance:'Enter a valid numeric Binance ID (5–20 digits)',badWallet:'Enter a valid BEP20 address',review:'Review Transfer',back:'Back',loading:'Loading account balances…',success:'Request submitted successfully',transferSuccess:'HDC transfer completed',error:'Unable to complete this request',kyc:'Withdrawals require an active account and approved KYC',noLimit:'No Limit',history:'History',historyLoading:'Loading withdrawal history…',historyEmpty:'No withdrawal history yet.',historyError:'Withdrawal history is temporarily unavailable.',withdrawalRecord:'Withdrawal request',hdcSentRecord:'Hewad Coin sent',retry:'Retry'},
+ps:{title:'ویډرا',welcome:'د HEWAD COIN ویډرا برخې ته ښه راغلاست',afn:'د افغانۍ بیلانس',usd:'د ډالرو بیلانس',hdc:'د HDC بیلانس',dollar:'د ډالرو ویډرا',coin:'د هیواډ کوین (HDC) ویډرا',afnTab:'د افغانۍ ویډرا',soon:'ژر راځي',method:'د ویډرا طریقه',binance:'Binance ID',bep20:'BEP20',binancePh:'Binance ID ولیکئ',wallet:'د BEP20 والټ پته',walletPh:'د BEP20 والټ پته ولیکئ',amount:'د ایستلو اندازه (USD)',amountH:'د انتقال اندازه (HDC)',max:'ټول',available:'شته بیلانس',daily:'ورځنی حد',noDaily:'ورځنی حد نه دی ټاکل شوی',fee:'فیس',net:'خالص انتقال',submit:'د ویډرا غوښتنه ثبت کړئ',recipientMethod:'د ترلاسه کوونکي طریقه',email:'برېښنالیک',referral:'ریفرل کوډ',emailPh:'د ترلاسه کوونکي برېښنالیک ولیکئ',refPh:'ریفرل کوډ ولیکئ',verify:'حساب تاییدېږي…',verified:'حساب تایید شو',notFound:'ترلاسه کوونکی ونه موندل شو یا شرایط نه پوره کوي',lookupError:'د ترلاسه کوونکي تایید ممکن نه شو',confirm:'د HDC انتقال تایید کړئ',invalid:'سمه اندازه ولیکئ',insufficient:'شته بیلانس کافي نه دی',badBinance:'سمه عددي Binance ID ولیکئ (۵–۲۰ شمېرې)',badWallet:'سمه BEP20 پته ولیکئ',review:'د انتقال کتنه',back:'شاته',loading:'د حساب بیلانسونه لوډېږي…',success:'غوښتنه په بریالیتوب ثبت شوه',transferSuccess:'د HDC انتقال بشپړ شو',error:'دا غوښتنه بشپړه نه شوه',kyc:'ویډرا فعال حساب او تایید شوي KYC ته اړتیا لري',noLimit:'بې حده',history:'تاریخچه',historyLoading:'د ویډرا تاریخچه لوډېږي…',historyEmpty:'تر اوسه د ویډرا تاریخچه نشته.',historyError:'د ویډرا تاریخچه لنډمهاله نه ښکاري.',withdrawalRecord:'د ویډرا غوښتنه',hdcSentRecord:'هيواد کوين ولېږل شو',retry:'بیا هڅه'},
+fa:{title:'برداشت',welcome:'به بخش برداشت HEWAD COIN خوش آمدید',afn:'موجودی افغانی',usd:'موجودی دالر',hdc:'موجودی HDC',dollar:'برداشت دالر',coin:'برداشت هیواد کوین (HDC)',afnTab:'برداشت افغانی',soon:'به‌زودی',method:'روش برداشت',binance:'شناسه Binance',bep20:'BEP20',binancePh:'شناسه Binance را وارد کنید',wallet:'آدرس کیف پول BEP20',walletPh:'آدرس کیف پول BEP20 را وارد کنید',amount:'مقدار برداشت (USD)',amountH:'مقدار انتقال (HDC)',max:'حداکثر',available:'موجودی قابل استفاده',daily:'محدودیت روزانه',noDaily:'محدودیت روزانه تنظیم نشده',fee:'کارمزد',net:'مبلغ خالص انتقال',submit:'ثبت درخواست برداشت',recipientMethod:'روش دریافت‌کننده',email:'آدرس ایمیل',referral:'کد معرفی',emailPh:'ایمیل دریافت‌کننده را وارد کنید',refPh:'کد معرفی را وارد کنید',verify:'در حال بررسی حساب…',verified:'حساب تأیید شد',notFound:'دریافت‌کننده پیدا نشد یا واجد شرایط نیست',lookupError:'تأیید دریافت‌کننده ممکن نشد',confirm:'تأیید انتقال HDC',invalid:'مقدار معتبر وارد کنید',insufficient:'موجودی قابل استفاده کافی نیست',badBinance:'شناسه عددی معتبر Binance را وارد کنید (۵ تا ۲۰ رقم)',badWallet:'آدرس معتبر BEP20 وارد کنید',review:'بازبینی انتقال',back:'بازگشت',loading:'موجودی حساب بارگذاری می‌شود…',success:'درخواست با موفقیت ثبت شد',transferSuccess:'انتقال HDC تکمیل شد',error:'تکمیل درخواست ممکن نشد',kyc:'برداشت به حساب فعال و KYC تأییدشده نیاز دارد',noLimit:'بدون محدودیت',history:'تاریخچه',historyLoading:'تاریخچه برداشت بارگذاری می‌شود…',historyEmpty:'هنوز سابقه برداشتی ثبت نشده است.',historyError:'تاریخچه برداشت موقتاً در دسترس نیست.',withdrawalRecord:'درخواست برداشت',hdcSentRecord:'هيواد کوين ارسال شد',retry:'تلاش دوباره'},
+ar:{title:'السحب',welcome:'مرحباً بك في قسم السحب لدى HEWAD COIN',afn:'رصيد AFN',usd:'رصيد USD',hdc:'رصيد HDC',dollar:'سحب الدولار',coin:'سحب عملة HEWAD (HDC)',afnTab:'سحب AFN',soon:'قريباً',method:'طريقة السحب',binance:'معرّف Binance',bep20:'BEP20',binancePh:'أدخل معرّف Binance',wallet:'عنوان محفظة BEP20',walletPh:'أدخل عنوان محفظة BEP20',amount:'مبلغ السحب (USD)',amountH:'مبلغ التحويل (HDC)',max:'الحد الأقصى',available:'الرصيد المتاح',daily:'الحد اليومي',noDaily:'لم يتم تحديد حد يومي',fee:'الرسوم',net:'صافي التحويل',submit:'إرسال طلب السحب',recipientMethod:'طريقة المستلم',email:'البريد الإلكتروني',referral:'رمز الإحالة',emailPh:'أدخل بريد المستلم',refPh:'أدخل رمز الإحالة',verify:'جارٍ التحقق من الحساب…',verified:'تم التحقق من الحساب',notFound:'المستلم غير موجود أو غير مؤهل',lookupError:'تعذر التحقق من المستلم',confirm:'تأكيد تحويل HDC',invalid:'أدخل مبلغاً صالحاً',insufficient:'الرصيد المتاح غير كافٍ',badBinance:'أدخل معرّف Binance رقمياً صالحاً (5–20 رقماً)',badWallet:'أدخل عنوان BEP20 صالحاً',review:'مراجعة التحويل',back:'رجوع',loading:'جارٍ تحميل أرصدة الحساب…',success:'تم إرسال الطلب بنجاح',transferSuccess:'اكتمل تحويل HDC',error:'تعذر إكمال الطلب',kyc:'يتطلب السحب حساباً نشطاً والتحقق المعتمد من KYC',noLimit:'بلا حدود',history:'السجل',historyLoading:'جارٍ تحميل سجل السحب…',historyEmpty:'لا يوجد سجل سحب بعد.',historyError:'سجل السحب غير متاح مؤقتاً.',withdrawalRecord:'طلب سحب',hdcSentRecord:'تم إرسال هيواد كوين',retry:'إعادة المحاولة'}
+};
+var S={tab:'usd',method:'BINANCE_UID',recipientMode:'email',recipient:'',recipientName:'',verified:false,checking:false,amount:'',address:'',wallet:null,profile:null,policy:null,binancePolicy:null,loaded:false,loading:false,busy:false,review:false,message:'',history:[],historyLoaded:false,historyLoading:false,historyError:''};
+function L(){var l=document.documentElement.lang||'en';return T[l]?l:'en';}function t(k){return T[L()][k]||T.en[k]||k;}
+function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function db(){return window.hwcSupabase;}function me(){return window.hwcCurrentUser;}
+function fmt(v,n){return Number(v||0).toLocaleString('en-US',{maximumFractionDigits:n==null?4:n});}
+function usd(){var w=S.wallet||{};return Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0));}
+function hdc(){var w=S.wallet||{};return Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0));}
+function afn(){return Number((S.wallet||{}).balance_afn||0);}
+function policy(){return S.method==='BINANCE_UID'?S.binancePolicy:S.policy||{};}
+function rate(){var p=policy();return p.no_fee?0:Number(p.fee_percent==null?6:p.fee_percent);}
+function minimum(){var p=policy();return Number(p.no_minimum?0.00000001:p.min_amount==null?0:p.min_amount);}
+function daily(){var p=S.method==='BINANCE_UID'?(S.binancePolicy||{}):(S.policy||{});return Number(p.max_24h_amount||0);}
+function calcFee(v){return Math.round(Number(v||0)*rate()/100*1e8)/1e8;}
+function hFee(v){return Math.round(Number(v||0)*.01*1e8)/1e8;}
+function net(v,f){return Math.max(0,Math.round((Number(v||0)-f)*1e8)/1e8);}
+function notify(m){if(typeof window.showNotice==='function')window.showNotice(m);else alert(m);}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
+function css(){if(document.getElementById('hwc-unified-withdraw-css'))return;var s=document.createElement('style');s.id='hwc-unified-withdraw-css';s.textContent=`#hwc-app .hwcu-unified{--app-line:rgba(255,255,255,.22);max-width:720px;margin:0 auto;padding:2px 0 18px;color:var(--app-text)}
+#hwc-app[data-theme=light] .hwcu-unified{--app-line:rgba(0,0,0,.17)}\n#hwc-app .hwcu-u-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}\n#hwc-app .hwcu-u-back{width:38px;height:38px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-panel);color:var(--app-text);font-size:23px}\n#hwc-app .hwcu-u-welcome{text-align:center;color:var(--app-muted);font-size:12px;margin:0 0 12px}\n#hwc-app .hwcu-u-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:13px}\n#hwc-app .hwcu-u-balance{min-width:0;padding:11px 8px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel);display:grid;gap:5px}\n#hwc-app .hwcu-u-balance small{font-size:10px;color:var(--app-muted)}\n#hwc-app .hwcu-u-balance b{font-size:clamp(13px,3.7vw,19px);overflow-wrap:anywhere;direction:ltr;text-align:start}\n#hwc-app .hwcu-u-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:13px}\n#hwc-app .hwcu-u-tab{min-width:0;min-height:38px;padding:5px 2px;border:1px solid var(--app-line);border-radius:8px;background:var(--app-panel);color:var(--app-text);font:750 clamp(8px,2.45vw,11px) system-ui;line-height:1.2;overflow-wrap:anywhere}\n#hwc-app .hwcu-u-tab[aria-selected=true]{outline:2px solid var(--app-text);outline-offset:-3px;font-weight:900}\n#hwc-app .hwcu-u-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--app-line)}\n#hwc-app .hwcu-u-history-row>div{display:grid;gap:4px;min-width:0}#hwc-app .hwcu-u-history-row strong{font-size:12px}#hwc-app .hwcu-u-history-row small{font-size:10px;color:var(--app-muted)}#hwc-app .hwcu-u-history-row>b{font-size:12px;direction:ltr;white-space:nowrap}\n#hwc-app .hwcu-u-card,#hwc-app .hwcu-u-review{padding:13px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel);display:grid;gap:11px}\n#hwc-app .hwcu-u-label{display:grid;gap:6px;font-size:12px;font-weight:750;color:var(--app-text)}\n#hwc-app .hwcu-u-input,#hwc-app .hwcu-u-select{width:100%;min-width:0;min-height:44px;padding:10px 11px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-bg);color:var(--app-text);font:600 13px system-ui}
+#hwc-app select.hwcu-u-select{display:block;appearance:auto!important;-webkit-appearance:menulist!important;cursor:pointer;touch-action:manipulation}\n#hwc-app .hwcu-u-amountrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}\n#hwc-app .hwcu-u-max{min-height:40px;padding:0 12px;border:1px solid var(--app-line);border-radius:9px;background:var(--app-panel);color:var(--app-text);font-weight:850}\n#hwc-app .hwcu-u-available{display:flex;justify-content:space-between;gap:8px;color:var(--app-muted);font-size:11px;margin-top:-5px}\n#hwc-app .hwcu-u-available b{color:var(--app-text);direction:ltr}\n#hwc-app .hwcu-u-summary{padding:10px;border:1px solid var(--app-line);border-radius:10px;display:grid;gap:8px}\n#hwc-app .hwcu-u-summary div{display:flex;justify-content:space-between;gap:10px;font-size:12px}\n#hwc-app .hwcu-u-summary span{color:var(--app-muted)}#hwc-app .hwcu-u-summary b{color:var(--app-text);direction:ltr}\n#hwc-app .hwcu-u-primary,#hwc-app .hwcu-u-secondary{min-height:44px;padding:10px 13px;border:1px solid var(--app-line);border-radius:10px;background:var(--app-text);color:var(--app-bg);font-weight:850}\n#hwc-app .hwcu-u-secondary{background:var(--app-panel);color:var(--app-text)}#hwc-app .hwcu-u-feedback{font-size:11px;color:var(--app-text);line-height:1.6}\n#hwc-app .hwcu-u-soon{text-align:center;padding:28px 12px;border:1px solid var(--app-line);border-radius:13px;background:var(--app-panel)}\n@media(max-width:360px){#hwc-app .hwcu-u-balances{gap:5px}#hwc-app .hwcu-u-balance{padding:9px 6px}#hwc-app .hwcu-u-tab{font-size:10px}}`;document.head.appendChild(s);}
+function balances(){return '<div class="hwcu-u-balances"><div class="hwcu-u-balance"><small>'+e(t('afn'))+'</small><b>'+fmt(afn(),2)+' AFN</b></div><div class="hwcu-u-balance"><small>'+e(t('usd'))+'</small><b>'+fmt(usd(),8)+' USD</b></div><div class="hwcu-u-balance"><small>'+e(t('hdc'))+'</small><b>'+fmt(hdc(),8)+' HDC</b></div></div>';}
+function tabs(){return '<div class="hwcu-u-tabs"><button class="hwcu-u-tab" data-tab="usd" aria-selected="'+(S.tab==='usd')+'">'+e(t('dollar'))+'</button><button class="hwcu-u-tab" data-tab="hdc" aria-selected="'+(S.tab==='hdc')+'">'+e(t('coin'))+'</button><button class="hwcu-u-tab" data-tab="afn" aria-selected="'+(S.tab==='afn')+'">'+e(t('afnTab'))+' · '+e(t('soon'))+'</button><button class="hwcu-u-tab" data-tab="history" aria-selected="'+(S.tab==='history')+'">'+e(t('history'))+'</button></div>';}
+function usdPage(){
+ if(!S.loaded)return '<section class="hwcu-u-card">'+e(t('loading'))+'</section>';
+ var a=Number(S.amount||0),f=calcFee(a);
+ if(S.review)return '<section class="hwcu-u-review"><b>'+e(t('review'))+'</b><div>'+e(t('method'))+': '+e(S.method==='BINANCE_UID'?t('binance'):t('bep20'))+'</div><div>'+e(S.method==='BINANCE_UID'?t('binance'):t('wallet'))+': '+e(S.address)+'</div><div>'+e(t('amount'))+': '+fmt(a,8)+' USD</div><div>'+e(t('fee'))+': '+fmt(f,8)+' USD</div><div>'+e(t('net'))+': '+fmt(net(a,f),8)+' USD</div><button class="hwcu-u-primary" id="u-confirm" '+(S.busy?'disabled':'')+'>'+e(t('submit'))+'</button><button class="hwcu-u-secondary" id="u-edit">'+e(t('back'))+'</button></section>';
+ return '<section class="hwcu-u-card"><label class="hwcu-u-label">'+e(t('method'))+'<select class="hwcu-u-select" id="u-method"><option value="BINANCE_UID" '+(S.method==='BINANCE_UID'?'selected':'')+'>'+e(t('binance'))+'</option><option value="BEP20" '+(S.method==='BEP20'?'selected':'')+'>'+e(t('bep20'))+'</option></select></label><label class="hwcu-u-label">'+e(S.method==='BINANCE_UID'?t('binance'):t('wallet'))+'<input class="hwcu-u-input" id="u-address" value="'+e(S.address)+'" placeholder="'+e(S.method==='BINANCE_UID'?t('binancePh'):t('walletPh'))+'" autocomplete="off" '+(S.method==='BINANCE_UID'?'inputmode="numeric" maxlength="20"':'maxlength="42"')+'></label><label class="hwcu-u-label">'+e(t('amount'))+'<input class="hwcu-u-input" id="u-usd-amount" type="number" min="'+e(minimum())+'" step="0.00000001" inputmode="decimal" value="'+e(S.amount)+'" placeholder="0.00"></label><div class="hwcu-u-available"><button class="hwcu-u-max" id="u-usd-max" type="button">'+e(t('max'))+'</button><span>'+e(t('available'))+': <b>'+fmt(usd(),8)+' USD</b></span></div><div class="hwcu-u-summary"><div><span>'+e(t('daily'))+'</span><b>'+(daily()>0?fmt(daily(),8)+' USD':e(t('noDaily')))+'</b></div><div><span>'+e(t('fee'))+'</span><b id="u-usd-fee">'+fmt(f,8)+' USD</b></div><div><span>'+e(t('net'))+'</span><b id="u-usd-net">'+fmt(net(a,f),8)+' USD</b></div></div>'+(S.message?'<p class="hwcu-u-feedback">'+e(S.message)+'</p>':'')+'<button class="hwcu-u-primary" id="u-usd-submit" '+(S.busy?'disabled':'')+'>'+e(t('submit'))+'</button></section>';
+}
+function hdcPage(){
+ if(!S.loaded)return '<section class="hwcu-u-card">'+e(t('loading'))+'</section>';
+ var a=Number(S.amount||0),f=hFee(a);
+ if(S.review)return '<section class="hwcu-u-review"><b>'+e(t('review'))+'</b><div>'+e(t('email'))+'/'+e(t('referral'))+': '+e(S.recipient)+'</div><div>'+e(S.recipientName)+'</div><div>'+e(t('amountH'))+': '+fmt(a,8)+' HDC</div><div>'+e(t('fee'))+': '+fmt(f,8)+' HDC</div><div>'+e(t('net'))+': '+fmt(net(a,f),8)+' HDC</div><button class="hwcu-u-primary" id="u-hdc-confirm" '+(S.busy?'disabled':'')+'>'+e(t('confirm'))+'</button><button class="hwcu-u-secondary" id="u-edit">'+e(t('back'))+'</button></section>';
+ return '<section class="hwcu-u-card"><label class="hwcu-u-label">'+e(t('recipientMethod'))+'<select class="hwcu-u-select" id="u-recipient-mode"><option value="email" '+(S.recipientMode==='email'?'selected':'')+'>'+e(t('email'))+'</option><option value="referral" '+(S.recipientMode==='referral'?'selected':'')+'>'+e(t('referral'))+'</option></select></label><label class="hwcu-u-label">'+e(S.recipientMode==='email'?t('email'):t('referral'))+'<input class="hwcu-u-input" id="u-recipient" value="'+e(S.recipient)+'" placeholder="'+e(S.recipientMode==='email'?t('emailPh'):t('refPh'))+'" autocomplete="off" autocapitalize="none"></label>'+(S.checking?'<p class="hwcu-u-feedback">'+e(t('verify'))+'</p>':S.verified?'<p class="hwcu-u-feedback">✓ '+e(t('verified'))+' · '+e(S.recipientName)+'</p>':S.message?'<p class="hwcu-u-feedback">'+e(S.message)+'</p>':'')+'<label class="hwcu-u-label">'+e(t('amountH'))+'<input class="hwcu-u-input" id="u-hdc-amount" type="number" min="0.00000001" step="0.00000001" inputmode="decimal" value="'+e(S.amount)+'" placeholder="0.0000 HDC"></label><div class="hwcu-u-available"><button class="hwcu-u-max" id="u-hdc-max" type="button">'+e(t('max'))+'</button><span>'+e(t('available'))+': <b>'+fmt(hdc(),8)+' HDC</b></span></div><div class="hwcu-u-summary"><div><span>'+e(t('fee'))+' (1%)</span><b id="u-hdc-fee">'+fmt(f,8)+' HDC</b></div><div><span>'+e(t('net'))+'</span><b id="u-hdc-net">'+fmt(net(a,f),8)+' HDC</b></div><div><span>'+e(t('daily'))+'</span><b>'+e(t('noLimit'))+'</b></div></div><button class="hwcu-u-primary" id="u-hdc-review" '+(!S.verified||S.busy?'disabled':'')+'>'+e(t('confirm'))+'</button></section>';
+}
+
+function historyPage(){
+ if(S.historyLoading)return '<section class="hwcu-u-card">'+e(t('historyLoading'))+'</section>';
+ var html=(S.history||[]).map(function(row){
+  var date=row.created_at?new Date(row.created_at).toLocaleString(L()):'';
+  var sign=row.kind==='hdc-transfer'?'−':'';
+  return '<article class="hwcu-u-history-row"><div><strong>'+e(row.label)+'</strong><small>'+e(date)+' · '+e(String(row.status||'pending').replace(/[_-]/g,' '))+'</small></div><b>'+e(sign+fmt(Math.abs(Number(row.amount||0)),8)+' '+String(row.asset||'USD'))+'</b></article>';
+ }).join('');
+ return '<section class="hwcu-u-card"><b>'+e(t('history'))+'</b>'+(html||'<p class="hwcu-u-feedback">'+e(t('historyEmpty'))+'</p>')+(S.historyError?'<p class="hwcu-u-feedback">'+e(t('historyError'))+'</p><button class="hwcu-u-secondary" id="u-history-retry" type="button">'+e(t('retry'))+'</button>':'')+'</section>';
+}
+async function loadHistory(force){
+ if(S.historyLoading||(!force&&S.historyLoaded))return;
+ var c=db(),u=me();if(!c||!u)return;
+ var uid=u.id;S.historyLoading=true;S.historyError='';render();var timerId=null;
+ try{
+  var results=await Promise.race([
+   Promise.all([
+    c.from('withdrawal_requests').select('id,asset,amount,status,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(50),
+    c.from('wallet_transactions').select('id,asset,amount,status,created_at,description').eq('user_id',uid).eq('asset','HDC').eq('transaction_type','debit').ilike('description','%HDC transfer sent%').order('created_at',{ascending:false}).limit(50)
+   ]),
+   new Promise(function(_,reject){timerId=window.setTimeout(function(){reject(new Error('History request timed out'));},10000);})
+  ]);
+  if(!me()||me().id!==uid)return;
+  var requests=results[0],ledger=results[1],items=[];
+  if(!requests.error)(requests.data||[]).forEach(function(row){items.push(Object.assign({},row,{label:t('withdrawalRecord'),kind:'withdrawal'}));});
+  if(!ledger.error)(ledger.data||[]).forEach(function(row){items.push(Object.assign({},row,{label:t('hdcSentRecord'),kind:'hdc-transfer'}));});
+  S.history=items.sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);});
+  if(requests.error&&ledger.error)S.historyError=String(requests.error.message||ledger.error.message||t('historyError'));
+ }catch(error){if(me()&&me().id===uid)S.historyError=String(error&&error.message||t('historyError'));}
+ finally{if(timerId!==null)window.clearTimeout(timerId);if(me()&&me().id===uid){S.historyLoading=false;S.historyLoaded=true;if(S.tab==='history')render();}}
+}
+
+function render(){css();var h='<div class="hwcu-u-head"><button class="hwcu-u-back" id="u-back" type="button">‹</button><h1>'+e(t('title'))+'</h1></div><p class="hwcu-u-welcome">'+e(t('welcome'))+'</p>'+balances()+tabs();h+=S.tab==='usd'?usdPage():S.tab==='hdc'?hdcPage():S.tab==='history'?historyPage():'<section class="hwcu-u-soon"><b>'+e(t('afnTab'))+'</b><p>'+e(t('soon'))+'</p></section>';host.innerHTML='<div class="hwcu-unified" dir="'+(L()==='en'?'ltr':'rtl')+'">'+h+'</div>';wire();}
+async function load(){if(S.loading)return;var c=db(),u=me();if(!c||!u){S.loaded=true;S.message=t('error');render();return;}S.loading=true;render();var uid=u.id;try{var r=await Promise.all([c.from('wallets').select('balance_usd,reserved_usd,staked_usd,balance_hwc,reserved_hwc,staked_hwc,balance_afn').eq('user_id',uid).maybeSingle(),c.from('profiles').select('account_status,kyc_status,first_name,last_name').eq('id',uid).maybeSingle(),c.rpc('hwc_get_withdrawal_policy',{p_asset:'USD'}),c.rpc('hwc_get_binance_uid_withdrawal_policy')]);if(!me()||me().id!==uid)return;if(r[0].error)throw r[0].error;S.wallet=r[0].data||{};S.profile=r[1].data||{};S.policy=Array.isArray(r[2].data)?r[2].data[0]:r[2].data;S.binancePolicy=r[3]&&!r[3].error?(Array.isArray(r[3].data)?r[3].data[0]:r[3].data):null;}catch(x){S.message=String(x.message||t('error'));}finally{S.loading=false;S.loaded=true;render();}}
+var seq=0,timer=null;
+async function verify(){var val=S.recipient.trim(),n=++seq,c=db(),u=me();S.verified=false;S.recipientName='';if(val.length<5){S.checking=false;render();return;}S.checking=true;render();try{var q=await c.rpc('hdc_lookup_hewad_recipient',{p_identifier:val});if(!me()||!u||me().id!==u.id||n!==seq)return;if(q.error)throw q.error;var r=Array.isArray(q.data)?q.data[0]:q.data;S.verified=!!(r&&r.eligible===true);S.recipientName=S.verified?String(r.display_name||'HEWAD COIN Member'):'';if(!S.verified)S.message=t('notFound');}catch(x){if(n===seq)S.message=t('lookupError');}finally{if(n===seq){S.checking=false;render();}}}
+function wire(){
+ var back=host.querySelector('#u-back');if(back)back.onclick=function(){history.back();};
+ host.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;S.amount='';S.address='';S.review=false;S.message='';render();if(S.tab==='history'&&!S.historyLoaded)loadHistory(false);};});
+ var historyRetry=host.querySelector('#u-history-retry');if(historyRetry)historyRetry.onclick=function(){loadHistory(true);};
+ var m=host.querySelector('#u-method');if(m)m.onchange=function(){S.method=m.value;S.address='';render();};
+ var ad=host.querySelector('#u-address');if(ad)ad.oninput=function(){S.address=ad.value;};
+ var a=host.querySelector('#u-usd-amount');if(a)a.oninput=function(){S.amount=a.value;var f=calcFee(S.amount),x=host.querySelector('#u-usd-fee'),y=host.querySelector('#u-usd-net');if(x)x.textContent=fmt(f,8)+' USD';if(y)y.textContent=fmt(net(S.amount,f),8)+' USD';};
+ var mx=host.querySelector('#u-usd-max');if(mx)mx.onclick=function(){S.amount=String(Math.min(usd(),daily()>0?daily():usd()));render();};
+ var sub=host.querySelector('#u-usd-submit');if(sub)sub.onclick=function(){var n=Number(S.amount);if(!Number.isFinite(n)||n<=0||n<minimum())return notify(t('invalid'));if(n>usd()||(daily()>0&&n>daily()))return notify(t('insufficient'));if(S.method==='BINANCE_UID'?!/^[0-9]{5,20}$/.test(S.address):!/^0x[a-fA-F0-9]{40}$/.test(S.address))return notify(S.method==='BINANCE_UID'?t('badBinance'):t('badWallet'));if(String(S.profile.account_status||'').toLowerCase()!=='active'||String(S.profile.kyc_status||'').toLowerCase()!=='approved')return notify(t('kyc'));S.review=true;render();};
+ var cf=host.querySelector('#u-confirm');if(cf)cf.onclick=submitUsd;
+ var ed=host.querySelector('#u-edit');if(ed)ed.onclick=function(){S.review=false;render();};
+ var rm=host.querySelector('#u-recipient-mode');if(rm)rm.onchange=function(){S.recipientMode=rm.value;S.recipient='';S.verified=false;S.message='';seq++;render();};
+ var rec=host.querySelector('#u-recipient');if(rec)rec.oninput=function(){S.recipient=rec.value;S.verified=false;S.recipientName='';S.message='';seq++;clearTimeout(timer);if(S.recipient.trim().length>=5)timer=setTimeout(verify,450);};
+ var ha=host.querySelector('#u-hdc-amount');if(ha)ha.oninput=function(){S.amount=ha.value;var f=hFee(S.amount),x=host.querySelector('#u-hdc-fee'),y=host.querySelector('#u-hdc-net');if(x)x.textContent=fmt(f,8)+' HDC';if(y)y.textContent=fmt(net(S.amount,f),8)+' HDC';};
+ var hm=host.querySelector('#u-hdc-max');if(hm)hm.onclick=function(){S.amount=String(hdc());render();};
+ var hr=host.querySelector('#u-hdc-review');if(hr)hr.onclick=function(){var n=Number(S.amount);if(!S.verified)return notify(t('notFound'));if(!Number.isFinite(n)||n<=0)return notify(t('invalid'));if(n>hdc())return notify(t('insufficient'));S.review=true;render();};
+ var hc=host.querySelector('#u-hdc-confirm');if(hc)hc.onclick=submitHdc;
+}
+async function submitUsd(){if(S.busy)return;var c=db(),u=me();if(!c||!u)return notify(t('error'));S.busy=true;render();var uid=u.id;try{var k=uuid(),name=[S.profile.first_name,S.profile.last_name].filter(Boolean).join(' ').trim()||'Member',r;if(S.method==='BINANCE_UID')r=await c.rpc('hwc_create_binance_uid_withdrawal_request',{p_amount:Number(S.amount),p_account_name:name,p_binance_uid:S.address,p_request_key:k});else r=await c.rpc('hwc_create_withdrawal_request',{p_asset:'USD',p_amount:Number(S.amount),p_withdrawal_method:'BEP20',p_destination:S.address,p_request_key:k});if(r.error)throw r.error;if(!me()||me().id!==uid)return;notify(t('success'));S.review=false;S.amount='';S.address='';S.loaded=false;S.historyLoaded=false;S.history=[];await load();}catch(x){notify(String(x.message||t('error')));}finally{S.busy=false;render();}}
+async function submitHdc(){if(S.busy)return;var c=db(),u=me();if(!c||!u)return notify(t('error'));S.busy=true;render();var uid=u.id;try{var r=await c.rpc('hdc_send_hewad_v2',{p_recipient_code:S.recipient,p_amount:Number(S.amount),p_request_id:uuid(),p_note:null});if(r.error)throw r.error;if(!me()||me().id!==uid)return;notify(t('transferSuccess'));S.review=false;S.amount='';S.recipient='';S.verified=false;S.recipientName='';S.loaded=false;S.historyLoaded=false;S.history=[];await load();}catch(x){notify(String(x.message||t('error')));}finally{S.busy=false;render();}}
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('#home-withdraw-open'):null;if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();S.tab='usd';S.method='BINANCE_UID';S.amount='';S.address='';S.review=false;S.message='';S.loaded=false;S.loading=false;S.history=[];S.historyLoaded=false;S.historyLoading=false;S.historyError='';history.pushState({hwcUnifiedWithdraw:true},'','#app-withdraw');render();load();},true);
+document.addEventListener('click',function(ev){var n=ev.target&&ev.target.closest?ev.target.closest('.app-tab,#app-notifications'):null;if(n&&location.hash==='#app-withdraw')history.back();});
+window.addEventListener('popstate',function(){if(location.hash!=='#app-withdraw'&&host.querySelector('.hwcu-unified'))host.innerHTML='';});
+var obs=new MutationObserver(function(){var el=host.querySelector('.hwcu-unified'),l=document.documentElement.lang||'en';if(el&&T[l]&&el.getAttribute('data-lang')!==l){el.setAttribute('data-lang',l);render();}});obs.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+<script id="hwc-inline-hewad-wallet-tabs-js">
+/* HEWAD COIN — Deposit / Withdraw unified yellow tabs. Presentation only; existing financial RPCs remain unchanged. */
+(function () {
+  'use strict';
+  var app = document.getElementById('hwc-app');
+  var host = app && app.querySelector('#app-content');
+  if (!app || !host || app.dataset.hwcWalletTabsLoaded === '1') return;
+  app.dataset.hwcWalletTabsLoaded = '1';
+
+  var copy = {
+    en: {
+      usdtDeposit:'USDT Deposit', hdcDeposit:'Hewad Coin Deposit', afnDeposit:'AFN Deposit', history:'History', historyEmpty:'No deposit history yet.', historyError:'Deposit history is temporarily unavailable.', usdDepositType:'Dollar deposit', hdcReceivedType:'Hewad Coin received',
+      usdtWithdraw:'USDT Withdraw', hdcWithdraw:'Hewad Coin Withdraw', afnWithdraw:'AFN Withdraw',
+      coming:'COMING SOON', hdcIntro:'Share either your account email or referral code with the sender. They can send HDC using Send Hewad.',
+      email:'Account Email Address', referral:'Referral Code', copy:'Copy', copied:'Copied',
+      loading:'Loading account details…', unavailable:'Account details are temporarily unavailable.',
+      hdcWithdrawNote:'Use Send Hewad to transfer HDC internally to a verified HEWAD COIN member.',
+      afnNote:'AFN deposit and withdrawal services are not available yet. This option will be enabled in a future update.',
+      soon:'This service is being prepared.'
+    },
+    ps: {
+      usdtDeposit:'د USDT ډیپازېټ', hdcDeposit:'د هيواد کوين ډیپازېټ', afnDeposit:'د افغانیو ډیپازېټ', history:'تاریخچه', historyEmpty:'تر اوسه د ډیپازېټ تاریخچه نشته.', historyError:'د ډیپازېټ تاریخچه لنډمهاله نه ښکاري.', usdDepositType:'د ډالرو ډیپازېټ', hdcReceivedType:'هيواد کوين ترلاسه شو',
+      usdtWithdraw:'د USDT ویډرا', hdcWithdraw:'د هيواد کوين ویډرا', afnWithdraw:'د افغانیو ویډرا',
+      coming:'ژر راځي', hdcIntro:'خپل برېښنالیک یا ریفرل کوډ لېږونکي ته ورکړئ. هغه د Send Hewad له لارې HDC درلېږلی شي.',
+      email:'د اکاونټ برېښنالیک', referral:'ریفرل کوډ', copy:'کاپي', copied:'کاپي شو',
+      loading:'د اکاونټ معلومات لوډېږي…', unavailable:'د اکاونټ معلومات لنډمهاله نه ښکاري.',
+      hdcWithdrawNote:'د تایید شوي HEWAD COIN غړي ته د HDC لېږد لپاره Send Hewad وکاروئ.',
+      afnNote:'د افغانیو ډیپازېټ او ویډرا لا فعال نه دي. دا اختیار به په راتلونکې تازه‌کونه کې فعال شي.',
+      soon:'دا خدمت د چمتو کېدو په حال کې دی.'
+    },
+    fa: {
+      usdtDeposit:'واریز USDT', hdcDeposit:'واریز هیواد کوین', afnDeposit:'واریز افغانی', history:'تاریخچه', historyEmpty:'هنوز سابقه واریزی ثبت نشده است.', historyError:'تاریخچه واریز موقتاً در دسترس نیست.', usdDepositType:'واریز دالر', hdcReceivedType:'دریافت هيواد کوين',
+      usdtWithdraw:'برداشت USDT', hdcWithdraw:'برداشت هیواد کوین', afnWithdraw:'برداشت افغانی',
+      coming:'به‌زودی', hdcIntro:'ایمیل حساب یا کد معرفی خود را با فرستنده شریک کنید. او می‌تواند از طریق Send Hewad برای شما HDC بفرستد.',
+      email:'ایمیل حساب', referral:'کد معرفی', copy:'کپی', copied:'کپی شد',
+      loading:'اطلاعات حساب بارگذاری می‌شود…', unavailable:'اطلاعات حساب موقتاً در دسترس نیست.',
+      hdcWithdrawNote:'برای انتقال داخلی HDC به عضو تأییدشده از Send Hewad استفاده کنید.',
+      afnNote:'خدمات واریز و برداشت افغانی هنوز فعال نیست. این گزینه در به‌روزرسانی آینده فعال خواهد شد.',
+      soon:'این خدمت در حال آماده‌سازی است.'
+    },
+    ar: {
+      usdtDeposit:'إيداع USDT', hdcDeposit:'إيداع هيواد كوين', afnDeposit:'إيداع AFN', history:'السجل', historyEmpty:'لا يوجد سجل إيداع بعد.', historyError:'سجل الإيداع غير متاح مؤقتاً.', usdDepositType:'إيداع الدولار', hdcReceivedType:'استلام هيواد كوين',
+      usdtWithdraw:'سحب USDT', hdcWithdraw:'سحب هيواد كوين', afnWithdraw:'سحب AFN',
+      coming:'قريباً', hdcIntro:'شارك بريد حسابك الإلكتروني أو رمز الإحالة مع المرسل. يمكنه إرسال HDC إليك عبر Send Hewad.',
+      email:'البريد الإلكتروني للحساب', referral:'رمز الإحالة', copy:'نسخ', copied:'تم النسخ',
+      loading:'جارٍ تحميل بيانات الحساب…', unavailable:'بيانات الحساب غير متاحة مؤقتاً.',
+      hdcWithdrawNote:'استخدم Send Hewad لتحويل HDC داخلياً إلى عضو موثّق.',
+      afnNote:'خدمات إيداع وسحب AFN غير متاحة بعد. سيتم تفعيل هذا الخيار في تحديث مستقبلي.',
+      soon:'هذه الخدمة قيد الإعداد.'
+    }
+  };
+  function words() { return copy[document.documentElement.lang] || copy.en; }
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function button(label, key, active) {
+    return '<button type="button" class="hwc-wallet-tab' + (active ? ' active' : '') +
+      '" data-wallet-tab="' + key + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+      escapeHtml(label) + '</button>';
+  }
+  function soonPanel(message) {
+    return '<section class="hwc-wallet-state"><span class="hwc-wallet-coming">' +
+      escapeHtml(words().coming) + '</span><p>' + escapeHtml(message) + '</p></section>';
+  }
+  function copyValue(value, buttonEl) {
+    if (!value) return;
+    var done = function () {
+      if (buttonEl) {
+        var old = buttonEl.textContent;
+        buttonEl.textContent = words().copied;
+        window.setTimeout(function () { if (buttonEl.isConnected) buttonEl.textContent = old; }, 1500);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(done).catch(function () { fallbackCopy(value, done); });
+    } else fallbackCopy(value, done);
+  }
+  function fallbackCopy(value, done) {
+    var field = document.createElement('textarea');
+    field.value = value; field.style.position = 'fixed'; field.style.opacity = '0';
+    document.body.appendChild(field); field.select();
+    try { if (document.execCommand('copy')) done(); } finally { field.remove(); }
+  }
+  function getHdcDepositPanel() {
+    var x = words();
+    var panel = document.createElement('section');
+    panel.className = 'hwc-wallet-state hwc-hdc-receive';
+    panel.innerHTML = '<p>' + escapeHtml(x.hdcIntro) + '</p>' +
+      '<div class="hwc-wallet-detail"><span>' + escapeHtml(x.referral) + '</span><strong data-hdc-referral>—</strong><button type="button" data-copy-field="referral">' + escapeHtml(x.copy) + '</button></div>' +
+      '<div class="hwc-wallet-detail"><span>' + escapeHtml(x.email) + '</span><strong data-hdc-email>—</strong><button type="button" data-copy-field="email">' + escapeHtml(x.copy) + '</button></div>';
+    loadMemberReceiveDetails(panel);
+    panel.addEventListener('click', function (event) {
+      var b = event.target.closest('[data-copy-field]');
+      if (!b) return;
+      var field = b.getAttribute('data-copy-field');
+      var target = panel.querySelector(field === 'email' ? '[data-hdc-email]' : '[data-hdc-referral]');
+      copyValue(target && target.textContent !== '—' ? target.textContent : '', b);
+    });
+    return panel;
+  }
+  function loadMemberReceiveDetails(panel) {
+    var user = window.hwcCurrentUser;
+    var email = user && user.email ? String(user.email) : '';
+    var emailNode = panel.querySelector('[data-hdc-email]');
+    var referralNode = panel.querySelector('[data-hdc-referral]');
+    if (emailNode) emailNode.textContent = email || '—';
+    if (!user || !user.id || !window.hwcSupabase) {
+      if (referralNode) referralNode.textContent = words().unavailable;
+      return;
+    }
+    if (referralNode) referralNode.textContent = words().loading;
+    window.hwcSupabase.from('profiles').select('referral_code').eq('id', user.id).maybeSingle()
+      .then(function (result) {
+        if (!panel.isConnected || !referralNode) return;
+        referralNode.textContent = !result.error && result.data && result.data.referral_code
+          ? String(result.data.referral_code) : words().unavailable;
+      }).catch(function () {
+        if (panel.isConnected && referralNode) referralNode.textContent = words().unavailable;
+      });
+  }
+
+  function getDepositHistoryPanel() {
+    var x = words(), panel = document.createElement('section');
+    panel.className = 'hwc-wallet-state hwc-wallet-history hwc-wallet-tab-panel';
+    panel.hidden = true;
+    panel.innerHTML = '<p>' + escapeHtml(x.loading) + '</p>';
+    var user = window.hwcCurrentUser, client = window.hwcSupabase;
+    if (!user || !user.id || !client) { panel.innerHTML = '<p>' + escapeHtml(x.unavailable) + '</p>'; return panel; }
+    var userId = user.id;
+    Promise.all([
+      client.from('wallet_transactions').select('asset,amount,status,created_at').eq('user_id', userId).eq('asset', 'USD').eq('transaction_type', 'deposit').order('created_at', {ascending:false}).limit(50),
+      client.from('wallet_transactions').select('asset,amount,status,created_at,description').eq('user_id', userId).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', {ascending:false}).limit(50)
+    ]).then(function (results) {
+      if (!panel.isConnected || !window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
+      var rows = [];
+      results.forEach(function (result, index) {
+        if (!result.error && Array.isArray(result.data)) result.data.forEach(function (row) { rows.push({row:row,label:index === 0 ? x.usdDepositType : x.hdcReceivedType}); });
+      });
+      rows.sort(function (a,b) { return new Date(b.row.created_at || 0) - new Date(a.row.created_at || 0); });
+      var html = rows.map(function (item) {
+        var row=item.row, stamp=row.created_at?new Date(row.created_at).toLocaleString():'';
+        var status=String(row.status||'pending').replace(/[_-]/g,' ');
+        return '<article class="hwc-wallet-history-row"><div><strong>'+escapeHtml(item.label)+'</strong><small>'+escapeHtml(stamp)+' · '+escapeHtml(status)+'</small></div><b>'+escapeHtml((Number(row.amount||0)>0?'+':'')+Number(row.amount||0).toLocaleString('en-US',{maximumFractionDigits:8})+' '+String(row.asset||''))+'</b></article>';
+      }).join('');
+      var failed=results.every(function(result){return !!result.error;});
+      panel.innerHTML=failed?'<p>'+escapeHtml(x.historyError)+'</p>':(html||'<p>'+escapeHtml(x.historyEmpty)+'</p>');
+    }).catch(function(){if(panel.isConnected)panel.innerHTML='<p>'+escapeHtml(x.historyError)+'</p>';});
+    return panel;
+  }
+
+  function installTabs(page, type) {
+    if (!page || page.dataset.hwcWalletTabs === '1') return;
+    var header = page.querySelector(type === 'withdraw' ? '.hwcu-head' : '.app-page-head');
+    if (!header) return;
+    var x = words();
+    var pageTitle = page.querySelector(type === 'withdraw' ? '.hwcu-head h1' : '.app-page-title');
+    if (type === 'deposit' && pageTitle) pageTitle.textContent = x.usdtDeposit;
+    var body = document.createElement('div');
+    body.className = 'hwc-wallet-tab-body';
+    var children = Array.prototype.slice.call(page.children);
+    children.forEach(function (child) {
+      if (child !== header) body.appendChild(child);
+    });
+    var tabs = document.createElement('nav');
+    tabs.className = 'hwc-wallet-tabs';
+    tabs.setAttribute('aria-label', type === 'withdraw' ? 'Withdrawal currency' : 'Deposit currency');
+    tabs.setAttribute('data-wallet-type', type);
+    if (type === 'withdraw') {
+      tabs.innerHTML = button(x.usdtWithdraw, 'usdt', true) +
+        button(x.hdcWithdraw, 'hdc', false) + button(x.afnWithdraw, 'afn', false);
+    } else {
+      tabs.innerHTML = button(x.usdtDeposit, 'usdt', true) +
+        button(x.hdcDeposit, 'hdc', false) + button(x.afnDeposit, 'afn', false) + button(x.history, 'history', false);
+    }
+    var hdc = type === 'deposit' ? getHdcDepositPanel() : soonPanel(x.hdcWithdrawNote);
+    hdc.classList.add('hwc-wallet-tab-panel');
+    hdc.hidden = true;
+    var afn = soonPanel(x.afnNote);
+    afn.classList.add('hwc-wallet-tab-panel');
+    afn.hidden = true;
+    var historyPanel = type === 'deposit' ? getDepositHistoryPanel() : null;
+    var balanceCard = type === 'withdraw' ? body.querySelector('.hwcu-balance') : null;
+    if (balanceCard) body.removeChild(balanceCard);
+    if (balanceCard) page.appendChild(balanceCard);
+    page.appendChild(tabs);
+    page.appendChild(body);
+    page.appendChild(hdc);
+    page.appendChild(afn);
+    if (historyPanel) page.appendChild(historyPanel);
+    page.dataset.hwcWalletTabs = '1';
+    tabs.addEventListener('click', function (event) {
+      var tab = event.target.closest('[data-wallet-tab]');
+      if (!tab) return;
+      var selected = tab.getAttribute('data-wallet-tab');
+      if (type === 'withdraw' && selected === 'hdc') {
+        if (typeof window.hwcOpenSendHewad === 'function') window.hwcOpenSendHewad();
+        return;
+      }
+      tabs.querySelectorAll('[data-wallet-tab]').forEach(function (item) {
+        var active = item === tab;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      body.hidden = selected !== 'usdt';
+      hdc.hidden = selected !== 'hdc';
+      afn.hidden = selected !== 'afn';
+      if (historyPanel) historyPanel.hidden = selected !== 'history';
+    });
+  }
+  function applyStyles() {
+    if (document.getElementById('hwc-wallet-tabs-style')) return;
+    var style = document.createElement('style');
+    style.id = 'hwc-wallet-tabs-style';
+    style.textContent = [
+      '#hwc-app .app-page.deposit-page{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 110px);margin:0;padding:14px 12px 24px!important;border:0!important;border-radius:0!important;background:var(--app-bg)!important;color:var(--app-text)!important;box-shadow:none!important}',
+      '#hwc-app .hwc-withdraw-upgrade,#hwc-app .hwcu-page{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 110px);margin:0;padding:14px 12px 24px!important;border:0!important;border-radius:0!important;background:#f2c94c!important;box-shadow:none!important}',
+      '#hwc-app .hwc-withdraw-upgrade{max-width:none!important}',
+      '#hwc-app .hwcu-page{display:flex!important;flex-direction:column;gap:12px}',
+      '#hwc-app .hwcu-page .hwcu-card,#hwc-app .hwcu-page .hwcu-form,#hwc-app .hwcu-page .hwcu-balance,#hwc-app .hwcu-page .hwcu-options,#hwc-app .hwcu-page .hwcu-summary{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}',
+      '#hwc-app .hwcu-page .hwcu-balance{padding:12px 14px!important;background:rgba(255,255,255,.18)!important;border:1px solid rgba(40,31,8,.28)!important;border-radius:12px!important}',
+      '#hwc-app .app-page.deposit-page .deposit-panel,#hwc-app .app-page.deposit-page .wallet-address-panel{background:var(--app-panel)!important;color:var(--app-text)!important;border:1px solid var(--app-line)!important;border-radius:12px!important;box-shadow:none!important;padding:13px!important}',
+      '#hwc-app .app-page.deposit-page .deposit-label,#hwc-app .app-page.deposit-page .deposit-value,#hwc-app .app-page.deposit-page .wallet-address-head strong{color:var(--app-text)!important}',
+      '#hwc-app .app-page.deposit-page .wallet-network-tag{border-color:var(--app-line)!important;color:var(--app-text)!important}',
+      '#hwc-app .app-page.deposit-page .wallet-address-value{background:var(--app-bg)!important;color:var(--app-text)!important;border-color:var(--app-line)!important}',
+      '#hwc-app .app-page.deposit-page .wallet-copy{background:transparent!important;color:var(--app-text)!important;border-color:var(--app-line)!important}',
+      '#hwc-app .hwc-wallet-tabs[data-wallet-type="deposit"] .hwc-wallet-tab{border-color:var(--app-line)!important;background:var(--app-panel)!important;color:var(--app-text)!important}',
+      '#hwc-app .hwc-wallet-tabs[data-wallet-type="deposit"] .hwc-wallet-tab.active{background:var(--app-text)!important;color:var(--app-bg)!important;border-color:var(--app-text)!important}',
+      '#hwc-app .hwc-wallet-tab-panel.hwc-wallet-state{border:1px solid var(--app-line);border-radius:12px;background:var(--app-panel);color:var(--app-text);padding:14px!important}',
+      '#hwc-app .hwc-wallet-tab-panel .hwc-wallet-detail{border-color:var(--app-line)}',
+      '#hwc-app .hwc-wallet-tab-panel .hwc-wallet-detail button{border-color:var(--app-line);background:transparent;color:var(--app-text)}',
+      '#hwc-app .hwc-wallet-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--app-line)}',
+      '#hwc-app .hwc-wallet-history-row>div{display:grid;gap:4px;min-width:0}',
+      '#hwc-app .hwc-wallet-history-row strong{font-size:12px;overflow-wrap:anywhere}',
+      '#hwc-app .hwc-wallet-history-row small{font-size:10px;color:var(--app-muted)}',
+      '#hwc-app .hwc-wallet-history-row>b{font-size:12px;white-space:nowrap;direction:ltr}',
+      '#hwc-app .hwc-wallet-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;margin:0 0 12px}',
+      '#hwc-app .hwc-wallet-tab{min-width:0;min-height:38px;padding:5px 2px;border:1px solid rgba(40,31,8,.35);border-radius:8px;background:rgba(255,255,255,.18);color:#17130b;font-size:clamp(8px,2.45vw,11px);font-weight:900;line-height:1.2;overflow-wrap:anywhere}',
+      '#hwc-app .hwc-wallet-tab.active{background:#17130b;color:#f7d978;border-color:#17130b}',
+      '#hwc-app .hwc-wallet-tab-body{display:grid;gap:12px;min-width:0}',
+      '#hwc-app .hwc-wallet-state{display:grid;gap:14px;align-content:start;min-height:180px;padding:16px 2px;color:inherit}',
+      '#hwc-app .hwc-wallet-state p{margin:0;font-size:13px;line-height:1.8}',
+      '#hwc-app .hwc-wallet-coming{justify-self:start;padding:8px 12px;border:1px solid currentColor;border-radius:7px;font-size:12px;font-weight:950;letter-spacing:.8px}',
+      '#hwc-app .hwc-wallet-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(30,25,10,.25)}',
+      '#hwc-app .hwc-wallet-detail span{grid-column:1/-1;font-size:11px;font-weight:800}',
+      '#hwc-app .hwc-wallet-detail strong{min-width:0;overflow-wrap:anywhere;direction:ltr;text-align:left;font-size:13px}',
+      '#hwc-app .hwc-wallet-detail button{min-height:34px;padding:5px 12px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;font-weight:850}',
+      '#hwc-app .hwcu-head h1,#hwc-app .deposit-page .app-page-title{color:inherit!important}',
+      '#hwc-app .hwcu-page,#hwc-app .hwcu-page *{color:inherit}',
+      '#hwc-app[data-theme="dark"] .app-page.deposit-page,#hwc-app[data-theme="dark"] .hwc-withdraw-upgrade,#hwc-app[data-theme="dark"] .hwcu-page{color:#fff!important}',
+      '#hwc-app[data-theme="light"] .app-page.deposit-page,#hwc-app[data-theme="light"] .hwc-withdraw-upgrade,#hwc-app[data-theme="light"] .hwcu-page{color:#17130b!important}',
+      '#hwc-app .hwcu-page input{background:rgba(255,255,255,.2)!important;color:inherit!important;border-color:rgba(40,31,8,.4)!important}',
+      '#hwc-app .app-page.send-page{box-sizing:border-box;width:100%;max-width:none!important;min-height:calc(100dvh - 110px);margin:0;padding:14px 12px 24px!important;background:#f2c94c!important;color:#17130b!important}',
+      '#hwc-app .send-page .send-balance-card,#hwc-app .send-page .send-form-card,#hwc-app .send-page .send-review-card,#hwc-app .send-page .send-success-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-left:2px!important;padding-right:2px!important}',
+      '#hwc-app[data-theme="dark"] .app-page.send-page{color:#fff!important}',
+      '#hwc-app[data-theme="light"] .app-page.send-page{color:#17130b!important}',
+      '#hwc-app .send-page .send-form-card input,#hwc-app .send-page .send-form-card select{background:rgba(255,255,255,.2)!important;color:inherit!important;border-color:rgba(40,31,8,.4)!important}',
+      '#hwc-app .hwcu-page .hwcu-primary{background:#17130b!important;color:#f7d978!important}',
+      '#hwc-app .deposit-page .wallet-address-value{background:rgba(255,255,255,.22)!important;color:inherit!important;border-color:rgba(40,31,8,.35)!important}',
+      '#hwc-app .deposit-page .deposit-label,#hwc-app .deposit-page .deposit-value{color:inherit!important}',
+      '@media(max-width:350px){#hwc-app .hwc-wallet-tab{font-size:8px;padding-inline:2px}}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+  function scan() {
+    applyStyles();
+    var deposit = host.querySelector('.app-page.deposit-page');
+    var withdraw = host.querySelector('.hwc-withdraw-upgrade .hwcu-page');
+    if (deposit) installTabs(deposit, 'deposit');
+    if (withdraw) installTabs(withdraw, 'withdraw');
+  }
+  var observer = new MutationObserver(scan);
+  observer.observe(host, {childList:true, subtree:true});
+  scan();
+
+})();
+</script>
 
 
-<script src="./hewad-sport.js"></script>
+<script id="hwc-inline-hewad-sport-js">
+(function(){
+'use strict';
+let view='home',ticketId=null,channel=null,longPressTimer=null,contextMenu=null,sendingMessage=false;
+const tr={
+en:{title:'Sport',tg:'Telegram Sport',web:'Website Sport',mail:'Email Sport',ai:'AI Sport',soon:'Coming Soon',team:'HEWAD COIN Support',write:'Message',empty:'Your support conversations will appear here.',start:'Start a new chat',back:'Back',copy:'Copy',edit:'Edit',del:'Delete',edited:'edited',confirm:'Delete this message?',missing:'Support contact is not configured yet.'},
+ps:{title:'سپورټ',tg:'ټیلیګرام سپورټ',web:'ویب‌سایټ سپورټ',mail:'ایمیل سپورټ',ai:'AI سپورټ',soon:'ژر راځي',team:'د HEWAD COIN ملاتړ',write:'پیغام ولیکئ',empty:'ستاسو د ملاتړ خبرې به دلته ښکاره شي.',start:'نوې خبرې پیل کړئ',back:'شاته',copy:'کاپي',edit:'ایډیټ',del:'حذف',edited:'سم شوی',confirm:'دا پیغام حذف کړئ؟',missing:'د ملاتړ اړیکه لا نه ده ثبت شوې.'},
+fa:{title:'پشتیبانی',tg:'پشتیبانی تلگرام',web:'پشتیبانی وب‌سایت',mail:'پشتیبانی ایمیل',ai:'پشتیبانی هوش مصنوعی',soon:'به‌زودی',team:'پشتیبانی HEWAD COIN',write:'پیام بنویسید',empty:'گفتگوهای پشتیبانی اینجا نمایش داده می‌شود.',start:'گفتگوی تازه',back:'بازگشت',copy:'کپی',edit:'ویرایش',del:'حذف',edited:'ویرایش‌شده',confirm:'این پیام حذف شود؟',missing:'راه ارتباطی هنوز تنظیم نشده است.'},
+ar:{title:'الدعم',tg:'دعم تيليجرام',web:'دعم الموقع',mail:'دعم البريد',ai:'دعم الذكاء الاصطناعي',soon:'قريباً',team:'دعم HEWAD COIN',write:'اكتب رسالة',empty:'ستظهر محادثات الدعم هنا.',start:'بدء محادثة جديدة',back:'رجوع',copy:'نسخ',edit:'تعديل',del:'حذف',edited:'تم التعديل',confirm:'هل تريد حذف الرسالة؟',missing:'لم يتم إعداد جهة اتصال الدعم بعد.'}};
+const w=()=>tr[document.documentElement.lang]||tr.en, $=s=>document.querySelector(s), c=()=>window.hwcSupabase,u=()=>window.hwcCurrentUser;
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+function css(){if($('#sport-css'))return;const x=document.createElement('style');x.id='sport-css';x.textContent='.sport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.sport-option{min-height:128px;border:1px solid var(--app-line);border-radius:17px;background:var(--app-panel);color:var(--app-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:800}.sport-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:#25bd7522;color:#27c879;font-size:25px}.sport-chat{height:100%;display:flex;flex-direction:column;margin:-4px -12px 0}.sport-chat-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--app-line);background:var(--app-panel)}.sport-chat-head button{border:0;background:none;color:var(--app-text);font-size:25px}.sport-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#20ad65;color:white;font-weight:900}.sport-messages{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background-color:var(--app-bg);background-image:radial-gradient(rgba(125,125,125,.09) .7px,transparent .7px);background-size:14px 14px}.sport-bubble{max-width:84%;padding:9px 11px;border-radius:13px;font-size:13px;overflow-wrap:anywhere}.sport-bubble.member{align-self:flex-end;background:#d8f8df;color:#163b25}.sport-bubble.admin{align-self:flex-start;background:#fff;color:#222}.sport-bubble time{display:block;text-align:right;font-size:9px;opacity:.6;margin-top:4px}.sport-bubble img{max-width:100%;max-height:220px;border-radius:8px}.sport-actions{display:none}.sport-actions button{border:0;background:none;color:#287a50;font-size:10px}.sport-chat-head .sport-avatar img{width:100%;height:100%;object-fit:cover}.sport-composer{display:flex;gap:6px;align-items:end;padding:8px;background:var(--app-panel);border-top:1px solid var(--app-line)}.sport-composer textarea{flex:1;min-width:0;min-height:42px;max-height:100px;border:1px solid var(--app-line);border-radius:20px;padding:10px;background:var(--app-bg);color:var(--app-text)}.sport-composer button{height:40px;min-width:38px;border:0;border-radius:50%;background:#21b96b;color:white}.sport-soon{opacity:.65}.sport-context-menu{position:fixed;z-index:10000;min-width:130px;padding:5px;border:1px solid var(--app-line);border-radius:11px;background:var(--app-panel);box-shadow:0 12px 30px #0007}.sport-context-menu button{display:block;width:100%;padding:9px 12px;border:0;border-radius:7px;background:transparent;color:var(--app-text);text-align:left;font:600 12px system-ui}';document.head.appendChild(x);}
+function clean(){if(channel&&c())c().removeChannel(channel);channel=null;if(longPressTimer)clearTimeout(longPressTimer);longPressTimer=null;if(contextMenu){contextMenu.remove();contextMenu=null;}}
+async function openChat(){const db=c(),me=u();if(!db||!me)throw Error('Sign in required');const q=await db.from('support_tickets').select('id').eq('user_id',me.id).neq('status','closed').order('updated_at',{ascending:false}).limit(1);if(q.error)throw q.error;if(q.data?.length)ticketId=q.data[0].id;else{const n=await db.from('support_tickets').insert({user_id:me.id,subject:'Website Support',message:'Website support chat started',category:'General',status:'open'}).select('id').single();if(n.error)throw n.error;ticketId=n.data.id;}view='chat';history.pushState({hwcApp:true,appPage:'sport',sportChat:true},'','#app-sport-chat');await window.hwcSportRender();}
+async function chat(){
+ clean();const db=c(),me=u(),t=w(),root=$('#app-content');const q=await db.from('support_messages').select('id,sender_id,sender_role,message,created_at,edited_at,deleted_at,attachment_path,attachment_mime_type,attachment_name').eq('ticket_id',ticketId).order('created_at').limit(300);if(q.error)throw q.error;
+ const msgs=q.data||[],paths=msgs.filter(m=>m.attachment_path&&!m.deleted_at).map(m=>m.attachment_path),urls={};if(paths.length){const a=await db.storage.from('support-attachments').createSignedUrls(paths,3600);if(!a.error)(a.data||[]).forEach(v=>urls[v.path]=v.signedUrl);}
+ const html=msgs.map(m=>{const own=m.sender_id===me.id,dead=!!m.deleted_at;let media='';if(!dead&&urls[m.attachment_path])media=m.attachment_mime_type?.startsWith('image/')?'<img src="'+esc(urls[m.attachment_path])+'">':m.attachment_mime_type?.startsWith('audio/')?'<audio controls src="'+esc(urls[m.attachment_path])+'"></audio>':'';return '<article class="sport-bubble '+(own?'member':'admin')+'" data-mid="'+esc(m.id)+'" data-own="'+(own?'1':'0')+'">'+media+(dead?'Message deleted':esc(m.message))+(m.edited_at?' <small>· '+t.edited+'</small>':'')+'<time>'+new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</time>'+(!dead?'<div class="sport-actions"><button data-copy="'+m.id+'">'+t.copy+'</button>'+(own?'<button data-delete="'+m.id+'">'+t.del+'</button>':'')+'</div>':'')+'</article>';}).join('');
+ root.innerHTML='<section class="sport-chat"><div class="sport-chat-head"><button id="sport-back">‹</button><span class="sport-avatar"><img src="assets/1797065831978.png" alt=""></span><strong>'+esc(t.team)+'</strong></div><div class="sport-messages" id="sport-messages">'+(html||'<p>'+esc(t.empty)+'</p>')+'</div><form class="sport-composer" id="sport-form"><input id="sport-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="sport-photo" type="button">＋</button><textarea id="sport-text" placeholder="'+esc(t.write)+'" maxlength="5000"></textarea><button type="submit">➤</button></form></section>';
+ $('#sport-messages').scrollTop=$('#sport-messages').scrollHeight;
+ $('#sport-back').onclick=()=>history.back();
+ $('#sport-form').onsubmit=async e=>{e.preventDefault();if(sendingMessage)return;const field=$('#sport-text'),button=$('#sport-form button[type="submit"]'),text=field.value.trim();if(!text)return;sendingMessage=true;button.disabled=true;try{const x=await db.from('support_messages').insert({ticket_id:ticketId,sender_id:me.id,sender_role:'member',message:text});if(x.error)throw x.error;field.value='';await chat();}catch(err){alert(err.message||'Message could not be sent. Please try again.');button.disabled=false;}finally{sendingMessage=false;}};
+ const upload=async f=>{if(!f)return;if(f.size>(f.type.startsWith('audio/')?15728640:5242880))throw Error('File too large');const mime=String(f.type||'application/octet-stream').split(';')[0],ext=mime.includes('audio/ogg')?'ogg':mime.includes('audio/mp4')?'m4a':mime.startsWith('audio/')?'webm':(f.name.split('.').pop()||'jpg'),path=ticketId+'/'+me.id+'/'+crypto.randomUUID()+'.'+ext;const a=await db.storage.from('support-attachments').upload(path,f,{contentType:mime});if(a.error)throw a.error;const z=await db.from('support_messages').insert({ticket_id:ticketId,sender_id:me.id,sender_role:'member',message:f.type.startsWith('audio/')?'Voice message':'Photo',attachment_path:path,attachment_mime_type:mime,attachment_name:f.name||'attachment',attachment_size_bytes:f.size});if(z.error)throw z.error;await chat();};
+ $('#sport-photo').onclick=()=>$('#sport-file').click();$('#sport-file').onchange=async()=>{try{await upload($('#sport-file').files[0]);}catch(e){alert(e.message);} };
+
+ $('#app-content').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const m=msgs.find(x=>x.id===b.dataset.copy);if(m)navigator.clipboard.writeText(m.message||'').catch(()=>alert('Copy unavailable'));});
+ $('#app-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm(t.confirm))return;const m=msgs.find(x=>x.id===b.dataset.delete);if(m?.attachment_path){const rm=await db.storage.from('support-attachments').remove([m.attachment_path]);if(rm.error){alert(rm.error.message);return;}}const x=await db.from('support_messages').delete().eq('id',b.dataset.delete).eq('sender_id',me.id);if(x.error)alert(x.error.message);else await chat();});
+
+ const showContext=bubble=>{
+  if(contextMenu)contextMenu.remove();
+  const own=bubble.dataset.own==='1',id=bubble.dataset.mid,menu=document.createElement('div');
+  menu.className='sport-context-menu';const theme=getComputedStyle($('#hwc-app'));['--app-panel','--app-line','--app-text'].forEach(k=>menu.style.setProperty(k,theme.getPropertyValue(k)));
+  menu.innerHTML='<button data-context="copy">'+t.copy+'</button>'+(own?'<button data-context="delete">'+t.del+'</button>':'');
+  const rect=bubble.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-145,rect.left))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-135,rect.bottom))+'px';
+  document.body.appendChild(menu);contextMenu=menu;
+  menu.addEventListener('click',ev=>{const action=ev.target.closest('[data-context]')?.dataset.context;if(!action)return;const original=$('#app-content').querySelector('[data-mid="'+id+'"]'),button=original&&original.querySelector('[data-'+action+'="'+id+'"]');if(button)button.click();menu.remove();contextMenu=null;});
+  setTimeout(()=>document.addEventListener('pointerdown',ev=>{if(contextMenu&&!contextMenu.contains(ev.target)){contextMenu.remove();contextMenu=null;}},{once:true}),0);
+ };
+ $('#app-content').querySelectorAll('.sport-bubble[data-mid]').forEach(bubble=>{
+  bubble.addEventListener('contextmenu',ev=>{ev.preventDefault();showContext(bubble);});
+  bubble.addEventListener('pointerdown',()=>{longPressTimer=setTimeout(()=>showContext(bubble),550);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>bubble.addEventListener(ev,()=>{if(longPressTimer)clearTimeout(longPressTimer);longPressTimer=null;}));
+ });
+ channel=db.channel('sport-chat-'+ticketId).on('postgres_changes',{event:'*',schema:'public',table:'support_messages',filter:'ticket_id=eq.'+ticketId},()=>{if($('#hwc-app')?.dataset.page==='sport'&&view==='chat'&&!sendingMessage)chat().catch(()=>{});}).subscribe();
+}
+window.hwcSportRender=async function(){css();const root=$('#app-content'),t=w();if(!root)return;clean();if(view==='chat'){try{await chat();}catch(e){root.innerHTML='<div class="app-empty">'+esc(e.message)+'</div>';}return;}let cfg={};try{const a=await c().from('support_settings').select('support_email,telegram_contact_type,telegram_contact_value').eq('id',true).maybeSingle();if(!a.error)cfg=a.data||{};}catch(e){}const tg=cfg.telegram_contact_type==='username'&&cfg.telegram_contact_value?'https://t.me/'+encodeURIComponent(cfg.telegram_contact_value.replace(/^@/,'')):cfg.telegram_contact_type==='phone'&&cfg.telegram_contact_value?'https://t.me/+'+encodeURIComponent(cfg.telegram_contact_value.replace(/\D/g,'')):'';const mail=cfg.support_email?'mailto:'+cfg.support_email:'';root.innerHTML='<section class="app-page sport-page"><h1 class="app-page-title">'+t.title+'</h1><div class="sport-grid"><button class="sport-option" id="sport-tg"><span class="sport-icon">📨</span>'+t.tg+'</button><button class="sport-option" id="sport-web"><span class="sport-icon">💬</span>'+t.web+'</button><button class="sport-option" id="sport-mail"><span class="sport-icon">✉️</span>'+t.mail+'</button><button class="sport-option sport-soon" disabled><span class="sport-icon">🤖</span>'+t.ai+'<small>'+t.soon+'</small></button></div></section>';$('#sport-tg').onclick=()=>tg?window.open(tg,'_blank','noopener,noreferrer'):alert(t.missing);$('#sport-mail').onclick=()=>mail?location.href=mail:alert(t.missing);$('#sport-web').onclick=()=>openChat().catch(e=>alert(e.message));};
+
+window.addEventListener('popstate',e=>{if(view==='chat'){e.stopImmediatePropagation();view='home';ticketId=null;clean();window.hwcSportRender();}},true);
+document.addEventListener('click',e=>{const tab=e.target.closest&&e.target.closest('.app-tab');if(tab&&tab.dataset.tab!=='sport'){clean();view='home';ticketId=null;}},true);
+window.addEventListener('hwc-sport-reset',()=>{view='home';ticketId=null;clean();});
+})();
+</script>
 
 <style id="hwc-gold-coin-css-emblem">
 /* HEWAD GOLD COIN — CSS-ONLY 3D EMBLEM. No raster image, SVG file, or network request. */
