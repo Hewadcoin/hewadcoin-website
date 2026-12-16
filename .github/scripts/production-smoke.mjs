@@ -116,10 +116,29 @@ try {
     if (typeof window.hwcOpenAuthenticatedApp !== 'function') throw new Error('Authenticated app opener is missing');
     window.hwcOpenAuthenticatedApp(window.hwcCurrentUser);
   });
-  await page.waitForFunction(() => {
-    const app = document.getElementById('hwc-app');
-    return !!app && !app.hidden && app.dataset.page === 'home' && !!document.querySelector('#app-content .app-member-card');
-  }, null, { timeout: 15000 });
+  try {
+    await page.waitForFunction(() => {
+      const app = document.getElementById('hwc-app');
+      return !!app && !app.hidden && app.dataset.page === 'home';
+    }, null, { timeout: 10000 });
+  } catch (error) {
+    const state = await page.evaluate(() => {
+      const app = document.getElementById('hwc-app');
+      const content = document.getElementById('app-content');
+      return {
+        openerType: typeof window.hwcOpenAuthenticatedApp,
+        appHidden: app?.hidden,
+        appDisplay: app ? getComputedStyle(app).display : null,
+        appPage: app?.dataset.page || null,
+        opening: app?.dataset.hwcOpening || null,
+        contentPresent: !!content,
+        contentText: content?.innerText?.slice(0, 500) || '',
+        memberCardCount: document.querySelectorAll('#app-content .app-member-card').length,
+      };
+    });
+    throw new Error('Authenticated Home transition failed: ' + JSON.stringify({ state, pageErrors, error: error.message }));
+  }
+  assert.equal(await page.locator('#app-content .app-member-card').count(), 1, 'Home member card must render after authentication');
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
