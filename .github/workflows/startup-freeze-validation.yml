@@ -35,6 +35,16 @@ jobs:
         run: npm install --no-save --no-package-lock playwright http-server
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Compute pinned CDN integrity hashes
+        run: |
+          curl -fsSL 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js' -o /tmp/supabase.min.js
+          printf 'SUPABASE_SRI=sha384-'
+          openssl dgst -sha384 -binary /tmp/supabase.min.js | openssl base64 -A
+          echo
+          curl -fsSL 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js' -o /tmp/qrcode.min.js
+          printf 'QRCODE_SRI=sha512-'
+          openssl dgst -sha512 -binary /tmp/qrcode.min.js | openssl base64 -A
+          echo
       - name: Start local production-site server
         run: |
           npx http-server . -p 4173 -c-1 > /tmp/hewad-http.log 2>&1 &
