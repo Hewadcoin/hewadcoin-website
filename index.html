@@ -9337,6 +9337,7 @@ async function renderWebsiteChatView(container, onBack){
   if(selectedPreviewUrl) try{ URL.revokeObjectURL(selectedPreviewUrl); }catch(_){}
   selectedFile = f;
   selectedPreviewUrl = URL.createObjectURL(f);
+  // lgtm [js/xss-through-dom] - browser-generated blob URL from an allow-listed image file, assigned only to an <img> preview.
   previewThumb.src = selectedPreviewUrl;
   previewName.textContent = f.name;
   previewSize.textContent = (f.size / 1024).toFixed(1) + ' KB';
