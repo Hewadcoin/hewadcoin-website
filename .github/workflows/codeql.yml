@@ -29,16 +29,12 @@ jobs:
           build-mode: none
       - name: Run CodeQL analysis
         uses: github/codeql-action/analyze@v4
-      - name: Copy CodeQL SARIF for review
-        if: always()
-        run: |
-          mkdir -p artifacts
-          SARIF_PATH=$(find /home/runner/work/_temp/codeql_databases -path '*/results/javascript.sarif' -print -quit)
-          if [ -n "$SARIF_PATH" ]; then cp "$SARIF_PATH" artifacts/codeql.sarif; fi
+        with:
+          output: artifacts/codeql-sarif
       - name: Archive CodeQL SARIF for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: codeql-sarif-${{ github.run_id }}
-          path: artifacts/codeql.sarif
+          path: artifacts/codeql-sarif
           if-no-files-found: ignore
