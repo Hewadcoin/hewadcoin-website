@@ -8030,12 +8030,8 @@ async function checkAdminsOnline(client){
   const {data} = await client.rpc('admin_activity_is_admin', {});
   if(data === true) return true;
  }catch(_){}
- try{
-  const {data: admins} = await client.from('admin_users').select('status,last_active_at').eq('status', 'active').limit(5);
-  if(Array.isArray(admins) && admins.some(a => a.last_active_at && (Date.now() - new Date(a.last_active_at).getTime()) < 10 * 60 * 1000)){
-   return true;
-  }
- }catch(_){}
+ // The authoritative admin check is the protected RPC above.
+ // Do not query the legacy admin_users table: it is not part of this Supabase schema.
  return false;
 }
 
@@ -8881,19 +8877,38 @@ async function fetchRealLeaderboard(client,user){
   if(String(p.account_status||'').toLowerCase()==='active')activeRefByCode.set(code,(activeRefByCode.get(code)||0)+1);
  }
 
- const {data:commRows,error:cErr}=await client.from('referral_commissions').select('leader_user_id,amount,status').limit(5000);
- const commList=cErr||!Array.isArray(commRows)?[]:commRows;
+ const [simpleResult,ambassadorResult,paymentResult,scheduleResult]=await Promise.all([
+  client.from('simple_referral_commissions').select('referrer_id,commission_amount').limit(5000),
+  client.from('ambassador_commissions').select('ambassador_id,commission_amount').limit(5000),
+  client.from('referral_commission_payments').select('leader_id,amount').limit(5000),
+  client.from('referral_commission_schedules').select('leader_id,commission_amount,paid_amount,status').limit(5000)
+ ]);
  const commByUser=new Map();
- for(const r of commList){
-  if(!r.leader_user_id)continue;
-  const cur=commByUser.get(r.leader_id||r.leader_user_id)||{earned:0,received:0,pending:0};
-  const amt=Number(r.amount||0);
-  const st=String(r.status||'').toLowerCase();
-  cur.earned+=amt;
-  if(st==='paid'||st==='credited'||st==='completed')cur.received+=amt;
-  else if(st==='pending')cur.pending+=amt;
-  commByUser.set(r.leader_user_id,cur);
+ const getCommissionRow=(userId)=>{
+  if(!userId)return null;
+  const row=commByUser.get(userId)||{earned:0,received:0,pending:0};
+  commByUser.set(userId,row);
+  return row;
+ };
+ for(const r of (simpleResult.data||[])){
+  const row=getCommissionRow(r.referrer_id);if(!row)continue;
+  const amount=Number(r.commission_amount||0);row.earned+=amount;row.received+=amount;
  }
+ for(const r of (ambassadorResult.data||[])){
+  const row=getCommissionRow(r.ambassador_id);if(!row)continue;
+  const amount=Number(r.commission_amount||0);row.earned+=amount;row.received+=amount;
+ }
+ for(const r of (paymentResult.data||[])){
+  const row=getCommissionRow(r.leader_id);if(!row)continue;
+  row.received+=Number(r.amount||0);
+ }
+ for(const r of (scheduleResult.data||[])){
+  const row=getCommissionRow(r.leader_id);if(!row)continue;
+  const total=Number(r.commission_amount||0),paid=Number(r.paid_amount||0);
+  row.earned+=total;
+  if(String(r.status||'').toLowerCase()==='active')row.pending+=Math.max(0,total-paid);
+ }
+
 
  const stakeEntries=profList.map(p=>{
   const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
