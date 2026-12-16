@@ -8891,74 +8891,60 @@ function avatarHtml(name,url,cls){const safeUrl=url&&/^https?:\/\//i.test(String
 
 async function fetchRealLeaderboard(client,user){
  if(!client)throw new Error('Supabase client unavailable');
- const {data:profiles,error:pErr}=await client.from('profiles').select('id,first_name,last_name,country,referral_code,referred_by_code,avatar_url,account_status,kyc_status').limit(2000);
- if(pErr)throw pErr;
- const profList=Array.isArray(profiles)?profiles:[];
+ const [countryResult,stakeResult,referralResult,profileResult]=await Promise.all([
+  client.rpc('hwc_country_leaderboard',{}),
+  client.rpc('hwc_member_leaderboard',{p_category:'stake'}),
+  client.rpc('hwc_member_leaderboard',{p_category:'referral'}),
+  client.from('profiles').select('country').eq('id',user.id).maybeSingle()
+ ]);
+ if(countryResult.error)throw countryResult.error;
+ if(stakeResult.error)throw stakeResult.error;
+ if(referralResult.error)throw referralResult.error;
+ if(profileResult.error)throw profileResult.error;
 
- const countryMap=new Map();
- for(const p of profList){
-  const cName=(p.country&&String(p.country).trim())||'Unassigned';
-  const entry=countryMap.get(cName)||{id:'country:'+cName,country:cName,totalMembers:0,activeMembers:0};
-  entry.totalMembers+=1;
-  if(String(p.account_status||'').toLowerCase()==='active')entry.activeMembers+=1;
-  countryMap.set(cName,entry);
- }
- const countrySorted=[...countryMap.values()].sort((a,b)=>(b.totalMembers-a.totalMembers)||(b.activeMembers-a.activeMembers)||a.country.localeCompare(b.country)).map((item,idx)=>Object.assign({},item,{rank:idx+1}));
+ const countryRows=Array.isArray(countryResult.data)?countryResult.data:[];
+ const countrySorted=countryRows.map((row,index)=>({
+  id:'country:'+String(row.country||'Unassigned'),
+  userId:null,
+  country:String(row.country||'Unassigned'),
+  totalMembers:Number(row.total_members||0),
+  activeMembers:Number(row.active_members||0),
+  rank:Number(row.rank||index+1)
+ }));
+ const myCountry=String(profileResult.data&&profileResult.data.country||'Unassigned');
+ const myCountryRow=countrySorted.find(row=>row.country===myCountry);
+ if(myCountryRow)myCountryRow.userId=user.id;
 
- const {data:stakes,error:sErr}=await client.from('staking_positions').select('id,user_id,principal,total_profit,status').limit(5000);
- const stakeList=sErr||!Array.isArray(stakes)?[]:stakes;
- const stakeByUser=new Map();
- for(const s of stakeList){
-  if(!s.user_id)continue;
-  const st=String(s.status||'').toLowerCase();
-  if(st==='deleted'||st==='cancelled')continue;
-  const cur=stakeByUser.get(s.user_id)||{totalStake:0,activePositions:0,totalProfit:0,unlockedPositions:0};
-  cur.totalStake+=Number(s.principal||0);
-  cur.totalProfit+=Number(s.total_profit||0);
-  if(st==='active'||st==='held'||st==='blocked'||st==='unlock_pending'||st==='unblock_pending')cur.activePositions+=1;
-  if(st==='completed'||st==='unlocked')cur.unlockedPositions+=1;
-  stakeByUser.set(s.user_id,cur);
- }
-
- const refCountByCode=new Map();
- const activeRefByCode=new Map();
- for(const p of profList){
-  const code=p.referred_by_code&&String(p.referred_by_code).trim().toUpperCase();
-  if(!code)continue;
-  refCountByCode.set(code,(refCountByCode.get(code)||0)+1);
-  if(String(p.account_status||'').toLowerCase()==='active')activeRefByCode.set(code,(activeRefByCode.get(code)||0)+1);
- }
-
- const {data:commRows,error:cErr}=await client.from('referral_commissions').select('leader_user_id,amount,status').limit(5000);
- const commList=cErr||!Array.isArray(commRows)?[]:commRows;
- const commByUser=new Map();
- for(const r of commList){
-  if(!r.leader_user_id)continue;
-  const cur=commByUser.get(r.leader_id||r.leader_user_id)||{earned:0,received:0,pending:0};
-  const amt=Number(r.amount||0);
-  const st=String(r.status||'').toLowerCase();
-  cur.earned+=amt;
-  if(st==='paid'||st==='credited'||st==='completed')cur.received+=amt;
-  else if(st==='pending')cur.pending+=amt;
-  commByUser.set(r.leader_user_id,cur);
- }
-
- const stakeEntries=profList.map(p=>{
-  const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
-  const st=stakeByUser.get(p.id)||{totalStake:0,activePositions:0,totalProfit:0,unlockedPositions:0};
-  return {userId:p.id,name:fullName,referralCode:p.referral_code||'—',avatarUrl:p.avatar_url||'',totalStake:st.totalStake,activePositions:st.activePositions,totalProfit:st.totalProfit,unlockedPositions:st.unlockedPositions};
- }).filter(x=>x.totalStake>0).sort((a,b)=>(b.totalStake-a.totalStake)||(b.totalProfit-a.totalProfit)||a.name.localeCompare(b.name)).map((item,idx)=>Object.assign({},item,{rank:idx+1}));
-
- const refEntries=profList.map(p=>{
-  const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
-  const myCode=p.referral_code&&String(p.referral_code).trim().toUpperCase();
-  const totalReferred=myCode?(refCountByCode.get(myCode)||0):0;
-  const activeReferred=myCode?(activeRefByCode.get(myCode)||0):0;
-  const cm=commByUser.get(p.id)||{earned:0,received:0,pending:0};
-  return {userId:p.id,name:fullName,referralCode:p.referral_code||'—',avatarUrl:p.avatar_url||'',totalReferred,activeReferred,commissionEarned:cm.earned,commissionReceived:cm.received,commissionPending:cm.pending};
- }).filter(x=>x.totalReferred>0||x.commissionEarned>0).sort((a,b)=>(b.totalReferred-a.totalReferred)||(b.activeReferred-a.activeReferred)||(b.commissionEarned-a.commissionEarned)||a.name.localeCompare(b.name)).map((item,idx)=>Object.assign({},item,{rank:idx+1}));
-
- return {country:countrySorted,stake:stakeEntries,referral:refEntries};
+ const mapMember=(row,index)=>({
+  userId:null,
+  name:String(row.name||'HEWAD Member'),
+  referralCode:'—',
+  avatarUrl:'',
+  totalStake:Number(row.staked_coins||0),
+  activePositions:Number(row.active_positions||0),
+  totalProfit:null,
+  unlockedPositions:Math.max(0,Number(row.total_positions||0)-Number(row.active_positions||0)),
+  totalReferred:Number(row.invited_members||0),
+  activeReferred:Number(row.active_members||0),
+  commissionEarned:Number(row.total_commission||0),
+  commissionReceived:Number(row.received_commission||0),
+  commissionPending:Number(row.remaining_commission||0),
+  rank:Number(row.rank||index+1)
+ });
+ const stakeData=stakeResult.data&&typeof stakeResult.data==='object'?stakeResult.data:{};
+ const referralData=referralResult.data&&typeof referralResult.data==='object'?referralResult.data:{};
+ const stakeEntries=(Array.isArray(stakeData.top_members)?stakeData.top_members:[]).map(mapMember);
+ const referralEntries=(Array.isArray(referralData.top_members)?referralData.top_members:[]).map(mapMember);
+ const attachMyRank=(list,rankRow)=>{
+  if(!rankRow||typeof rankRow!=='object')return;
+  const mine=mapMember(rankRow,Number(rankRow.rank||1)-1);
+  mine.userId=user.id;
+  const existing=list.find(item=>item.rank===mine.rank&&item.name===mine.name);
+  if(existing)existing.userId=user.id;else list.push(mine);
+ };
+ attachMyRank(stakeEntries,stakeData.my_rank);
+ attachMyRank(referralEntries,referralData.my_rank);
+ return {country:countrySorted,stake:stakeEntries,referral:referralEntries};
 }
 
 function renderPodium(top3,cat,t){
