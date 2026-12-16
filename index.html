@@ -4095,12 +4095,12 @@ function renderWithdrawPage(esc){
   '<div class="wd-balance-line"><span>Available Balance</span><strong>'+money(available)+' USDT</strong></div>'+
   '<div class="wd-method-row" role="group" aria-label="Select Method">'+
    '<button type="button" class="wd-method-btn '+(method==='BINANCE_UID'?'active':'')+'" data-withdraw-method="BINANCE_UID">Binance ID</button>'+
-   '<button type="button" class="wd-method-btn '+(method==='BEP20'?'active':'')+'" data-withdraw-method="BEP20">Special Address</button>'+
+   '<button type="button" class="wd-method-btn '+(method==='BEP20'?'active':'')+'" data-withdraw-method="BEP20">BEP20 Address</button>'+
   '</div>'+
   '<form id="withdraw-form" class="wd-form">'+
    '<div class="wd-field">'+
-    '<label for="withdraw-destination">'+(method==='BINANCE_UID'?'Binance ID':'Special Address')+'</label>'+
-    '<input id="withdraw-destination" class="wd-input" name="destination" type="text" '+(method==='BINANCE_UID'?'inputmode="numeric" minlength="5" maxlength="20" pattern="[0-9]{5,20}" placeholder="Enter Binance ID"':'minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="Enter Special Address (0x...)"')+' value="'+esc(withdrawState.destination)+'" autocomplete="off" spellcheck="false" required '+(withdrawState.busy?'disabled':'')+'>'+
+    '<label for="withdraw-destination">'+(method==='BINANCE_UID'?'Binance ID':'BEP20 Address')+'</label>'+
+    '<input id="withdraw-destination" class="wd-input" name="destination" type="text" '+(method==='BINANCE_UID'?'inputmode="numeric" minlength="5" maxlength="20" pattern="[0-9]{5,20}" placeholder="Enter Binance ID"':'minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="Enter BEP20 Address (0x...)"')+' value="'+esc(withdrawState.destination)+'" autocomplete="off" spellcheck="false" required '+(withdrawState.busy?'disabled':'')+'>'+
    '</div>'+
    '<div class="wd-field">'+
     '<label for="withdraw-amount">Withdrawal Amount</label>'+
