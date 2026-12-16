@@ -264,13 +264,15 @@
   }
   function scan() {
     applyStyles();
-    var deposit = host.querySelector('.app-page.deposit-page');
+    // Deposit already has its complete, authoritative HTML renderer and its own currency tabs.
+    // Do not move/rebuild that DOM from this presentation-only script.
     var withdraw = host.querySelector('.hwc-withdraw-upgrade .hwcu-page');
-    if (deposit) installTabs(deposit, 'deposit');
     if (withdraw) installTabs(withdraw, 'withdraw');
   }
+  // Only app-page replacements matter here. Watching every descendant mutation caused
+  // unnecessary rescans while Deposit builds its address, QR code and history panels.
   var observer = new MutationObserver(scan);
-  observer.observe(host, {childList:true, subtree:true});
+  observer.observe(host, {childList:true, subtree:false});
   scan();
 
 })();
