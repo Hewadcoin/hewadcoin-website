@@ -67,6 +67,59 @@ try {
   await page.locator('#hwc-language-menu.open').waitFor({ state: 'visible', timeout: 5000 });
   await page.locator('#hwc-language-menu [data-language="en"]').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
+  await page.evaluate(() => {
+    const profile = {
+      first_name: 'Smoke',
+      last_name: 'Member',
+      country: 'Afghanistan',
+      referral_code: 'SMOKE',
+      kyc_status: 'not_verified',
+      account_status: 'pending',
+      created_at: '2026-01-01T00:00:00.000Z',
+      card_created_at: null,
+    };
+    const wallet = {
+      balance_usd: 0,
+      balance_hwc: 0,
+      balance_afn: 0,
+      reserved_usd: 0,
+      reserved_hwc: 0,
+      reserved_afn: 0,
+      staked_usd: 0,
+      staked_hwc: 0,
+      staked_afn: 0,
+    };
+    const fakeClient = {
+      from(table) {
+        const query = {
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          limit() { return this; },
+          maybeSingle() {
+            const data = table === 'profiles' ? profile : table === 'wallets' ? wallet : null;
+            return Promise.resolve({ data, error: null });
+          },
+        };
+        return query;
+      },
+      rpc: async () => ({ data: false, error: null }),
+      channel() {
+        const channel = { on() { return this; }, subscribe() { return this; } };
+        return channel;
+      },
+      removeChannel: async () => ({}),
+      functions: { invoke: async () => ({ data: null, error: new Error('not expected in pending-KYC smoke test') }) },
+    };
+    window.hwcSupabase = fakeClient;
+    window.hwcCurrentUser = { id: '00000000-0000-4000-8000-000000000001', user_metadata: { full_name: 'Smoke Member' } };
+    if (typeof window.hwcOpenAuthenticatedApp !== 'function') throw new Error('Authenticated app opener is missing');
+    window.hwcOpenAuthenticatedApp(window.hwcCurrentUser);
+  });
+  await page.waitForFunction(() => {
+    const app = document.getElementById('hwc-app');
+    return !!app && !app.hidden && app.dataset.page === 'home' && !!document.querySelector('#app-content .app-member-card');
+  }, null, { timeout: 15000 });
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
@@ -100,6 +153,7 @@ try {
   report.checks = {
     homepageLoaded: true,
     mobileAuthVisible: true,
+    authenticatedHomeTransitionPassed: true,
     appShellAttachedAndHiddenUntilLogin: true,
     appContentAndKycScreenPresent: true,
     fiveMainNavigationTabsPresent: true,
