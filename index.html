@@ -9036,7 +9036,7 @@ window.HewadLeaderboard={
 (function(){
 'use strict';
 
-const REWARD_PER_TAP = 25;
+const REWARD_PER_TAP = 0.1;
 const MAX_DAILY_TAPS = 250;
 const PERIOD_MS = 24 * 60 * 60 * 1000;
 
@@ -9053,7 +9053,7 @@ const dgI18n = {
   progressLabel: 'د مایننګ پرمختګ',
   earnedLabel: 'ترلاسه شوی HDC',
   remainingLabel: 'پاتې ټاپونه',
-  rewardInfo: 'هر معتبر ټاپ: 25 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
+  rewardInfo: 'هر معتبر ټاپ: 0.1 HDC · ټول ورځنی انعام: 25 HDC (۲۵۰ ټاپونه / ۲۴ ساعته)',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'د ډالۍ کوډ',
   giftCodePh: 'د ډالۍ کوډ ولیکئ',
@@ -9085,7 +9085,7 @@ const dgI18n = {
   progressLabel: 'پیشرفت ماینینگ',
   earnedLabel: 'HDC کسب‌شده',
   remainingLabel: 'ضربه‌های باقی‌مانده',
-  rewardInfo: 'پاداش هر ضربه معتبر: 25 HDC · حداکثر: 250 ضربه / 24 ساعت',
+  rewardInfo: 'پاداش هر ضربه معتبر: 0.1 HDC · حداکثر روزانه: 25 HDC (250 ضربه / 24 ساعت)',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'کد هدیه',
   giftCodePh: 'کد هدیه را وارد کنید',
@@ -9117,7 +9117,7 @@ const dgI18n = {
   progressLabel: 'Mining Progress',
   earnedLabel: 'Earned HDC',
   remainingLabel: 'Remaining Taps',
-  rewardInfo: 'Reward per valid tap: 25 HDC · Max: 250 taps / 24h',
+  rewardInfo: 'Reward per valid tap: 0.1 HDC · Daily maximum: 25 HDC (250 taps / 24h)',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'Gift Code',
   giftCodePh: 'Enter gift code',
@@ -9149,7 +9149,7 @@ const dgI18n = {
   progressLabel: 'تقدم التعدين',
   earnedLabel: 'HDC المكتسب',
   remainingLabel: 'النقرات المتبقية',
-  rewardInfo: 'المكافأة لكل نقرة صحيحة: 25 HDC · الحد الأقصى: 250 نقرة / 24 ساعة',
+  rewardInfo: 'المكافأة لكل نقرة صحيحة: 0.1 HDC · الحد الأقصى اليومي: 25 HDC (250 نقرة / 24 ساعة)',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'رمز الهدية',
   giftCodePh: 'أدخل رمز الهدية',
@@ -9222,31 +9222,18 @@ function getDgStorageKey(userId){
 }
 
 function loadLocalDgState(userId){
+ // Mining counters are always loaded from Supabase; local storage is never authoritative.
  try{
   const raw = localStorage.getItem(getDgStorageKey(userId));
-  if(!raw) return;
-  const parsed = JSON.parse(raw);
-  if(parsed && typeof parsed === 'object'){
-   if(parsed.windowStart && (Date.now() - Number(parsed.windowStart)) < PERIOD_MS){
-    dgWindowStart = Number(parsed.windowStart);
-    dgTapsInWindow = Math.min(MAX_DAILY_TAPS, Number(parsed.tapsInWindow || 0));
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
-   if(Array.isArray(parsed.miningHistory)) dgMiningHistoryRows = parsed.miningHistory;
-   if(Array.isArray(parsed.giftHistory)) dgGiftHistoryRows = parsed.giftHistory;
-  }
+  const parsed = raw ? JSON.parse(raw) : null;
+  if(parsed && Array.isArray(parsed.giftHistory)) dgGiftHistoryRows = parsed.giftHistory;
  }catch(_){}
 }
 
 function saveLocalDgState(userId){
+ // Cache gift-code display history only. Mining rewards and counters are server-authoritative.
  try{
-  localStorage.setItem(getDgStorageKey(userId), JSON.stringify({
-   windowStart: dgWindowStart,
-   tapsInWindow: dgTapsInWindow,
-   earnedInWindow: dgEarnedInWindow,
-   miningHistory: dgMiningHistoryRows,
-   giftHistory: dgGiftHistoryRows
-  }));
+  localStorage.setItem(getDgStorageKey(userId), JSON.stringify({giftHistory:dgGiftHistoryRows}));
  }catch(_){}
 }
 
@@ -9254,23 +9241,52 @@ async function syncDgFromBackend(userId){
  const client = window.hwcSupabase;
  if(!client || !userId) return;
  try{
-  const {data: claims} = await client
+  const {data:status,error:statusError} = await client.rpc('hwc_mining_status',{});
+  if(statusError) throw statusError;
+  if(!status || !Number.isFinite(Number(status.max_clicks))) throw new Error('Mining status unavailable.');
+  dgTapsInWindow = Number(status.clicks_today || 0);
+  dgEarnedInWindow = Number(status.earned_today || 0);
+  dgWindowStart = status.mining_date || null;
+
+  const {data:clicks,error:clickError} = await client
+   .from('mining_clicks')
+   .select('id,mining_date,reward,created_at')
+   .eq('user_id',userId)
+   .order('created_at',{ascending:false})
+   .limit(1000);
+  if(clickError) throw clickError;
+  const byDay = new Map();
+  (Array.isArray(clicks)?clicks:[]).forEach(row=>{
+   const key = row.mining_date || String(row.created_at||'').slice(0,10);
+   if(!key) return;
+   const item = byDay.get(key) || {period_key:key,date_label:dgFmtDate(key),period_label:dgI18n[dgLang].period24h,total_earned:0,status:dgI18n[dgLang].statusCredited};
+   item.total_earned += Number(row.reward||0);
+   byDay.set(key,item);
+  });
+  dgMiningHistoryRows = Array.from(byDay.values());
+  const {data:claims,error:claimsError} = await client
    .from('gift_claims')
    .select('id,code,amount,asset,created_at,claim_date')
-   .eq('user_id', userId)
-   .order('created_at', {ascending:false})
+   .eq('user_id',userId)
+   .order('created_at',{ascending:false})
    .limit(50);
-  if(Array.isArray(claims) && claims.length){
-   dgGiftHistoryRows = claims.map(c => ({
-    id: c.id,
-    code: c.code || 'GIFT',
-    reward: Number(c.amount || 0),
-    created_at: c.created_at || c.claim_date || new Date().toISOString(),
-    status: dgI18n[dgLang].statusCredited
+  if(claimsError) throw claimsError;
+  if(Array.isArray(claims)){
+   dgGiftHistoryRows = claims.map(c=>({
+    id:c.id,code:c.code||'GIFT',reward:Number(c.amount||0),
+    created_at:c.created_at||c.claim_date||new Date().toISOString(),
+    status:dgI18n[dgLang].statusCredited
    }));
-   saveLocalDgState(userId);
   }
- }catch(_){}
+  saveLocalDgState(userId);
+  const appEl=document.getElementById('hwc-app');
+  if(appEl && !appEl.hidden && appEl.dataset.page==='gift') renderDailyGiftPage(document.getElementById('app-content'));
+ }catch(err){
+  dgFeedback = String(err && err.message || 'Could not load mining data from the server.');
+  dgFeedbackType = 'error';
+  const appEl=document.getElementById('hwc-app');
+  if(appEl && !appEl.hidden && appEl.dataset.page==='gift') renderDailyGiftPage(document.getElementById('app-content'));
+ }
 }
 
 function navigateDgSubPage(target, pushHistory){
@@ -9318,8 +9334,8 @@ async function handleDgTap(){
  const t = dgI18n[dgLang] || dgI18n.ps;
  const client = window.hwcSupabase;
  const user = window.hwcCurrentUser;
- if(!user){
-  dgFeedback = t.giftInvalid;
+ if(!client || !user){
+  dgFeedback = 'Please sign in again.';
   dgFeedbackType = 'error';
   renderDailyGiftPage(document.getElementById('app-content'));
   return;
@@ -9328,50 +9344,21 @@ async function handleDgTap(){
  dgFeedback = '';
  dgFeedbackType = '';
  renderDailyGiftPage(document.getElementById('app-content'));
-
  try{
-  let serverHandled = false;
-  if(client){
-   try{
-    const {data, error} = await client.rpc('hwc_daily_gift_tap_25', {});
-    if(!error && data && typeof data === 'object'){
-     serverHandled = true;
-     if(Number.isFinite(Number(data.taps_count))) dgTapsInWindow = Number(data.taps_count);
-     if(Number.isFinite(Number(data.earned_hdc))) dgEarnedInWindow = Number(data.earned_hdc);
-     if(Array.isArray(data.mining_history)) dgMiningHistoryRows = data.mining_history;
-    }
-   }catch(_){}
+  const {data,error} = await client.rpc('hwc_mining_click',{});
+  if(error) throw error;
+  const result = data && typeof data==='object' ? data : null;
+  if(!result || !result.click_id || result.asset!=='HDC' || Number(result.reward)!==0.1){
+   throw new Error('The server did not confirm a valid 0.1 HDC mining reward.');
   }
-
-  if(!serverHandled){
-   const now = Date.now();
-   if(!dgWindowStart || (now - dgWindowStart) >= PERIOD_MS){
-    if(dgWindowStart && dgTapsInWindow > 0){
-     const periodEndIso = new Date(dgWindowStart + PERIOD_MS).toISOString();
-     const periodKey = 'period-' + dgWindowStart;
-     if(!dgMiningHistoryRows.some(r => r.period_key === periodKey)){
-      dgMiningHistoryRows.unshift({
-       period_key: periodKey,
-       date_label: dgFmtDate(periodEndIso),
-       period_label: t.period24h,
-       total_earned: dgTapsInWindow * REWARD_PER_TAP,
-       status: t.statusCredited
-      });
-     }
-    }
-    dgWindowStart = now;
-    dgTapsInWindow = 0;
-    dgEarnedInWindow = 0;
-   }
-   if(dgTapsInWindow >= MAX_DAILY_TAPS){
-    dgFeedback = t.limitReached;
-    dgFeedbackType = 'error';
-   }else{
-    dgTapsInWindow += 1;
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
-  }
-  saveLocalDgState(user.id);
+  dgTapsInWindow = Number(result.clicks_today||0);
+  dgEarnedInWindow = Number(result.earned_today||0);
+  dgFeedback = t.giftSuccess + ' +0.1 HDC';
+  dgFeedbackType = 'success';
+  await syncDgFromBackend(user.id);
+ }catch(err){
+  dgFeedback = String(err && err.message || 'Mining tap failed. No local reward was added.');
+  dgFeedbackType = 'error';
  }finally{
   dgBusy = false;
   renderDailyGiftPage(document.getElementById('app-content'));
