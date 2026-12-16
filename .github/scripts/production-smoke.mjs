@@ -50,7 +50,6 @@ try {
   const duplicateFirstPartyScripts = firstPartyScripts.filter((path, index) => firstPartyScripts.indexOf(path) !== index);
   assert.deepEqual(duplicateFirstPartyScripts, [], 'First-party JavaScript files must not be included more than once');
   assert.equal(firstPartyScripts.filter(path => path.endsWith('/hewad-withdraw-unified.js')).length, 0, 'Legacy Withdraw click interceptor must not load over the approved inline Withdraw flow');
-  assert(inline.includes("withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.message='';withdrawState.messageType='';render('withdraw-home',true);});"), 'Home Withdraw must open the new inline withdrawal selector');
   assert.equal(shell.bottomTabs, 5, 'Main navigation should retain its five tabs');
   const navOrder = await page.locator('#hwc-app .app-bottomnav').evaluate(nav => ({
     direction: getComputedStyle(nav).direction,
@@ -68,6 +67,7 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  assert(inline.includes("withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.message='';withdrawState.messageType='';render('withdraw-home',true);});"), 'Home Withdraw must open the new inline withdrawal selector');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
   assert(inline.includes(".select('first_name,last_name,mobile_number,avatar_url,country,referral_code,kyc_status,account_status,created_at,card_created_at')"), 'Member profile query must use the existing created_at registration timestamp');
   const telegramMigration = await readFile(new URL('../../supabase/migrations/20261214131153_fix_member_profile_and_telegram_link_permissions.sql', import.meta.url), 'utf8');
