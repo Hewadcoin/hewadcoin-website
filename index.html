@@ -6061,7 +6061,7 @@ if(window.supabase&&window.supabase.createClient){
     if(changed&&active==='home')render('home',false);
    }).subscribe();
  }
- c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;watchHwcWallet(window.hwcCurrentUser);if(!window.hwcCurrentUser){memberWallet=null;adminControlPermissions=[];adminControlPermissionUserId=null;adminControlCanAccess=false;adminControlIsOwner=false;adminControlBotStats=null;if(active==='admin-control')render('home',false);}});
+ c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;Promise.resolve().then(()=>watchHwcWallet(window.hwcCurrentUser));if(!window.hwcCurrentUser){memberWallet=null;adminControlPermissions=[];adminControlPermissionUserId=null;adminControlCanAccess=false;adminControlIsOwner=false;adminControlBotStats=null;if(active==='admin-control')render('home',false);}});
 
  c.auth.getSession().then(({data})=>{if(data&&data.session){window.hwcCurrentUser=data.session.user;watchHwcWallet(window.hwcCurrentUser);show(data.session.user);}}).catch(()=>{});
 }
