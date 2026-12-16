@@ -261,6 +261,11 @@
       '#hwc-app .hwcu-page .hwcu-primary{background:#17130b!important;color:#f7d978!important}',
       '#hwc-app .deposit-page .wallet-address-value{background:rgba(255,255,255,.22)!important;color:inherit!important;border-color:rgba(40,31,8,.35)!important}',
       '#hwc-app .deposit-page .deposit-label,#hwc-app .deposit-page .deposit-value{color:inherit!important}',
+      '#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page{background:#111!important;background-color:#111!important;background-image:none!important;color:#fff!important;border:1px solid #333!important;box-shadow:none!important}',
+      '#hwc-app[data-page="send"][data-hdc-withdraw="true"][data-theme="light"] .app-page.send-page{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#171717!important;border-color:#ddd!important}',
+      '#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page .wd-balance-line,#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page .wd-method-row,#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page .wd-form,#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page .wd-transfer-summary{background:transparent!important;color:inherit!important;border-color:var(--app-line,#444)!important;box-shadow:none!important}',
+      '#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page input,#hwc-app[data-page="send"][data-hdc-withdraw="true"] .app-page.send-page select{background:var(--app-panel,#222)!important;color:var(--app-text,#fff)!important;border-color:var(--app-line,#444)!important}',
+      '#hwc-app[data-page="send"][data-hdc-withdraw="true"][data-theme="light"] .app-page.send-page input,#hwc-app[data-page="send"][data-hdc-withdraw="true"][data-theme="light"] .app-page.send-page select{background:#f5f5f5!important;color:#171717!important;border-color:#ddd!important}',
       '@media(max-width:350px){#hwc-app .hwc-wallet-tab{font-size:8px;padding-inline:2px}}'
     ].join('');
     document.head.appendChild(style);
