@@ -36,7 +36,7 @@ jobs:
           for script in hewad-leaderboard.js hewad-kyc-four-step.js hewad-sport.js hewad-wallet-tabs.js; do test -s "dist/$script"; done
           if [ -d assets ]; then cp -R assets/. dist/assets/; fi
       - name: Upload website files
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           name: github-pages-${{ github.run_attempt }}
