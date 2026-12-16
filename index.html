@@ -5732,7 +5732,8 @@ const homeArt=(name)=>'<span class="hwc-art" aria-hidden="true"><svg viewBox="0 
 content.innerHTML='<section class="app-page home-redesign">'+
 '<section class="home-balance-card" aria-label="HEWAD COIN Balance">'+
 '<div class="home-balance-details"><span class="home-balance-kicker">HEWAD COIN BALANCE</span>'+
-'<div class="home-balance-value"><span>USDT BALANCE</span><strong>'+(showVerifiedDetails?'
+'<div class="home-balance-value"><span>USDT BALANCE</span><strong>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</strong></div>'+
+'<div class="home-balance-value"><span>HDC BALANCE</span><strong>'+(showVerifiedDetails?esc(Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0)).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC':'—')+'</strong></div>'+
 (statusLabel?'<span class="home-balance-status">'+statusLabel+'</span>':'')+
 '</div><div class="home-balance-visual" aria-hidden="true"><span class="home-balance-logo"></span></div>'+
 '<div class="home-balance-actions">'+
