@@ -67,6 +67,12 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  const walletTabs = await readFile(new URL('../../hewad-wallet-tabs.js', import.meta.url), 'utf8');
+  assert(inline.includes('hewad-wallet-tabs.js?v=20261216-deposit-freeze-fix-3'), 'The isolated Deposit renderer script version must be loaded');
+  assert(inline.includes("const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));"), 'Home Deposit must open the inline HTML Deposit page');
+  assert(inline.includes("content.innerHTML=renderDeposit(esc);"), 'Deposit must use the inline HTML renderer');
+  assert(!walletTabs.includes("installTabs(deposit, 'deposit')"), 'Presentation-only wallet tabs must not rewrite the inline Deposit DOM');
+  assert(walletTabs.includes('observer.observe(host, {childList:true, subtree:false})'), 'Wallet tab observer must not rescan every descendant mutation');
   assert(inline.includes("withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.message='';withdrawState.messageType='';render('withdraw-home',true);});"), 'Home Withdraw must open the new inline withdrawal selector');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
   assert(inline.includes(".select('first_name,last_name,mobile_number,avatar_url,country,referral_code,kyc_status,account_status,created_at,card_created_at')"), 'Member profile query must use the existing created_at registration timestamp');
