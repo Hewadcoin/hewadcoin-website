@@ -10345,8 +10345,10 @@ async function syncDgFromBackend(userId){
    status:(dgI18n[dgLang]||dgI18n.en).statusCredited
   }));
  }catch(error){
-  dgFeedback = String(error && error.message || 'Could not load mining history from the server.');
-  dgFeedbackType = 'error';
+  if(dgFeedbackType!=='success'){
+   dgFeedback = String(error && error.message || 'Could not load mining history from the server.');
+   dgFeedbackType = 'error';
+  }
  }
  const appEl = document.getElementById('hwc-app');
  if(appEl && !appEl.hidden && appEl.dataset.page === 'gift'){
