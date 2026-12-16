@@ -138,7 +138,8 @@ try {
     });
     throw new Error('Authenticated Home transition failed: ' + JSON.stringify({ state, pageErrors, error: error.message }));
   }
-  assert.equal(await page.locator('#app-content .app-member-card').count(), 1, 'Home member card must render after authentication');
+  assert.equal(await page.locator('#app-content .home-redesign').count(), 1, 'Approved v10 Home layout must render after authentication');
+  assert.equal(await page.locator('#app-content #home-deposit-open').count(), 1, 'Home Deposit action must be available after authentication');
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
