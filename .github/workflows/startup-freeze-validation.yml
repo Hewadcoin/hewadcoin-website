@@ -1,6 +1,14 @@
 name: Startup freeze regression test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "hewadcoin-single-v10(1).html"
+      - "*.js"
+      - ".github/scripts/production-smoke.mjs"
+      - ".github/workflows/startup-freeze-validation.yml"
   pull_request:
     branches: [main]
     paths:
