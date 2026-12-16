@@ -4059,16 +4059,21 @@ const withdrawUnifiedText={
  ar:{dailyLimit:'الحد اليومي للسحب',netAmount:'صافي التحويل',welcome:'مرحباً بك في قسم السحب من HEWAD COIN',afn:'رصيد الأفغاني',usd:'رصيد الدولار',hdc:'رصيد HDC',dollarTab:'سحب الدولار',hdcTab:'سحب هيواد كوين (HDC)',afnTab:'سحب الأفغاني',coming:'قريباً',afnMessage:'ستتوفر عمليات سحب الأفغاني قريباً.'}
 };
 function withdrawUnifiedHeader(esc,activeTab){
- const tab=(key,label)=>'<button type="button" class="wd-currency-tab '+(activeTab===key?'active':'')+'" data-withdraw-tab="'+key+'" aria-current="'+(activeTab===key?'page':'false')+'">'+esc(label)+'</button>';
+ const tab=(key,label)=>'<button type="button" class="wd-currency-tab '+(activeTab===key?'active':'')+'" data-withdraw-tab="'+key+'" aria-current="'+(activeTab===key?'page':'false')+'">'+(key==='hdc'?'<span class="wd-hdc-tab-logo" aria-hidden="true"><img src="assets/1797065831978.png" alt=""></span>':'')+'<span>'+esc(label)+'</span></button>';
  return '<nav class="wd-currency-tabs" aria-label="Withdrawal currency">'+tab('usd','USDT Withdrawal')+tab('hdc','HDC Withdrawal')+tab('afn','AFN Withdrawal')+'</nav>';
 }
 function wireWithdrawTabs(){
- content.querySelectorAll('[data-withdraw-tab]').forEach(button=>button.addEventListener('click',()=>{
-  const tab=button.dataset.withdrawTab;
-  if(tab==='usd'){sendState.isWithdraw=false;render('withdraw',true);}
-  else if(tab==='hdc'){sendState.isWithdraw=true;sendState.loaded=false;sendState.message='';sendState.messageType='';render('send',true);}
-  else render('withdraw-afn',true);
- }));
+ content.querySelectorAll('[data-withdraw-tab]').forEach(button=>{
+  if(button.dataset.withdrawTabWired==='1')return;
+  button.dataset.withdrawTabWired='1';
+  button.addEventListener('click',()=>{
+   const tab=button.dataset.withdrawTab;
+   if(button.getAttribute('aria-current')==='page')return;
+   if(tab==='usd'){sendState.isWithdraw=false;sendState.review=false;sendState.completed=false;render('withdraw',true);}
+   else if(tab==='hdc'){sendState.isWithdraw=true;sendState.loaded=false;sendState.review=false;sendState.completed=false;sendState.message='';sendState.messageType='';render('send',true);}
+   else render('withdraw-afn',true);
+  });
+ });
 }
 function renderWithdrawPage(esc){
  const lang=document.documentElement.lang||'en',x=withdrawText[lang]||withdrawText.en,w=withdrawState.wallet||{},basePolicy=withdrawState.policy||{},method=withdrawState.method==='BEP20'?'BEP20':'BINANCE_UID';
@@ -4234,7 +4239,7 @@ function renderSendPage(esc){
    ?'<div class="wd-verified-line"><span class="wd-verified-badge">[✓ Verified]</span><span>'+esc(sendState.recipientName)+'</span></div>'
    :(sendState.recipientChecking?'<small class="send-verify checking">'+esc(x.checking)+'</small>':(sendState.recipientStatus?'<small class="send-verify invalid">'+esc(sendState.recipientStatus)+'</small>':''));
   return '<section class="app-page send-page">'+
-   '<div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><h1 class="app-page-title">HDC Withdrawal</h1></div>'+
+   '<div class="app-page-head"><button class="app-back" type="button" aria-label="'+esc(titleFor('back'))+'">‹</button><span class="wd-hdc-title-logo" aria-hidden="true"><img src="assets/1797065831978.png" alt=""></span><h1 class="app-page-title">HDC Withdrawal</h1></div>'+
    withdrawUnifiedHeader(esc,'hdc')+
    '<div class="wd-balance-line"><span>Available HDC Balance</span><strong>'+esc(sendMoney(sendState.available))+' HDC</strong></div>'+
    '<div class="wd-method-row" role="group" aria-label="Select Method">'+
@@ -12560,6 +12565,13 @@ setInterval(async ()=>{
 #hwc-app .hwc-trading-page .bn-chart svg text.bn-t{
   font-size:8.5px !important;
 }
+</style>
+<style id="hwc-hdc-withdraw-logo-v1">
+#hwc-app .wd-currency-tab[data-withdraw-tab="hdc"]{display:flex;align-items:center;justify-content:center;gap:5px}
+#hwc-app .wd-hdc-tab-logo{width:19px;height:19px;flex:0 0 19px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#fff}
+#hwc-app .wd-hdc-tab-logo img{width:100%;height:100%;object-fit:contain;display:block}
+#hwc-app .wd-hdc-title-logo{width:30px;height:30px;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:#fff}
+#hwc-app .wd-hdc-title-logo img{width:100%;height:100%;object-fit:contain;display:block}
 </style>
 </body>
 </html>
