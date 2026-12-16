@@ -74,6 +74,12 @@ try {
   assert(!walletTabs.includes("installTabs(deposit, 'deposit')"), 'Presentation-only wallet tabs must not rewrite the inline Deposit DOM');
   assert(walletTabs.includes('observer.observe(host, {childList:true, subtree:false})'), 'Wallet tab observer must not rescan every descendant mutation');
   assert(inline.includes("withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.message='';withdrawState.messageType='';render('withdraw-home',true);});"), 'Home Withdraw must open the new inline withdrawal selector');
+  const kycClickGate = inline.slice(inline.indexOf('function interceptRestrictedFeatureClick'), inline.indexOf("document.addEventListener('click', interceptRestrictedFeatureClick, true)"));
+  const kycSubmitGate = inline.slice(inline.indexOf("document.addEventListener('submit', function(e){"), inline.indexOf("async function compressAndReadImage"));
+  assert(!kycClickGate.includes('#home-withdraw-open') && !kycClickGate.includes('[data-open="withdraw"]'), 'Withdraw must not be rerouted through the legacy KYC click gate');
+  assert(!kycSubmitGate.includes('withdraw-form') && !kycSubmitGate.includes('.withdraw-page'), 'Withdraw must not be replaced by the KYC submit gate; backend authorization remains authoritative');
+  assert(inline.includes('const logo=a=>a===\'HDC\'?\'<span class="hwc-swap-coin-logo hwc-swap-hdc-logo"><img src="assets/1797065831978.png" alt="HEWAD COIN"></span>\''), 'Swap HDC picker must use the official HEWAD COIN logo inside the same sized coin-logo wrapper');
+
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
   assert(inline.includes(".select('first_name,last_name,mobile_number,avatar_url,country,referral_code,kyc_status,account_status,created_at,card_created_at')"), 'Member profile query must use the existing created_at registration timestamp');
   const telegramMigration = await readFile(new URL('../../supabase/migrations/20261214131153_fix_member_profile_and_telegram_link_permissions.sql', import.meta.url), 'utf8');
