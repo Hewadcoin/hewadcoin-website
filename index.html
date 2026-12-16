@@ -10016,8 +10016,8 @@ window.loadUserNotifications=async function(esc){
  if(!collected.length){
   try{
    const {data: txRows}=await client
-    .from('transactions')
-    .select('id,type,transaction_type,amount,asset,currency,status,description,created_at')
+    .from('wallet_transactions')
+    .select('id,transaction_type,amount,asset,status,description,created_at')
     .eq('user_id',user.id)
     .order('created_at',{ascending:false})
     .limit(40);
@@ -10025,13 +10025,13 @@ window.loadUserNotifications=async function(esc){
     txRows.forEach(t=>{
      const id='tx_'+String(t.id);
      if(deletedSet.has(id))return;
-     const tType=String(t.type||t.transaction_type||'Activity');
+     const tType=String(t.transaction_type||'Activity');
      const amt=t.amount!=null?Number(t.amount).toLocaleString('en-US',{maximumFractionDigits:8}):'';
-     const asset=String(t.asset||t.currency||'').toUpperCase();
+     const asset=String(t.asset||'').toUpperCase();
      collected.push({
       id,
       rawId:t.id,
-      source:'transactions',
+      source:'wallet_transactions',
       title:tType.replace(/_/g,' ').toUpperCase(),
       message:t.description||tType.replace(/_/g,' '),
       amount:amt,
