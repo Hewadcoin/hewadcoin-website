@@ -8078,12 +8078,6 @@ async function checkAdminsOnline(client){
   const {data} = await client.rpc('admin_activity_is_admin', {});
   if(data === true) return true;
  }catch(_){}
- try{
-  const {data: admins} = await client.from('admin_users').select('status,last_active_at').eq('status', 'active').limit(5);
-  if(Array.isArray(admins) && admins.some(a => a.last_active_at && (Date.now() - new Date(a.last_active_at).getTime()) < 10 * 60 * 1000)){
-   return true;
-  }
- }catch(_){}
  return false;
 }
 
@@ -8929,18 +8923,18 @@ async function fetchRealLeaderboard(client,user){
   if(String(p.account_status||'').toLowerCase()==='active')activeRefByCode.set(code,(activeRefByCode.get(code)||0)+1);
  }
 
- const {data:commRows,error:cErr}=await client.from('referral_commissions').select('leader_user_id,amount,status').limit(5000);
+ const {data:commRows,error:cErr}=await client.from('referral_commission_schedules').select('leader_id,commission_amount,paid_amount,status').limit(5000);
  const commList=cErr||!Array.isArray(commRows)?[]:commRows;
  const commByUser=new Map();
  for(const r of commList){
-  if(!r.leader_user_id)continue;
-  const cur=commByUser.get(r.leader_id||r.leader_user_id)||{earned:0,received:0,pending:0};
-  const amt=Number(r.amount||0);
-  const st=String(r.status||'').toLowerCase();
+  if(!r.leader_id)continue;
+  const cur=commByUser.get(r.leader_id)||{earned:0,received:0,pending:0};
+  const amt=Number(r.commission_amount||0);
+  const paid=Math.max(0,Number(r.paid_amount||0));
   cur.earned+=amt;
-  if(st==='paid'||st==='credited'||st==='completed')cur.received+=amt;
-  else if(st==='pending')cur.pending+=amt;
-  commByUser.set(r.leader_user_id,cur);
+  cur.received+=paid;
+  cur.pending+=Math.max(0,amt-paid);
+  commByUser.set(r.leader_id,cur);
  }
 
  const stakeEntries=profList.map(p=>{
@@ -10038,8 +10032,8 @@ window.loadUserNotifications=async function(esc){
  if(!collected.length){
   try{
    const {data: txRows}=await client
-    .from('transactions')
-    .select('id,type,transaction_type,amount,asset,currency,status,description,created_at')
+    .from('wallet_transactions')
+     .select('id,transaction_type,amount,asset,status,description,created_at')
     .eq('user_id',user.id)
     .order('created_at',{ascending:false})
     .limit(40);
@@ -10053,7 +10047,7 @@ window.loadUserNotifications=async function(esc){
      collected.push({
       id,
       rawId:t.id,
-      source:'transactions',
+      source:'wallet_transactions',
       title:tType.replace(/_/g,' ').toUpperCase(),
       message:t.description||tType.replace(/_/g,' '),
       amount:amt,

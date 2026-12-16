@@ -2804,6 +2804,27 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
   color:#188a4c!important;
 }
 </style>
+<style id="hwc-auth-image-match">
+/* Auth pages: choice page, login and create account */
+#hwc-auth .hwc-tagline{display:inline-block;margin-top:8px;padding:8px 18px;border:1px solid rgba(217,170,61,.7);border-radius:999px;background:rgba(0,0,0,.28);color:#f4cf72;font-size:14px;font-weight:700;line-height:1.2}
+#hwc-auth[data-theme="light"] .hwc-tagline{color:#7a5208;background:rgba(255,255,255,.6)}
+#hwc-auth[data-page="home"] .hwc-logo{width:104px;max-height:104px}
+#hwc-auth[data-page="home"] .hwc-form-area{margin:auto 0 10px}
+#hwc-auth .auth-home-actions{display:flex;flex-direction:column;gap:16px}
+#hwc-auth .auth-home-actions .submit-btn,#hwc-auth .auth-home-actions .hwc-auth-btn{width:100%;height:56px;min-height:56px;margin:0}
+#hwc-auth .auth-back-link{display:inline-flex;align-items:center;gap:4px;background:none!important;border:0!important;box-shadow:none!important;color:var(--text);font:700 14px system-ui,sans-serif;padding:12px 4px 4px;cursor:pointer}
+#hwc-auth[data-page="create"] .hwc-form-area{margin:auto 0 0;padding-top:26px}
+#hwc-auth[data-page="create"] .brand-intro{margin:14px 0 6px}
+#hwc-auth[data-page="create"] .brand-intro h2{font-size:26px}
+#hwc-auth[data-page="create"] .brand-intro p{font-size:13px}
+#hwc-auth[data-page="create"] .field-grid{grid-template-columns:1fr;gap:0}
+#hwc-auth[data-page="create"] .field-label{font-size:14px;margin:15px 0 7px}
+#hwc-auth[data-page="create"] .field-wrap input{height:56px;padding:0 16px;font-size:16px;border-radius:12px}
+#hwc-auth[data-page="create"] .field-wrap.has-password-eye input{padding-inline-end:52px}
+#hwc-auth[data-page="create"] .password-eye{width:40px;height:40px;font-size:22px;inset-inline-end:8px}
+#hwc-auth[data-page="create"] .submit-btn{height:58px;margin-top:24px;font-size:17px;border-radius:13px}
+#hwc-auth[data-page="create"] .field-feedback{font-size:12px;margin-top:6px}
+</style>
 </head>
 <body>
 <svg id="hwc-art-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="hwcAg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#e9b73a"/><stop offset="1" stop-color="#8a5a12"/></linearGradient><linearGradient id="hwcAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98f25"/><stop offset="1" stop-color="#5e3d0e"/></linearGradient><linearGradient id="hwcAr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b0302f"/><stop offset="1" stop-color="#611414"/></linearGradient><linearGradient id="hwcAs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8a929a"/></linearGradient><linearGradient id="hwcAb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a074"/><stop offset="1" stop-color="#7d4524"/></linearGradient><linearGradient id="hwcAgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a" stop-opacity=".38"/><stop offset="1" stop-color="#ffb52e" stop-opacity=".1"/></linearGradient>
@@ -2823,6 +2844,7 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 <header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><img class="hwc-logo" src="assets/1797065831978.png" alt="HEWAD COIN gold H coin emblem"><h1 class="hwc-brand-name">HEWAD COIN</h1></div></header>
 <section class="hwc-form-area" id="hwc-form-area" aria-live="polite"></section><footer class="hwc-footer" id="hwc-footer"><span>HEWAD COIN · Secure Account Access</span></footer>
 </main></section>
+<script>(function(){var i=document.querySelector('#hwc-auth .hwc-logo');if(!i)return;function sw(){if(!i.parentNode)return;var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','hwc-logo');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('role','img');s.setAttribute('aria-label','HEWAD COIN');s.innerHTML='<use href="#hwc-a-coin"/>';i.parentNode.replaceChild(s,i);i=s}if(i.complete&&i.naturalWidth===0)sw();else i.addEventListener('error',sw,{once:true})})();</script>
 <script>
 (function(){'use strict';
 const root=document.getElementById('hwc-auth'),area=document.getElementById('hwc-form-area');
@@ -2840,9 +2862,11 @@ ps:{login:'ننوتل',create:'اکاونټ جوړول',google:'له ګوګل س
 fa:{login:'ورود',create:'ایجاد حساب',google:'ادامه با گوگل',welcome:'خوش آمدید!',sublogin:'به حساب HEWAD COIN خود وارد شوید',subcreate:'حساب خود را در HEWAD COIN بسازید',email:'ایمیل',emailph:'ایمیل خود را وارد کنید',password:'رمز عبور',passph:'رمز عبور را وارد کنید',forgot:'رمز عبور را فراموش کردید؟',new:'حساب ندارید؟',already:'از قبل حساب دارید؟',full:'نام کامل',fullph:'نام کامل خود را وارد کنید',ref:'کد معرف',refph:'کد معرف را وارد کنید',confirm:'تأیید رمز عبور',confirmph:'رمز عبور را دوباره وارد کنید',back:'بازگشت',dark:'تیره',light:'روشن',wait:'اتصال احراز هویت تنظیم نشده؛ اطلاعات شما ارسال نشد.',reset:'بازیابی رمز عبور',subforgot:'برای بازیابی رمز عبور ایمیل خود را وارد کنید',resetWait:'بازیابی رمز عبور هنوز وصل نشده است.'},
 ar:{login:'تسجيل الدخول',create:'إنشاء حساب',google:'المتابعة باستخدام Google',welcome:'مرحباً بعودتك!',sublogin:'سجّل الدخول إلى حساب HEWAD COIN',subcreate:'انضم إلى HEWAD COIN وأنشئ حسابك',email:'البريد الإلكتروني',emailph:'أدخل بريدك الإلكتروني',password:'كلمة المرور',passph:'أدخل كلمة المرور',forgot:'نسيت كلمة المرور؟',new:'ليس لديك حساب؟',already:'لديك حساب بالفعل؟',full:'الاسم الكامل',fullph:'أدخل اسمك الكامل',ref:'رمز الإحالة',refph:'أدخل رمز الإحالة',confirm:'تأكيد كلمة المرور',confirmph:'أعد إدخال كلمة المرور',back:'رجوع',dark:'داكن',light:'فاتح',wait:'لم يتم إعداد اتصال المصادقة بعد. لم يتم إرسال معلوماتك.',reset:'إعادة تعيين كلمة المرور',subforgot:'أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور',resetWait:'خدمة إعادة تعيين كلمة المرور غير متصلة بعد.'}};
 function field(id,label,ph,type='text'){return '<div class="field-item"><label class="field-label" for="'+id+'">'+label+'</label><div class="field-wrap"><input id="'+id+'" name="'+id+'" type="'+type+'" placeholder="'+ph+'" required></div></div>'}
-function render(){window.__hwcAuthCurrentPage=page;const t=w[lang],rtl=lang!=='en';document.documentElement.lang=lang;
+function render(){const t=w[lang],rtl=lang!=='en';document.documentElement.lang=lang;
 const backButton=document.getElementById('hwc-back');backButton.hidden=true;backButton.setAttribute('aria-label',t.back);document.documentElement.dir=rtl?'rtl':'ltr';root.dir=rtl?'rtl':'ltr';
 const footer=document.getElementById('hwc-footer');footer.style.display=page==='home'?'none':'flex';
+const brandBox=document.querySelector('.hwc-brand');let tg=document.getElementById('hwc-tagline');root.setAttribute('data-page',page);
+if(page==='home'){if(!tg){tg=document.createElement('p');tg.id='hwc-tagline';tg.className='hwc-tagline';brandBox.appendChild(tg)}tg.textContent=({en:'Hewad coin is your Future',ps:'هېواد کوین ستاسو راتلونکی دی',fa:'هیواد کوین آینده شماست',ar:'هيواد كوين هو مستقبلك'})[lang]||'Hewad coin is your Future';}else if(tg)tg.remove();
 if(page==='home'){
  area.innerHTML='<div class="auth-home-actions"><button type="button" class="submit-btn login-btn" id="home-login">'+t.login+'</button><button type="button" class="submit-btn create-btn" id="home-create">'+t.create+'</button><button type="button" class="hwc-auth-btn hwc-google" id="google-signin"><span class="hwc-google-mark">G</span><span class="hwc-google-label">'+t.google+'</span></button></div><p class="auth-message" id="auth-message" role="status"></p>';
  document.getElementById('home-login').onclick=()=>{history.pushState({hwcPage:'login'},'','#login');page='login';render()};
@@ -2896,10 +2920,7 @@ function attach(){
 document.addEventListener('submit',async function(event){
  if(event.target.id!=='account-form')return;
  event.preventDefault();event.stopImmediatePropagation();
- const form=event.target,button=form.querySelector('[type="submit"]');
- const hasConfirm=Boolean(document.getElementById('confirm-password'));
- const hasPass=Boolean(document.getElementById('password'));
- const page=window.__hwcAuthCurrentPage||(hasConfirm?'create':(!hasPass?'forgot':(location.hash.slice(1)||'login')));
+ const form=event.target,button=form.querySelector('[type="submit"]'),page=location.hash.slice(1)||'login';
  if(!client){notice(t().connection);return;}
  const email=(document.getElementById('email')?.value||'').trim().toLowerCase();
  button.disabled=true;
@@ -2907,11 +2928,7 @@ document.addEventListener('submit',async function(event){
   if(!emailValid(email)){notice(t().emailBad,'warning');return;}
   if(page==='login'){
    const {data,error}=await client.auth.signInWithPassword({email,password:document.getElementById('password').value});
-   if(error){
-    const rawMsg=String(error.message||'');
-    if(/email not confirmed/i.test(rawMsg)){notice(t().confirm,'warning');return;}
-    notice(rawMsg||t().loginBad,'warning');return;
-   }
+   if(error)throw new Error('login');
    if(!data.session){notice(t().confirm,'warning');return;}
    const authenticatedUser=data.session.user;if(!authenticatedUser)throw new Error('Authenticated session has no user.');window.hwcCurrentUser=authenticatedUser;if(typeof window.hwcOpenAuthenticatedApp==='function'){window.hwcOpenAuthenticatedApp(authenticatedUser);}else{window.dispatchEvent(new CustomEvent('hwc-authenticated',{detail:authenticatedUser}));}const app=document.getElementById('hwc-app');if(app){const toast=document.createElement('div');toast.textContent='Login successful. Welcome back!';toast.setAttribute('role','status');toast.style.cssText='position:fixed;z-index:20000;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:12px 18px;border:1px solid rgba(217,170,61,.65);border-radius:12px;background:#17150f;color:#f4cf72;font:700 14px system-ui;text-align:center;box-shadow:0 10px 30px #0008;';app.appendChild(toast);setTimeout(()=>toast.remove(),3500);}return;
   }
@@ -4365,7 +4382,6 @@ async function loadMiningData(force){
 }
 async function mineHdcTap(event){
  event.preventDefault();if(miningState.busy)return;
- if(typeof window.hwcShowKycRequiredModal==='function'&&!memberKycUnlocked()){window.hwcShowKycRequiredModal(()=>mineHdcTap(event));return;}
  const client=window.hwcSupabase,user=window.hwcCurrentUser,x=miningText[document.documentElement.lang]||miningText.en;
  if(!client||!user)return;
  miningState.busy=true;miningState.error='';
@@ -4758,8 +4774,8 @@ const BN_TIMEFRAMES=['24h','1d','1w','1m','1y','all'];
 
 // 24h has 15 candles across 24 hours (1 candle every 96 minutes = 5760000 ms), scaled smoothly across timeframes
 const BN_CFG={
- '24h':{n:15,step:5760000,floor:0.00050,ceiling:0.00058,amp:0.007,minVis:6,maxVis:30},
- '1d':{n:15,step:5760000,floor:0.00050,ceiling:0.00058,amp:0.009,minVis:6,maxVis:30},
+ '24h':{n:12,step:7200000,floor:0.00050,ceiling:0.00058,amp:0.007,minVis:6,maxVis:24},
+ '1d':{n:15,step:86400000,floor:0.00050,ceiling:0.00058,amp:0.009,minVis:6,maxVis:30},
  '1w':{n:21,step:28800000,floor:0.00050,ceiling:0.00058,amp:0.012,minVis:8,maxVis:42},
  '1m':{n:30,step:86400000,floor:0.00050,ceiling:0.00058,amp:0.015,minVis:10,maxVis:60},
  '1y':{n:24,step:1314000000,floor:0.00050,ceiling:0.00058,amp:0.022,minVis:8,maxVis:48},
@@ -4768,7 +4784,7 @@ const BN_CFG={
 
 const bnSimStore={};
 const bnViewState={
- '24h':{visibleCount:15,panRight:0},
+ '24h':{visibleCount:12,panRight:0},
  '1d':{visibleCount:15,panRight:0},
  '1w':{visibleCount:21,panRight:0},
  '1m':{visibleCount:30,panRight:0},
@@ -4787,15 +4803,19 @@ function bnRng(seed){
  };
 }
 
+/* Reference price: admin rate (exchange_rates HDC/USD) when set, otherwise fixed 0.000580.
+   It never rises on its own: only an admin rate change moves it. Real candles (if connected) take priority. */
+function bnRefPrice(){
+ const real=bnNorm(tradingCandles);
+ if(real.length>1)return real[real.length-1].close;
+ const a=Number(tradingActivitySignal.adminRateUsd);
+ return a>0?a:0.00058;
+}
+function bnBand(){const p=bnRefPrice();return {ceil:p,floor:p*0.862};}
 function clampHdcPrice(val,period){
- const floor=0.00050;
- const adminCeiling=(tradingActivitySignal.adminRateUsd&&Number(tradingActivitySignal.adminRateUsd)>0)
-  ?Math.min(0.00058,Number(tradingActivitySignal.adminRateUsd))
-  :0.00058;
- const ceiling=Math.max(floor+0.00001,adminCeiling);
- const num=Number(val);
- if(!Number.isFinite(num))return floor;
- return Math.max(floor,Math.min(ceiling,num));
+ const b=bnBand(),n=Number(val);
+ if(!Number.isFinite(n))return b.floor;
+ return Math.max(b.floor,Math.min(b.ceil,n));
 }
 
 function classifyFinancialActivity(row){
@@ -4806,7 +4826,8 @@ function classifyFinancialActivity(row){
  if(type==='withdrawal'||type==='withdraw'||desc.includes('withdrawal')||desc.includes('withdraw'))return {dir:-1,weight:1.35,label:'Withdraw'};
  if(type==='convert'||desc.includes('conversion')||desc.includes('convert')||desc.includes('swap')){
   if(desc.includes('hdc to usd')||desc.includes('hdc -> usd')||desc.includes('hdc->usd')||desc.includes('sell hdc')||desc.includes('hdc_to_usd'))return {dir:-1,weight:1.2,label:'ConvertDown'};
-  return {dir:1,weight:1.25,label:'ConvertUp'};
+  if(desc.includes('usd to hdc')||desc.includes('usd -> hdc')||desc.includes('usd->hdc')||desc.includes('buy hdc')||desc.includes('usd_to_hdc'))return {dir:1,weight:1.25,label:'ConvertUp'};
+  return {dir:-1,weight:1.2,label:'ConvertDown'};
  }
  if(type==='staking'||desc.includes('staking')||desc.includes('stake'))return {dir:1,weight:1.35,label:'Staking'};
  if(type==='deposit'||desc.includes('deposit'))return {dir:1,weight:1.25,label:'Deposit'};
@@ -4836,9 +4857,9 @@ async function loadDemoChartActivitySignal(){
     const staked=Number(pubStats.total_staked||0);
     const bought=Number(pubStats.total_bought||0);
     const withdrawn=Number(pubStats.total_withdrawn||0);
-    if(bought>0)signals.push({dir:1,weight:1.1,time:Date.now()-7200000,label:'Convert'});
-    if(staked>0)signals.push({dir:-1,weight:1.15,time:Date.now()-5400000,label:'Staking'});
-    if(withdrawn>0)signals.push({dir:-1,weight:1.2,time:Date.now()-3600000,label:'Withdraw'});
+    if(bought>0)signals.push({dir:1,weight:1.1,time:Date.now()-7200000,label:'Convert',synthetic:true});
+    if(staked>0)signals.push({dir:1,weight:1.15,time:Date.now()-5400000,label:'Staking',synthetic:true});
+    if(withdrawn>0)signals.push({dir:-1,weight:1.2,time:Date.now()-3600000,label:'Withdraw',synthetic:true});
    }
   }catch(_){}
 
@@ -4884,7 +4905,7 @@ async function loadDemoChartActivitySignal(){
    (Array.isArray(queries[4]?.data)?queries[4].data:[]).forEach(r=>{
     const st=String(r.status||'').toLowerCase();
     if(st&&st!=='rejected'&&st!=='cancelled'){
-     signals.push({dir:-1,weight:1.2,time:Date.parse(r.started_at)||Date.now(),label:'Staking'});
+     signals.push({dir:1,weight:1.2,time:Date.parse(r.started_at)||Date.now(),label:'Staking'});
     }
    });
 
@@ -4909,6 +4930,7 @@ async function loadDemoChartActivitySignal(){
    historyImpulses:signals.slice(-60),
    adminRateUsd:adminUsd
   };
+  if(!tradingActivityLoaded){BN_TIMEFRAMES.forEach(tf=>{delete bnSimStore[tf];});bnSimStore.__ref=bnRefPrice();}
   tradingActivityLoaded=true;
   if(signals.length||adminUsd){
    BN_TIMEFRAMES.forEach(tf=>{
@@ -4921,6 +4943,7 @@ async function loadDemoChartActivitySignal(){
  }catch(_){
  }finally{
   tradingActivityLoading=false;
+  try{bnSyncRefPrice();}catch(_){}
   if(active==='trading')refreshTradingChartDom();
  }
 }
@@ -4942,63 +4965,72 @@ function applySignalPulseToSeries(series,period,impulse){
 
 function bnInitSeries(period){
  if(Array.isArray(bnSimStore[period])&&bnSimStore[period].length>=45)return bnSimStore[period];
- const cfg=BN_CFG[period]||BN_CFG['24h'];
+ const cfg=BN_CFG[period]||BN_CFG['24h'],b=bnBand(),range=b.ceil-b.floor;
+ if(bnSimStore.__ref===undefined)bnSimStore.__ref=bnRefPrice();
  const total=Math.max(45,cfg.n*3);
- const seedBase=period.split('').reduce((a,c)=>a*31+c.charCodeAt(0),29)+Math.floor(Date.now()/86400000);
- const rng=bnRng(seedBase);
+ const rng=bnRng(period.split('').reduce((a,c)=>a*31+c.charCodeAt(0),29)+Math.floor(Date.now()/86400000));
  const now=Math.floor(Date.now()/cfg.step)*cfg.step;
  const list=[];
- let prevClose=clampHdcPrice(cfg.floor+0.00002,period);
- const biasDrift=(tradingActivitySignal.netBias||0)*0.0012;
-
+ let u=0.6,prev=b.floor+range*u;
  for(let i=0;i<total;i++){
-  const ts=now-(total-1-i)*cfg.step;
-  const progress=i/Math.max(1,total-1);
-  const targetBand=cfg.floor+(cfg.ceiling-cfg.floor)*(0.25+0.65*progress);
-  const wave=Math.sin(i*0.65)*0.22;
-  const rawDelta=((targetBand-prevClose)/Math.max(prevClose,0.00001))*0.35+(rng()-0.48+wave+biasDrift)*cfg.amp;
-  const open=clampHdcPrice(prevClose,period);
-  const close=clampHdcPrice(open*(1+rawDelta),period);
-  const body=Math.abs(close-open);
-  const upperWick=Math.max(body*(0.2+rng()*0.7),0.000002);
-  const lowerWick=Math.max(body*(0.2+rng()*0.7),0.000002);
-  const high=clampHdcPrice(Math.max(open,close)+upperWick,period);
-  const low=clampHdcPrice(Math.min(open,close)-lowerWick,period);
-  const volume=(240000+rng()*520000)*(1+body/Math.max(open,0.00001)*40);
-  list.push({time:ts,open,high,low,close,volume});
-  prevClose=close;
+  const t0=now-(total-1-i)*cfg.step,flow=bnFlow(t0,t0+cfg.step);
+  let du=(rng()-0.5)*0.55+(0.6-u)*0.12;
+  if(flow>0)du=Math.abs(du)+0.06;else if(flow<0)du=-(Math.abs(du)+0.06);
+  u=Math.max(0.04,Math.min(0.97,u+du));
+  const open=prev,close=b.floor+range*u;
+  const high=Math.min(b.ceil,Math.max(open,close)+range*(0.01+rng()*0.07));
+  const low=Math.max(b.floor,Math.min(open,close)-range*(0.01+rng()*0.07));
+  const volume=(240000+rng()*520000)*(1+Math.abs(close-open)/range*2.2);
+  list.push({time:now-(total-1-i)*cfg.step,open,high,low,close,volume});
+  prev=close;
  }
  bnSimStore[period]=list;
  return list;
 }
 
-// Live candle movement driven by admin rate / staking / withdraw / convert actions
-function bnStepDemoMarket(){
- const now=Date.now();
- const hasBias=Math.abs(Number(tradingActivitySignal.netBias)||0)>0.001;
- const hasAdmin=Number(tradingActivitySignal.adminRateUsd)>0;
- const bias=Math.max(-0.35,Math.min(0.35,(tradingActivitySignal.netBias||0)*0.05));
- BN_TIMEFRAMES.forEach(period=>{
-  const series=bnInitSeries(period);
-  const cfg=BN_CFG[period]||BN_CFG['24h'];
-  const last=series[series.length-1];
-  const dir=(hasBias||hasAdmin)?((bias>=0)?1:-1):((Math.random()-0.5)>=0?1:-1);
-  const stepPct=dir*cfg.amp*(0.18+Math.random()*0.32);
+/* When the admin changes the HDC/USD rate, add one visible candle: green when raised, red when lowered. */
+/* Net real activity inside one candle window: stake/deposit/buy = +, withdraw/convert = -. Demo (synthetic) events are ignored. */
+function bnFlow(t0,t1){
+ const h=tradingActivitySignal.historyImpulses;
+ if(!Array.isArray(h))return 0;
+ let f=0;
+ h.forEach(sg=>{if(sg&&!sg.synthetic&&sg.time>=t0&&sg.time<t1)f+=(Number(sg.dir)||0)*(Number(sg.weight)||1);});
+ return f;
+}
 
+function bnSyncRefPrice(){
+ const ref=bnRefPrice();
+ if(bnSimStore.__ref===undefined){bnSimStore.__ref=ref;return;}
+ if(Math.abs(ref-bnSimStore.__ref)<1e-12)return;
+ bnSimStore.__ref=ref;
+ const now=Date.now(),b=bnBand();
+ BN_TIMEFRAMES.forEach(period=>{
+  const s=bnInitSeries(period),last=s[s.length-1],open=last.close,close=b.floor+(b.ceil-b.floor)*0.9;
+  s.push({time:now,open,close,high:Math.max(open,close)*1.004,low:Math.min(open,close)*0.996,volume:700000+Math.random()*500000});
+  if(s.length>120)s.shift();
+ });
+}
+
+// Live demo movement: candles go up and down (red/green) inside the band; the reference price itself stays fixed.
+function bnStepDemoMarket(){
+ bnSyncRefPrice();
+ const now=Date.now(),b=bnBand(),range=b.ceil-b.floor;
+ const bias=Math.max(-0.35,Math.min(0.35,(tradingActivitySignal.netBias||0)*0.05));
+ const bounce=v=>{if(v>b.ceil)v=b.ceil-(v-b.ceil);if(v<b.floor)v=b.floor+(b.floor-v);return Math.max(b.floor,Math.min(b.ceil,v));};
+ BN_TIMEFRAMES.forEach(period=>{
+  const series=bnInitSeries(period),cfg=BN_CFG[period]||BN_CFG['24h'],last=series[series.length-1];
+  const flow=bnFlow(last.time,last.time+cfg.step);
+  const nextClose=flow!==0
+   ?Math.max(b.floor,Math.min(b.ceil,last.open+Math.sign(flow)*(0.06+Math.random()*0.3)*range))
+   :bounce(last.close+(Math.random()-0.5+bias*0.6)*range*0.5);
   if(now-last.time>=cfg.step){
-   const open=clampHdcPrice(last.close,period);
-   const close=clampHdcPrice(open*(1+stepPct),period);
-   const body=Math.abs(close-open);
-   const high=clampHdcPrice(Math.max(open,close)+Math.max(body*0.4,0.000002),period);
-   const low=clampHdcPrice(Math.min(open,close)-Math.max(body*0.4,0.000002),period);
-   const volume=(240000+Math.random()*480000)*(1+Math.abs(stepPct)/cfg.amp*0.5);
-   series.push({time:now,open,high,low,close,volume});
+   const open=bounce(last.close),body=Math.abs(nextClose-open);
+   series.push({time:now,open,close:nextClose,high:Math.min(b.ceil,Math.max(open,nextClose)+range*0.03*Math.random()),low:Math.max(b.floor,Math.min(open,nextClose)-range*0.03*Math.random()),volume:(240000+Math.random()*480000)*(1+body/range*1.5)});
    if(series.length>120)series.shift();
   }else{
-   const nextClose=clampHdcPrice(last.close*(1+stepPct*0.22),period);
    last.close=nextClose;
-   last.high=clampHdcPrice(Math.max(last.high,nextClose,last.open),period);
-   last.low=clampHdcPrice(Math.min(last.low,nextClose,last.open),period);
+   last.high=Math.max(last.high,nextClose,last.open);
+   last.low=Math.min(last.low,nextClose,last.open);
    last.volume+=4500+Math.random()*12000;
   }
  });
@@ -5011,8 +5043,21 @@ function stopTradingDemoTimer(){
  }
 }
 
+async function bnPollAdminRate(){
+ try{
+  const client=window.hwcSupabase;
+  if(!client)return;
+  const res=await client.from('exchange_rates').select('base_asset,quote_asset,rate').eq('active',true);
+  const rows=res&&Array.isArray(res.data)?res.data:[];
+  const row=rows.find(r=>String(r.base_asset).toUpperCase()==='HDC'&&String(r.quote_asset).toUpperCase()==='USD');
+  const v=row&&Number(row.rate)>0?Number(row.rate):null;
+  if(v!==tradingActivitySignal.adminRateUsd){tradingActivitySignal.adminRateUsd=v;bnSyncRefPrice();if(active==='trading')refreshTradingChartDom();}
+ }catch(_){}
+}
+
 function startTradingDemoTimer(){
  stopTradingDemoTimer();
+ let bnTick=0;
  tradingTickTimer=setInterval(()=>{
   if(active!=='trading'||!content.isConnected){
    stopTradingDemoTimer();
@@ -5020,6 +5065,7 @@ function startTradingDemoTimer(){
   }
   bnStepDemoMarket();
   refreshTradingChartDom();
+  if(++bnTick%8===0)bnPollAdminRate();
  },4200);
 }
 
@@ -5054,9 +5100,9 @@ function bnStatsPeriod(period){
  const D=bnGetData(period);
  const list=D.view.length?D.view:bnInitSeries('24h');
  const last=list[list.length-1],first=list[0];
- const chg=first&&first.open?((last.close-first.open)/first.open)*100:0;
+ const chg=first&&first.open?((bnRefPrice()-first.open)/first.open)*100:0;
  return {
-  price:last.close,
+  price:bnRefPrice(),
   chg,
   high:Math.max(...list.map(c=>c.high)),
   low:Math.min(...list.map(c=>c.low)),
@@ -5077,8 +5123,9 @@ function renderTradingChart(period){
  const D=bnGetData(period),view=D.view,N=Math.max(1,view.length),W=360,X0=4,X1=310,PT=4,PB=248,VT=264,VB=304,H=320;
  const mas=[[7,'#f0b90b'],[25,'#c77dff']].map(([p,color])=>({p,color,vals:view.map((c,i)=>bnMA(D.full,D.offset+i,p))}));
 
- const lo=0.00050;
- const hi=0.00058;
+ let lo=Infinity,hi=-Infinity;
+ view.forEach(c=>{if(c.low<lo)lo=c.low;if(c.high>hi)hi=c.high;});
+ {const rp=bnRefPrice();lo=Math.min(lo,rp);hi=Math.max(hi,rp);const pd=(hi-lo)*0.08||hi*0.02;lo-=pd;}
 
  // Clamp vertical pan so candles stay snugly bounded between upper and lower boundaries
  const maxPanUp=Math.max(0,(PB-PT)*0.12);
@@ -5159,10 +5206,10 @@ function renderTradingChart(period){
  const candleLayer='<g clip-path="url(#hwc-candle-clip)">'+cs+ml+note(hiI,view[hiI].high,Y(view[hiI].high),'H:')+note(loI,view[loI].low,Y(view[loI].low),'L:')+'</g>';
 
  // Binance-style horizontal line + price badge + moving dot on the last candle (no vertical crosshair line)
- const fixedRefY=Math.max(yTopGrid,Math.min(yBotGrid,ly));
+ const fixedRefY=Math.max(yTopGrid,Math.min(yBotGrid,Y(bnRefPrice())));
  const yRangeSafe=Math.max(1,yBotGrid-yTopGrid);
  const ratioAtRef=Math.max(0,Math.min(1,(yBotGrid-fixedRefY)/yRangeSafe));
- const priceAtRef=lo+ratioAtRef*(hi-lo);
+ const priceAtRef=bnRefPrice();
  const fixedRefLine=
   '<g class="hwc-fixed-ref-layer">'+
   '<line x1="'+X0+'" x2="'+X1+'" y1="'+fixedRefY.toFixed(1)+'" y2="'+fixedRefY.toFixed(1)+'" stroke="'+lcol+'" stroke-width="1" stroke-dasharray="3 3"/>'+
@@ -5681,14 +5728,15 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '<section class="home-balance-card" aria-label="HEWAD COIN Balance">'+
 '<div class="home-balance-details"><span class="home-balance-kicker">HEWAD COIN BALANCE</span>'+
 '<div class="home-balance-value"><span>HDC BALANCE</span><strong>'+(showVerifiedDetails?esc(Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0)).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC':'—')+'</strong></div>'+
-'<div class="home-balance-value"><span>KYC</span><strong>'+(approved?'YES':'NO')+'</strong></div>'+
-</div><div class="home-balance-visual" aria-hidden="true"><span class="home-balance-logo"></span></div>'+
+'<div class="home-balance-value"><span>USD VALUE</span><strong>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</strong></div>'+
+(statusLabel?'<span class="home-balance-status">'+statusLabel+'</span>':'')+
+'</div><div class="home-balance-visual" aria-hidden="true"><span class="home-balance-logo"></span></div>'+
 '<div class="home-balance-actions">'+
 '<button type="button" class="home-deposit-open" id="home-deposit-open">'+homeIcon('deposit')+'<span>'+esc(mw.deposit)+'</span></button>'+
 '<button type="button" class="home-withdraw-open" id="home-withdraw-open">'+homeIcon('withdraw')+'<span>'+esc(mw.withdraw)+'</span></button>'+
 '<button type="button" class="home-swap-open" id="home-swap-open">'+homeIcon('convert')+'<span>'+esc(mw.swap)+'</span></button>'+
 '</div></section>'+
-'<section class="home-currency-pair" aria-label="Currency balances" style="grid-template-columns:1fr!important"><div class="home-currency-cell"><span class="home-currency-logo usd" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 4a2.5 2.5 0 0 1-5 0M12 6v12"/></svg></span><span class="home-currency-copy"><small>USD VALUE</small><b>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</b></span></div></section>'+
+'<section class="home-currency-pair" aria-label="Currency balances" style="grid-template-columns:1fr!important"><div class="home-currency-cell"><span class="home-currency-logo usd" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 4a2.5 2.5 0 0 1-5 0M12 6v12"/></svg></span><span class="home-currency-copy"><small>USDT</small><b>'+(showVerifiedDetails?'$'+esc(Math.max(0,Number(w.balance_usd||0)-Number(w.reserved_usd||0)-Number(w.staked_usd||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})):'—')+'</b></span></div><div class="home-currency-cell"><span class="home-currency-logo hdc" aria-hidden="true"><svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true"><defs><radialGradient id="hwcCellGold" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#fff4b8"/><stop offset="50%" stop-color="#eab93c"/><stop offset="100%" stop-color="#8d590d"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#hwcCellGold)" stroke="#f6d678" stroke-width="2.5"/><circle cx="50" cy="50" r="37" fill="#251705" stroke="#f3cf68" stroke-width="2"/><path fill="url(#hwcCellGold)" d="M27 29h15v5h-3v12h22V34h-3v-5h15v5h-3v32h3v5H58v-5h3V53H39v13h3v5H27v-5h3V34h-3z"/></svg></span><span class="home-currency-copy"><small>HDC</small><b>'+(showVerifiedDetails?esc(Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0)-Number(w.staked_hwc||0)).toLocaleString('en-US',{maximumFractionDigits:8}))+' HDC':'—')+'</b></span></div></section>'+
 '<section class="home-redesign-section"><h2 class="home-redesign-heading">'+esc(mw.hdc)+'</h2><div class="home-feature-grid">'+
 '<button type="button" class="home-feature-card home-active-position-card" id="home-active-stake-open"><span class="home-feature-icon home-feature-icon-large">'+homeArt('activePosition')+'</span><span class="home-position-copy"><strong>'+esc(mw.activePosition)+'</strong><b>'+esc(mw.hdc)+'</b></span><span class="home-feature-title">'+esc(mw.activePosition)+'</span></button>'+
 '<button type="button" class="home-feature-card" id="home-profit-open"><span class="home-feature-icon">'+homeArt('profit')+'</span><span class="home-feature-title">'+esc(mw.profit)+'</span></button>'+
@@ -8030,8 +8078,6 @@ async function checkAdminsOnline(client){
   const {data} = await client.rpc('admin_activity_is_admin', {});
   if(data === true) return true;
  }catch(_){}
- // The authoritative admin check is the protected RPC above.
- // Do not query the legacy admin_users table: it is not part of this Supabase schema.
  return false;
 }
 
@@ -8160,7 +8206,7 @@ async function renderWebsiteChatView(container, onBack){
   '<section class="hwc-wschat-shell" aria-label="'+esc(t.webChat)+'">' +
    '<header class="hwc-wschat-header">' +
     '<button type="button" class="hwc-wschat-back" id="hwc-wschat-back-btn" aria-label="'+esc(t.back)+'">‹</button>' +
-    '<div class="hwc-wschat-brand-logo"><img src="'+esc(logoUrl)+'" alt="" onerror="this.remove();this.parentElement.textContent='H';"></div>' +
+    '<div class="hwc-wschat-brand-logo"><img src="'+esc(logoUrl)+'" alt="" onerror="this.remove();this.parentElement.textContent=\'H\';"></div>' +
     '<div class="hwc-wschat-head-info">' +
      '<div class="hwc-wschat-head-title-row"><span class="hwc-wschat-head-title">'+esc(t.supportTeam)+'</span><span class="hwc-wschat-official-tag">'+esc(t.officialSupport)+'</span></div>' +
      '<span class="hwc-wschat-presence '+(isOnline?'is-online':'')+'" id="hwc-wschat-presence"><i class="hwc-wschat-presence-dot"></i><span>'+esc(isOnline?t.online:t.offline)+'</span></span>' +
@@ -8877,38 +8923,19 @@ async function fetchRealLeaderboard(client,user){
   if(String(p.account_status||'').toLowerCase()==='active')activeRefByCode.set(code,(activeRefByCode.get(code)||0)+1);
  }
 
- const [simpleResult,ambassadorResult,paymentResult,scheduleResult]=await Promise.all([
-  client.from('simple_referral_commissions').select('referrer_id,commission_amount').limit(5000),
-  client.from('ambassador_commissions').select('ambassador_id,commission_amount').limit(5000),
-  client.from('referral_commission_payments').select('leader_id,amount').limit(5000),
-  client.from('referral_commission_schedules').select('leader_id,commission_amount,paid_amount,status').limit(5000)
- ]);
+ const {data:commRows,error:cErr}=await client.from('referral_commission_schedules').select('leader_id,commission_amount,paid_amount,status').limit(5000);
+ const commList=cErr||!Array.isArray(commRows)?[]:commRows;
  const commByUser=new Map();
- const getCommissionRow=(userId)=>{
-  if(!userId)return null;
-  const row=commByUser.get(userId)||{earned:0,received:0,pending:0};
-  commByUser.set(userId,row);
-  return row;
- };
- for(const r of (simpleResult.data||[])){
-  const row=getCommissionRow(r.referrer_id);if(!row)continue;
-  const amount=Number(r.commission_amount||0);row.earned+=amount;row.received+=amount;
+ for(const r of commList){
+  if(!r.leader_id)continue;
+  const cur=commByUser.get(r.leader_id)||{earned:0,received:0,pending:0};
+  const amt=Number(r.commission_amount||0);
+  const paid=Math.max(0,Number(r.paid_amount||0));
+  cur.earned+=amt;
+  cur.received+=paid;
+  cur.pending+=Math.max(0,amt-paid);
+  commByUser.set(r.leader_id,cur);
  }
- for(const r of (ambassadorResult.data||[])){
-  const row=getCommissionRow(r.ambassador_id);if(!row)continue;
-  const amount=Number(r.commission_amount||0);row.earned+=amount;row.received+=amount;
- }
- for(const r of (paymentResult.data||[])){
-  const row=getCommissionRow(r.leader_id);if(!row)continue;
-  row.received+=Number(r.amount||0);
- }
- for(const r of (scheduleResult.data||[])){
-  const row=getCommissionRow(r.leader_id);if(!row)continue;
-  const total=Number(r.commission_amount||0),paid=Number(r.paid_amount||0);
-  row.earned+=total;
-  if(String(r.status||'').toLowerCase()==='active')row.pending+=Math.max(0,total-paid);
- }
-
 
  const stakeEntries=profList.map(p=>{
   const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Member';
@@ -9051,7 +9078,7 @@ window.HewadLeaderboard={
 (function(){
 'use strict';
 
-const REWARD_PER_TAP = 0.1;
+const REWARD_PER_TAP = 25;
 const MAX_DAILY_TAPS = 250;
 const PERIOD_MS = 24 * 60 * 60 * 1000;
 
@@ -9068,7 +9095,7 @@ const dgI18n = {
   progressLabel: 'د مایننګ پرمختګ',
   earnedLabel: 'ترلاسه شوی HDC',
   remainingLabel: 'پاتې ټاپونه',
-  rewardInfo: 'هر معتبر ټاپ: 0.1 HDC · ټول ورځنی انعام: 25 HDC (۲۵۰ ټاپونه / ۲۴ ساعته)',
+  rewardInfo: 'هر معتبر ټاپ: 25 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'د ډالۍ کوډ',
   giftCodePh: 'د ډالۍ کوډ ولیکئ',
@@ -9100,7 +9127,7 @@ const dgI18n = {
   progressLabel: 'پیشرفت ماینینگ',
   earnedLabel: 'HDC کسب‌شده',
   remainingLabel: 'ضربه‌های باقی‌مانده',
-  rewardInfo: 'پاداش هر ضربه معتبر: 0.1 HDC · حداکثر روزانه: 25 HDC (250 ضربه / 24 ساعت)',
+  rewardInfo: 'پاداش هر ضربه معتبر: 25 HDC · حداکثر: 250 ضربه / 24 ساعت',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'کد هدیه',
   giftCodePh: 'کد هدیه را وارد کنید',
@@ -9132,7 +9159,7 @@ const dgI18n = {
   progressLabel: 'Mining Progress',
   earnedLabel: 'Earned HDC',
   remainingLabel: 'Remaining Taps',
-  rewardInfo: 'Reward per valid tap: 0.1 HDC · Daily maximum: 25 HDC (250 taps / 24h)',
+  rewardInfo: 'Reward per valid tap: 25 HDC · Max: 250 taps / 24h',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'Gift Code',
   giftCodePh: 'Enter gift code',
@@ -9164,7 +9191,7 @@ const dgI18n = {
   progressLabel: 'تقدم التعدين',
   earnedLabel: 'HDC المكتسب',
   remainingLabel: 'النقرات المتبقية',
-  rewardInfo: 'المكافأة لكل نقرة صحيحة: 0.1 HDC · الحد الأقصى اليومي: 25 HDC (250 نقرة / 24 ساعة)',
+  rewardInfo: 'المكافأة لكل نقرة صحيحة: 25 HDC · الحد الأقصى: 250 نقرة / 24 ساعة',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'رمز الهدية',
   giftCodePh: 'أدخل رمز الهدية',
@@ -9237,18 +9264,31 @@ function getDgStorageKey(userId){
 }
 
 function loadLocalDgState(userId){
- // Mining counters are always loaded from Supabase; local storage is never authoritative.
  try{
   const raw = localStorage.getItem(getDgStorageKey(userId));
-  const parsed = raw ? JSON.parse(raw) : null;
-  if(parsed && Array.isArray(parsed.giftHistory)) dgGiftHistoryRows = parsed.giftHistory;
+  if(!raw) return;
+  const parsed = JSON.parse(raw);
+  if(parsed && typeof parsed === 'object'){
+   if(parsed.windowStart && (Date.now() - Number(parsed.windowStart)) < PERIOD_MS){
+    dgWindowStart = Number(parsed.windowStart);
+    dgTapsInWindow = Math.min(MAX_DAILY_TAPS, Number(parsed.tapsInWindow || 0));
+    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
+   }
+   if(Array.isArray(parsed.miningHistory)) dgMiningHistoryRows = parsed.miningHistory;
+   if(Array.isArray(parsed.giftHistory)) dgGiftHistoryRows = parsed.giftHistory;
+  }
  }catch(_){}
 }
 
 function saveLocalDgState(userId){
- // Cache gift-code display history only. Mining rewards and counters are server-authoritative.
  try{
-  localStorage.setItem(getDgStorageKey(userId), JSON.stringify({giftHistory:dgGiftHistoryRows}));
+  localStorage.setItem(getDgStorageKey(userId), JSON.stringify({
+   windowStart: dgWindowStart,
+   tapsInWindow: dgTapsInWindow,
+   earnedInWindow: dgEarnedInWindow,
+   miningHistory: dgMiningHistoryRows,
+   giftHistory: dgGiftHistoryRows
+  }));
  }catch(_){}
 }
 
@@ -9256,52 +9296,23 @@ async function syncDgFromBackend(userId){
  const client = window.hwcSupabase;
  if(!client || !userId) return;
  try{
-  const {data:status,error:statusError} = await client.rpc('hwc_mining_status',{});
-  if(statusError) throw statusError;
-  if(!status || !Number.isFinite(Number(status.max_clicks))) throw new Error('Mining status unavailable.');
-  dgTapsInWindow = Number(status.clicks_today || 0);
-  dgEarnedInWindow = Number(status.earned_today || 0);
-  dgWindowStart = status.mining_date || null;
-
-  const {data:clicks,error:clickError} = await client
-   .from('mining_clicks')
-   .select('id,mining_date,reward,created_at')
-   .eq('user_id',userId)
-   .order('created_at',{ascending:false})
-   .limit(1000);
-  if(clickError) throw clickError;
-  const byDay = new Map();
-  (Array.isArray(clicks)?clicks:[]).forEach(row=>{
-   const key = row.mining_date || String(row.created_at||'').slice(0,10);
-   if(!key) return;
-   const item = byDay.get(key) || {period_key:key,date_label:dgFmtDate(key),period_label:dgI18n[dgLang].period24h,total_earned:0,status:dgI18n[dgLang].statusCredited};
-   item.total_earned += Number(row.reward||0);
-   byDay.set(key,item);
-  });
-  dgMiningHistoryRows = Array.from(byDay.values());
-  const {data:claims,error:claimsError} = await client
+  const {data: claims} = await client
    .from('gift_claims')
    .select('id,code,amount,asset,created_at,claim_date')
-   .eq('user_id',userId)
-   .order('created_at',{ascending:false})
+   .eq('user_id', userId)
+   .order('created_at', {ascending:false})
    .limit(50);
-  if(claimsError) throw claimsError;
-  if(Array.isArray(claims)){
-   dgGiftHistoryRows = claims.map(c=>({
-    id:c.id,code:c.code||'GIFT',reward:Number(c.amount||0),
-    created_at:c.created_at||c.claim_date||new Date().toISOString(),
-    status:dgI18n[dgLang].statusCredited
+  if(Array.isArray(claims) && claims.length){
+   dgGiftHistoryRows = claims.map(c => ({
+    id: c.id,
+    code: c.code || 'GIFT',
+    reward: Number(c.amount || 0),
+    created_at: c.created_at || c.claim_date || new Date().toISOString(),
+    status: dgI18n[dgLang].statusCredited
    }));
+   saveLocalDgState(userId);
   }
-  saveLocalDgState(userId);
-  const appEl=document.getElementById('hwc-app');
-  if(appEl && !appEl.hidden && appEl.dataset.page==='gift') renderDailyGiftPage(document.getElementById('app-content'));
- }catch(err){
-  dgFeedback = String(err && err.message || 'Could not load mining data from the server.');
-  dgFeedbackType = 'error';
-  const appEl=document.getElementById('hwc-app');
-  if(appEl && !appEl.hidden && appEl.dataset.page==='gift') renderDailyGiftPage(document.getElementById('app-content'));
- }
+ }catch(_){}
 }
 
 function navigateDgSubPage(target, pushHistory){
@@ -9349,8 +9360,8 @@ async function handleDgTap(){
  const t = dgI18n[dgLang] || dgI18n.ps;
  const client = window.hwcSupabase;
  const user = window.hwcCurrentUser;
- if(!client || !user){
-  dgFeedback = 'Please sign in again.';
+ if(!user){
+  dgFeedback = t.giftInvalid;
   dgFeedbackType = 'error';
   renderDailyGiftPage(document.getElementById('app-content'));
   return;
@@ -9359,21 +9370,50 @@ async function handleDgTap(){
  dgFeedback = '';
  dgFeedbackType = '';
  renderDailyGiftPage(document.getElementById('app-content'));
+
  try{
-  const {data,error} = await client.rpc('hwc_mining_click',{});
-  if(error) throw error;
-  const result = data && typeof data==='object' ? data : null;
-  if(!result || !result.click_id || result.asset!=='HDC' || Number(result.reward)!==0.1){
-   throw new Error('The server did not confirm a valid 0.1 HDC mining reward.');
+  let serverHandled = false;
+  if(client){
+   try{
+    const {data, error} = await client.rpc('hwc_daily_gift_tap_25', {});
+    if(!error && data && typeof data === 'object'){
+     serverHandled = true;
+     if(Number.isFinite(Number(data.taps_count))) dgTapsInWindow = Number(data.taps_count);
+     if(Number.isFinite(Number(data.earned_hdc))) dgEarnedInWindow = Number(data.earned_hdc);
+     if(Array.isArray(data.mining_history)) dgMiningHistoryRows = data.mining_history;
+    }
+   }catch(_){}
   }
-  dgTapsInWindow = Number(result.clicks_today||0);
-  dgEarnedInWindow = Number(result.earned_today||0);
-  dgFeedback = t.giftSuccess + ' +0.1 HDC';
-  dgFeedbackType = 'success';
-  await syncDgFromBackend(user.id);
- }catch(err){
-  dgFeedback = String(err && err.message || 'Mining tap failed. No local reward was added.');
-  dgFeedbackType = 'error';
+
+  if(!serverHandled){
+   const now = Date.now();
+   if(!dgWindowStart || (now - dgWindowStart) >= PERIOD_MS){
+    if(dgWindowStart && dgTapsInWindow > 0){
+     const periodEndIso = new Date(dgWindowStart + PERIOD_MS).toISOString();
+     const periodKey = 'period-' + dgWindowStart;
+     if(!dgMiningHistoryRows.some(r => r.period_key === periodKey)){
+      dgMiningHistoryRows.unshift({
+       period_key: periodKey,
+       date_label: dgFmtDate(periodEndIso),
+       period_label: t.period24h,
+       total_earned: dgTapsInWindow * REWARD_PER_TAP,
+       status: t.statusCredited
+      });
+     }
+    }
+    dgWindowStart = now;
+    dgTapsInWindow = 0;
+    dgEarnedInWindow = 0;
+   }
+   if(dgTapsInWindow >= MAX_DAILY_TAPS){
+    dgFeedback = t.limitReached;
+    dgFeedbackType = 'error';
+   }else{
+    dgTapsInWindow += 1;
+    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
+   }
+  }
+  saveLocalDgState(user.id);
  }finally{
   dgBusy = false;
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -9993,7 +10033,7 @@ window.loadUserNotifications=async function(esc){
   try{
    const {data: txRows}=await client
     .from('wallet_transactions')
-    .select('id,transaction_type,amount,asset,status,description,created_at')
+     .select('id,transaction_type,amount,asset,status,description,created_at')
     .eq('user_id',user.id)
     .order('created_at',{ascending:false})
     .limit(40);
@@ -10007,7 +10047,7 @@ window.loadUserNotifications=async function(esc){
      collected.push({
       id,
       rawId:t.id,
-      source:'transactions',
+      source:'wallet_transactions',
       title:tType.replace(/_/g,' ').toUpperCase(),
       message:t.description||tType.replace(/_/g,' '),
       amount:amt,
