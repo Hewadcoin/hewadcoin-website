@@ -49,7 +49,9 @@ try {
     .map(url => url.pathname));
   const duplicateFirstPartyScripts = firstPartyScripts.filter((path, index) => firstPartyScripts.indexOf(path) !== index);
   assert.deepEqual(duplicateFirstPartyScripts, [], 'First-party JavaScript files must not be included more than once');
-  assert.equal(firstPartyScripts.filter(path => path.endsWith('/hewad-withdraw-unified.js')).length, 1, 'Unified Withdraw script must load exactly once');
+  const withdrawModuleCount = await page.locator('script#hwc-inline-hewad-withdraw-unified-js').count();
+  assert.equal(withdrawModuleCount, 1, 'Unified Withdraw module must be inlined exactly once');
+  assert.equal(firstPartyScripts.filter(path => path.endsWith('/hewad-withdraw-unified.js')).length, 0, 'Unified Withdraw must not also load as an external script');
   assert.equal(shell.bottomTabs, 5, 'Main navigation should retain its five tabs');
   const navOrder = await page.locator('#hwc-app .app-bottomnav').evaluate(nav => ({
     direction: getComputedStyle(nav).direction,
