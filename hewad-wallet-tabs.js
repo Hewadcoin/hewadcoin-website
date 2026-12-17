@@ -128,24 +128,25 @@
     var user = window.hwcCurrentUser, client = window.hwcSupabase;
     if (!user || !user.id || !client) { panel.innerHTML = '<p>' + escapeHtml(x.unavailable) + '</p>'; return panel; }
     var userId = user.id;
-    Promise.all([
-      client.from('wallet_transactions').select('asset,amount,status,created_at').eq('user_id', userId).eq('asset', 'USD').eq('transaction_type', 'deposit').order('created_at', {ascending:false}).limit(50),
-      client.from('wallet_transactions').select('asset,amount,status,created_at,description').eq('user_id', userId).eq('asset', 'HDC').eq('transaction_type', 'credit').ilike('description', '%HDC received%').order('created_at', {ascending:false}).limit(50)
-    ]).then(function (results) {
-      if (!panel.isConnected || !window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
-      var rows = [];
-      results.forEach(function (result, index) {
-        if (!result.error && Array.isArray(result.data)) result.data.forEach(function (row) { rows.push({row:row,label:index === 0 ? x.usdDepositType : x.hdcReceivedType}); });
-      });
-      rows.sort(function (a,b) { return new Date(b.row.created_at || 0) - new Date(a.row.created_at || 0); });
-      var html = rows.map(function (item) {
-        var row=item.row, stamp=row.created_at?new Date(row.created_at).toLocaleString():'';
-        var status=String(row.status||'pending').replace(/[_-]/g,' ');
-        return '<article class="hwc-wallet-history-row"><div><strong>'+escapeHtml(item.label)+'</strong><small>'+escapeHtml(stamp)+' · '+escapeHtml(status)+'</small></div><b>'+escapeHtml((Number(row.amount||0)>0?'+':'')+Number(row.amount||0).toLocaleString('en-US',{maximumFractionDigits:8})+' '+String(row.asset||''))+'</b></article>';
-      }).join('');
-      var failed=results.every(function(result){return !!result.error;});
-      panel.innerHTML=failed?'<p>'+escapeHtml(x.historyError)+'</p>':(html||'<p>'+escapeHtml(x.historyEmpty)+'</p>');
-    }).catch(function(){if(panel.isConnected)panel.innerHTML='<p>'+escapeHtml(x.historyError)+'</p>';});
+    client.from('wallet_transactions')
+      .select('asset,amount,status,created_at,description,transaction_type,reference')
+      .eq('user_id', userId)
+      .order('created_at', {ascending:false})
+      .limit(100)
+      .then(function (result) {
+        if (!panel.isConnected || !window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
+        if (result.error) { panel.innerHTML = '<p>' + escapeHtml(x.historyError) + '</p>'; return; }
+        var rows = Array.isArray(result.data) ? result.data : [];
+        var html = rows.map(function (row) {
+          var stamp = row.created_at ? new Date(row.created_at).toLocaleString() : '';
+          var status = String(row.status || 'pending').replace(/[_-]/g, ' ');
+          var label = row.description || String(row.transaction_type || 'wallet transaction').replace(/[_-]/g, ' ');
+          var amount = Number(row.amount || 0);
+          var amountText = (amount > 0 ? '+' : '') + amount.toLocaleString('en-US', {maximumFractionDigits:8}) + ' ' + String(row.asset || '');
+          return '<article class="hwc-wallet-history-row"><div><strong>' + escapeHtml(label) + '</strong><small>' + escapeHtml(stamp) + ' · ' + escapeHtml(status) + '</small></div><b>' + escapeHtml(amountText) + '</b></article>';
+        }).join('');
+        panel.innerHTML = html || '<p>' + escapeHtml(x.historyEmpty) + '</p>';
+      }).catch(function () { if (panel.isConnected) panel.innerHTML = '<p>' + escapeHtml(x.historyError) + '</p>'; });
     return panel;
   }
 
