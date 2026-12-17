@@ -6546,7 +6546,7 @@ if(window.supabase&&window.supabase.createClient){
 }
 </style>
 
-<script src="hewad-withdraw-unified.js?v=20261214-1509"></script>
+<script src="hewad-withdraw-upgrade.js?v=20261217-1"></script>
 <script src="hewad-wallet-tabs.js"></script>
 
 
@@ -9311,21 +9311,43 @@ async function syncDgFromBackend(userId){
  const client = window.hwcSupabase;
  if(!client || !userId) return;
  try{
-  const {data: claims} = await client
-   .from('gift_claims')
-   .select('id,code,amount,asset,created_at,claim_date')
-   .eq('user_id', userId)
-   .order('created_at', {ascending:false})
-   .limit(50);
-  if(Array.isArray(claims) && claims.length){
-   dgGiftHistoryRows = claims.map(c => ({
-    id: c.id,
-    code: c.code || 'GIFT',
-    reward: Number(c.amount || 0),
+  const [claimsResult, miningResult, statusResult] = await Promise.all([
+   client.from('gift_claims')
+    .select('id,gift_code_id,amount,asset,created_at,claim_date')
+    .eq('user_id', userId).order('created_at', {ascending:false}).limit(50),
+   client.from('mining_daily_stats')
+    .select('mining_date,clicks_count,reward_total,updated_at')
+    .eq('user_id', userId).order('mining_date', {ascending:false}).limit(50),
+   client.rpc('hwc_mining_status', {})
+  ]);
+  if(!window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
+  if(!claimsResult.error && Array.isArray(claimsResult.data)){
+   dgGiftHistoryRows = claimsResult.data.map(c => ({
+    id: c.id, code: 'GIFT', reward: Number(c.amount || 0),
     created_at: c.created_at || c.claim_date || new Date().toISOString(),
     status: dgI18n[dgLang].statusCredited
    }));
-   saveLocalDgState(userId);
+  }
+  if(!miningResult.error && Array.isArray(miningResult.data)){
+   dgMiningHistoryRows = miningResult.data.map(r => ({
+    period_key: String(r.mining_date),
+    date_label: dgFmtDate(r.mining_date),
+    period_label: dgI18n[dgLang].period24h,
+    total_earned: Number(r.reward_total || 0),
+    taps_count: Number(r.clicks_count || 0),
+    status: dgI18n[dgLang].statusCredited
+   }));
+  }
+  if(!statusResult.error && statusResult.data && typeof statusResult.data === 'object'){
+   const status = statusResult.data;
+   dgTapsInWindow = Number(status.clicks_today || 0);
+   dgEarnedInWindow = Number(status.earned_today || 0);
+   dgWindowStart = Date.now();
+  }
+  saveLocalDgState(userId);
+  const appEl = document.getElementById('hwc-app');
+  if(appEl && appEl.dataset.page === 'gift' && dgSubPage === 'mining'){
+   renderDailyGiftPage(document.getElementById('app-content'));
   }
  }catch(_){}
 }
@@ -9375,7 +9397,7 @@ async function handleDgTap(){
  const t = dgI18n[dgLang] || dgI18n.ps;
  const client = window.hwcSupabase;
  const user = window.hwcCurrentUser;
- if(!user){
+ if(!user || !client){
   dgFeedback = t.giftInvalid;
   dgFeedbackType = 'error';
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -9385,50 +9407,28 @@ async function handleDgTap(){
  dgFeedback = '';
  dgFeedbackType = '';
  renderDailyGiftPage(document.getElementById('app-content'));
-
+ const requestUserId = user.id;
  try{
-  let serverHandled = false;
-  if(client){
-   try{
-    const {data, error} = await client.rpc('hwc_daily_gift_tap_25', {});
-    if(!error && data && typeof data === 'object'){
-     serverHandled = true;
-     if(Number.isFinite(Number(data.taps_count))) dgTapsInWindow = Number(data.taps_count);
-     if(Number.isFinite(Number(data.earned_hdc))) dgEarnedInWindow = Number(data.earned_hdc);
-     if(Array.isArray(data.mining_history)) dgMiningHistoryRows = data.mining_history;
-    }
-   }catch(_){}
+  const {data, error} = await client.rpc('hwc_mining_click', {});
+  if(error) throw error;
+  if(!data || data.asset !== 'HDC' || Number(data.reward) !== 0.1 ||
+     !Number.isFinite(Number(data.clicks_today)) ||
+     !Number.isFinite(Number(data.balance_hdc))){
+   throw new Error(t.giftInvalid);
   }
-
-  if(!serverHandled){
-   const now = Date.now();
-   if(!dgWindowStart || (now - dgWindowStart) >= PERIOD_MS){
-    if(dgWindowStart && dgTapsInWindow > 0){
-     const periodEndIso = new Date(dgWindowStart + PERIOD_MS).toISOString();
-     const periodKey = 'period-' + dgWindowStart;
-     if(!dgMiningHistoryRows.some(r => r.period_key === periodKey)){
-      dgMiningHistoryRows.unshift({
-       period_key: periodKey,
-       date_label: dgFmtDate(periodEndIso),
-       period_label: t.period24h,
-       total_earned: dgTapsInWindow * REWARD_PER_TAP,
-       status: t.statusCredited
-      });
-     }
-    }
-    dgWindowStart = now;
-    dgTapsInWindow = 0;
-    dgEarnedInWindow = 0;
-   }
-   if(dgTapsInWindow >= MAX_DAILY_TAPS){
-    dgFeedback = t.limitReached;
-    dgFeedbackType = 'error';
-   }else{
-    dgTapsInWindow += 1;
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
+  if(!window.hwcCurrentUser || window.hwcCurrentUser.id !== requestUserId) return;
+  dgTapsInWindow = Number(data.clicks_today);
+  dgEarnedInWindow = Number(data.earned_today || (dgTapsInWindow * REWARD_PER_TAP));
+  dgWindowStart = Date.now();
+  saveLocalDgState(requestUserId);
+  dgFeedback = t.statusCredited + ' +0.1 HDC';
+  dgFeedbackType = 'success';
+  window.dispatchEvent(new Event('hwc-wallet-updated'));
+ }catch(error){
+  if(window.hwcCurrentUser && window.hwcCurrentUser.id === requestUserId){
+   dgFeedback = String(error && error.message || t.giftInvalid);
+   dgFeedbackType = 'error';
   }
-  saveLocalDgState(user.id);
  }finally{
   dgBusy = false;
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -9490,6 +9490,7 @@ async function handleDgRedeem(codeInputVal){
     status: t.statusCredited
    });
    saveLocalDgState(user.id);
+   window.dispatchEvent(new Event('hwc-wallet-updated'));
    dgFeedback = t.giftSuccess;
    dgFeedbackType = 'success';
   }
