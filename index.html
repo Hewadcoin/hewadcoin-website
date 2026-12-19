@@ -9231,7 +9231,7 @@ window.HewadLeaderboard={
 (function(){
 'use strict';
 
-const REWARD_PER_TAP = 25;
+const REWARD_PER_TAP = 0.1;
 const MAX_DAILY_TAPS = 250;
 const PERIOD_MS = 24 * 60 * 60 * 1000;
 
@@ -9248,7 +9248,7 @@ const dgI18n = {
   progressLabel: 'د مایننګ پرمختګ',
   earnedLabel: 'ترلاسه شوی HDC',
   remainingLabel: 'پاتې ټاپونه',
-  rewardInfo: 'هر معتبر ټاپ: 25 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
+  rewardInfo: 'هر معتبر ټاپ: 0.1 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'د ډالۍ کوډ',
   giftCodePh: 'د ډالۍ کوډ ولیکئ',
@@ -9280,7 +9280,7 @@ const dgI18n = {
   progressLabel: 'پیشرفت ماینینگ',
   earnedLabel: 'HDC کسب‌شده',
   remainingLabel: 'ضربه‌های باقی‌مانده',
-  rewardInfo: 'پاداش هر ضربه معتبر: 25 HDC · حداکثر: 250 ضربه / 24 ساعت',
+  rewardInfo: 'پاداش هر ضربه معتبر: 0.1 HDC · حداکثر: 250 ضربه / 24 ساعت',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'کد هدیه',
   giftCodePh: 'کد هدیه را وارد کنید',
@@ -9312,7 +9312,7 @@ const dgI18n = {
   progressLabel: 'Mining Progress',
   earnedLabel: 'Earned HDC',
   remainingLabel: 'Remaining Taps',
-  rewardInfo: 'Reward per valid tap: 25 HDC · Max: 250 taps / 24h',
+  rewardInfo: 'Reward per valid tap: 0.1 HDC · Max: 250 taps / 24h',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'Gift Code',
   giftCodePh: 'Enter gift code',
@@ -9513,7 +9513,7 @@ async function handleDgTap(){
  const t = dgI18n[dgLang] || dgI18n.ps;
  const client = window.hwcSupabase;
  const user = window.hwcCurrentUser;
- if(!user){
+ if(!user || !client){
   dgFeedback = t.giftInvalid;
   dgFeedbackType = 'error';
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -9523,53 +9523,31 @@ async function handleDgTap(){
  dgFeedback = '';
  dgFeedbackType = '';
  renderDailyGiftPage(document.getElementById('app-content'));
-
+ const requestUserId = user.id;
  try{
-  let serverHandled = false;
-  if(client){
-   try{
-    const {data, error} = await client.rpc('hwc_daily_gift_tap_25', {});
-    if(!error && data && typeof data === 'object'){
-     serverHandled = true;
-     if(Number.isFinite(Number(data.taps_count))) dgTapsInWindow = Number(data.taps_count);
-     if(Number.isFinite(Number(data.earned_hdc))) dgEarnedInWindow = Number(data.earned_hdc);
-     if(Array.isArray(data.mining_history)) dgMiningHistoryRows = data.mining_history;
-    }
-   }catch(_){}
+  const {data, error} = await client.rpc('hwc_mining_click', {});
+  if(error) throw error;
+  if(!data || !data.click_id || data.asset !== 'HDC' || Number(data.reward) !== 0.1){
+   throw new Error(t.giftInvalid);
   }
-
-  if(!serverHandled){
-   const now = Date.now();
-   if(!dgWindowStart || (now - dgWindowStart) >= PERIOD_MS){
-    if(dgWindowStart && dgTapsInWindow > 0){
-     const periodEndIso = new Date(dgWindowStart + PERIOD_MS).toISOString();
-     const periodKey = 'period-' + dgWindowStart;
-     if(!dgMiningHistoryRows.some(r => r.period_key === periodKey)){
-      dgMiningHistoryRows.unshift({
-       period_key: periodKey,
-       date_label: dgFmtDate(periodEndIso),
-       period_label: t.period24h,
-       total_earned: dgTapsInWindow * REWARD_PER_TAP,
-       status: t.statusCredited
-      });
-     }
-    }
-    dgWindowStart = now;
-    dgTapsInWindow = 0;
-    dgEarnedInWindow = 0;
-   }
-   if(dgTapsInWindow >= MAX_DAILY_TAPS){
-    dgFeedback = t.limitReached;
-    dgFeedbackType = 'error';
-   }else{
-    dgTapsInWindow += 1;
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
+  if(!window.hwcCurrentUser || window.hwcCurrentUser.id !== requestUserId) return;
+  dgTapsInWindow = Number(data.clicks_today || 0);
+  dgEarnedInWindow = Number(data.earned_today || 0);
+  dgWindowStart = Date.now();
+  saveLocalDgState(requestUserId);
+  dgFeedback = t.giftSuccess + ' +' + dgFmtNum(data.reward) + ' HDC';
+  dgFeedbackType = 'success';
+  await loadMemberCard();
+ }catch(error){
+  if(window.hwcCurrentUser && window.hwcCurrentUser.id === requestUserId){
+   dgFeedback = String(error && error.message || t.giftInvalid);
+   dgFeedbackType = 'error';
   }
-  saveLocalDgState(user.id);
  }finally{
-  dgBusy = false;
-  renderDailyGiftPage(document.getElementById('app-content'));
+  if(window.hwcCurrentUser && window.hwcCurrentUser.id === requestUserId){
+   dgBusy = false;
+   renderDailyGiftPage(document.getElementById('app-content'));
+  }
  }
 }
 
