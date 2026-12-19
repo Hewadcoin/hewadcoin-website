@@ -76,9 +76,9 @@ try {
   assert(walletTabs.includes('#hwc-app[data-hdc-withdraw="true"] .app-page.send-page{background:var(--app-bg)!important;color:var(--app-text)!important;'), 'HDC withdrawal must use the system theme instead of the yellow Send Hewad background');
   assert(inline.includes("withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.loaded=false;withdrawState.message='';withdrawState.messageType='';render('withdraw',true);});"), 'Home Withdraw must open USDT Withdrawal directly');
   assert(inline.includes("if(key==='withdraw-home')key='withdraw';"), 'Legacy Withdraw route must redirect directly to USDT Withdrawal');
-  assert(inline.includes("key==='usd'?'<span class=\\\"wd-usdt-tab-logo\\\" aria-label=\\\"Tether USDT\\\">'+tetherLogoSvg()+'</span>'"), 'USDT Withdrawal tab must use the shared Tether logo');
-  assert(inline.includes("'<span class=\\\"home-currency-logo usd\\\" aria-hidden=\\\"true\\\">'+tetherLogoSvg()+'</span>'"), 'Home USDT balance must use the shared Tether logo');
-  assert(inline.includes("'<span class=\\\"hwc-swap-coin-logo hwc-swap-usdt-logo\\\" aria-label=\\\"Tether USDT\\\">'+tetherLogoSvg()+'</span>'"), 'Swap must use the shared Tether logo');
+  assert(inline.includes('function withdrawUnifiedHeader(esc,activeTab)') && inline.includes("tab('usd','USDT Withdrawal')+tab('hdc','HDC Withdrawal')+tab('afn','AFN Withdrawal')"), 'The approved text-only withdrawal currency tabs must remain available without injecting new UI elements');
+  assert(inline.includes("data-withdraw-method=\\\"BEP20\\\">BEP20 Address</button>"), 'USDT withdrawal must use the approved BEP20 Address label');
+  assert(inline.includes("'BEP20 Address')+'</label>'"), 'The withdrawal destination label must remain BEP20 Address');
   const kycClickGate = inline.slice(inline.indexOf('function interceptRestrictedFeatureClick'), inline.indexOf("document.addEventListener('click', interceptRestrictedFeatureClick, true)"));
   const kycSubmitGate = inline.slice(inline.indexOf("document.addEventListener('submit', function(e){"), inline.indexOf("async function compressAndReadImage"));
   assert(!kycClickGate.includes('#home-withdraw-open') && !kycClickGate.includes('[data-open="withdraw"]'), 'Withdraw must not be rerouted through the legacy KYC click gate');
