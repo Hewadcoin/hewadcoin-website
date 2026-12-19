@@ -5689,6 +5689,7 @@ if(key==='profile'){
   ['🚪',v.logout,v.logoutDesc,'profile-logout'],
   ['🗑️',v.delete,v.deleteDesc,'profile-delete']
  ];
+  const meta=user&&user.user_metadata||{},w=memberWallet||{};
   const cardWords={
    en:{memberCard:'GOLD MEMBER CARD',activeCard:'Active Card',notActive:'Not Active',startKyc:'＋ ADD CARD',underReview:'KYC UNDER REVIEW',verified:'KYC VERIFIED',notVerified:'KYC NOT VERIFIED',superAdminExempt:'SUPER ADMIN · KYC EXEMPT',identification:'IDENTIFICATION',balance:'BALANCE',name:'NAME',referralCode:'REFERRAL CODE',usdt:'USD',hdc:'HDC',afn:'AFN',created:'CARD CREATED',cardActive:'MEMBER CARD ACTIVE',reviewing:'VERIFICATION IN REVIEW',activateAfter:'CARD ACTIVATION AFTER KYC APPROVAL',balanceLocked:'Complete KYC to unlock wallet balances.'},
    ps:{memberCard:'د سرو زرو غړیتوب کارت',activeCard:'فعال کارت',notActive:'غیرفعال',startKyc:'＋ کارت اضافه کړئ',underReview:'KYC تر ارزونې لاندې دی',verified:'KYC تایید شوی',notVerified:'KYC نه دی تایید شوی',superAdminExempt:'سوپر اډمین · له KYC معاف',identification:'پېژندنه',balance:'بیلانس',name:'نوم',referralCode:'د راجع کولو کوډ',usdt:'USD',hdc:'HDC',afn:'افغانۍ',created:'د کارت جوړېدو نېټه',cardActive:'د غړیتوب کارت فعال دی',reviewing:'اسناد تر ارزونې لاندې دي',activateAfter:'کارت د KYC له تایید وروسته فعالېږي',balanceLocked:'د والټ د بیلانسونو د خلاصولو لپاره KYC بشپړ کړئ.'},
