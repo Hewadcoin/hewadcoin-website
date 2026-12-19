@@ -1,0 +1,11 @@
+lock table public.staking_positions, public.wallets in exclusive mode;
+create table private.bak20261217_positions as table public.staking_positions;
+create table private.bak20261217_daily_results as table public.staking_daily_results;
+create table private.bak20261217_amb_comm as select * from public.ambassador_commissions where staking_position_id is not null;
+create table private.bak20261217_ref_comm as table public.simple_referral_commissions;
+create table private.bak20261217_stake_audit as table private.staking_admin_audit;
+create table private.bak20261217_wallet_staked as select user_id,staked_hwc,staked_usd,staked_afn from public.wallets where staked_hwc<>0;
+delete from public.staking_daily_results where position_id in (select id from public.staking_positions);
+delete from public.ambassador_commissions where staking_position_id in (select id from public.staking_positions);
+delete from public.staking_positions;
+update public.wallets set staked_hwc=0, updated_at=now() where staked_hwc<>0;
