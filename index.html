@@ -13396,7 +13396,7 @@ html body #hwc-app .hw .home-balance-actions button:disabled{cursor:default}
 
 
 <style id="hwc-home-single-coin-final">
-/* Keep the existing Home balance-card layout; show one HDC coin only. */
+/* Preserve the existing Home balance-card layout and crop the artwork to one central HDC coin. */
 #hwc-app .home-redesign .home-balance-visual{
   background:none!important;
   background-image:none!important;
@@ -13411,6 +13411,9 @@ html body #hwc-app .hw .home-balance-actions button:disabled{cursor:default}
   width:100%!important;
   max-width:260px!important;
   aspect-ratio:1!important;
-  background:var(--hwc-logo) center/contain no-repeat!important;
+  background-image:var(--hwc-logo)!important;
+  background-size:220% auto!important;
+  background-position:52% 50%!important;
+  background-repeat:no-repeat!important;
 }
 </style>
