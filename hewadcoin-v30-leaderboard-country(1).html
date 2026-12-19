@@ -2991,7 +2991,7 @@ app.innerHTML='<header class="app-topbar"><div class="app-brand"><span class="ap
 document.body.appendChild(app);
 const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null,memberKycLoaded=false,memberKycLoadError=false;
-const kycGatedPages=new Set(['send','convert','deposit','gift','mining','stake','referral','referral-level','referral-member']);
+const kycGatedPages=new Set(['deposit','gift','mining','referral','referral-level','referral-member']);
 function isSuperAdminKycExempt(){return false;}
 function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active')||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
