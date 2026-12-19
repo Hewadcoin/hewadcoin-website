@@ -11824,9 +11824,9 @@ function interceptRestrictedFeatureClick(e){
  if(kycState.activeKycView) return;
  if(isKycApproved()) return;
  const target = e.target && e.target.closest ? e.target.closest(
-  '#home-mining-open, #home-withdraw-open, #home-deposit-open, #home-gift-open, ' +
+  '#home-mining-open, #home-deposit-open, #home-gift-open, ' +
   '#home-stakes-open, #home-active-stake-open, #home-profit-open, ' +
-  '[data-open="gift"], [data-open="mining"], [data-open="deposit"], [data-open="withdraw"], ' +
+  '[data-open="gift"], [data-open="mining"], [data-open="deposit"], ' +
   '[data-wallet-method="bep20"], [data-wallet-method="bank"], [data-wallet-method="hewad"], [data-wallet-method="afn"], ' +
   '[data-dg-nav="mining"], [data-dg-nav="gift"]'
  ) : null;
@@ -11842,7 +11842,6 @@ function interceptRestrictedFeatureClick(e){
 
  showRestrictedKycPrompt(()=>{
   if(elId === 'home-mining-open' || dataOpen === 'mining') { if(typeof window.render === 'function') window.render('mining', true); }
-  else if(elId === 'home-withdraw-open' || dataOpen === 'withdraw') { if(typeof window.render === 'function') window.render('withdraw', true); }
   else if(elId === 'home-deposit-open' || dataOpen === 'deposit' || walletMethod === 'bep20') { if(typeof window.render === 'function') window.render('deposit', true); }
   else if(elId === 'home-gift-open' || dataOpen === 'gift') { if(typeof window.render === 'function') window.render('gift', true); }
   else if(elId === 'home-stakes-open' || elId === 'home-active-stake-open' || elId === 'home-profit-open') { if(typeof window.render === 'function') window.render('stake', true); }
