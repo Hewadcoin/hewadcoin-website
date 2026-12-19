@@ -13359,3 +13359,29 @@ html body #hwc-app .hw .home-balance-actions button:disabled{cursor:default}
 </body>
 </html>
 
+
+
+<style id="hwc-home-single-coin-fix">
+/* Keep the Home balance artwork to one HDC coin; preserve the existing card layout. */
+#hwc-app .home-redesign .home-balance-visual{
+  background:none!important;
+}
+#hwc-app .home-redesign .home-balance-visual::before,
+#hwc-app .home-redesign .home-balance-visual::after{
+  content:none!important;
+  display:none!important;
+}
+#hwc-app .home-redesign .home-balance-visual>.home-balance-logo{
+  display:block!important;
+  width:100%!important;
+  max-width:260px!important;
+  aspect-ratio:1!important;
+  background-image:var(--hwc-logo)!important;
+  background-position:center!important;
+  background-size:contain!important;
+  background-repeat:no-repeat!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+</style>
