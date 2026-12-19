@@ -2991,7 +2991,7 @@ app.innerHTML='<header class="app-topbar"><div class="app-brand"><span class="ap
 document.body.appendChild(app);
 const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null,memberKycLoaded=false,memberKycLoadError=false;
-const kycGatedPages=new Set(['binance-withdraw','send','convert','deposit','withdraw','withdraw-home','withdraw-afn','gift','mining','stake','referral','referral-level','referral-member']);
+const kycGatedPages=new Set(['send','convert','deposit','gift','mining','stake','referral','referral-level','referral-member']);
 function isSuperAdminKycExempt(){return false;}
 function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active')||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
@@ -4230,12 +4230,12 @@ function renderWithdrawPage(esc){
   '<div class="wd-balance-line"><span>Available Balance</span><strong>'+money(available)+' USDT</strong></div>'+
   '<div class="wd-method-row" role="group" aria-label="Select Method">'+
    '<button type="button" class="wd-method-btn '+(method==='BINANCE_UID'?'active':'')+'" data-withdraw-method="BINANCE_UID">Binance ID</button>'+
-   '<button type="button" class="wd-method-btn '+(method==='BEP20'?'active':'')+'" data-withdraw-method="BEP20">Special Address</button>'+
+   '<button type="button" class="wd-method-btn '+(method==='BEP20'?'active':'')+'" data-withdraw-method="BEP20">BEP20 Address</button>'+
   '</div>'+
   '<form id="withdraw-form" class="wd-form">'+
    '<div class="wd-field">'+
-    '<label for="withdraw-destination">'+(method==='BINANCE_UID'?'Binance ID':'Special Address')+'</label>'+
-    '<input id="withdraw-destination" class="wd-input" name="destination" type="text" '+(method==='BINANCE_UID'?'inputmode="numeric" minlength="5" maxlength="20" pattern="[0-9]{5,20}" placeholder="Enter Binance ID"':'minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="Enter Special Address (0x...)"')+' value="'+esc(withdrawState.destination)+'" autocomplete="off" spellcheck="false" required '+(withdrawState.busy?'disabled':'')+'>'+
+    '<label for="withdraw-destination">'+(method==='BINANCE_UID'?'Binance ID':'BEP20 Address')+'</label>'+
+    '<input id="withdraw-destination" class="wd-input" name="destination" type="text" '+(method==='BINANCE_UID'?'inputmode="numeric" minlength="5" maxlength="20" pattern="[0-9]{5,20}" placeholder="Enter Binance ID"':'minlength="42" maxlength="42" pattern="0x[a-fA-F0-9]{40}" placeholder="Enter BEP20 Address (0x...)"')+' value="'+esc(withdrawState.destination)+'" autocomplete="off" spellcheck="false" required '+(withdrawState.busy?'disabled':'')+'>'+
    '</div>'+
    '<div class="wd-field">'+
     '<label for="withdraw-amount">Withdrawal Amount</label>'+
@@ -5591,6 +5591,7 @@ window.hwcSetTradingCandles=function(candles){
  }
 };function render(key,push,fromHomeDeposit){
  if(window.hwcBlocked&&window.hwcBlocked(key))return;
+ if(key==='withdraw-home')key='withdraw';
  window.hwcGo=render;if(key==='wallet')window.hwcWallet();
  if(key!=='trading'&&typeof stopTradingDemoTimer==='function')stopTradingDemoTimer();
  if(key==='admin-control'&&!hasAdminControlAccess())key='home';
@@ -5916,7 +5917,7 @@ content.innerHTML='<section class="app-page home-redesign">'+
 '</div></section>'+
 (hasAdminControlAccess()?'<button type="button" class="admin-control-home-card" id="home-admin-control-open" aria-label="'+esc(mw.admin)+'"><span class="admin-control-home-icon" aria-hidden="true">🛡</span><span class="admin-control-home-copy"><strong>'+esc(mw.admin)+'</strong></span><span class="admin-control-home-arrow" aria-hidden="true">›</span></button>':'')+
 '</section>'
-const adminControlOpen=content.querySelector('#home-admin-control-open');if(adminControlOpen)adminControlOpen.addEventListener('click',()=>render('admin-control',true));const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const sendOpen=content.querySelector('#home-send-open');if(sendOpen)sendOpen.addEventListener('click',()=>{sendState.isWithdraw=false;sendState.loaded=false;sendState.message='';sendState.messageType='';render('send',true);});const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.message='';withdrawState.messageType='';render('withdraw',true);});const binanceOpen=content.querySelector('#home-binance-open');if(binanceOpen)binanceOpen.addEventListener('click',()=>{binanceWithdrawState.loaded=false;binanceWithdrawState.message='';render('binance-withdraw',true);});const giftOpen=content.querySelector('#home-gift-open');if(giftOpen)giftOpen.addEventListener('click',()=>render('gift',true));const miningOpen=content.querySelector('#home-mining-open');if(miningOpen)miningOpen.addEventListener('click',()=>render('mining',true));const stakeOpen=content.querySelector('#home-stake-open');if(stakeOpen)stakeOpen.addEventListener('click',()=>render('stake',true));const referralOpen=content.querySelector('#home-referral-open');if(referralOpen)referralOpen.addEventListener('click',()=>{referralState.loaded=false;referralState.message='';render('referral',true);});const leaderboardOpen=content.querySelector('#home-leaderboard-open');if(leaderboardOpen)leaderboardOpen.addEventListener('click',()=>render('leaderboard',true));const homePageButtons=content.querySelectorAll('[data-home-page]');homePageButtons.forEach(button=>button.addEventListener('click',()=>render(button.dataset.homePage,true)));const swapOpen=content.querySelector('#home-swap-open');if(swapOpen)swapOpen.addEventListener('click',()=>render('convert',true));const activeStakeOpen=content.querySelector('#home-active-stake-open');if(activeStakeOpen)activeStakeOpen.addEventListener('click',()=>{stakeState.entryView='positions';stakeState.view='positions';stakeState.selectedPositionId=null;stakeState.loaded=false;stakeState.error='';stakeState.message='';render('stake',true);});const stakesOpen=content.querySelector('#home-stakes-open');if(stakesOpen)stakesOpen.addEventListener('click',()=>{stakeState.entryView='overview';stakeState.view='overview';stakeState.error='';stakeState.message='';render('stake',true);});const profitOpen=content.querySelector('#home-profit-open');if(profitOpen)profitOpen.addEventListener('click',()=>{stakeState.entryView='history';stakeState.view='history';stakeState.error='';stakeState.message='';render('stake',true);});const supportOpen=content.querySelector('#home-support-open');if(supportOpen)supportOpen.addEventListener('click',e=>{e.preventDefault();if(typeof window.hwcOpenUnifiedSupport==='function'){window.hwcOpenUnifiedSupport(content,()=>render('home',false));}else{render('sport',true);}});
+const adminControlOpen=content.querySelector('#home-admin-control-open');if(adminControlOpen)adminControlOpen.addEventListener('click',()=>render('admin-control',true));const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));const sendOpen=content.querySelector('#home-send-open');if(sendOpen)sendOpen.addEventListener('click',()=>{sendState.isWithdraw=false;sendState.loaded=false;sendState.message='';sendState.messageType='';render('send',true);});const withdrawOpen=content.querySelector('#home-withdraw-open');if(withdrawOpen)withdrawOpen.addEventListener('click',()=>{sendState.isWithdraw=false;withdrawState.method='BINANCE_UID';withdrawState.loaded=false;withdrawState.message='';withdrawState.messageType='';render('withdraw',true);});const binanceOpen=content.querySelector('#home-binance-open');if(binanceOpen)binanceOpen.addEventListener('click',()=>{binanceWithdrawState.loaded=false;binanceWithdrawState.message='';render('binance-withdraw',true);});const giftOpen=content.querySelector('#home-gift-open');if(giftOpen)giftOpen.addEventListener('click',()=>render('gift',true));const miningOpen=content.querySelector('#home-mining-open');if(miningOpen)miningOpen.addEventListener('click',()=>render('mining',true));const stakeOpen=content.querySelector('#home-stake-open');if(stakeOpen)stakeOpen.addEventListener('click',()=>render('stake',true));const referralOpen=content.querySelector('#home-referral-open');if(referralOpen)referralOpen.addEventListener('click',()=>{referralState.loaded=false;referralState.message='';render('referral',true);});const leaderboardOpen=content.querySelector('#home-leaderboard-open');if(leaderboardOpen)leaderboardOpen.addEventListener('click',()=>render('leaderboard',true));const homePageButtons=content.querySelectorAll('[data-home-page]');homePageButtons.forEach(button=>button.addEventListener('click',()=>render(button.dataset.homePage,true)));const swapOpen=content.querySelector('#home-swap-open');if(swapOpen)swapOpen.addEventListener('click',()=>render('convert',true));const activeStakeOpen=content.querySelector('#home-active-stake-open');if(activeStakeOpen)activeStakeOpen.addEventListener('click',()=>{stakeState.entryView='positions';stakeState.view='positions';stakeState.selectedPositionId=null;stakeState.loaded=false;stakeState.error='';stakeState.message='';render('stake',true);});const stakesOpen=content.querySelector('#home-stakes-open');if(stakesOpen)stakesOpen.addEventListener('click',()=>{stakeState.entryView='overview';stakeState.view='overview';stakeState.error='';stakeState.message='';render('stake',true);});const profitOpen=content.querySelector('#home-profit-open');if(profitOpen)profitOpen.addEventListener('click',()=>{stakeState.entryView='history';stakeState.view='history';stakeState.error='';stakeState.message='';render('stake',true);});const supportOpen=content.querySelector('#home-support-open');if(supportOpen)supportOpen.addEventListener('click',e=>{e.preventDefault();if(typeof window.hwcOpenUnifiedSupport==='function'){window.hwcOpenUnifiedSupport(content,()=>render('home',false));}else{render('sport',true);}});
  }else if(key==='admin-control'){
   const permissionNames=(adminControlPermissions||[]).map(key=>adminPermissionLabels[key]||key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));
   const permissionMarkup=permissionNames.length?permissionNames.map(name=>'<span class="admin-control-permission">'+esc(name)+'</span>').join(''):'<span class="admin-control-permission">No assigned permissions</span>';
@@ -6707,8 +6708,7 @@ if(window.supabase&&window.supabase.createClient){
 }
 </style>
 
-<script src="hewad-withdraw-unified.js?v=20261214-1509"></script>
-<script src="hewad-wallet-tabs.js"></script>
+<script src="hewad-wallet-tabs.js?v=20261216-deposit-freeze-fix-3"></script>
 
 
 <script src="./hewad-sport.js"></script>
@@ -12941,7 +12941,7 @@ window.addEventListener('popstate',e=>{
 },true);
 document.addEventListener('click',e=>{if(e.target.closest('[data-tab="sport"]')&&!document.getElementById('wa'))history.pushState(history.state,'',location.href)},true);
 
-window.hwcBlocked=k=>{if(k==='admin-site'){sitePanel();return true}if(k==='card'&&(owner()||!state.card||state.card==='enabled')){designs();return true}
+window.hwcBlocked=k=>{if(k==='admin-site'){sitePanel();return true}if(k==='card'){return true}
   const s=state[k];if(!s||s==='enabled'||owner())return false;alert(MSG[s]);return true};
 document.addEventListener('click',e=>{if(owner())return;const it=ALL.find(([k,,q])=>state[k]&&state[k]!=='enabled'&&e.target.closest(q));if(it){e.preventDefault();e.stopImmediatePropagation();alert(MSG[state[it[0]]])}},true);
 const hideCss=document.head.appendChild(document.createElement('style'));
@@ -12989,7 +12989,7 @@ ar:['البطاقة','لون وحجم البطاقة','تصميم البطاقة
 const T=i=>(L[document.documentElement.lang]||L.en)[i];window.hwcCardLabel=()=>T(0);
 const key=()=>'hwc-card2-'+(user()?user().id:'x');
 const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||{}}catch(e){return{}}};
-const save=c=>{try{localStorage.setItem(key(),JSON.stringify(c))}catch(e){alert(e.message);return}card();alert(T(7))};
+const save=c=>{card()};
 const svg=b=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" fill="none">'+b+'</svg>')+'") center/cover';
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const P=(d,c,w=1.5,o=.7)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'"/>';
@@ -13040,10 +13040,10 @@ function size(h,c){
   else if(k>1){set('height',Math.round(r.height*k)+'px');set('min-height',Math.round(r.height*k)+'px')}
   const gap=Math.max(0,Math.min(r.left,document.documentElement.clientWidth-r.right)),w=gap*(c.wp||0)/100;
   if(w){set('box-sizing','border-box');set('max-width','none');set('width',r.width+2*w+'px');set('margin-left',-w+'px');set('margin-right',-w+'px')}}
-function card(){const h=document.querySelector('.home-redesign .home-balance-card'),c=load();if(h&&c.d!=null)paint(h,{d:c.d})}
+function card(){try{Object.keys(localStorage).filter(k=>k.indexOf('hwc-card2-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}const h=document.querySelector('.home-redesign .home-balance-card');if(h&&h.classList.contains('hx-card')){h.classList.remove('hx-card');['background','color','textShadow','minHeight','height','width','maxWidth','marginLeft','marginRight','paddingTop','paddingBottom','rowGap','boxSizing'].forEach(x=>h.style[x]='')}}
 function sample(c){const e=$('div','<b>HEWAD COIN</b><span></span><small>USDT · HDC</small>');e.querySelector('span').textContent=D[(c.d||0)%D.length][0];paint(e,c);return e}
-function cardMenu(){const box=overlay('hx-cm',T(0));[[1,colors],[2,designs]].forEach(([i,f])=>{const b=$('button');b.id='hx-c'+i;b.textContent=T(i);b.onclick=f;box.append(b)})}
-function colors(){const box=overlay('hx-cc',T(1)),c=load(),pv=sample(c),wheel=$('div','<i></i>','hx-wheel'),dot=wheel.firstChild;
+function cardMenu(){}
+function colors(){return;const box=overlay('hx-cc',T(1)),c=load(),pv=sample(c),wheel=$('div','<i></i>','hx-wheel'),dot=wheel.firstChild;
   const show=()=>{paint(pv,c);const k=(c.hp||100)/100;pv.style.minHeight=150*k+'px';pv.style.marginInline=(10-(c.wp||0)/10)+'px'};
   const move=e=>{const r=wheel.getBoundingClientRect(),R=r.width/2;let x=e.clientX-r.left-R,y=e.clientY-r.top-R;const m=Math.hypot(x,y),f=Math.min(1,m/R);if(m>R){x*=R/m;y*=R/m}
     dot.style.left=(R+x)+'px';dot.style.top=(R+y)+'px';const hue=(Math.atan2(y,x)*180/Math.PI+450)%360;c.color='hsl('+Math.round(hue)+','+Math.round(20+70*f)+'%,'+Math.round(8+30*f)+'%)';show()};
@@ -13051,7 +13051,7 @@ function colors(){const box=overlay('hx-cc',T(1)),c=load(),pv=sample(c),wheel=$(
   const t=$('p');t.textContent=T(3);box.append(pv,t,wheel);
   [[4,'hp',75,140,100],[5,'wp',0,100,0]].forEach(([n,k,a,b,def])=>{const l=$('label','<span></span><input type="range">'),i=l.lastChild;l.firstChild.textContent=T(n);i.min=a;i.max=b;i.value=c[k]??def;i.oninput=()=>{c[k]=+i.value;show()};box.append(l)});
   const s=$('button');s.textContent=T(6);s.onclick=()=>save(c);box.append(s);show()}
-function designs(){const box=overlay('hx-cd',T(2)),c=load(),g=$('div','','hx-grid');let pick=(c.d||0)%D.length;
+function designs(){return;const box=overlay('hx-cd',T(2)),c=load(),g=$('div','','hx-grid');let pick=(c.d||0)%D.length;
   D.forEach((d,i)=>{const e=sample({d:i});e.style.minHeight=(window.hwcCardH||230)+'px';if(i===pick)e.classList.add('on');e.onclick=()=>{pick=i;g.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));e.classList.add('on')};g.append(e)});
   const s=$('button'),o=$('button');s.textContent=T(6);s.onclick=()=>save({d:pick});o.textContent=window.hwcTr('Original card','اصلي کارت','کارت اصلی','البطاقة الأصلية');o.onclick=()=>{try{localStorage.removeItem(key())}catch(e){}alert(T(7))};box.append(g,s,o)}
 new MutationObserver(()=>{clearTimeout(window.hxT);window.hxT=setTimeout(apply,100)}).observe(document.body,{childList:true,subtree:true});
@@ -13331,89 +13331,49 @@ html body #hwc-app .hw .home-balance-actions button:disabled{cursor:default}
 #hwc-app .hwc-lb-row-val,#hwc-app .hwc-dg-stat strong,#hwc-app .hwc-dg-row b{color:#f5d477!important}
 </style>
 
-<style id="hwc-home-cards-unified-v1">
-/* All Home option cards: ONE identical design (dark surface + gold border). Must stay last in the file. */
-#hwc-app .home-redesign .home-feature-card,
-#hwc-app .home-redesign .home-feature-card.home-active-position-card,
-#hwc-app .home-redesign .home-feature-card.home-staking-card,
-#hwc-app .home-redesign .home-feature-card.home-referral-card,
-#hwc-app .home-redesign .home-feature-card.home-daily-gift-card{
-  background:linear-gradient(145deg,#21190b,#0d0d0d)!important;
-  border:1px solid rgba(217,170,61,.58)!important;
-  border-radius:17px!important;
-  box-shadow:0 7px 18px #0007!important;
-  color:#fff!important}
-#hwc-app .home-redesign .home-feature-card:before{content:none!important;background:none!important;animation:none!important}
-#hwc-app .home-redesign .home-feature-card:after{border:0!important;box-shadow:none!important;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))!important}
-#hwc-app .home-redesign .home-feature-card .home-feature-title,
-#hwc-app .home-redesign .home-referral-card .home-feature-title{color:#fff!important}
-#hwc-app[data-theme="light"] .home-redesign .home-feature-card,
-#hwc-app[data-theme="light"] .home-redesign .home-feature-card.home-active-position-card,
-#hwc-app[data-theme="light"] .home-redesign .home-feature-card.home-staking-card,
-#hwc-app[data-theme="light"] .home-redesign .home-feature-card.home-referral-card,
-#hwc-app[data-theme="light"] .home-redesign .home-feature-card.home-daily-gift-card{
-  background:linear-gradient(145deg,#21190b,#0d0d0d)!important;box-shadow:0 6px 16px #0002!important}
-@media(max-width:380px){#hwc-app .home-redesign .home-feature-card{border-radius:14px!important}}
-</style>
 
-<style id="hwc-single-coin-home-fix">
-/* Keep the existing Home balance card unchanged; crop its artwork to the central single HDC coin. */
-#hwc-app .home-redesign .home-balance-logo:not(.hwc-coin-logo){
-  background-size: 220% auto !important;
-  background-position: 52% 50% !important;
-  background-repeat: no-repeat !important;
+<style id="hwc-card-locked-original-v1">
+#hx-cm,#hx-cc,#hx-cd,#hx-c1,#hx-c2,[data-profile-route="profile-card"],[data-profile-route="card"],[data-route="card"]{display:none!important}
+</style>
+<script id="hwc-remove-profile-card-option">
+(function(){
+var LABELS=['card','کارت','کارت ډیزاین','د کارت ډیزاین','طرح کارت','البطاقة','تصميم البطاقة','card design','card color & size'];
+function norm(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase()}
+function clean(){
+  try{
+    document.querySelectorAll('[data-profile-route],.profile-option-card,#app-profile button,.profile-detail-page button').forEach(function(b){
+      var r=(b.getAttribute('data-profile-route')||'').toLowerCase();
+      var strong=b.querySelector&&b.querySelector('strong');
+      var t=norm(strong?strong.textContent:b.textContent);
+      if(r==='card'||r==='profile-card'||(b.classList.contains('profile-option-card')&&LABELS.indexOf(t)>-1)){b.remove()}
+    });
+    document.querySelectorAll('#hx-cm,#hx-cc,#hx-cd').forEach(function(x){x.remove()});
+    Object.keys(localStorage).forEach(function(k){if(k.indexOf('hwc-card2-')===0)localStorage.removeItem(k)});
+  }catch(e){}
 }
+clean();
+new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style id="hwc-home-cards-theme-unified-v2">
+/* ONE card design for every Home option. Dark mode = black card, light mode = white card. Keep this block last. */
+#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open){
+  background:linear-gradient(145deg,#21190b,#0d0d0d)!important;
+  border:1px solid rgba(217,170,61,.58)!important;border-radius:17px!important;
+  box-shadow:0 7px 18px #0007!important;color:#fff!important}
+#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open):before{content:none!important;background:none!important;animation:none!important}
+#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open):after{border:0!important;box-shadow:none!important;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))!important}
+#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-feature-title,#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-position-copy strong,#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-position-copy b,#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-staking-wordmark,
+#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-copy strong,#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-copy small,#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-claim{color:#fff!important;text-shadow:0 2px 8px #000!important}
+#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open){
+  background:#fff!important;border:1px solid rgba(184,134,11,.55)!important;
+  box-shadow:0 6px 16px #0002!important;color:#1a1a1a!important}
+#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open):after{background:none!important}
+#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-feature-title,#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-position-copy strong,#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-position-copy b,#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-staking-wordmark,
+#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-copy strong,#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-copy small,#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-claim{color:#1a1a1a!important;text-shadow:none!important}
+#hwc-app[data-theme="light"] .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open) .home-gift-symbol{background:rgba(217,170,61,.16)!important}
+@media(max-width:380px){#hwc-app .home-redesign :is(button.home-feature-card,#home-active-stake-open,#home-profit-open,#home-stakes-open,#home-referral-open,#home-gift-open,#home-leaderboard-open,#home-support-open){border-radius:14px!important}}
 </style>
 </body>
 </html>
 
-
-
-<style id="hwc-home-single-coin-fix">
-/* Keep the Home balance artwork to one HDC coin; preserve the existing card layout. */
-#hwc-app .home-redesign .home-balance-visual{
-  background:none!important;
-}
-#hwc-app .home-redesign .home-balance-visual::before,
-#hwc-app .home-redesign .home-balance-visual::after{
-  content:none!important;
-  display:none!important;
-}
-#hwc-app .home-redesign .home-balance-visual>.home-balance-logo{
-  display:block!important;
-  width:100%!important;
-  max-width:260px!important;
-  aspect-ratio:1!important;
-  background-image:var(--hwc-logo)!important;
-  background-position:center!important;
-  background-size:contain!important;
-  background-repeat:no-repeat!important;
-  border:0!important;
-  box-shadow:none!important;
-  filter:none!important;
-}
-</style>
-
-
-<style id="hwc-home-single-coin-final">
-/* Preserve the existing Home balance-card layout and crop the artwork to one central HDC coin. */
-#hwc-app .home-redesign .home-balance-visual{
-  background:none!important;
-  background-image:none!important;
-}
-#hwc-app .home-redesign .home-balance-visual::before,
-#hwc-app .home-redesign .home-balance-visual::after{
-  content:none!important;
-  display:none!important;
-}
-#hwc-app .home-redesign .home-balance-logo{
-  display:block!important;
-  width:100%!important;
-  max-width:260px!important;
-  aspect-ratio:1!important;
-  background-image:var(--hwc-logo)!important;
-  background-size:220% auto!important;
-  background-position:52% 50%!important;
-  background-repeat:no-repeat!important;
-}
-</style>
