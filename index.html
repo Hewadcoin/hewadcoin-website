@@ -13356,6 +13356,14 @@ html body #hwc-app .hw .home-balance-actions button:disabled{cursor:default}
 @media(max-width:380px){#hwc-app .home-redesign .home-feature-card{border-radius:14px!important}}
 </style>
 
+<style id="hwc-single-coin-home-fix">
+/* Keep the existing Home balance card unchanged; crop its artwork to the central single HDC coin. */
+#hwc-app .home-redesign .home-balance-logo:not(.hwc-coin-logo){
+  background-size: 220% auto !important;
+  background-position: 52% 50% !important;
+  background-repeat: no-repeat !important;
+}
+</style>
 </body>
 </html>
 
