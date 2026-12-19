@@ -1,0 +1,41 @@
+name: HEWAD COIN production smoke test
+
+on:
+  workflow_run:
+    workflows: ["Deploy HEWAD COIN website to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run production smoke tests
+        env:
+          SITE_URL: https://hewadcoin.github.io/hewadcoin-website/
+        run: node .github/scripts/production-smoke.mjs
+      - name: Upload smoke test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hewadcoin-production-smoke-report
+          path: artifacts/production-smoke-summary.json
+          if-no-files-found: warn
