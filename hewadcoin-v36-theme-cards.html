@@ -9449,13 +9449,22 @@ async function syncDgFromBackend(userId){
  const client = window.hwcSupabase;
  if(!client || !userId) return;
  try{
+  const {data: status, error: statusError} = await client.rpc('hwc_mining_status', {});
+  if(!statusError && status && window.hwcCurrentUser && window.hwcCurrentUser.id === userId){
+   dgTapsInWindow = Number(status.clicks_today || 0);
+   dgEarnedInWindow = Number(status.earned_today || 0);
+   dgWindowStart = Date.now();
+   saveLocalDgState(userId);
+  }
+ }catch(_){}
+ try{
   const {data: claims} = await client
    .from('gift_claims')
    .select('id,code,amount,asset,created_at,claim_date')
    .eq('user_id', userId)
    .order('created_at', {ascending:false})
    .limit(50);
-  if(Array.isArray(claims) && claims.length){
+  if(Array.isArray(claims)){
    dgGiftHistoryRows = claims.map(c => ({
     id: c.id,
     code: c.code || 'GIFT',
@@ -9535,7 +9544,8 @@ async function handleDgTap(){
   dgEarnedInWindow = Number(data.earned_today || 0);
   dgWindowStart = Date.now();
   saveLocalDgState(requestUserId);
-  dgFeedback = t.giftSuccess + ' +' + dgFmtNum(data.reward) + ' HDC';
+  const mx = miningText[document.documentElement.lang] || miningText.en;
+  dgFeedback = mx.success + ' +' + dgFmtNum(data.reward) + ' HDC';
   dgFeedbackType = 'success';
   await loadMemberCard();
  }catch(error){
