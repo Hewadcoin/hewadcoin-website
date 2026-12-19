@@ -82,7 +82,7 @@ try {
   const kycSubmitGate = inline.slice(inline.indexOf("document.addEventListener('submit', function(e){"), inline.indexOf("async function compressAndReadImage"));
   assert(!kycClickGate.includes('#home-withdraw-open') && !kycClickGate.includes('[data-open="withdraw"]'), 'Withdraw must not be rerouted through the legacy KYC click gate');
   assert(!kycSubmitGate.includes('withdraw-form') && !kycSubmitGate.includes('.withdraw-page'), 'Withdraw must not be replaced by the KYC submit gate; backend authorization remains authoritative');
-  assert(inline.includes('const logo=a=>a===\'HDC\'?\'<span class="hwc-swap-coin-logo hwc-swap-hdc-logo"><img src="assets/1797065831978.png" alt="HEWAD COIN"></span>\''), 'Swap HDC picker must use the official HEWAD COIN logo inside the same sized coin-logo wrapper');
+  assert(inline.includes('const logo=a=>a===\'HDC\'?\'<span class="hwc-swap-coin-logo hwc-hl"></span>\'') && inline.includes('.hwc-swap-coin-logo.hwc-hl{display:inline-block!important;width:28px;height:28px;flex:0 0 28px;background:var(--lh) center/contain no-repeat!important;border:0!important}') && inline.includes('--lh:url(data:image/webp;base64,'), 'Swap HDC picker must use the existing official logo asset in its 28px coin-logo wrapper');
 
   assert(!inline.includes(".select('first_name,last_name,mobile_number,registration_date,"), 'Member profile query must not select the nonexistent profiles.registration_date column');
   assert(inline.includes(".select('first_name,last_name,mobile_number,avatar_url,country,referral_code,kyc_status,account_status,created_at,card_created_at')"), 'Member profile query must use the existing created_at registration timestamp');
