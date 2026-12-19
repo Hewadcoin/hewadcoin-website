@@ -6696,8 +6696,8 @@ if(window.supabase&&window.supabase.createClient){
 }
 </style>
 
-<script src="hewad-withdraw-unified.js?v=20261214-1509"></script>
-<script src="hewad-wallet-tabs.js"></script>
+<script src="hewad-withdraw-upgrade.js?v=20261217-1"></script>
+<script src="hewad-wallet-tabs.js?v=20261216-deposit-freeze-fix-3"></script>
 
 
 <script src="./hewad-sport.js"></script>
@@ -9038,10 +9038,10 @@ window.addEventListener('hwc-authenticated', startUnreadWatcher);
 (function(){
 'use strict';
 const lbI18n={
- en:{title:'Leaderboard',country:'Country',stake:'Stake',referral:'Referral',totalPositions:'Total Positions',commission:'Commission',viewMe:'VIEW ME',viewDetails:'VIEW DETAILS',rank:'Rank',member:'Member',referralCode:'Referral Code',countryName:'Country',totalMembers:'Registered Members',activeMembers:'Active Members',totalStake:'Total Stake',activePositions:'Active Positions',totalProfit:'Total Profit',totalReferred:'Referred Members',commissionEarned:'Commission Earned',commissionReceived:'Commission Received',commissionPending:'Commission Pending',myRankTitle:'My Ranking',notRanked:'Not currently ranked in this category.',signInRequired:'Please sign in to view your ranking.',loading:'Loading leaderboard…',empty:'No verified entries available yet.',error:'Could not load leaderboard data.',retry:'Retry',back:'Back',unassigned:'Unassigned'},
- ps:{title:'لیډربورډ',country:'هېواد',stake:'سټیک',referral:'ریفرل',totalPositions:'ټول پوزیشنونه',commission:'کمېشن',viewMe:'زما درجه',viewDetails:'تفصیلات',rank:'درجه',member:'غړی',referralCode:'د بلنې کوډ',countryName:'هېواد',totalMembers:'ثبت شوي غړي',activeMembers:'فعال غړي',totalStake:'ټول سټیک',activePositions:'فعال پوزېشنونه',totalProfit:'ټوله ګټه',totalReferred:'بلل شوي غړي',commissionEarned:'ترلاسه شوی کمېشن',commissionReceived:'رسېدلی کمېشن',commissionPending:'پاتې کمېشن',myRankTitle:'زما درجه بندي',notRanked:'په دې برخه کې اوس درجه بندي نشته.',signInRequired:'د خپلې درجې لیدو لپاره مهرباني وکړئ ننوځئ.',loading:'لیډربورډ لوډ کېږي…',empty:'تر اوسه باوري معلومات نشته.',error:'د لیډربورډ معلومات لوډ نشول.',retry:'بیا هڅه',back:'شاته',unassigned:'نامعلوم'},
- fa:{title:'جدول رتبه‌بندی',country:'کشور',stake:'استیک',referral:'معرفی',totalPositions:'مجموع موقعیت‌ها',commission:'کمیسیون',viewMe:'رتبه من',viewDetails:'جزئیات',rank:'رتبه',member:'کاربر',referralCode:'کد معرف',countryName:'کشور',totalMembers:'اعضای ثبت‌شده',activeMembers:'اعضای فعال',totalStake:'مجموع استیک',activePositions:'موقعیت‌های فعال',totalProfit:'مجموع سود',totalReferred:'اعضای معرفی‌شده',commissionEarned:'کمیسیون کسب‌شده',commissionReceived:'کمیسیون دریافت‌شده',commissionPending:'کمیسیون در انتظار',myRankTitle:'رتبه من',notRanked:'در این بخش هنوز رتبه‌ای ثبت نشده است.',signInRequired:'برای مشاهده رتبه خود لطفاً وارد شوید.',loading:'در حال بارگذاری رتبه‌بندی…',empty:'اطلاعات معتبری یافت نشد.',error:'بارگذاری رتبه‌بندی ناموفق بود.',retry:'تلاش مجدد',back:'بازگشت',unassigned:'نامشخص'},
- ar:{title:'لوحة المتصدرين',country:'الدولة',stake:'التخزين',referral:'الإحالة',totalPositions:'إجمالي المراكز',commission:'العمولة',viewMe:'رتبتي',viewDetails:'التفاصيل',rank:'الترتيب',member:'العضو',referralCode:'رمز الإحالة',countryName:'الدولة',totalMembers:'الأعضاء المسجلون',activeMembers:'الأعضاء النشطون',totalStake:'إجمالي التخزين',activePositions:'المراكز النشطة',totalProfit:'إجمالي الربح',totalReferred:'الأعضاء المدعوون',commissionEarned:'العمولة المكتسبة',commissionReceived:'العمولة المستلمة',commissionPending:'العمولة المعلقة',myRankTitle:'ترتيبي',notRanked:'لا يوجد ترتيب مسجل في هذه الفئة حالياً.',signInRequired:'يرجى تسجيل الدخول لعرض ترتيبك.',loading:'جارٍ تحميل لوحة المتصدرين…',empty:'لا توجد سجلات متاحة حالياً.',error:'تعذر تحميل بيانات لوحة المتصدرين.',retry:'إعادة المحاولة',back:'رجوع',unassigned:'غير محدد'}
+ en:{title:'Leaderboard',country:'Country',stake:'Stake',referral:'Referral',totalPositions:'Total Positions',commission:'Commission',viewMe:'VIEW ME',viewDetails:'VIEW DETAILS',rank:'Rank',member:'Member',referralCode:'Referral Code',countryName:'Country',totalMembers:'Registered Members',activeMembers:'Active Members',totalStake:'Total Stake',activePositions:'Active Positions',totalProfit:'Total Profit',totalReferred:'Referred Members',commissionEarned:'Commission Earned',commissionReceived:'Commission Received',commissionPending:'Commission Pending',myRankTitle:'My Ranking',notRanked:'Not currently ranked in this category.',signInRequired:'Please sign in to view your ranking.',loading:'Loading leaderboard…',empty:'No verified entries available yet.',error:'Could not load leaderboard data.',retry:'Retry',back:'Back',unassigned:'Unassigned',comingSoon:'COMING SOON',countryComingSoonNote:'Country rankings will be available soon.'},
+ ps:{title:'لیډربورډ',country:'هېواد',stake:'سټیک',referral:'ریفرل',totalPositions:'ټول پوزیشنونه',commission:'کمېشن',viewMe:'زما درجه',viewDetails:'تفصیلات',rank:'درجه',member:'غړی',referralCode:'د بلنې کوډ',countryName:'هېواد',totalMembers:'ثبت شوي غړي',activeMembers:'فعال غړي',totalStake:'ټول سټیک',activePositions:'فعال پوزېشنونه',totalProfit:'ټوله ګټه',totalReferred:'بلل شوي غړي',commissionEarned:'ترلاسه شوی کمېشن',commissionReceived:'رسېدلی کمېشن',commissionPending:'پاتې کمېشن',myRankTitle:'زما درجه بندي',notRanked:'په دې برخه کې اوس درجه بندي نشته.',signInRequired:'د خپلې درجې لیدو لپاره مهرباني وکړئ ننوځئ.',loading:'لیډربورډ لوډ کېږي…',empty:'تر اوسه باوري معلومات نشته.',error:'د لیډربورډ معلومات لوډ نشول.',retry:'بیا هڅه',back:'شاته',unassigned:'نامعلوم',comingSoon:'ژر راځي',countryComingSoonNote:'د هېواد درجه‌بندي به ژر فعاله شي.'},
+ fa:{title:'جدول رتبه‌بندی',country:'کشور',stake:'استیک',referral:'معرفی',totalPositions:'مجموع موقعیت‌ها',commission:'کمیسیون',viewMe:'رتبه من',viewDetails:'جزئیات',rank:'رتبه',member:'کاربر',referralCode:'کد معرف',countryName:'کشور',totalMembers:'اعضای ثبت‌شده',activeMembers:'اعضای فعال',totalStake:'مجموع استیک',activePositions:'موقعیت‌های فعال',totalProfit:'مجموع سود',totalReferred:'اعضای معرفی‌شده',commissionEarned:'کمیسیون کسب‌شده',commissionReceived:'کمیسیون دریافت‌شده',commissionPending:'کمیسیون در انتظار',myRankTitle:'رتبه من',notRanked:'در این بخش هنوز رتبه‌ای ثبت نشده است.',signInRequired:'برای مشاهده رتبه خود لطفاً وارد شوید.',loading:'در حال بارگذاری رتبه‌بندی…',empty:'اطلاعات معتبری یافت نشد.',error:'بارگذاری رتبه‌بندی ناموفق بود.',retry:'تلاش مجدد',back:'بازگشت',unassigned:'نامشخص',comingSoon:'به‌زودی',countryComingSoonNote:'رتبه‌بندی کشورها به‌زودی فعال می‌شود.'},
+ ar:{title:'لوحة المتصدرين',country:'الدولة',stake:'التخزين',referral:'الإحالة',totalPositions:'إجمالي المراكز',commission:'العمولة',viewMe:'رتبتي',viewDetails:'التفاصيل',rank:'الترتيب',member:'العضو',referralCode:'رمز الإحالة',countryName:'الدولة',totalMembers:'الأعضاء المسجلون',activeMembers:'الأعضاء النشطون',totalStake:'إجمالي التخزين',activePositions:'المراكز النشطة',totalProfit:'إجمالي الربح',totalReferred:'الأعضاء المدعوون',commissionEarned:'العمولة المكتسبة',commissionReceived:'العمولة المستلمة',commissionPending:'العمولة المعلقة',myRankTitle:'ترتيبي',notRanked:'لا يوجد ترتيب مسجل في هذه الفئة حالياً.',signInRequired:'يرجى تسجيل الدخول لعرض ترتيبك.',loading:'جارٍ تحميل لوحة المتصدرين…',empty:'لا توجد سجلات متاحة حالياً.',error:'تعذر تحميل بيانات لوحة المتصدرين.',retry:'إعادة المحاولة',back:'رجوع',unassigned:'غير محدد',comingSoon:'قريباً',countryComingSoonNote:'سيتم تفعيل تصنيف الدول قريباً.'}
 };
 
 const state={category:'stake',loading:false,error:'',rows:{stake:[],referral:[],country:[]},loadedAt:0,countryOn:false};
@@ -9054,43 +9054,42 @@ function avatarHtml(name,url,cls){const safeUrl=url&&/^https?:\/\//i.test(String
 
 async function fetchRealLeaderboard(client,user){
  if(!client)throw new Error(getT(document.documentElement.lang).error);
- const [profileResult,stakeResult,referralResult]=await Promise.all([
-  client.from('profiles').select('id,first_name,last_name,country,referral_code,avatar_url,account_status').limit(5000),
+ const [stakeResult,referralResult]=await Promise.all([
   client.rpc('hwc_member_leaderboard',{p_category:'stake'}),
   client.rpc('hwc_member_leaderboard',{p_category:'referral'})
  ]);
- try{const fl=await client.from('hwc_site_control').select('status').eq('key','leaderboard_country').maybeSingle();state.countryOn=!!(fl&&fl.data&&fl.data.status==='enabled');}catch(_){state.countryOn=false;}
- if(profileResult.error)throw profileResult.error;
  if(stakeResult.error)throw stakeResult.error;
  if(referralResult.error)throw referralResult.error;
- const profList=Array.isArray(profileResult.data)?profileResult.data:[];
- const byId=new Map(profList.map(p=>[p.id,p]));
- const displayName=p=>[p&&p.first_name,p&&p.last_name].filter(Boolean).join(' ').trim()||'HEWAD Member';
- const countryMap=new Map();
- for(const p of profList){
-  const country=(p.country&&String(p.country).trim())||'Unassigned';
-  const row=countryMap.get(country)||{id:'country:'+country,country,totalMembers:0,activeMembers:0};
-  row.totalMembers++;
-  if(String(p.account_status||'').toLowerCase()==='active')row.activeMembers++;
-  countryMap.set(country,row);
- }
- const country=[...countryMap.values()].sort((a,b)=>b.totalMembers-a.totalMembers||b.activeMembers-a.activeMembers||a.country.localeCompare(b.country)).slice(0,200).map((x,i)=>({...x,rank:i+1}));
  const stakePayload=stakeResult.data||{},refPayload=referralResult.data||{};
- const stake=(Array.isArray(stakePayload.top_members)?stakePayload.top_members:[]).slice(0,200).map((x,i)=>{
-  const p=byId.get(x.user_id)||{};
-  return {userId:x.user_id||null,name:x.name||displayName(p),referralCode:p.referral_code||'—',avatarUrl:p.avatar_url||'',totalStake:Number(x.staked_coins||0),totalPositions:Number(x.total_positions||0),activePositions:Number(x.active_positions||0),totalProfit:Number(x.total_profit||0),rank:Number(x.rank||i+1)};
- });
- const referral=(Array.isArray(refPayload.top_members)?refPayload.top_members:[]).slice(0,200).map((x,i)=>{
-  const p=byId.get(x.user_id)||{};
-  return {userId:x.user_id||null,name:x.name||displayName(p),referralCode:p.referral_code||'—',avatarUrl:p.avatar_url||'',totalReferred:Number(x.invited_members||0),activeReferred:Number(x.active_members||0),commissionEarned:Number(x.total_commission||0),commissionReceived:Number(x.received_commission||0),commissionPending:Number(x.remaining_commission||0),rank:Number(x.rank||i+1)};
- });
+ const stake=(Array.isArray(stakePayload.top_members)?stakePayload.top_members:[]).slice(0,200).map((x,i)=>({
+  userId:x.user_id||null,
+  name:x.name||'HEWAD Member',
+  referralCode:'—',
+  avatarUrl:'',
+  totalStake:Number(x.staked_coins||0),
+  totalPositions:Number(x.total_positions||0),
+  activePositions:Number(x.active_positions||0),
+  totalProfit:x.total_profit,
+  rank:Number(x.rank||i+1)
+ }));
+ const referral=(Array.isArray(refPayload.top_members)?refPayload.top_members:[]).slice(0,200).map((x,i)=>({
+  userId:x.user_id||null,
+  name:x.name||'HEWAD Member',
+  referralCode:'—',
+  avatarUrl:'',
+  totalReferred:Number(x.invited_members||0),
+  activeReferred:Number(x.active_members||0),
+  commissionEarned:Number(x.total_commission||0),
+  commissionReceived:Number(x.received_commission||0),
+  commissionPending:Number(x.remaining_commission||0),
+  rank:Number(x.rank||i+1)
+ }));
  const myRank={
-  stake:stakePayload.my_rank?{...stakePayload.my_rank,userId:user&&user.id||null,name:stakePayload.my_rank.name||'HEWAD Member',totalStake:Number(stakePayload.my_rank.staked_coins||0),totalPositions:Number(stakePayload.my_rank.total_positions||0),activePositions:Number(stakePayload.my_rank.active_positions||0)}:null,
+  stake:stakePayload.my_rank?{...stakePayload.my_rank,userId:user&&user.id||null,name:stakePayload.my_rank.name||'HEWAD Member',totalStake:Number(stakePayload.my_rank.staked_coins||0),totalPositions:Number(stakePayload.my_rank.total_positions||0),activePositions:Number(stakePayload.my_rank.active_positions||0),totalProfit:stakePayload.my_rank.total_profit}:null,
   referral:refPayload.my_rank?{...refPayload.my_rank,userId:user&&user.id||null,name:refPayload.my_rank.name||'HEWAD Member',totalReferred:Number(refPayload.my_rank.invited_members||0),activeReferred:Number(refPayload.my_rank.active_members||0),commissionEarned:Number(refPayload.my_rank.total_commission||0),commissionReceived:Number(refPayload.my_rank.received_commission||0),commissionPending:Number(refPayload.my_rank.remaining_commission||0)}:null,
-  country:(()=>{const x=country.find(x=>profList.some(p=>p.id===(user&&user.id)&&((p.country&&String(p.country).trim())||'Unassigned')===x.country));return x&&user?{...x,userId:user.id,name:x.country}:null})()
+  country:null
  };
- if(myRank.country&&user)myRank.country.userId=user.id;
- return {country,stake,referral,myRank};
+ return {country:[],stake,referral,myRank};
 }
 
 function renderPodium(top3,cat,t){
@@ -9150,7 +9149,7 @@ window.HewadLeaderboard={
   const top3=allTop200.slice(0,3);
   const tabsHtml='<div class="hwc-lb-tabs">'+['stake','referral','country'].map(k=>'<button type="button" class="hwc-lb-tab '+(cat===k?'is-active':'')+'" data-lb-cat="'+k+'">'+esc(t[k])+'</button>').join('')+'</div>';
   let bodyHtml='';
-  if(cat==='country'&&!state.countryOn){
+  if(cat==='country'){
    bodyHtml='<div class="hwc-lb-soon"><div class="hwc-lb-soon-ico">'+esc(t.comingSoon)+'</div><strong>'+esc(t.country)+'</strong><small>'+esc(t.countryComingSoonNote)+'</small></div>';
   }else if(state.loading){
    bodyHtml='<div class="app-empty">'+esc(t.loading)+'</div>';
@@ -9220,7 +9219,7 @@ window.HewadLeaderboard={
 (function(){
 'use strict';
 
-const REWARD_PER_TAP = 25;
+const REWARD_PER_TAP = 0.1;
 const MAX_DAILY_TAPS = 250;
 const PERIOD_MS = 24 * 60 * 60 * 1000;
 
@@ -9237,7 +9236,7 @@ const dgI18n = {
   progressLabel: 'د مایننګ پرمختګ',
   earnedLabel: 'ترلاسه شوی HDC',
   remainingLabel: 'پاتې ټاپونه',
-  rewardInfo: 'هر معتبر ټاپ: 25 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
+  rewardInfo: 'هر معتبر ټاپ: 0.1 HDC · ټولټال: 25 HDC · اعظمي حد: 250 ټاپونه / 24 ساعته',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'د ډالۍ کوډ',
   giftCodePh: 'د ډالۍ کوډ ولیکئ',
@@ -9269,7 +9268,7 @@ const dgI18n = {
   progressLabel: 'پیشرفت ماینینگ',
   earnedLabel: 'HDC کسب‌شده',
   remainingLabel: 'ضربه‌های باقی‌مانده',
-  rewardInfo: 'پاداش هر ضربه معتبر: 25 HDC · حداکثر: 250 ضربه / 24 ساعت',
+  rewardInfo: 'پاداش هر ضربه معتبر: 0.1 HDC · مجموع: 25 HDC · حداکثر: 250 ضربه / 24 ساعت',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'کد هدیه',
   giftCodePh: 'کد هدیه را وارد کنید',
@@ -9301,7 +9300,7 @@ const dgI18n = {
   progressLabel: 'Mining Progress',
   earnedLabel: 'Earned HDC',
   remainingLabel: 'Remaining Taps',
-  rewardInfo: 'Reward per valid tap: 25 HDC · Max: 250 taps / 24h',
+  rewardInfo: 'Reward per valid tap: 0.1 HDC · Total: 25 HDC · Max: 250 taps / 24h',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'Gift Code',
   giftCodePh: 'Enter gift code',
@@ -9333,7 +9332,7 @@ const dgI18n = {
   progressLabel: 'تقدم التعدين',
   earnedLabel: 'HDC المكتسب',
   remainingLabel: 'النقرات المتبقية',
-  rewardInfo: 'المكافأة لكل نقرة صحيحة: 25 HDC · الحد الأقصى: 250 نقرة / 24 ساعة',
+  rewardInfo: 'المكافأة لكل نقرة صحيحة: 0.1 HDC · الإجمالي: 25 HDC · الحد الأقصى: 250 نقرة / 24 ساعة',
   giftHeading: 'REDEEM YOUR GIFT',
   giftCodeLabel: 'رمز الهدية',
   giftCodePh: 'أدخل رمز الهدية',
@@ -9438,21 +9437,43 @@ async function syncDgFromBackend(userId){
  const client = window.hwcSupabase;
  if(!client || !userId) return;
  try{
-  const {data: claims} = await client
-   .from('gift_claims')
-   .select('id,code,amount,asset,created_at,claim_date')
-   .eq('user_id', userId)
-   .order('created_at', {ascending:false})
-   .limit(50);
-  if(Array.isArray(claims) && claims.length){
-   dgGiftHistoryRows = claims.map(c => ({
-    id: c.id,
-    code: c.code || 'GIFT',
-    reward: Number(c.amount || 0),
+  const [claimsResult, miningResult, statusResult] = await Promise.all([
+   client.from('gift_claims')
+    .select('id,gift_code_id,amount,asset,created_at,claim_date')
+    .eq('user_id', userId).order('created_at', {ascending:false}).limit(50),
+   client.from('mining_daily_stats')
+    .select('mining_date,clicks_count,reward_total,updated_at')
+    .eq('user_id', userId).order('mining_date', {ascending:false}).limit(50),
+   client.rpc('hwc_mining_status', {})
+  ]);
+  if(!window.hwcCurrentUser || window.hwcCurrentUser.id !== userId) return;
+  if(!claimsResult.error && Array.isArray(claimsResult.data)){
+   dgGiftHistoryRows = claimsResult.data.map(c => ({
+    id: c.id, code: 'GIFT', reward: Number(c.amount || 0),
     created_at: c.created_at || c.claim_date || new Date().toISOString(),
     status: dgI18n[dgLang].statusCredited
    }));
-   saveLocalDgState(userId);
+  }
+  if(!miningResult.error && Array.isArray(miningResult.data)){
+   dgMiningHistoryRows = miningResult.data.map(r => ({
+    period_key: String(r.mining_date),
+    date_label: dgFmtDate(r.mining_date),
+    period_label: dgI18n[dgLang].period24h,
+    total_earned: Number(r.reward_total || 0),
+    taps_count: Number(r.clicks_count || 0),
+    status: dgI18n[dgLang].statusCredited
+   }));
+  }
+  if(!statusResult.error && statusResult.data && typeof statusResult.data === 'object'){
+   const status = statusResult.data;
+   dgTapsInWindow = Number(status.clicks_today || 0);
+   dgEarnedInWindow = Number(status.earned_today || 0);
+   dgWindowStart = Date.now();
+  }
+  saveLocalDgState(userId);
+  const appEl = document.getElementById('hwc-app');
+  if(appEl && appEl.dataset.page === 'gift' && dgSubPage === 'mining'){
+   renderDailyGiftPage(document.getElementById('app-content'));
   }
  }catch(_){}
 }
@@ -9502,7 +9523,7 @@ async function handleDgTap(){
  const t = dgI18n[dgLang] || dgI18n.ps;
  const client = window.hwcSupabase;
  const user = window.hwcCurrentUser;
- if(!user){
+ if(!user || !client){
   dgFeedback = t.giftInvalid;
   dgFeedbackType = 'error';
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -9512,50 +9533,28 @@ async function handleDgTap(){
  dgFeedback = '';
  dgFeedbackType = '';
  renderDailyGiftPage(document.getElementById('app-content'));
-
+ const requestUserId = user.id;
  try{
-  let serverHandled = false;
-  if(client){
-   try{
-    const {data, error} = await client.rpc('hwc_daily_gift_tap_25', {});
-    if(!error && data && typeof data === 'object'){
-     serverHandled = true;
-     if(Number.isFinite(Number(data.taps_count))) dgTapsInWindow = Number(data.taps_count);
-     if(Number.isFinite(Number(data.earned_hdc))) dgEarnedInWindow = Number(data.earned_hdc);
-     if(Array.isArray(data.mining_history)) dgMiningHistoryRows = data.mining_history;
-    }
-   }catch(_){}
+  const {data, error} = await client.rpc('hwc_mining_click', {});
+  if(error) throw error;
+  if(!data || data.asset !== 'HDC' || Number(data.reward) !== 0.1 ||
+     !Number.isFinite(Number(data.clicks_today)) ||
+     !Number.isFinite(Number(data.balance_hdc))){
+   throw new Error(t.giftInvalid);
   }
-
-  if(!serverHandled){
-   const now = Date.now();
-   if(!dgWindowStart || (now - dgWindowStart) >= PERIOD_MS){
-    if(dgWindowStart && dgTapsInWindow > 0){
-     const periodEndIso = new Date(dgWindowStart + PERIOD_MS).toISOString();
-     const periodKey = 'period-' + dgWindowStart;
-     if(!dgMiningHistoryRows.some(r => r.period_key === periodKey)){
-      dgMiningHistoryRows.unshift({
-       period_key: periodKey,
-       date_label: dgFmtDate(periodEndIso),
-       period_label: t.period24h,
-       total_earned: dgTapsInWindow * REWARD_PER_TAP,
-       status: t.statusCredited
-      });
-     }
-    }
-    dgWindowStart = now;
-    dgTapsInWindow = 0;
-    dgEarnedInWindow = 0;
-   }
-   if(dgTapsInWindow >= MAX_DAILY_TAPS){
-    dgFeedback = t.limitReached;
-    dgFeedbackType = 'error';
-   }else{
-    dgTapsInWindow += 1;
-    dgEarnedInWindow = dgTapsInWindow * REWARD_PER_TAP;
-   }
+  if(!window.hwcCurrentUser || window.hwcCurrentUser.id !== requestUserId) return;
+  dgTapsInWindow = Number(data.clicks_today);
+  dgEarnedInWindow = Number(data.earned_today || (dgTapsInWindow * REWARD_PER_TAP));
+  dgWindowStart = Date.now();
+  saveLocalDgState(requestUserId);
+  dgFeedback = t.statusCredited + ' +0.1 HDC';
+  dgFeedbackType = 'success';
+  window.dispatchEvent(new Event('hwc-wallet-updated'));
+ }catch(error){
+  if(window.hwcCurrentUser && window.hwcCurrentUser.id === requestUserId){
+   dgFeedback = String(error && error.message || t.giftInvalid);
+   dgFeedbackType = 'error';
   }
-  saveLocalDgState(user.id);
  }finally{
   dgBusy = false;
   renderDailyGiftPage(document.getElementById('app-content'));
@@ -9617,6 +9616,7 @@ async function handleDgRedeem(codeInputVal){
     status: t.statusCredited
    });
    saveLocalDgState(user.id);
+   window.dispatchEvent(new Event('hwc-wallet-updated'));
    dgFeedback = t.giftSuccess;
    dgFeedbackType = 'success';
   }
@@ -10174,8 +10174,8 @@ window.loadUserNotifications=async function(esc){
  if(!collected.length){
   try{
    const {data: txRows}=await client
-    .from('transactions')
-    .select('id,type,transaction_type,amount,asset,currency,status,description,created_at')
+    .from('wallet_transactions')
+    .select('id,transaction_type,amount,asset,status,description,created_at')
     .eq('user_id',user.id)
     .order('created_at',{ascending:false})
     .limit(40);
