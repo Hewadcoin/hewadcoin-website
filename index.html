@@ -13680,6 +13680,35 @@ var tries=0,iv=setInterval(function(){if(window.hwcCurrentUser){clearInterval(iv
 #wa .search-btn{height:42px;min-height:42px;padding:6px 7px;font-size:11px}
 @media(max-width:380px){#wa .searchbar{grid-template-columns:104px minmax(0,1fr) 60px}}
 </style>
+
+<style id="hwc-support-header-search-size">
+/* Support overlay only: enlarge the title header and member-search controls. */
+#wa header{gap:18px!important;padding:22px 28px!important;min-height:158px!important;box-sizing:border-box}
+#wa header .av{width:104px!important;height:104px!important;flex:0 0 104px!important}
+#wa header b{font-size:clamp(25px,3.2vw,42px)!important;line-height:1.2!important}
+#wa header .on{font-size:clamp(14px,1.7vw,21px)!important;white-space:nowrap}
+#wa header .on i{width:15px;height:15px}
+#wa .searchbar{grid-template-columns:minmax(220px,.95fr) minmax(320px,1.65fr) minmax(130px,.55fr)!important;gap:14px!important;padding:20px 24px!important;align-items:stretch}
+#wa .searchbar select,#wa .searchbar input{height:76px!important;min-height:76px!important;box-sizing:border-box;padding:12px 18px!important;border-radius:15px!important;font-size:clamp(17px,2vw,25px)!important}
+#wa .search-btn{height:76px!important;min-height:76px!important;padding:12px 18px!important;border-radius:15px!important;font-size:clamp(17px,2vw,25px)!important}
+@media(max-width:600px){
+ #wa header{gap:10px!important;padding:13px 14px!important;min-height:104px!important}
+ #wa header .av{width:68px!important;height:68px!important;flex:0 0 68px!important}
+ #wa header b{font-size:clamp(19px,5vw,27px)!important}
+ #wa header .on{font-size:12px!important}
+ #wa header .on i{width:10px;height:10px}
+ #wa .searchbar{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(64px,.55fr)!important;gap:7px!important;padding:12px 10px!important}
+ #wa .searchbar select,#wa .searchbar input{height:50px!important;min-height:50px!important;padding:7px 8px!important;border-radius:10px!important;font-size:12px!important}
+ #wa .search-btn{height:50px!important;min-height:50px!important;padding:7px 8px!important;border-radius:10px!important;font-size:12px!important}
+}
+@media(max-width:360px){
+ #wa header{gap:7px!important;padding-inline:9px!important}
+ #wa header .av{width:56px!important;height:56px!important;flex-basis:56px!important}
+ #wa .searchbar{grid-template-columns:96px minmax(0,1fr) 58px!important;gap:5px!important;padding-inline:7px!important}
+ #wa .searchbar select,#wa .searchbar input,#wa .search-btn{font-size:11px!important;padding-inline:6px!important}
+}
+</style>
+
 </body>
 </html>
 
