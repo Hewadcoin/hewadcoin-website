@@ -27,6 +27,8 @@ const lang=(v:string):Lang=>(["ps","fa","en","ar"].includes(v)?v:"ps") as Lang;
 const dbClient=()=>createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}});
 const fmt=(v:any,d=8)=>{const n=Number(v||0);return Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:d}):"0";};
 const esc=(v:any)=>String(v??"—").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const maskEmail=(value:any)=>{const email=String(value||"");const at=email.lastIndexOf("@");if(at<=0)return "—";const local=email.slice(0,at),domain=email.slice(at+1);return (local.length<=2?local.slice(0,1)+"*":local.slice(0,2)+"***")+"@"+domain;};
+const PROFILE_LABELS:Record<Lang,{phone:string;country:string}>={ps:{phone:"د ټیلیفون شمېره",country:"هېواد"},fa:{phone:"شماره تلفن",country:"کشور"},en:{phone:"Phone",country:"Country"},ar:{phone:"الهاتف",country:"البلد"}};
 const date=(v:any,time=true)=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Asia/Kabul",year:"numeric",month:"2-digit",day:"2-digit",...(time?{hour:"2-digit",minute:"2-digit"}:{})}):"—";
 const shortDate=(v:any)=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Asia/Kabul",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
 const status=(s:string,l:Lang)=>{const x=String(s||"").toLowerCase();if(x==="active")return l==="ps"?"فعال":l==="fa"?"فعال":l==="ar"?"نشط":"Active";if(["approved","verified","paid","completed","complete","success"].includes(x))return T[l].completed;if(["pending","processing","under_review"].includes(x))return T[l].pending;if(["rejected","failed","declined"].includes(x))return T[l].rejected;if(["cancelled","canceled"].includes(x))return T[l].cancelled;return s||"—";};
@@ -238,7 +240,7 @@ esc(t.balSub)+"\n\n"+
 "━━━━━━━━━━━━━━━━━━";
 await tg("sendMessage",{chat_id:chat.id,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:keyboard(l)});
 }else if(action==="profile"){
-const r=await db.from("profiles").select("id,first_name,last_name,username,referral_code,kyc_status,created_at,account_status").eq("id",uid).maybeSingle();
+const r=await db.from("profiles").select("id,first_name,last_name,username,mobile_number,country,referred_by,referral_code,kyc_status,created_at,account_status").eq("id",uid).maybeSingle();
 if(r.error)throw r.error;
 const u=await db.auth.admin.getUserById(uid);
 if(u.error)throw u.error;
@@ -249,7 +251,7 @@ if(telegram.error)throw telegram.error;
 const ok=["approved","verified","active","kyc_verified","accepted","completed","complete"].includes(String(p.kyc_status||"").toLowerCase().replace(/[ -]+/g,"_"));
 const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||p.username||"—";
 const memberLevel=String(u.data.user?.user_metadata?.membership_level||u.data.user?.user_metadata?.level||t.na);
-const out="<b>👤 HEWAD COIN — "+esc(t.profile)+"</b>\n━━━━━━━━━━━━━━━━━━\n<b>👤 "+esc(t.name)+"</b>\n"+esc(name)+"\n\n<b>📧 "+esc(t.email)+"</b>\n"+esc(u.data.user?.email||"—")+"\n\n<b>🏅 "+esc(t.level)+"</b>\n"+esc(memberLevel)+"\n\n<b>📌 "+esc(t.accountStatus)+"</b>\n"+esc(status(p.account_status,l))+"\n\n<b>🛡️ "+esc(t.kyc)+"</b>\n"+esc(ok?t.verified:t.notVerified)+"\n\n<b>🎟️ "+esc(t.code)+"</b>\n<code>"+esc(p.referral_code||"—")+"</code>\n\n<b>👥 "+esc(t.invited)+"</b>\n"+(count.count||0)+"\n\n<b>📅 "+esc(t.joined)+"</b>\n"+date(p.created_at,false)+"\n\n<b>🔗 "+esc(t.linked)+"</b>\n"+esc(telegram.data?.linked_at?t.yes:t.no)+"\n\n<b>💛 HEWAD COIN</b>";
+const out="<b>👤 HEWAD COIN — "+esc(t.profile)+"</b>\n━━━━━━━━━━━━━━━━━━\n<b>👤 "+esc(t.name)+"</b>\n"+esc(name)+"\n\n<b>📧 "+esc(t.email)+"</b>\n"+esc(maskEmail(u.data.user?.email||""))+"\n\n<b>📱 "+esc(PROFILE_LABELS[l].phone)+"</b>\n"+esc(p.mobile_number||"—")+"\n\n<b>🌍 "+esc(PROFILE_LABELS[l].country)+"</b>\n"+esc(p.country||"—")+"\n\n<b>🏅 "+esc(t.level)+"</b>\n"+esc(memberLevel)+"\n\n<b>📌 "+esc(t.accountStatus)+"</b>\n"+esc(status(p.account_status,l))+"\n\n<b>🛡️ "+esc(t.kyc)+"</b>\n"+esc(ok?t.verified:t.notVerified)+"\n\n<b>🎟️ "+esc(t.code)+"</b>\n<code>"+esc(p.referral_code||"—")+"</code>\n\n<b>👥 "+esc(t.invited)+"</b>\n"+(count.count||0)+"\n\n<b>📅 "+esc(t.joined)+"</b>\n"+date(p.created_at,false)+"\n\n<b>🔗 "+esc(t.linked)+"</b>\n"+esc(telegram.data?.linked_at?t.yes:t.no)+"\n\n<b>💛 HEWAD COIN</b>";
 await tg("sendMessage",{chat_id:chat.id,text:out,parse_mode:"HTML",disable_web_page_preview:true});
 }else if(action==="deposit"){await depositPage(db,uid,l,chat.id);}else if(action==="ref"){await referral(db,uid,l,chat.id);}else if(action==="tx"){await txPage(db,uid,l,0,chat.id);}else if(action==="stake"){await stakePage(db,uid,l,0,chat.id);}else if(action==="unlink"){await send(chat.id,t.unlinkConfirm,l,{inline_keyboard:[[{text:t.unlinkYes,callback_data:"unlink:confirm"}],[{text:t.unlinkNo,callback_data:"unlink:cancel"}]]});}else if(action==="gift"){
 const r=await db.rpc("hwc_bot_get_daily_gift");
