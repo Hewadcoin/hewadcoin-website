@@ -107,6 +107,15 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 .password-visibility-toggle{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);border:0;border-radius:7px;background:transparent;color:#d9aa3d;font:700 11px system-ui;padding:7px 5px;cursor:pointer;white-space:nowrap}
 #hwc-auth[data-theme="light"] .otp-digit{background:#f8f6f0;color:#332817}
 @media(max-width:360px){.otp-digit-boxes{gap:6px}.otp-digit{height:48px;font-size:19px}.password-toggle-wrap input{padding-inline-end:102px!important}.password-visibility-toggle{font-size:10px}}
+/* Password reset UI polish: visual-only overrides; authentication logic remains unchanged. */
+.password-toggle-wrap{border-radius:12px}
+.password-visibility-toggle{color:#35cf79!important;border:1px solid #35cf7940!important;background:#35cf7912!important;border-radius:8px!important;padding:7px 10px!important}
+.password-visibility-toggle:focus-visible{outline:2px solid #35cf79;outline-offset:2px}
+.otp-digit{border:1.5px solid #35cf7955;background:var(--panel,#202020);border-radius:13px;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.otp-digit:focus{border-color:#35cf79;box-shadow:0 0 0 3px #35cf7928;transform:translateY(-1px)}
+.otp-resend-btn{color:#35cf79!important;background:#35cf7914!important;border:1px solid #35cf7955!important;border-radius:9px!important;padding:8px 12px!important;text-decoration:none!important}
+.otp-resend-btn:disabled{color:#35cf79!important;opacity:.48}
+.otp-countdown{color:#35cf79;font-weight:800}
 /* Authenticated app shell: fixed bars and a strictly bounded content viewport. */
 /* Viewport-locked app chrome: header and main navigation never scroll with page content. */
 #hwc-app{
