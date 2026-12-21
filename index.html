@@ -3067,7 +3067,7 @@ app.innerHTML='<header class="app-topbar"><div class="app-brand"><span class="ap
 document.body.appendChild(app);
 const content=app.querySelector('#app-content');
 let memberProfile=null,memberWallet=null,memberKycLoaded=false,memberKycLoadError=false;
-const kycGatedPages=new Set(['binance-withdraw','send','convert','deposit','withdraw','withdraw-home','withdraw-afn','gift','mining','stake','referral','referral-level','referral-member']);
+const kycGatedPages=new Set(['binance-withdraw','send','convert','deposit','withdraw','withdraw-home','withdraw-afn','gift','mining','stake','referral','referral-level','referral-member','wallet','transactions']);
 function isSuperAdminKycExempt(){return false;}
 function memberKycUnlocked(){return (isSuperAdminKycExempt()&&memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active')||(memberKycLoaded&&!memberKycLoadError&&String(window.HEWAD_KYC_STATUS||'').toLowerCase()==='approved'&&String(window.HEWAD_ACCOUNT_STATUS||'').toLowerCase()==='active');}
 let adminControlPermissions=null,adminControlPermissionUserId=null,adminControlPermissionLoading=false,adminControlCanAccess=false,adminControlIsOwner=false,adminControlBotStats=null;
@@ -3576,8 +3576,26 @@ async function adminControlLoadOption(module,option,root){
         try{
          const dup=await client.rpc('hwc_find_duplicate_kyc_document',{p_document_id:a.national_id_number,p_exclude_user_id:a.user_id});
          const dd=d=>d?new Date(d).toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'}):'-';
-         const info=(dup.data||[]).map(x=>'Name: '+[x.first_name,x.last_name].filter(Boolean).join(' ')+'\nEmail: '+(x.email||'-')+'\nStatus: '+(x.status||'-')+'\nSubmitted: '+dd(x.created_at)+'\nPhone: '+(x.mobile_number||'-')+'\nCountry: '+(x.country||'-')).join('\n\n');
-         alert('This identity number is already approved for another account:\n\n'+(info||'No details found.'));
+         const h=s=>adminControlEsc(s==null||s===''?'-':s);
+         const cards=(dup.data||[]).map(x=>'<div style="border:1px solid #d0a93b;border-radius:10px;padding:10px;margin:8px 0;text-align:left;font-size:13px;line-height:1.6"><b>'+h([x.first_name,x.last_name].filter(Boolean).join(' '))+'</b><br>Email: '+h(x.email)+'<br>ID type: '+h(x.document_type)+'<br>ID number: '+h(x.national_id_number)+'<br>KYC status: '+h(x.status)+'<br>Submitted: '+dd(x.created_at)+'<br>Approved: '+(x.status==='approved'?dd(x.reviewed_at):'-')+'<br>Account: '+h(x.account_status)+'<br>Phone: '+h(x.mobile_number)+'<br>Country: '+h(x.country)+'</div>').join('');
+         const choice=await new Promise(res=>{
+          const ov=document.createElement('div');
+          ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px';
+          const btn='border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;flex:1;';
+          ov.innerHTML='<div style="background:#14171c;color:#fff;max-width:420px;width:100%;max-height:88vh;overflow:auto;border-radius:14px;padding:16px"><h3 style="margin:0 0 6px;color:#f0c24b">Duplicate identity number</h3><p style="margin:0 0 8px;font-size:13px">This ID / Tazkira / Passport number is already used by another account:</p>'+(cards||'<p style="font-size:13px">No details found.</p>')+'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" data-d="approve" style="'+btn+'background:#25a66b;color:#fff">Approve anyway</button>'+(a.status==='pending'?'<button type="button" data-d="reject" style="'+btn+'background:#c0392b;color:#fff">Reject</button>':'')+'<button type="button" data-d="cancel" style="'+btn+'background:#394150;color:#fff">Cancel</button></div></div>';
+          ov.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;ov.remove();res(b.dataset.d);});
+          document.body.appendChild(ov);
+         });
+         if(choice==='approve'||choice==='reject'){
+          const patch=choice==='approve'
+           ?{status:'approved',rejection_reason:null,reviewed_by:user.id,reviewed_at:new Date().toISOString(),duplicate_override:true}
+           :{status:'rejected',rejection_reason:'Duplicate identity document: this ID number is already used by another account.',reviewed_by:user.id,reviewed_at:new Date().toISOString()};
+          const up2=await client.from('kyc_applications').update(patch).eq('id',a.id).eq('status',a.status);
+          if(up2.error){alert(up2.error.message||'KYC review failed.');return;}
+          adminControlOption=choice==='approve'?'Approved KYC':'Rejected KYC';
+          history.pushState({hwcApp:true,appPage:'admin-control',adminModule:adminControlModule,adminOption:adminControlOption},'','#app-admin-control-kyc-'+(choice==='approve'?'approved':'rejected'));
+          render('admin-control',false);
+         }
          return;
         }catch(_){}
        }
@@ -13814,6 +13832,17 @@ var tries=0,iv=setInterval(function(){if(window.hwcCurrentUser){clearInterval(iv
 #wa .search-btn{height:42px;min-height:42px;padding:6px 7px;font-size:11px}
 @media(max-width:380px){#wa .searchbar{grid-template-columns:104px minmax(0,1fr) 60px}}
 </style>
+<script>(function(){
+var F='https://qjclffmzkqfgqbbawhaz.supabase.co/functions/v1/hwc-push',busy=false,done='',key=null,reg=null;
+if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.isSecureContext)return;
+async function prepare(){if(!reg)reg=await navigator.serviceWorker.register('./hewad-push-sw.js',{scope:'./push/'});if(!key){var k=(await(await fetch(F)).json()).key.replace(/-/g,'+').replace(/_/g,'/');key=Uint8Array.from(atob(k),function(c){return c.charCodeAt(0)})}}
+async function sync(){var u=window.hwcCurrentUser,db=window.hwcSupabase;if(busy||!u||!db||done===u.id||Notification.permission!=='granted')return;busy=true;
+ try{await prepare();for(var i=0;i<50&&!reg.active;i++)await new Promise(function(r){setTimeout(r,200)});
+  var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  var r=await db.rpc('hwc_push_save',{s:sub.toJSON()});if(!r.error)done=u.id}catch(e){console.warn('push',e)}busy=false}
+addEventListener('click',function(){if(window.hwcCurrentUser&&Notification.permission==='default')Notification.requestPermission().then(sync)},true);
+setInterval(function(){if(!window.hwcCurrentUser&&done){done='';if(reg)reg.pushManager.getSubscription().then(function(x){if(x)x.unsubscribe()})}sync();if(!document.hidden&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})},3000);
+})();</script>
 </body>
 </html>
 
