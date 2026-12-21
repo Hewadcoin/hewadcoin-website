@@ -375,7 +375,7 @@ if(g.error)throw g.error;if(claims.error)throw claims.error;if(!g.data)throw new
 const claimRows:any[]=claims.data||[],lastClaim=claimRows[0]||null,currentClaim=claimRows.find((x:any)=>x.gift_code_id===g.data.id)||null;
 const nextAt=lastClaim?new Date(new Date(lastClaim.created_at).getTime()+24*3600000):null;
 const remaining=nextAt?Math.max(0,nextAt.getTime()-Date.now()):0;
-const remainingText=remaining>0?Math.floor(remaining/3600000)+"h "+Math.floor((remaining%3600000)/60000)+"m":"Available now";
+const remainingText=remaining>0?Math.floor(remaining/3600000)+"h "+Math.floor((remaining%3600000)/60000)+"m":currentClaim?"New daily code required":"Available now";
 const claimed=!!currentClaim||remaining>0;
 const copyLabel=l==="ps"?"📋 کوډ کاپي کړئ":l==="fa"?"📋 کپی کد":l==="ar"?"📋 نسخ الرمز":l==="ur"?"📋 گفٹ کوڈ کاپی کریں":"📋 Copy gift code";
 const out="🎁 <b>"+esc(t.giftTitle.replace(/^🎁\\s*/,""))+"</b>\n\n💛 HEWAD COIN GIFT\n\n👋 "+esc(t.giftHello)+"\n\n"+esc(t.giftCode)+":\n<code>"+esc(code)+"</code>\n\n💰 Reward: <b>"+fmt(g.data?.reward_amount)+" "+esc(g.data?.asset||"HDC")+"</b>\n📌 Status: <b>"+(currentClaim?"Already used":claimed?"Available after cooldown":"Available to claim")+"</b>\n📅 Code created: "+date(g.data?.created_at||d.date)+"\n⏳ Code expires: "+date(g.data?.expires_at||d.expires_at)+"\n🕒 Next availability: "+remainingText+"\n🗓️ Last used: "+date(lastClaim?.created_at)+"\n\n"+esc(t.guide)+":\n🌐 "+esc(t.g1)+"\n🔐 "+esc(t.g2)+"\n🎁 "+esc(t.g3)+"\n📝 "+esc(t.g4)+"\n✅ "+esc(t.g5)+"\n\n🔒 "+esc(t.once)+"\n\n💛 HEWAD COIN";
