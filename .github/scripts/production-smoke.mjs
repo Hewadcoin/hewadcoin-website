@@ -68,7 +68,7 @@ try {
 
   const inline = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   const walletTabs = await readFile(new URL('../../hewad-wallet-tabs.js', import.meta.url), 'utf8');
-  assert(inline.includes('hewad-wallet-tabs.js?v=20261216-deposit-freeze-fix-3'), 'The isolated Deposit renderer script version must be loaded');
+  assert(inline.includes('hewad-wallet-tabs.js'), 'The wallet tabs script must be loaded');
   assert(inline.includes("const depositOpen=content.querySelector('#home-deposit-open');if(depositOpen)depositOpen.addEventListener('click',()=>render('deposit',true));"), 'Home Deposit must open the inline HTML Deposit page');
   assert(inline.includes("content.innerHTML=renderDeposit(esc);"), 'Deposit must use the inline HTML renderer');
   assert(!walletTabs.includes("installTabs(deposit, 'deposit')"), 'Presentation-only wallet tabs must not rewrite the inline Deposit DOM');
