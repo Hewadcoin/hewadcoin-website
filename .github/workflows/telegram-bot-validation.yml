@@ -1,0 +1,29 @@
+name: HEWAD Telegram Bot validation
+# This workflow type-checks the public bot Edge Function before review.
+# Run it after each Telegram bot source update.
+# Strict TypeScript checking is required.
+# Validate latest Telegram command, gift, referral and ambassador handlers.
+# Include referral mapping, profile eligibility and staking transaction de-duplication.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/hewad-telegram-link/**"
+      - ".github/workflows/telegram-bot-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  telegram-bot-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+      - name: Type-check Telegram Edge Function
+        run: deno check supabase/functions/hewad-telegram-link/index.ts
