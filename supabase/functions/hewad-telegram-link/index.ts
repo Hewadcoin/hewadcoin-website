@@ -271,7 +271,7 @@ if(String(me.data?.kyc_status||"").toLowerCase()!=="approved"||String(me.data?.a
 const enabledLevels=levelRows.data||[],payments:any[]=paymentRows.data||[],schedules:any[]=scheduleRows.data||[],scheduleMap=new Map(schedules.map((x:any)=>[x.id,x]));
 let parents=[uid];const seen=new Set<string>([uid]),allMembers:any[]=[],levelSummary:any[]=[];
 for(const level of enabledLevels){
- const q=await db.from("profiles").select("id,first_name,last_name,referral_code,account_status,kyc_status,created_at").in("referred_by",parents).limit(5000);
+ const q=parents.length?await db.from("profiles").select("id,first_name,last_name,referral_code,account_status,kyc_status,created_at").in("referred_by",parents).limit(5000):{data:[],error:null};
  if(q.error)throw q.error;
  const members=(q.data||[]).filter((x:any)=>!seen.has(x.id));
  members.forEach((x:any)=>seen.add(x.id));
