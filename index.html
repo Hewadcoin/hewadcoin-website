@@ -2999,9 +2999,9 @@ function showSignupOtp(email,password,user){
  let expiresAt=Date.now()+240000,resendReadyAt=Date.now()+30000,busy=false;
  const updateTimer=()=>{const left=Math.max(0,Math.ceil((expiresAt-Date.now())/1000));if(left===0)status.textContent='This code has expired. Request a new code.';else if(!busy)status.textContent='Code expires in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'.';resend.disabled=Date.now()<resendReadyAt;};
  const timer=setInterval(updateTimer,1000);updateTimer();
- input.addEventListener('input',()=>{input.value=input.value.replace(/\\D/g,'').slice(0,6);});
+ input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);});
  verify.addEventListener('click',async()=>{
-  const token=input.value.trim();if(busy)return;if(!/^\\d{6}$/.test(token)){status.textContent='Enter the complete 6-digit code.';return;}
+  const token=input.value.trim();if(busy)return;if(!/^\d{6}$/.test(token)){status.textContent='Enter the complete 6-digit code.';return;}
   if(Date.now()>expiresAt){status.textContent='This code has expired. Request a new code.';return;}
   busy=true;verify.disabled=true;resend.disabled=true;status.textContent='Verifying…';
   try{const result=await client.auth.verifyOtp({email,token,type:'signup'});if(result.error)throw result.error;
