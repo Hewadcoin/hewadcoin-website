@@ -203,11 +203,12 @@ await send(chat,history,l,keyboard(l));
 }
 async function stakePage(db:any,uid:string,l:Lang,page:number,chat:number,msg?:number){
 const t=T[l];
-const [wallet,r]=await Promise.all([
- db.from("wallets").select("staked_hwc").eq("user_id",uid).maybeSingle(),
- db.from("staking_positions").select("id,asset,principal,original_principal,apr_percent,status,started_at,matures_at,paid_at,unlock_transaction_id,burned_amount,burned_at,deleted_at").eq("user_id",uid).eq("asset","HDC").is("deleted_at",null).order("started_at",{ascending:false}).limit(1000)
+const [wallet,r,profile]=await Promise.all([
+ db.from("wallets").select("balance_hwc,reserved_hwc,staked_hwc").eq("user_id",uid).maybeSingle(),
+ db.from("staking_positions").select("id,asset,principal,original_principal,apr_percent,status,started_at,matures_at,paid_at,unlock_transaction_id,burned_amount,burned_at,deleted_at").eq("user_id",uid).eq("asset","HDC").is("deleted_at",null).order("started_at",{ascending:false}).limit(1000),
+ db.from("profiles").select("account_status,kyc_status").eq("id",uid).maybeSingle()
 ]);
-if(wallet.error)throw wallet.error;if(r.error)throw r.error;
+if(wallet.error)throw wallet.error;if(r.error)throw r.error;if(profile.error)throw profile.error;
 const rows=r.data||[],ids=rows.map((x:any)=>x.id);
 let daily:any[]=[],payouts:any[]=[],returns:any[]=[];
 if(ids.length){
@@ -225,7 +226,7 @@ const historical=rows.filter((x:any)=>!activeStatuses.includes(String(x.status||
 const details=(x:any)=>{const dr=daily.filter((v:any)=>v.position_id===x.id),pr=payouts.filter((v:any)=>v.position_id===x.id&&String(v.status).toLowerCase()==="paid"),rt=returns.find((v:any)=>v.id===x.unlock_transaction_id);const profit=dr.filter((v:any)=>String(v.result_type).toLowerCase()==="profit").reduce((s:number,v:any)=>s+Number(v.amount||0),0)+pr.reduce((s:number,v:any)=>s+Number(v.hdc_amount||0),0);const dailyLoss=dr.filter((v:any)=>String(v.result_type).toLowerCase()==="loss").reduce((s:number,v:any)=>s+Number(v.amount||0),0);const principalBurned=Number(x.burned_amount||0);const principalDeducted=dr.reduce((s:number,v:any)=>s+Number(v.principal_deducted||0),0);const principalAfter=dr.find((v:any)=>v.principal_after!==null&&v.principal_after!==undefined)?.principal_after??x.principal;const loss=dailyLoss+principalBurned;const principalReturned=rt&&Number(rt.amount)>0?Number(rt.amount):0;const received=profit+principalReturned;const rates=[...new Set(dr.map((v:any)=>Number(v.percent)).filter((v:number)=>Number.isFinite(v)&&v>0))];return {profit,loss,dailyLoss,principalBurned,principalDeducted,principalAfter,received,principalReturned,rates,rate:Number(x.apr_percent||0)};};
 const allDetails=rows.map((x:any)=>({x,d:details(x)}));
 const totalProfit=allDetails.reduce((s:any,v:any)=>s+v.d.profit,0),totalLoss=allDetails.reduce((s:any,v:any)=>s+v.d.loss,0),totalReceived=allDetails.reduce((s:any,v:any)=>s+v.d.received,0);
-let summary="📈 HEWAD COIN STAKING\n━━━━━━━━━━━━━━━━━━\n🟢 Active positions: "+active.length+"\n📚 Historical positions: "+historical.length+"\n🪙 Total staked: "+fmt(wallet.data?.staked_hwc)+" HDC\n💰 Total profit: "+fmt(totalProfit)+" HDC\n📉 Total loss: "+fmt(totalLoss)+" HDC\n💎 Total received: "+fmt(totalReceived)+" HDC\n━━━━━━━━━━━━━━━━━━";
+const availableHdc=Math.max(0,Number(wallet.data?.balance_hwc||0)-Number(wallet.data?.reserved_hwc||0)),extraRequired=Math.max(0,3000-availableHdc),kycOk=String(profile.data?.kyc_status||"").toLowerCase()==="approved",accountOk=String(profile.data?.account_status||"").toLowerCase()==="active";\nlet summary="📈 HEWAD COIN STAKING\n━━━━━━━━━━━━━━━━━━\n🪙 Available HDC: "+fmt(availableHdc)+" HDC\n"+(extraRequired>0?"⚠️ Additional HDC required to reach 3000: "+fmt(extraRequired)+" HDC":"✅ 3000 HDC minimum threshold met")+"\n🛡️ KYC: "+(kycOk?"Approved":"Not approved")+"\n📌 Account: "+(accountOk?"Active":"Not active")+"\n🟢 Active positions: "+active.length+"\n📚 Historical positions: "+historical.length+"\n🪙 Total staked: "+fmt(wallet.data?.staked_hwc)+" HDC\n💰 Total profit: "+fmt(totalProfit)+" HDC\n📉 Total loss: "+fmt(totalLoss)+" HDC\n💎 Total received: "+fmt(totalReceived)+" HDC\n━━━━━━━━━━━━━━━━━━";
 if(!rows.length)summary+="\n\n"+t.noStake;
 await send(chat,summary,l,keyboard(l));
 for(const bucket of [{name:"🟢 ACTIVE POSITIONS",items:active},{name:"📚 HISTORICAL POSITIONS",items:historical}]){
