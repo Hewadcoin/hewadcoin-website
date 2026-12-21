@@ -1,6 +1,6 @@
 /* HEWAD COIN service worker: network-first app shell with offline fallback. */
-const CACHE = 'hewad-coin-v2';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png'];
+const CACHE = 'hewad-coin-v3-logo-refresh';
+const CORE = ['./', './index.html', './manifest.json?v=20261221b', './1797065831978.png?v=20261221b'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
     Promise.all(CORE.map(url => cache.add(url).catch(() => null)))
