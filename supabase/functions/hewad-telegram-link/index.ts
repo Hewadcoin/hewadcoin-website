@@ -258,27 +258,47 @@ for(const bucket of [{name:"🟢 ACTIVE POSITIONS",items:active},{name:"📚 HIS
  }
 }
 }
-async function level(db:any,parents:string[]){if(!parents.length)return {ids:[],total:0,active:0,kyc:0,inactive:0,staked:0};const r=await db.from("profiles").select("id,kyc_status,account_status").in("referred_by",parents).limit(5000);if(r.error)throw r.error;const p=r.data||[],ids=p.map((x:any)=>x.id);let staked=new Set<string>();if(ids.length){const s=await db.from("staking_positions").select("user_id").in("user_id",ids).is("deleted_at",null);if(s.error)throw s.error;(s.data||[]).forEach((x:any)=>staked.add(x.user_id));}const ok=["approved","verified","active","kyc_verified","accepted","completed","complete"];const kyc=p.filter((x:any)=>ok.includes(String(x.kyc_status||"").toLowerCase().replace(/[ -]+/g,"_"))).length;const active=p.filter((x:any)=>["active","approved","verified"].includes(String(x.account_status||"").toLowerCase())).length;return {ids,total:p.length,active,kyc,inactive:p.length-active,staked:staked.size};}
 async function referral(db:any,uid:string,l:Lang,chat:number){
-const t=T[l],p=await db.from("profiles").select("referral_code").eq("id",uid).maybeSingle();
-if(p.error)throw p.error;
-const a=await level(db,[uid]),b=await level(db,a.ids),c=await level(db,b.ids);
-const ids=[...new Set([...a.ids,...b.ids,...c.ids])];
-const com=await db.from("simple_referral_commissions").select("level,commission_amount,staker_id,commission_percent,stake_amount,created_at").eq("referrer_id",uid).order("created_at",{ascending:false});
-if(com.error)throw com.error;
-const commissionFor=(n:number)=>(com.data||[]).filter((x:any)=>{const v=String(x.level??"").toLowerCase().replace(/[^a-z0-9]/g,"");return v===String(n)||v===("l"+n)||v===("level"+n);}).reduce((s:number,x:any)=>s+Number(x.commission_amount||0),0);
-const total=(com.data||[]).reduce((s:number,x:any)=>s+Number(x.commission_amount||0),0);
-const history=(com.data||[]).slice(0,20),stakerIds=[...new Set(history.map((x:any)=>x.staker_id).filter(Boolean))];let people:any[]=[];
-if(stakerIds.length){const q=await db.from("profiles").select("id,first_name,last_name").in("id",stakerIds);if(q.error)throw q.error;people=q.data||[];}
-const personMap=new Map(people.map((x:any)=>[x.id,x]));
-const code=p.data?.referral_code||"—",url="https://hewadcoin.com/register?ref="+encodeURIComponent(code);
-const block=(title:string,x:any,n:number)=>title+"\n👥 "+t.people+": "+x.total+"\n🟢 "+t.activeCount+": "+x.active+"\n🛡️ "+t.allKyc+": "+x.kyc+"\n⚪ "+t.inactive+": "+x.inactive+"\n📈 "+t.staked+": "+x.staked+"\n💎 "+t.coins+": "+fmt(commissionFor(n))+" HDC";
-let out=t.rTitle+"\n\n📊 "+t.summary+"\n👥 "+t.all+": "+ids.length+"\n🟢 "+t.active+": "+(a.active+b.active+c.active)+"\n🛡️ "+t.allKyc+": "+(a.kyc+b.kyc+c.kyc)+"\n⚪ "+t.inactive+": "+(a.inactive+b.inactive+c.inactive)+"\n💎 "+t.totalCoins+": "+fmt(total)+" HDC\n━━━━━━━━━━━━━━━━━━\n"+
-block(t.l1,a,1)+"\n━━━━━━━━━━━━━━━━━━\n"+
-block(t.l2,b,2)+"\n━━━━━━━━━━━━━━━━━━\n"+
-block(t.l3,c,3)+"\n━━━━━━━━━━━━━━━━━━\n\n🔗 "+t.referralLink+"\n"+url+"\n\n📜 COMMISSION HISTORY";
-if(!history.length)out+="\nNo commission records found.";
-for(const x of history){const person:any=personMap.get(x.staker_id);out+="\n\n👤 "+(person?[person.first_name,person.last_name].filter(Boolean).join(" ")||"—":"—")+"\n🥇 Level "+String(x.level)+"\n🪙 Stake: "+fmt(x.stake_amount)+" HDC\n📊 Rate: "+fmt(x.commission_percent,4)+"%\n💎 Commission: "+fmt(x.commission_amount)+" HDC\n📅 "+date(x.created_at);}
+const t=T[l],today=new Date();today.setUTCHours(0,0,0,0);
+const [me,levelRows,paymentRows,scheduleRows]=await Promise.all([
+ db.from("profiles").select("referral_code,kyc_status,account_status").eq("id",uid).maybeSingle(),
+ db.from("referral_levels").select("level_no,commission_percent,enabled").eq("enabled",true).order("level_no"),
+ db.from("referral_commission_payments").select("id,level_no,payment_date,created_at,amount,staker_id,schedule_id").eq("leader_id",uid).order("created_at",{ascending:false}).limit(5000),
+ db.from("referral_commission_schedules").select("id,level_no,staker_id,stake_amount,commission_percent,commission_amount,paid_amount,status").eq("leader_id",uid).order("created_at",{ascending:false}).limit(5000)
+]);
+for(const x of [me,levelRows,paymentRows,scheduleRows])if(x.error)throw x.error;
+if(String(me.data?.kyc_status||"").toLowerCase()!=="approved"||String(me.data?.account_status||"").toLowerCase()!=="active"){await send(chat,"Referral access requires approved KYC and an active account.",l,keyboard(l));return;}
+const enabledLevels=levelRows.data||[],payments:any[]=paymentRows.data||[],schedules:any[]=scheduleRows.data||[],scheduleMap=new Map(schedules.map((x:any)=>[x.id,x]));
+let parents=[uid];const seen=new Set<string>([uid]),allMembers:any[]=[],levelSummary:any[]=[];
+for(const level of enabledLevels){
+ const q=await db.from("profiles").select("id,first_name,last_name,referral_code,account_status,kyc_status,created_at").in("referred_by",parents).limit(5000);
+ if(q.error)throw q.error;
+ const members=(q.data||[]).filter((x:any)=>!seen.has(x.id));
+ members.forEach((x:any)=>seen.add(x.id));
+ const ids=members.map((x:any)=>x.id);let stakes:any[]=[];
+ if(ids.length){const st=await db.from("staking_positions").select("user_id,principal").in("user_id",ids).eq("asset","HDC").eq("status","active").is("deleted_at",null).eq("admin_blocked",false).eq("admin_restricted",false).gte("matures_at",today.toISOString());if(st.error)throw st.error;stakes=st.data||[];}
+ const stakeByUser=new Map<string,number>();for(const x of stakes)stakeByUser.set(x.user_id,(stakeByUser.get(x.user_id)||0)+Number(x.principal||0));
+ const enriched=members.map((x:any)=>{const activeStake=stakeByUser.get(x.id)||0,isActive=String(x.account_status||"").toLowerCase()==="active"&&activeStake>0;const commission=payments.filter((v:any)=>v.staker_id===x.id).reduce((s:number,v:any)=>s+Number(v.amount||0),0);return {...x,level:Number(level.level_no),activeStake,isActive,commission};});
+ allMembers.push(...enriched);
+ const levelPayments=payments.filter((x:any)=>Number(x.level_no)===Number(level.level_no));
+ const levelSchedules=schedules.filter((x:any)=>Number(x.level_no)===Number(level.level_no)&&String(x.status||"").toLowerCase()==="active");
+ levelSummary.push({level:Number(level.level_no),percent:Number(level.commission_percent||0),total:members.length,active:enriched.filter((x:any)=>x.isActive).length,inactive:enriched.filter((x:any)=>!x.isActive).length,kyc:members.filter((x:any)=>String(x.kyc_status||"").toLowerCase()==="approved").length,staked:enriched.filter((x:any)=>x.activeStake>0).length,totalStaked:enriched.reduce((s:number,x:any)=>s+x.activeStake,0),earned:levelPayments.reduce((s:number,x:any)=>s+Number(x.amount||0),0),pending:levelSchedules.reduce((s:number,x:any)=>s+Math.max(Number(x.commission_amount||0)-Number(x.paid_amount||0),0),0)});
+ parents=ids;
+}
+const totalCommission=payments.reduce((s:number,x:any)=>s+Number(x.amount||0),0),pendingTotal=schedules.filter((x:any)=>String(x.status||"").toLowerCase()==="active").reduce((s:number,x:any)=>s+Math.max(Number(x.commission_amount||0)-Number(x.paid_amount||0),0),0);
+const totalActive=levelSummary.reduce((s:number,x:any)=>s+x.active,0),totalKyc=levelSummary.reduce((s:number,x:any)=>s+x.kyc,0),totalStaked=levelSummary.reduce((s:number,x:any)=>s+x.staked,0);
+const code=me.data?.referral_code||"—",url="https://hewadcoin.com/register?ref="+encodeURIComponent(code);
+let out=t.rTitle+"\n\n📊 "+t.summary+"\n👥 "+t.all+": "+allMembers.length+"\n🟢 "+t.active+": "+totalActive+"\n🛡️ "+t.allKyc+": "+totalKyc+"\n⚪ "+t.inactive+": "+(allMembers.length-totalActive)+"\n📈 Members with active HDC stake: "+totalStaked+"\n💎 "+t.totalCoins+": "+fmt(totalCommission)+" HDC\n⏳ Pending commission: "+fmt(pendingTotal)+" HDC\n━━━━━━━━━━━━━━━━━━";
+for(const x of levelSummary){out+="\n\n🥇 LEVEL "+x.level+" · "+fmt(x.percent,4)+"%\n👥 "+t.people+": "+x.total+"\n🟢 "+t.activeCount+": "+x.active+"\n🛡️ "+t.allKyc+": "+x.kyc+"\n⚪ "+t.inactive+": "+x.inactive+"\n📈 Active staked members: "+x.staked+"\n💰 Active staked HDC: "+fmt(x.totalStaked)+" HDC\n💎 Earned: "+fmt(x.earned)+" HDC\n⏳ Pending: "+fmt(x.pending)+" HDC\n━━━━━━━━━━━━━━━━━━";}
+out+="\n\n🔗 "+t.referralLink+"\n"+url+"\n\n👥 RECENT REFERRAL MEMBERS";
+if(!allMembers.length)out+="\nNo referral members found.";
+for(const x of allMembers.sort((a:any,b:any)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,15))out+="\n\n👤 "+([x.first_name,x.last_name].filter(Boolean).join(" ")||"—")+"\n🥇 Level: "+x.level+"\n🎟️ Referral code: "+String(x.referral_code||"—")+"\n🛡️ KYC: "+String(x.kyc_status||"—")+"\n📌 Account: "+String(x.account_status||"—")+"\n📈 Active HDC stake: "+fmt(x.activeStake)+" HDC\n💎 Commission: "+fmt(x.commission)+" HDC\n📅 Joined: "+date(x.created_at,false);
+out+="\n\n📜 RECENT COMMISSION HISTORY";
+const recent=payments.slice(0,20),stakerIds=[...new Set(recent.map((x:any)=>x.staker_id).filter(Boolean))];let recentProfiles:any[]=[];
+if(stakerIds.length){const q=await db.from("profiles").select("id,first_name,last_name").in("id",stakerIds);if(q.error)throw q.error;recentProfiles=q.data||[];}
+const nameMap=new Map(recentProfiles.map((x:any)=>[x.id,[x.first_name,x.last_name].filter(Boolean).join(" ")||"—"]));
+if(!recent.length)out+="\nNo commission payments found.";
+for(const x of recent){const schedule:any=scheduleMap.get(x.schedule_id);out+="\n\n👤 "+String(nameMap.get(x.staker_id)||"—")+"\n🥇 Level: "+String(x.level_no)+"\n🪙 Stake: "+fmt(schedule?.stake_amount)+" HDC\n📊 Rate: "+fmt(schedule?.commission_percent,4)+"%\n💎 Paid commission: "+fmt(x.amount)+" HDC\n📅 "+date(x.payment_date||x.created_at);}
 out+="\n\n💛 HEWAD COIN";
 await send(chat,out,l,{inline_keyboard:[[{text:t.copyLink,copy_text:{text:url}},{text:t.shareLink,url:"https://t.me/share/url?url="+encodeURIComponent(url)}]]});
 }
