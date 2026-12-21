@@ -24,6 +24,23 @@ try {
   const response = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
   assert(response, 'Homepage returned no HTTP response');
   assert(response.status() < 400, 'Homepage HTTP status: ' + response.status());
+
+  // Validate the exact PWA assets that the GitHub Pages deploy artifact must publish.
+  const requiredPwaAssets = ['manifest.json', 'sw.js', 'hewad-push-sw.js', '1797065831978.png'];
+  const pwaAssetResults = await Promise.all(requiredPwaAssets.map(async path => {
+    const assetResponse = await page.request.get(new URL(path, siteUrl).href, { timeout: 15000 });
+    assert.equal(assetResponse.status(), 200, 'Required PWA asset failed to load: ' + path);
+    return { path, status: assetResponse.status() };
+  }));
+  const manifestResponse = await page.request.get(new URL('manifest.json', siteUrl).href, { timeout: 15000 });
+  const manifest = await manifestResponse.json();
+  assert(Array.isArray(manifest.icons) && manifest.icons.length > 0, 'PWA manifest must declare at least one icon');
+  for (const icon of manifest.icons) {
+    const iconUrl = new URL(icon.src, new URL('manifest.json', siteUrl)).href;
+    const iconResponse = await page.request.get(iconUrl, { timeout: 15000 });
+    assert.equal(iconResponse.status(), 200, 'PWA manifest icon failed to load: ' + icon.src);
+  }
+
   await page.locator('#hwc-auth').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#hwc-app').waitFor({ state: 'attached', timeout: 15000 });
   await page.locator('#app-content').waitFor({ state: 'attached', timeout: 15000 });
@@ -114,6 +131,8 @@ try {
 
   report.checks = {
     homepageLoaded: true,
+    requiredPwaAssetsLoaded: pwaAssetResults,
+    pwaManifestIconsLoaded: true,
     mobileAuthVisible: true,
     appShellAttachedAndHiddenUntilLogin: true,
     appContentAndKycScreenPresent: true,

@@ -32,8 +32,13 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist/assets
-          cp index.html hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
-          for script in hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js; do test -s "dist/$script"; done
+          cp index.html manifest.json sw.js hewad-push-sw.js 1797065831978.png hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
+          for required in index.html manifest.json sw.js hewad-push-sw.js 1797065831978.png hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll; do
+            test -s "dist/$required" || { echo "Missing required production asset: $required"; exit 1; }
+          done
+          node --check dist/sw.js
+          node --check dist/hewad-push-sw.js
+          node -e "const fs=require('node:fs');const m=JSON.parse(fs.readFileSync('dist/manifest.json','utf8'));for(const icon of (m.icons||[])){const p=new URL(icon.src,'https://pages.invalid/').pathname.replace(/^\\//,'');if(!fs.existsSync('dist/'+p))throw new Error('Manifest icon missing from deploy artifact: '+p)}"
           if [ -d assets ]; then cp -R assets/. dist/assets/; fi
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
