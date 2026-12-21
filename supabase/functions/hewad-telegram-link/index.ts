@@ -178,14 +178,28 @@ async function binancePage(db:any,uid:string,l:Lang,chat:number){const t=T[l];co
 async function supportPage(db:any,chat:number,l:Lang){const r=await db.from("support_settings").select("telegram_contact_type,telegram_contact_value").eq("id",true).maybeSingle();if(r.error)throw r.error;const kind=String(r.data?.telegram_contact_type||"").toLowerCase(),username=String(r.data?.telegram_contact_value||"").trim().replace(/^@/,"");if(kind!=="username"||! /^[A-Za-z0-9_]{5,32}$/.test(username)){await send(chat,SUPPORT_TEXT[l].unavailable,l,null);return;}await send(chat,SUPPORT_TEXT[l].body,l,{inline_keyboard:[[{text:SUPPORT_TEXT[l].button,url:"https://t.me/"+username}]]});}
 async function depositPage(db:any,uid:string,l:Lang,chat:number){
 const t=T[l];
-const [ad,wl,pr]=await Promise.all([db.from("bsc_deposit_addresses").select("address").eq("user_id",uid).maybeSingle(),db.from("wallets").select("balance_usd").eq("user_id",uid).maybeSingle(),db.from("profiles").select("first_name,last_name,username").eq("id",uid).maybeSingle()]);
-for(const x of [ad,wl,pr])if(x.error)throw x.error;
+const [ad,pr,events,requests]=await Promise.all([
+ db.from("bsc_deposit_addresses").select("address").eq("user_id",uid).maybeSingle(),
+ db.from("profiles").select("first_name,last_name,username").eq("id",uid).maybeSingle(),
+ db.from("bsc_deposit_events").select("tx_hash,amount,status,created_at,credited_at,confirmations,deposit_request_id").eq("user_id",uid).order("created_at",{ascending:false}).limit(20),
+ db.from("deposit_requests").select("id,asset,amount,network,reference,status,created_at,credited_at,deposit_address").eq("user_id",uid).order("created_at",{ascending:false}).limit(20)
+]);
+for(const x of [ad,pr,events,requests])if(x.error)throw x.error;
 const address=String(ad.data?.address||"");
 if(!/^0x[a-fA-F0-9]{40}$/.test(address)){await tg("sendMessage",{chat_id:chat,text:t.depNoAddr,reply_markup:{inline_keyboard:[[{text:t.depOpenSite,url:SITE}]]}});return;}
 const p=pr.data||{},name=[p.first_name,p.last_name].filter(Boolean).join(" ")||p.username||"—";
 const caption="<b>💵 USDT DEPOSIT</b>\n━━━━━━━━━━━━━━━━━━\n\n👤 <b>"+esc(t.name)+":</b>\n<b>"+esc(name)+"</b>\n\n🌐 <b>Network</b>\n<b>BEP20 (BSC)</b>\n\n💳 <b>"+esc(t.depAddr)+"</b>\n\n"+esc(t.depWarn)+"\n\n👇 <b>د ادرس پر لاندې تڼۍ کلیک وکړئ؛ همدا ادرس کاپي کېږي.</b>\n━━━━━━━━━━━━━━━━━━";
 const markup={inline_keyboard:[[{text:address,copy_text:{text:address}}]]};
 await tg("sendMessage",{chat_id:chat,text:caption,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
+const eventRows=events.data||[],eventByRequest=new Map(eventRows.filter(x=>x.deposit_request_id).map(x=>[x.deposit_request_id,x]));
+const rows:any[]=[];
+for(const x of requests.data||[]){const ev:any=eventByRequest.get(x.id);rows.push({asset:x.asset,network:x.network,amount:x.amount,txid:ev?.tx_hash||x.reference,status:x.status,created_at:x.created_at,credited_at:x.credited_at||ev?.credited_at,confirmations:ev?.confirmations});}
+for(const x of eventRows.filter(x=>!x.deposit_request_id)){rows.push({asset:"USDT",network:"BEP20 (BSC)",amount:x.amount,txid:x.tx_hash,status:x.status,created_at:x.created_at,credited_at:x.credited_at,confirmations:x.confirmations});}
+rows.sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+let history="📥 DEPOSIT HISTORY\n━━━━━━━━━━━━━━━━━━";
+if(!rows.length)history+="\n\nNo deposit records found.";
+for(const x of rows.slice(0,20)){history+="\n\n🪙 Coin: "+String(x.asset||"—")+"\n🌐 Network: "+String(x.network||"—")+"\n💰 "+t.amount+": "+fmt(x.amount)+" "+String(x.asset||"")+"\n🧾 TXID: "+String(x.txid||"—")+"\n📌 "+t.status+": "+status(x.status,l)+"\n📅 "+t.date+": "+date(x.created_at)+"\n✅ Credited: "+date(x.credited_at)+"\n🔢 Confirmations: "+(x.confirmations??"—")+"\n━━━━━━━━━━━━━━━━━━";}
+await send(chat,history,l,keyboard(l));
 }
 async function stakePage(db:any,uid:string,l:Lang,page:number,chat:number,msg?:number){
 const t=T[l],start=page*3;
