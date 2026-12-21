@@ -202,31 +202,45 @@ for(const x of rows.slice(0,20)){history+="\n\n🪙 Coin: "+String(x.asset||"—
 await send(chat,history,l,keyboard(l));
 }
 async function stakePage(db:any,uid:string,l:Lang,page:number,chat:number,msg?:number){
-const t=T[l],start=page*3;
-const wallet=await db.from("wallets").select("balance_hwc").eq("user_id",uid).maybeSingle();
-if(wallet.error)throw wallet.error;
-const r=await db.from("staking_positions").select("id,asset,principal,status,started_at,matures_at,deleted_at",{count:"exact"}).eq("user_id",uid).eq("asset","HDC").is("deleted_at",null).order("started_at",{ascending:false}).range(start,start+2);
-if(r.error)throw r.error;
-const rows=r.data||[],pages=Math.max(1,Math.ceil((r.count||0)/3)),ids=rows.map((x:any)=>x.id);
-let daily:any[]=[];
-if(ids.length){const d=await db.from("staking_daily_results").select("position_id,result_type,amount").in("position_id",ids);if(d.error)throw d.error;daily=d.data||[];}
-let out="📈 HEWAD COIN STAKING\n\n🪙 "+t.hdcBalance+"\n"+fmt(wallet.data?.balance_hwc)+" HDC\n\n"+t.myPositions+"\n━━━━━━━━━━━━━━━━━━\n";
-if(!rows.length)out+=t.noStake;
-for(let i=0;i<rows.length;i++){
-const x=rows[i],items=daily.filter((v:any)=>v.position_id===x.id);
-const profit=items.filter((v:any)=>String(v.result_type).toLowerCase()==="profit").reduce((s:number,v:any)=>s+Number(v.amount||0),0);
-const loss=items.filter((v:any)=>String(v.result_type).toLowerCase()==="loss").reduce((s:number,v:any)=>s+Number(v.amount||0),0);
-const remaining=x.matures_at?Math.max(0,Math.ceil((new Date(x.matures_at).getTime()-Date.now())/86400000)):null;
-const medal=["🥇","🥈","🥉"][i]||"🔹";
-out+="\n"+medal+" "+t.position+" "+(start+i+1)+"\n🪙 "+t.positionPrincipal+": "+fmt(x.principal)+" HDC\n💰 "+t.positionProfit+"\n"+(profit>0?"+":"")+fmt(profit)+" HDC\n📉 "+t.positionLoss+"\n"+(loss>0?"−":"")+fmt(loss)+" HDC\n📅 "+t.startDate+": "+date(x.started_at,false)+"\n🏁 "+t.maturity+": "+date(x.matures_at,false)+"\n⏳ "+t.remainingDays+": "+(remaining===null?"—":remaining+" "+(l==="ps"?"ورځې":l==="fa"?"روز":l==="ar"?"يوم":"days"))+"\n📌 "+t.status+": "+status(x.status,l)+"\n━━━━━━━━━━━━━━━━━━\n";
+const t=T[l];
+const [wallet,r]=await Promise.all([
+ db.from("wallets").select("staked_hwc").eq("user_id",uid).maybeSingle(),
+ db.from("staking_positions").select("id,asset,principal,original_principal,apr_percent,status,started_at,matures_at,paid_at,unlock_transaction_id,burned_amount,burned_at,deleted_at").eq("user_id",uid).eq("asset","HDC").is("deleted_at",null).order("started_at",{ascending:false}).limit(1000)
+]);
+if(wallet.error)throw wallet.error;if(r.error)throw r.error;
+const rows=r.data||[],ids=rows.map((x:any)=>x.id);
+let daily:any[]=[],payouts:any[]=[],returns:any[]=[];
+if(ids.length){
+ const [d,p]=await Promise.all([
+  db.from("staking_daily_results").select("position_id,result_type,amount,percent,principal_deducted,principal_after,created_at").in("position_id",ids).order("created_at",{ascending:false}),
+  db.from("staking_profit_payouts").select("position_id,hdc_amount,status,created_at,paid_at").in("position_id",ids)
+ ]);
+ if(d.error)throw d.error;if(p.error)throw p.error;daily=d.data||[];payouts=p.data||[];
+ const unlockIds=rows.map((x:any)=>x.unlock_transaction_id).filter(Boolean);
+ if(unlockIds.length){const tx=await db.from("wallet_transactions").select("id,amount,transaction_type,status").in("id",unlockIds).eq("user_id",uid);if(tx.error)throw tx.error;returns=tx.data||[];}
 }
-out+="\n"+t.page+" "+(page+1)+" / "+pages;
-const row:any[]=[];
-if(page>0)row.push({text:t.prev,callback_data:"stake:"+(page-1)});
-if(page+1<pages)row.push({text:t.next,callback_data:"stake:"+(page+1)});
-const markup=row.length?{inline_keyboard:[row]}:undefined;
-if(msg)await edit(chat,msg,out,markup);else await send(chat,out,l,markup||keyboard(l));
-}async function level(db:any,parents:string[]){if(!parents.length)return {ids:[],total:0,active:0,kyc:0,inactive:0};const r=await db.from("profiles").select("id,kyc_status").in("referred_by",parents).limit(5000);if(r.error)throw r.error;const p=r.data||[],ids=p.map((x:any)=>x.id);let staked=new Set<string>();if(ids.length){const s=await db.from("staking_positions").select("user_id").in("user_id",ids).is("deleted_at",null);if(s.error)throw s.error;(s.data||[]).forEach((x:any)=>staked.add(x.user_id));}const ok=["approved","verified","active","kyc_verified","accepted","completed","complete"];const kyc=p.filter((x:any)=>ok.includes(String(x.kyc_status||"").toLowerCase().replace(/[ -]+/g,"_"))).length;return {ids,total:p.length,active:p.filter((x:any)=>staked.has(x.id)).length,kyc,inactive:p.length-p.filter((x:any)=>staked.has(x.id)).length};}
+const activeStatuses=["active","unlock_pending","blocked","unblock_pending","held"];
+const active=rows.filter((x:any)=>activeStatuses.includes(String(x.status||"").toLowerCase()));
+const historical=rows.filter((x:any)=>!activeStatuses.includes(String(x.status||"").toLowerCase()));
+const details=(x:any)=>{const dr=daily.filter((v:any)=>v.position_id===x.id),pr=payouts.filter((v:any)=>v.position_id===x.id&&String(v.status).toLowerCase()==="paid"),rt=returns.find((v:any)=>v.id===x.unlock_transaction_id);const profit=dr.filter((v:any)=>String(v.result_type).toLowerCase()==="profit").reduce((s:number,v:any)=>s+Number(v.amount||0),0)+pr.reduce((s:number,v:any)=>s+Number(v.hdc_amount||0),0);const loss=dr.filter((v:any)=>String(v.result_type).toLowerCase()==="loss").reduce((s:number,v:any)=>s+Number(v.amount||0),0);const principalReturned=rt&&Number(rt.amount)>0?Number(rt.amount):0;const received=profit+principalReturned;const rates=[...new Set(dr.map((v:any)=>Number(v.percent)).filter((v:number)=>Number.isFinite(v)&&v>0))];return {profit,loss,received,principalReturned,rates,rate:Number(x.apr_percent||0)};};
+const allDetails=rows.map((x:any)=>({x,d:details(x)}));
+const totalProfit=allDetails.reduce((s:any,v:any)=>s+v.d.profit,0),totalLoss=allDetails.reduce((s:any,v:any)=>s+v.d.loss,0),totalReceived=allDetails.reduce((s:any,v:any)=>s+v.d.received,0);
+let summary="📈 HEWAD COIN STAKING\n━━━━━━━━━━━━━━━━━━\n🟢 Active positions: "+active.length+"\n📚 Historical positions: "+historical.length+"\n🪙 Total staked: "+fmt(wallet.data?.staked_hwc)+" HDC\n💰 Total profit: "+fmt(totalProfit)+" HDC\n📉 Total loss: "+fmt(totalLoss)+" HDC\n💎 Total received: "+fmt(totalReceived)+" HDC\n━━━━━━━━━━━━━━━━━━";
+if(!rows.length)summary+="\n\n"+t.noStake;
+await send(chat,summary,l,keyboard(l));
+for(const bucket of [{name:"🟢 ACTIVE POSITIONS",items:active},{name:"📚 HISTORICAL POSITIONS",items:historical}]){
+ if(!bucket.items.length)continue;
+ await send(chat,bucket.name,l,null);
+ for(const x of bucket.items){
+  const d=details(x),remaining=x.matures_at?Math.max(0,Math.ceil((new Date(x.matures_at).getTime()-Date.now())/86400000)):null;
+  const applied=d.rates.length?d.rates.map((v:number)=>fmt(v,4)+"%").join(", "):"No daily result recorded";
+  const out="📈 STAKING POSITION\n━━━━━━━━━━━━━━━━━━\n🆔 Position ID: "+String(x.id)+"\n🪙 Staked amount: "+fmt(x.original_principal??x.principal)+" HDC\n📊 Position APR: "+fmt(d.rate,4)+"%\n📈 Applied daily rate(s): "+applied+"\n💰 Total profit: "+fmt(d.profit)+" HDC\n📉 Total loss: "+fmt(d.loss)+" HDC\n💎 Received amount: "+fmt(d.received)+" HDC\n↩️ Principal returned: "+fmt(d.principalReturned)+" HDC\n📅 Start date: "+date(x.started_at,false)+"\n🏁 End date: "+date(x.matures_at,false)+"\n⏳ Remaining days: "+(remaining===null?"—":String(remaining))+"\n📌 Status: "+status(x.status,l)+"\n━━━━━━━━━━━━━━━━━━";
+  await send(chat,out,l,null);
+  await new Promise(resolve=>setTimeout(resolve,120));
+ }
+}
+}
+async function level(db:any,parents:string[]){if(!parents.length)return {ids:[],total:0,active:0,kyc:0,inactive:0};const r=await db.from("profiles").select("id,kyc_status").in("referred_by",parents).limit(5000);if(r.error)throw r.error;const p=r.data||[],ids=p.map((x:any)=>x.id);let staked=new Set<string>();if(ids.length){const s=await db.from("staking_positions").select("user_id").in("user_id",ids).is("deleted_at",null);if(s.error)throw s.error;(s.data||[]).forEach((x:any)=>staked.add(x.user_id));}const ok=["approved","verified","active","kyc_verified","accepted","completed","complete"];const kyc=p.filter((x:any)=>ok.includes(String(x.kyc_status||"").toLowerCase().replace(/[ -]+/g,"_"))).length;return {ids,total:p.length,active:p.filter((x:any)=>staked.has(x.id)).length,kyc,inactive:p.length-p.filter((x:any)=>staked.has(x.id)).length};}
 async function referral(db:any,uid:string,l:Lang,chat:number){
 const t=T[l],p=await db.from("profiles").select("referral_code").eq("id",uid).maybeSingle();
 if(p.error)throw p.error;
