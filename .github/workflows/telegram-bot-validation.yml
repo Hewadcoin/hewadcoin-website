@@ -3,7 +3,7 @@ name: HEWAD Telegram Bot validation
 # Run it after each Telegram bot source update.
 # Strict TypeScript checking is required.
 # Validate latest Telegram command, gift, referral and ambassador handlers.
-# Include multi-level referral mapping and profile active-referral eligibility.
+# Include referral mapping, profile eligibility and staking transaction de-duplication.
 
 on:
   pull_request:
