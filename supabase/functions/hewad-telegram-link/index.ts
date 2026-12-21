@@ -324,13 +324,13 @@ await send(chat,out,l,keyboard(l));
 async function ambassadorPage(db:any,uid:string,l:Lang,chat:number){
 const t=T[l],[a,app,comm,proof]=await Promise.all([db.from("ambassador_accounts").select("ambassador_code,enabled,blocked,approved_at").eq("user_id",uid).maybeSingle(),db.from("ambassador_applications").select("status,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(1).maybeSingle(),db.from("ambassador_commissions").select("staker_id,level,stake_amount,commission_percent,commission_amount,created_at,staking_position_id").eq("ambassador_id",uid).order("created_at",{ascending:false}).limit(5000),db.from("ambassador_proofs").select("platform,post_url,status,reward_amount,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(20)]);
 for(const x of [a,app,comm,proof])if(x.error)throw x.error;
-const account=a.data,commissions=comm.data||[],proofs=proof.data||[],members=[...new Set(commissions.map((x:any)=>x.staker_id).filter(Boolean))],total=commissions.reduce((s:number,x:any)=>s+Number(x.commission_amount||0),0);
+const account=a.data,commissions=comm.data||[],proofs=proof.data||[],members=[...new Set(commissions.map((x:any)=>x.staker_id).filter(Boolean))],total=commissions.reduce((s:number,x:any)=>s+Number(x.commission_amount||0),0);let memberProfiles:any[]=[];if(members.length){const q=await db.from("profiles").select("id,first_name,last_name").in("id",members);if(q.error)throw q.error;memberProfiles=q.data||[];}const memberMap=new Map(memberProfiles.map((x:any)=>[x.id,x]));
 let out="🌟 HEWAD COIN AMBASSADOR\n━━━━━━━━━━━━━━━━━━\n";
 if(account)out+="📌 Status: "+(account.blocked?"Blocked":account.enabled?"Active":"Disabled")+"\n🎟️ Ambassador code: "+String(account.ambassador_code||"—")+"\n📅 Approved: "+date(account.approved_at,false)+"\n👥 Commission members: "+members.length+"\n💎 Total commission: "+fmt(total)+" HDC\n";
 else out+="📌 Status: "+String(app.data?.status||"Not an Ambassador")+"\n📅 Application date: "+date(app.data?.created_at,false)+"\n";
 out+="\n💰 COMMISSION HISTORY\n";
 if(!commissions.length)out+="No commission records found.\n";
-for(const x of commissions.slice(0,20))out+="\n🥇 Level "+String(x.level)+"\n📈 Staked amount: "+fmt(x.stake_amount)+" HDC\n📊 Commission rate: "+fmt(x.commission_percent,4)+"%\n💎 Commission: "+fmt(x.commission_amount)+" HDC\n🆔 Position: "+String(x.staking_position_id||"—")+"\n📅 "+date(x.created_at)+"\n";
+for(const x of commissions.slice(0,20)){const member:any=memberMap.get(x.staker_id);out+="\n👤 Member: "+(member?[member.first_name,member.last_name].filter(Boolean).join(" ")||"—":"—")+"\n🥇 Level "+String(x.level)+"\n📈 Staked amount: "+fmt(x.stake_amount)+" HDC\n📊 Commission rate: "+fmt(x.commission_percent,4)+"%\n💎 Commission: "+fmt(x.commission_amount)+" HDC\n🆔 Position: "+String(x.staking_position_id||"—")+"\n📅 "+date(x.created_at)+"\n";}
 out+="\n📄 SUBMITTED PROOFS\n";
 if(!proofs.length)out+="No proof submissions found.";
 for(const x of proofs)out+="\n\n🌐 Platform: "+String(x.platform||"—")+"\n📌 Status: "+status(x.status,l)+"\n🎁 Reward: "+fmt(x.reward_amount)+" HDC\n📅 "+date(x.created_at)+"\n🔗 "+String(x.post_url||"—");
