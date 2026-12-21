@@ -260,18 +260,10 @@ block(t.l3,c,3)+"\n━━━━━━━━━━━━━━━━━━\n\n�
 await send(chat,out,l,{inline_keyboard:[[{text:t.copyLink,copy_text:{text:url}},{text:t.shareLink,url:"https://t.me/share/url?url="+encodeURIComponent(url)}]]});
 }
 async function messageHandler(db:any,m:any){const from=m.from,chat=m.chat,text=String(m.text||"").trim();if(!from?.id||chat?.type!=="private")return;const link=await getLink(db,from.id);if(await handleAdminMessage(db,m,link))return;const admin=await getBotAdmin(db,from.id);const settings=await getBotSettings(db);const l0=lang(link?.language||"ps");if(!admin&&!settings.bot_enabled){await send(chat.id,T[l0].botOff,l0,null);return;}if(!text)return;const match=text.match(/^(?:\/(?:start|link)(?:@Hewadcoinbot)?\s+)?([0-9]{4})$/i);if(match){const r=await db.rpc("hwc_telegram_link_account",{p_code:match[1],p_telegram_user_id:from.id,p_telegram_username:from.username||null});if(r.error){await send(chat.id,/already linked/i.test(r.error.message)?T.ps.linkUsed:T.ps.linkBad,"ps",null);}else await send(chat.id,T.ps.linkOk+"\n\n"+START_WELCOME,"ps",await menuKeyboard(db,from.id,"ps"));return;}if(/^\/help(?:@Hewadcoinbot)?$/i.test(text)){const l=lang(link?.language||"ps");await send(chat.id,COMMAND_HELP,l,await menuKeyboard(db,from.id,l));return;}if(/^\/(start|menu)(?:@Hewadcoinbot)?$/i.test(text)){if(!link)await send(chat.id,START_WELCOME+"\n\n"+T.ps.notLinked,"ps",null);else{const l=lang(link.language||"ps");await send(chat.id,START_WELCOME,l,await menuKeyboard(db,from.id,l));}return;}if(!link){await send(chat.id,T.ps.notLinked,"ps",null);return;}const uid=link.user_id,l=lang(link.language||"ps"),t=T[l],ix=labels[l].indexOf(text),raw=text.toLowerCase().replace("/","").replace("@hewadcoinbot","").trim(),action=ix>=0?ACTIONS[ix]:(ALIASES[raw]||raw);await db.from("hewad_public_bot_usage").insert({user_id:uid,action_key:action||"other"});const svc=await getBotSettings(db);const serviceKey=action==="ref"?"referral":action==="tx"?"transactions":action==="stake"?"staking":action;if(action!=="admin"&&svc.service_flags?.[serviceKey]===false){await send(chat.id,t.svcOff,l,null);return;}if(action==="admin"){if(!await getBotAdmin(db,from.id)){await send(chat.id,"⛔ تاسو د اډمین صلاحیت نه لرئ.",l,null);return;}await send(chat.id,adminPanel(l),l,adminKeyboard());return;}if(action==="balance"){
-const r=await db.from("wallets").select("balance_hwc,balance_usd").eq("user_id",uid).maybeSingle();
+const r=await db.from("wallets").select("balance_hwc,reserved_hwc,updated_at").eq("user_id",uid).maybeSingle();
 if(r.error)throw r.error;
-const w=r.data||{};
-const out="<b>🎉 "+esc(t.balWelcome)+"</b>\n"+
-esc(t.balSub)+"\n\n"+
-"━━━━━━━━━━━━━━━━━━\n\n"+
-"🪙 <b>HDC BALANCE</b>\n\n"+
-"<b>"+fmt(w.balance_hwc)+" HDC</b>\n\n\n"+
-"━━━━━━━━━━━━━━━━━━\n\n"+
-"💵 <b>USDT BALANCE</b>\n\n"+
-"<b>"+fmt(w.balance_usd,4)+" USDT</b>\n\n"+
-"━━━━━━━━━━━━━━━━━━";
+const w=r.data||{},available=Math.max(0,Number(w.balance_hwc||0)-Number(w.reserved_hwc||0));
+const out="<b>💰 HEWAD COIN BALANCE</b>\n━━━━━━━━━━━━━━━━━━\n\n🪙 <b>HDC BALANCE</b>\n<b>"+fmt(w.balance_hwc)+" HDC</b>\n\n💎 <b>AVAILABLE HDC BALANCE</b>\n<b>"+fmt(available)+" HDC</b>\n\n💵 <b>USDT BALANCE</b>\nNot verified in the existing wallet ledger.\n\n🕒 <b>LAST UPDATED</b>\n"+date(w.updated_at)+"\n━━━━━━━━━━━━━━━━━━";
 await tg("sendMessage",{chat_id:chat.id,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:keyboard(l)});
 }else if(action==="profile"){
 const r=await db.from("profiles").select("id,first_name,last_name,username,mobile_number,country,referred_by,referral_code,kyc_status,created_at,account_status").eq("id",uid).maybeSingle();
