@@ -2861,18 +2861,23 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 </style>
 <script id="hwc-msg-i18n">window.HWC_MSG={"Passwords do not match.": {"ps": "پاسورډونه سره سمون نه لري.", "fa": "رمزهای عبور مطابقت ندارند.", "ar": "كلمتا المرور غير متطابقتين."}, "Login successful. Welcome back!": {"ps": "ننوتل بریالی شو. بېرته ښه راغلاست!", "fa": "ورود موفق بود. خوش آمدید!", "ar": "تم تسجيل الدخول بنجاح. مرحباً بعودتك!"}, "Please sign in again.": {"ps": "مهرباني وکړئ بیا ننوځئ.", "fa": "لطفاً دوباره وارد شوید.", "ar": "يرجى تسجيل الدخول مرة أخرى."}, "Tap address to select": {"ps": "د غوره کولو لپاره پته ټک کړئ", "fa": "برای انتخاب روی آدرس بزنید", "ar": "اضغط على العنوان للتحديد"}, "Check amount, minimum, maximum and available balance.": {"ps": "مقدار، لږترلږه، اعظمي حد او موجود بیلانس وګورئ.", "fa": "مبلغ، حداقل، حداکثر و موجودی را بررسی کنید.", "ar": "تحقق من المبلغ والحد الأدنى والأقصى والرصيد المتاح."}, "Enter a valid Binance account name.": {"ps": "د Binance د حساب سم نوم ولیکئ.", "fa": "نام معتبر حساب Binance را وارد کنید.", "ar": "أدخل اسم حساب Binance صالحاً."}, "Amount exceeds the maximum withdrawal limit.": {"ps": "مقدار د ویډرا له اعظمي حد څخه ډېر دی.", "fa": "مبلغ از حداکثر برداشت بیشتر است.", "ar": "المبلغ يتجاوز الحد الأقصى للسحب."}};window.hwcT=function(en){var l=(document.documentElement.lang||'en').slice(0,2),m=window.HWC_MSG[en];return m&&m[l]?m[l]:en;};</script></head>
 <body>
-<div id="hwl" role="status"><header><img alt=""><h1>HEWAD COIN</h1><p dir="rtl">ستاسو ډیجیټلي راتلونکی له همدې ځایه پیلېږي</p></header>
+<div id="hwl" role="status"><canvas></canvas><header><img alt=""><h1>HEWAD COIN</h1><p dir="rtl">ستاسو ډیجیټلي راتلونکی له همدې ځایه پیلېږي</p></header>
 <footer><div class="ring"><b>0%</b></div><small></small><button type="button" hidden>Retry / بیا هڅه</button><button type="button" hidden>Continue / دوام</button></footer></div>
 <style>#hwl{position:fixed;inset:0;z-index:2147483647;background:#070807;color:#f7e7b4;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;font:14px system-ui;padding:8vh 20px}
-#hwl header,#hwl footer{position:relative}#hwl img{width:96px;height:96px}#hwl h1{color:#d9aa3d;margin:10px 0;font-size:26px}
-#hwl .ring{--p:0;width:86px;height:86px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#070807 58%,transparent 60%),conic-gradient(#050505 calc(var(--p)*1%),#242424 0)}
-#hwl button{margin:10px 4px 0;padding:9px 14px;border-radius:10px;border:1px solid #d9aa3d;background:#17150f;color:inherit}#hwl [hidden]{display:none}</style>
+#hwl canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.2;filter:blur(1.5px)}#hwl header,#hwl footer{position:relative}#hwl img{width:96px;height:96px}#hwl h1{color:#d9aa3d;margin:10px 0;font-size:26px}
+#hwl .ring{--p:0;width:86px;height:86px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#070807 58%,transparent 60%),conic-gradient(#f3ce72 calc(var(--p)*1%),#2a2616 0);animation:hwf 1.4s ease-in-out infinite}
+#hwl button{margin:10px 4px 0;padding:9px 14px;border-radius:10px;border:1px solid #d9aa3d;background:#17150f;color:inherit}#hwl [hidden]{display:none}@keyframes hwf{50%{filter:brightness(1.6) drop-shadow(0 0 9px #d9aa3d)}}</style>
 <script>(function(){
-var w=document.getElementById('hwl'),q=function(s){return w.querySelector(s)},btns=w.querySelectorAll('button'),failed=[],shown=0,pct=5,loaded=false,fonts=false,session,asked=false,t0=Date.now();
+var w=document.getElementById('hwl'),q=function(s){return w.querySelector(s)},c=q('canvas'),g=c.getContext('2d'),btns=w.querySelectorAll('button'),failed=[],shown=0,pct=5,loaded=false,fonts=false,session,asked=false,t0=Date.now(),x=0;
 q('img').src=window.__HWC_ICON192;
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT')failed.push(t.getAttribute('src').split('?')[0])},true);
 addEventListener('load',function(){loaded=true});
 document.fonts?document.fonts.ready.then(function(){fonts=true}):fonts=true;
+function draw(){if(!w.isConnected)return;var W=c.width=c.clientWidth,H=c.height=c.clientHeight;x+=.4;
+ for(var i=-1;i*11<W+11;i++){var n=i+Math.floor(x/11),m=H*.5+Math.sin(n*.23)*H*.13+Math.sin(n*.71)*28,h=14+Math.abs(Math.sin(n*1.9))*55,px=i*11-x%11;
+  g.fillStyle=g.strokeStyle=Math.sin(n*2.3)>0?'#20bd70':'#ef5361';g.beginPath();g.moveTo(px+3,m-h);g.lineTo(px+3,m+h);g.stroke();g.fillRect(px,m-h/2,7,h)}
+ requestAnimationFrame(draw)}
+draw();
 btns[0].onclick=function(){location.reload()};btns[1].onclick=close;
 function close(){clearInterval(iv);w.remove()}
 function ready(){var a=document.getElementById('hwc-app');if(session){return a&&!a.hidden&&a.style.display==='block'&&!!a.querySelector('button')}return !!document.querySelector('#hwc-auth button')}
@@ -12813,6 +12818,8 @@ document.addEventListener('visibilitychange',check);
 #wa .row{-webkit-user-select:none;user-select:none}#wa .row.on{background:#2a3942}#wa .row .end{flex:none;justify-items:end;gap:4px}
 #wa .row em{font:700 12px/20px system-ui;min-width:20px;padding:0 5px;border-radius:10px;background:#00a884;color:#111b21;text-align:center}
 #wa .msg{-webkit-user-select:none;user-select:none}#wa [hidden]{display:none!important}
+#wa .smenu{display:grid;gap:12px;padding:16px}#wa .smenu a,#wa .smenu button{display:flex;justify-content:space-between;align-items:center;padding:18px;border-radius:14px;background:#202c33;color:inherit;font-size:16px;text-decoration:none}
+#wa .smenu em{font:700 13px/24px system-ui;min-width:24px;padding:0 6px;border-radius:12px;background:#e5484d;color:#fff;text-align:center}
 #wa .msg.on{outline:2px solid #00a884;filter:brightness(1.3)}
 #wa .vp{display:flex;align-items:center;gap:8px;width:240px;max-width:100%}#wa .vp input{flex:1;min-width:0;accent-color:#53bdeb}#wa .vp span{font-size:12px}#wa .vp audio{display:none}
 #wa .send{touch-action:none;display:grid;place-items:center}#wa .send.on{transform:scale(1.3);background:#e5484d}
@@ -12831,7 +12838,7 @@ async function open(){
   box=el('div');box.id='wa';document.body.appendChild(box);
   const r=await db().rpc('hwc_chat_admin');admin=r.data===true;
   if(r.error){close();alert('Chat: '+r.error.message);return}
-  admin?list():chat(me().id,window.hwcTr('Support Team','د ملاتړ ټیم','تیم پشتیبانی','فريق الدعم'));
+  admin?list():menu();
   timer=setInterval(()=>{if(!me())return close();if(!document.hidden)load()},3000);
 }
 function close(){clearInterval(timer);if(rec){rec.onstop=null;rec.stop();rec=null}box&&box.remove();box=null;thread=null}
@@ -12857,7 +12864,7 @@ function list(){
  input.addEventListener('keydown',e=>{if(e.key==='Enter')run()});load();
 }
 function chat(id,name,blocked){
-  thread=id;const h=head(name,admin?list:close);
+  thread=id;const h=head(name,admin?list:menu);
   if(admin)h.append(btn('blk',blocked?window.hwcTr('Unblock','خلاصول','رفع مسدودیت','إلغاء الحظر'):window.hwcTr('Block','بندول','مسدود','حظر'),async()=>{const r=await db().from('hwc_chat').update({blocked:!blocked}).eq('user_id',id);r.error?alert(r.error.message):chat(id,name,!blocked)}));
   const count=el('b','msel'),cp=ib('msel','copy',copyMsgs),dl=ib('msel','del',delMsgs);count.hidden=cp.hidden=dl.hidden=true;h.append(count,cp,dl);
  const f=el('footer'),file=el('input'),text=el('textarea'),bar=el('div','recbar'),clip=ib('','clip',()=>file.click());file.type='file';file.accept='image/*';file.hidden=true;text.rows=1;text.placeholder=window.hwcTr('Message','پیغام','پیام','رسالة');bar.hidden=true;
@@ -12960,7 +12967,22 @@ async function blockChats(){
   const block=q.data.some(c=>!c.blocked);
   done((await db().from('hwc_chat').update({blocked:block}).in('user_id',ids)).error);
 }
+async function menu(){
+  thread=null;head(window.hwcTr('Support','ملاتړ','پشتیبانی','الدعم'),close);
+  const w=el('div','smenu'),tg=el('a','',window.hwcTr('Telegram Support','د ټلیګرام ملاتړ','پشتیبانی تلگرام','دعم تيليجرام')),web=btn('',window.hwcTr('Website Support','د ویب سایټ ملاتړ','پشتیبانی وب‌سایت','دعم الموقع'),()=>chat(me().id,window.hwcTr('Support Team','د ملاتړ ټیم','تیم پشتیبانی','فريق الدعم')));
+  web.append(el('em'));web.lastChild.hidden=true;tg.target='_blank';tg.rel='noopener';w.append(tg,web);box.append(w);badge();
+  const r=await db().from('support_settings').select('telegram_contact_type,telegram_contact_value').eq('id',true).maybeSingle();
+  const c=r.data||{};let v=String(c.telegram_contact_value||'').trim().replace(/^(https?:\/\/)?t\.me\//i,'').replace(/^@/,'');
+  if(c.telegram_contact_type==='phone'){const d=v.replace(/\D/g,'');v=d?'+'+d:''}
+  if(v)tg.href='https://t.me/'+v;else tg.onclick=()=>alert(r.error?r.error.message:window.hwcTr('Telegram contact is not set','د ټلیګرام اړیکه نه ده ټاکل شوې','تماس تلگرام تنظیم نشده','لم يتم تعيين تيليجرام'));
+}
+async function badge(){
+  const n=box&&box.querySelector('.smenu em');if(!n)return;
+  const r=await db().from('hwc_chat_msg').select('id',{count:'exact',head:true}).eq('user_id',me().id).eq('from_admin',true).is('read_at',null);
+  if(r.error)return;n.hidden=!r.count;n.textContent=r.count>99?'99+':r.count;
+}
 async function load(){
+  if(box&&box.querySelector('.smenu'))return badge();
   const m=box&&box.querySelector('main'),t=thread;if(!m)return;
   const q=t?db().from('hwc_chat_msg').select('*').eq('user_id',t).order('id',{ascending:false}).limit(100):db().from('hwc_chat').select('*').order('updated_at',{ascending:false}).limit(200);
   const {data,error}=await q;
@@ -13772,12 +13794,6 @@ var tries=0,iv=setInterval(function(){if(window.hwcCurrentUser){clearInterval(iv
 #wa .searchbar select,#wa .searchbar input{height:42px;min-height:42px;padding:6px 7px;font-size:11px;white-space:nowrap}
 #wa .search-btn{height:42px;min-height:42px;padding:6px 7px;font-size:11px}
 @media(max-width:380px){#wa .searchbar{grid-template-columns:104px minmax(0,1fr) 60px}}
-</style>
-
-<style id="hwc-create-layout-spacing-20261221">
-/* Create Account: move the form down and keep its submit button directly after the fields. */
-#hwc-auth[data-page="create"] .hwc-form-area{padding-top:clamp(72px,18vh,250px)!important}
-#hwc-auth[data-page="create"] .submit-btn{position:static!important;bottom:auto!important}
 </style>
 </body>
 </html>
