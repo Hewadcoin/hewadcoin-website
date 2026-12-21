@@ -17,24 +17,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 function link(rel,href,extra){var l=document.createElement('link');l.rel=rel;l.href=href;if(extra)for(var k in extra)l.setAttribute(k,extra[k]);document.head.appendChild(l)}
 link('icon',I192,{type:'image/png'});link('apple-touch-icon',I192);
 
-try{
- var keys=Object.keys(localStorage).filter(function(k){return /^sb-.+-auth-token$/.test(k)}),has=false;
- keys.forEach(function(k){try{var o=JSON.parse(localStorage.getItem(k)||'null');if(o&&(o.refresh_token||o.access_token||(o.currentSession&&o.currentSession.refresh_token)))has=true}catch(_){}});
- if(has){
-  var st=document.createElement('style');st.id='hwc-splash-css';
-  st.textContent='html.hwc-has-session #hwc-auth{display:none!important}html.hwc-has-session body::before{content:"";position:fixed;inset:0;z-index:99999;background:#090909 url('+I192+') center/84px 84px no-repeat}';
-  document.head.appendChild(st);
-  document.documentElement.classList.add('hwc-has-session');
-  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
-  var done=function(){document.documentElement.classList.remove('hwc-has-session');clearInterval(iv)},checked=false;
-  var iv=setInterval(function(){
-   var a=document.getElementById('hwc-app');
-   if(a&&!a.hidden&&a.style.display==='block'){done();return}
-   if(!checked&&window.hwcSupabase){checked=true;window.hwcSupabase.auth.getSession().then(function(r){if(!(r&&r.data&&r.data.session))done()}).catch(done)}
-  },120);
-  setTimeout(done,8000);
- }
-}catch(e){}
+try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)}))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 })();
 </script>
 <meta name="description" content="HEWAD COIN — Your digital future">
@@ -2878,6 +2861,36 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 </style>
 <script id="hwc-msg-i18n">window.HWC_MSG={"Passwords do not match.": {"ps": "پاسورډونه سره سمون نه لري.", "fa": "رمزهای عبور مطابقت ندارند.", "ar": "كلمتا المرور غير متطابقتين."}, "Login successful. Welcome back!": {"ps": "ننوتل بریالی شو. بېرته ښه راغلاست!", "fa": "ورود موفق بود. خوش آمدید!", "ar": "تم تسجيل الدخول بنجاح. مرحباً بعودتك!"}, "Please sign in again.": {"ps": "مهرباني وکړئ بیا ننوځئ.", "fa": "لطفاً دوباره وارد شوید.", "ar": "يرجى تسجيل الدخول مرة أخرى."}, "Tap address to select": {"ps": "د غوره کولو لپاره پته ټک کړئ", "fa": "برای انتخاب روی آدرس بزنید", "ar": "اضغط على العنوان للتحديد"}, "Check amount, minimum, maximum and available balance.": {"ps": "مقدار، لږترلږه، اعظمي حد او موجود بیلانس وګورئ.", "fa": "مبلغ، حداقل، حداکثر و موجودی را بررسی کنید.", "ar": "تحقق من المبلغ والحد الأدنى والأقصى والرصيد المتاح."}, "Enter a valid Binance account name.": {"ps": "د Binance د حساب سم نوم ولیکئ.", "fa": "نام معتبر حساب Binance را وارد کنید.", "ar": "أدخل اسم حساب Binance صالحاً."}, "Amount exceeds the maximum withdrawal limit.": {"ps": "مقدار د ویډرا له اعظمي حد څخه ډېر دی.", "fa": "مبلغ از حداکثر برداشت بیشتر است.", "ar": "المبلغ يتجاوز الحد الأقصى للسحب."}};window.hwcT=function(en){var l=(document.documentElement.lang||'en').slice(0,2),m=window.HWC_MSG[en];return m&&m[l]?m[l]:en;};</script></head>
 <body>
+<div id="hwl" role="status"><canvas></canvas><header><img alt=""><h1>HEWAD COIN</h1><p dir="rtl">ستاسو ډیجیټلي راتلونکی له همدې ځایه پیلېږي</p></header>
+<footer><div class="ring"><b>0%</b></div><small></small><button type="button" hidden>Retry / بیا هڅه</button><button type="button" hidden>Continue / دوام</button></footer></div>
+<style>#hwl{position:fixed;inset:0;z-index:2147483647;background:#070807;color:#f7e7b4;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;font:14px system-ui;padding:8vh 20px}
+#hwl canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.2;filter:blur(1.5px)}#hwl header,#hwl footer{position:relative}#hwl img{width:96px;height:96px}#hwl h1{color:#d9aa3d;margin:10px 0;font-size:26px}
+#hwl .ring{--p:0;width:86px;height:86px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#070807 58%,transparent 60%),conic-gradient(#f3ce72 calc(var(--p)*1%),#2a2616 0);animation:hwf 1.4s ease-in-out infinite}
+#hwl button{margin:10px 4px 0;padding:9px 14px;border-radius:10px;border:1px solid #d9aa3d;background:#17150f;color:inherit}#hwl [hidden]{display:none}@keyframes hwf{50%{filter:brightness(1.6) drop-shadow(0 0 9px #d9aa3d)}}</style>
+<script>(function(){
+var w=document.getElementById('hwl'),q=function(s){return w.querySelector(s)},c=q('canvas'),g=c.getContext('2d'),btns=w.querySelectorAll('button'),failed=[],shown=0,pct=5,loaded=false,fonts=false,session,asked=false,t0=Date.now(),x=0;
+q('img').src=window.__HWC_ICON192;
+addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT')failed.push(t.getAttribute('src').split('?')[0])},true);
+addEventListener('load',function(){loaded=true});
+document.fonts?document.fonts.ready.then(function(){fonts=true}):fonts=true;
+function draw(){if(!w.isConnected)return;var W=c.width=c.clientWidth,H=c.height=c.clientHeight;x+=.4;
+ for(var i=-1;i*11<W+11;i++){var n=i+Math.floor(x/11),m=H*.5+Math.sin(n*.23)*H*.13+Math.sin(n*.71)*28,h=14+Math.abs(Math.sin(n*1.9))*55,px=i*11-x%11;
+  g.fillStyle=g.strokeStyle=Math.sin(n*2.3)>0?'#20bd70':'#ef5361';g.beginPath();g.moveTo(px+3,m-h);g.lineTo(px+3,m+h);g.stroke();g.fillRect(px,m-h/2,7,h)}
+ requestAnimationFrame(draw)}
+draw();
+btns[0].onclick=function(){location.reload()};btns[1].onclick=close;
+function close(){clearInterval(iv);w.remove()}
+function ready(){var a=document.getElementById('hwc-app');if(session){return a&&!a.hidden&&a.style.display==='block'&&!!a.querySelector('button')}return !!document.querySelector('#hwc-auth button')}
+var iv=setInterval(function(){
+ var dom=document.readyState!=='loading',db=window.hwcSupabase;
+ if(dom&&db&&!asked){asked=true;db.auth.getSession().then(function(r){if(r.error){asked=false}else session=r.data.session}).catch(function(){asked=false})}
+ var ok=[dom,loaded,fonts,session!==undefined,dom&&session!==undefined&&ready()],n=ok.filter(Boolean).length;
+ pct=[5,35,55,70,85,100][n];shown=Math.min(pct,shown+4);
+ q('b').textContent=shown+'%';q('.ring').style.setProperty('--p',shown);
+ if(shown===100){if(!failed.length)return close();q('small').textContent='Missing files: '+failed.join(', ');btns[0].hidden=btns[1].hidden=false}
+ else if(Date.now()-t0>30000){q('small').textContent='انټرنېټ وګورئ / Check your connection '+failed.join(', ');btns[0].hidden=false}
+},100);
+})();</script>
 <svg id="hwc-art-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="hwcAg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#e9b73a"/><stop offset="1" stop-color="#8a5a12"/></linearGradient><linearGradient id="hwcAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98f25"/><stop offset="1" stop-color="#5e3d0e"/></linearGradient><linearGradient id="hwcAr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b0302f"/><stop offset="1" stop-color="#611414"/></linearGradient><linearGradient id="hwcAs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8a929a"/></linearGradient><linearGradient id="hwcAb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a074"/><stop offset="1" stop-color="#7d4524"/></linearGradient><linearGradient id="hwcAgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a" stop-opacity=".38"/><stop offset="1" stop-color="#ffb52e" stop-opacity=".1"/></linearGradient>
 <symbol id="hwc-a-coin" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#hwcAg)" stroke="#7a5110" stroke-width="2"/><circle cx="50" cy="50" r="39" fill="#4a2f0e" stroke="#f3cf68" stroke-width="3"/><path fill="url(#hwcAg)" d="M25 29h18v5h-4v13h22V34h-4v-5h18v5h-4v32h4v5H57v-5h4V54H39v12h4v5H25v-5h4V34h-4z"/><path fill="#fff3b8" d="M22 64q30-14 58-30-24 22-58 33z"/><path fill="#f3cf68" d="M50 12l2 4 4 2-4 2-2 4-2-4-4-2 4-2zM50 80l2 3 3 2-3 1-2 3-2-3-3-1 3-2z"/></symbol>
 <symbol id="hwc-a-cup" viewBox="0 0 24 28"><path d="M5 2h14v8a7 7 0 0 1-14 0z" fill="currentColor" stroke="#4a2f0e" stroke-width="1"/><path d="M5 4H1v3a5 5 0 0 0 5 5M19 4h4v3a5 5 0 0 1-5 5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 16h4v5h-4zM6 21h12v5H6z" fill="currentColor" stroke="#4a2f0e" stroke-width="1"/></symbol>
@@ -2940,7 +2953,7 @@ render()})();
 (function(){
 'use strict';
 const area=document.getElementById('hwc-form-area');
-const client=window.supabase&&window.supabase.createClient?window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const client=window.supabase&&window.supabase.createClient?window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;window.__hwcSharedClient=client;
 const words={
 en:{emailOk:'✓ Valid email format.',emailBad:'Enter a valid email address.',emailUsed:'This email is already registered. Please log in.',refOk:'✓ Referral code belongs to',refBad:'Referral code not found. Enter a valid code.',passOk:'✓ Password meets the requirements.',passBad:'Use at least 8 characters, including a letter and a number.',match:'✓ Passwords match.',noMatch:hwcT('Passwords do not match.'),show:'Show password',hide:'Hide password',loginBad:'Email or password is incorrect.',created:'Account created successfully.',loggedIn:'Login successful.',confirm:'Account created, but Supabase requires email confirmation before login. No OTP was enabled here.',connection:'Connection error. Check your internet and try again.',checking:'Checking referral code…',wait:'Please wait…',required:'Complete all required fields.'},
 ps:{emailOk:'✓ د برېښنالیک بڼه سمه ده.',emailBad:'سم برېښنالیک ولیکئ.',emailUsed:'دا برېښنالیک مخکې ثبت شوی؛ Login وکړئ.',refOk:'✓ د دې ریفرل کوډ مالک:',refBad:'دا ریفرل کوډ نشته؛ معتبر کوډ ولیکئ.',passOk:'✓ پټ نوم د امنیت شرطونه پوره کوي.',passBad:'لږ تر لږه ۸ توري، یو حرف او یوه شمېره وکاروئ.',match:'✓ دواړه پټ نومونه برابر دي.',noMatch:'پټ نومونه سره برابر نه دي.',show:'پټ نوم ښکاره کړئ',hide:'پټ نوم پټ کړئ',loginBad:'برېښنالیک یا پټ نوم ناسم دی.',created:'اکاونټ په بریالیتوب جوړ شو.',loggedIn:'په بریالیتوب Login شو.',confirm:'اکاونټ جوړ شو، خو د Supabase له تنظیماتو سره سم د ایمیل تایید اړین دی. OTP دلته نه دی فعال شوی.',connection:'اړیکه ونه شوه؛ انټرنېټ وګورئ او بیا هڅه وکړئ.',checking:'ریفرل کوډ کتل کېږي…',wait:'لږ انتظار وکړئ…',required:'ټولې اړینې خانې ډکې کړئ.'},
@@ -2976,7 +2989,7 @@ function openApp(user,msg){try{window.hwcCurrentUser=user;if(typeof window.hwcOp
 document.addEventListener('submit',async function(event){
  if(event.target.id!=='account-form')return;
  event.preventDefault();event.stopImmediatePropagation();
- const form=event.target,button=form.querySelector('[type="submit"]'),page=location.hash.slice(1)||'login';
+ const form=event.target,button=form.querySelector('[type="submit"]'),page=location.hash.slice(1)||'login';if(button&&button.disabled)return;
  if(!client){notice(t().connection);return;}
  const email=(document.getElementById('email')?.value||'').trim().toLowerCase();
  button.disabled=true;
@@ -3018,6 +3031,7 @@ document.addEventListener('submit',async function(event){
   notice(w[lang()].resetWait,'warning');
  }catch(error){notice(page==='login'?(error&&error.message&&!/fetch|network/i.test(error.message)?error.message:t().connection):t().connection);}finally{button.disabled=false;button.textContent=page==='login'?w[lang()].login:page==='create'?w[lang()].create:w[lang()].reset;}
 },true);
+document.addEventListener('pointerdown',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('#account-form [type="submit"]'):null;if(!b||b.disabled||!b.form)return;ev.preventDefault();try{b.form.requestSubmit()}catch(_){b.form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}},true);
 const observer=new MutationObserver(attach);observer.observe(area,{childList:true,subtree:true});attach();
 })();
 </script>
@@ -6263,7 +6277,7 @@ async function loadMemberCard(){const user=window.hwcCurrentUser;if(!user||!wind
 window.addEventListener('hwc-kyc-status-change',()=>loadMemberCard().finally(()=>{const kycOverlay=document.getElementById('kycScreen');if((active==='home'||kycGatedPages.has(active))&&(!kycOverlay||kycOverlay.hidden))render(active,false);}));
 window.addEventListener('hwc-wallet-updated',()=>loadMemberCard().finally(()=>{if(active==='home')render('home',false);}));
 if(window.supabase&&window.supabase.createClient){
- const c=window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const c=window.__hwcSharedClient||window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.hwcSupabase=c;window.hwcCurrentUser=null;
  c.auth.onAuthStateChange((event,session)=>{window.hwcCurrentUser=session&&session.user||null;if(!window.hwcCurrentUser){adminControlPermissions=[];adminControlPermissionUserId=null;adminControlCanAccess=false;adminControlIsOwner=false;adminControlBotStats=null;if(active==='admin-control')render('home',false);}});
  c.auth.getSession().then(({data})=>{if(data&&data.session){window.hwcCurrentUser=data.session.user;show(data.session.user);}}).catch(()=>{});
@@ -12798,11 +12812,24 @@ document.addEventListener('visibilitychange',check);
 #wa .msg{max-width:80%;padding:6px 9px;border-radius:9px;display:grid;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}#wa .in{background:#202c33;align-self:flex-start;border-top-left-radius:0}#wa .out{background:#005c4b;align-self:flex-end;border-top-right-radius:0}
 #wa .msg img,#wa .msg audio{width:240px;max-width:100%}#wa .msg small{justify-self:end}#wa .msg i{font-style:normal}#wa .seen{color:#53bdeb}
 #wa textarea{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 14px;background:#2a3942;color:inherit;font:inherit;resize:none}#wa .send{background:#00a884;border-radius:50%;width:46px;height:46px;flex:none}#wa .searchbar{display:grid;grid-template-columns:minmax(100px,.85fr) minmax(0,1.5fr) auto;gap:6px;padding:8px;background:#202c33}#wa .searchbar select,#wa .searchbar input{min-width:0;width:100%;border:1px solid #40515b;border-radius:8px;padding:8px;background:#101a20;color:#e9edef;font:12px system-ui}#wa .search-btn{font-size:12px;border-radius:8px;background:#00a884;padding:7px 10px}#wa .searchresults{max-height:190px;overflow:auto;background:#101a20}#wa .searchrow{width:100%;display:grid;grid-template-columns:1fr auto;gap:8px;text-align:start;padding:9px 12px;border-bottom:1px solid #26343c;font-size:13px}#wa .searchrow small{color:#9eafb7;overflow-wrap:anywhere}</style>
+<style>#wa .searchbar{grid-template-columns:82px minmax(0,1fr) auto!important;align-items:center}
+#wa .searchbar select,#wa .searchbar input,#wa .search-btn{height:36px!important;min-height:0!important;margin:0!important;padding:0 8px!important;font-size:12px!important;line-height:1!important;font-weight:400!important}
+#wa .searchbar select option{font-size:12px}
+#wa .row{-webkit-user-select:none;user-select:none}#wa .row.on{background:#2a3942}#wa .row .end{flex:none;justify-items:end;gap:4px}
+#wa .row em{font:700 12px/20px system-ui;min-width:20px;padding:0 5px;border-radius:10px;background:#00a884;color:#111b21;text-align:center}
+#wa .msg{-webkit-user-select:none;user-select:none}#wa [hidden]{display:none!important}
+#wa .msg.on{outline:2px solid #00a884;filter:brightness(1.3)}
+#wa .vp{display:flex;align-items:center;gap:8px;width:240px;max-width:100%}#wa .vp input{flex:1;min-width:0;accent-color:#53bdeb}#wa .vp span{font-size:12px}#wa .vp audio{display:none}
+#wa .send{touch-action:none;display:grid;place-items:center}#wa .send.on{transform:scale(1.3);background:#e5484d}
+#wa .recbar{flex:1;white-space:pre;overflow:hidden;padding:11px 14px;font-size:14px;color:#f88}</style>
 <script>(function(){
 let box,timer,thread=null,admin=false,rec=null,sig='',urls={};
 const db=()=>window.hwcSupabase,me=()=>window.hwcCurrentUser;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(c,x,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
+const ic=n=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+{mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',send:'M4 4l17 8-17 8 3-8zM7 12h14',clip:'M20 11l-8 8a5 5 0 0 1-7-7l9-9a3 3 0 0 1 5 5l-9 9a1 1 0 0 1-2-2l8-8',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',copy:'M9 9h11v11H9zM5 15H4V4h11v1',block:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12',play:'M8 5l11 7-11 7z',pause:'M9 5v14M15 5v14'}[n]+'"/></svg>';
+const ib=(c,n,f)=>{const b=btn(c,'',f);b.innerHTML=ic(n);b.setAttribute('aria-label',n);return b};
+const mmss=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 const time=d=>new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 async function open(){
   if(!db()||!me()||box)return;
@@ -12813,22 +12840,23 @@ async function open(){
   timer=setInterval(()=>{if(!me())return close();if(!document.hidden)load()},3000);
 }
 function close(){clearInterval(timer);if(rec){rec.onstop=null;rec.stop();rec=null}box&&box.remove();box=null;thread=null}
-function head(title,back){box.textContent='';sig='';const h=el('header');const av=el('span','av');const brand=document.querySelector('#hwc-app .app-brand-mark');if(brand){const bg=getComputedStyle(brand).backgroundImage;if(bg&&bg!=='none')av.style.backgroundImage=bg;}av.style.backgroundColor='transparent';av.style.backgroundSize='contain';av.style.backgroundPosition='center';av.style.backgroundRepeat='no-repeat';av.style.border='1px solid rgba(217,170,61,.65)';h.append(btn('','←',back),av,el('b','',title));const on=el('span','on');on.append(el('i'),document.createTextNode('online'));h.append(on);box.append(h);return h}
+function head(title,back){msel.clear();box.textContent='';sig='';const h=el('header');const av=el('span','av');const brand=document.querySelector('#hwc-app .app-brand-mark');if(brand){const bg=getComputedStyle(brand).backgroundImage;if(bg&&bg!=='none')av.style.backgroundImage=bg;}av.style.backgroundColor='transparent';av.style.backgroundSize='contain';av.style.backgroundPosition='center';av.style.backgroundRepeat='no-repeat';av.style.border='1px solid rgba(217,170,61,.65)';h.append(btn('','←',back),av,el('b','',title));const on=el('span','on');on.append(el('i'),document.createTextNode('online'));h.append(on);box.append(h);return h}
 function list(){
- thread=null;head('Hewad Support',close);
+ thread=null;sel.clear();head('Hewad Support',close);
+ if(admin){const d=ib('selbar','del',delChats),k=ib('selbar blk','block',blockChats);d.hidden=k.hidden=true;box.querySelector('header').append(k,d)}
  const search=el('div','searchbar'),type=el('select'),input=el('input'),find=btn('search-btn','Search',run),results=el('div','searchresults'),main=el('main','list');
- [['email','Email Address'],['name','Full Name'],['referral','Referral Code']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;type.append(o)});
+ [['email','Email'],['name','Name'],['code','Code']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;type.append(o)});
  input.type='search';input.placeholder='Search member';input.autocomplete='off';
  search.append(type,input,find);box.append(search,results,main);
  async function run(){
   const term=input.value.trim();if(!term){results.textContent='Enter a search value.';return;}
   find.disabled=true;results.textContent='Searching…';
   try{
-   const r=await db().rpc('hwc_um_search_users_v2',{p_search_type:type.value,p_search_value:term,p_limit:50,p_offset:0});
+   const r=await db().rpc('hwc_chat_search',{p_type:type.value,p_q:term});
    if(r.error)throw r.error;
    const items=Array.isArray(r.data)?r.data:[];results.replaceChildren();
    if(!items.length){results.textContent='No matching members found.';return;}
-   items.forEach(u=>{const name=u.full_name||[u.first_name,u.last_name].filter(Boolean).join(' ')||'Member';const row=btn('searchrow','',()=>chat(u.user_id,name,false));row.append(el('b','',name),el('small','',u.email||u.referral_code||''));results.append(row)});
+   items.forEach(u=>{const name=u.name||'Member';const row=btn('searchrow','',()=>chat(u.user_id,name,false));row.append(el('b','',name),el('small','',u.email||u.referral_code||''));results.append(row)});
   }catch(e){results.textContent=e&&e.message||'Search failed.';}finally{find.disabled=false;}
  }
  input.addEventListener('keydown',e=>{if(e.key==='Enter')run()});load();
@@ -12836,33 +12864,53 @@ function list(){
 function chat(id,name,blocked){
   thread=id;const h=head(name,admin?list:close);
   if(admin)h.append(btn('blk',blocked?window.hwcTr('Unblock','خلاصول','رفع مسدودیت','إلغاء الحظر'):window.hwcTr('Block','بندول','مسدود','حظر'),async()=>{const r=await db().from('hwc_chat').update({blocked:!blocked}).eq('user_id',id);r.error?alert(r.error.message):chat(id,name,!blocked)}));
-  const f=el('footer'),file=el('input'),text=el('textarea');file.type='file';file.accept='image/*';file.hidden=true;text.rows=1;text.placeholder=window.hwcTr('Message','پیغام','پیام','رسالة');
+  const count=el('b','msel'),cp=ib('msel','copy',copyMsgs),dl=ib('msel','del',delMsgs);count.hidden=cp.hidden=dl.hidden=true;h.append(count,cp,dl);
+ const f=el('footer'),file=el('input'),text=el('textarea'),bar=el('div','recbar'),clip=ib('','clip',()=>file.click());file.type='file';file.accept='image/*';file.hidden=true;text.rows=1;text.placeholder=window.hwcTr('Message','پیغام','پیام','رسالة');bar.hidden=true;
   file.onchange=()=>{if(file.files[0])upload(file.files[0],'image');file.value=''};
-  const go=btn('send','🎤',async()=>{const v=text.value.trim();if(v){go.disabled=true;if(await send('text',v)){text.value='';go.textContent='🎤'}go.disabled=false}else voice(go)});
-  text.oninput=()=>{if(!rec)go.textContent=text.value.trim()?'➤':'🎤'};
-  f.append(btn('','📎',()=>file.click()),file,text,go);box.append(el('main'),f);load();
+  const go=ib('send','mic',async()=>{const v=text.value.trim();if(!v)return;go.disabled=true;if(await send('text',v)){text.value='';go.innerHTML=ic('mic')}go.disabled=false});
+  text.oninput=()=>{go.innerHTML=ic(text.value.trim()?'send':'mic')};
+  voice(go,text,clip,bar);
+  f.append(clip,file,text,bar,go);box.append(el('main'),f);load();
 }
 async function send(kind,body,t=thread){
   const r=await db().from('hwc_chat_msg').insert({user_id:t,from_admin:admin,kind,body});
   if(r.error){alert('پیغام ونه لېږل شو: '+r.error.message);return false}
   load();return true;
 }
-async function upload(blob,kind){
-  const t=thread,path=t+'/'+Date.now()+(kind==='image'?'.img':'.audio');
+async function upload(blob,kind,sec){
+  const t=thread,path=t+'/'+Date.now()+(kind==='image'?'.img':'_'+sec+'.audio');
   const r=await db().storage.from('hwc-chat').upload(path,blob,{contentType:blob.type});
   if(r.error)return alert(r.error.message);
   send(kind,path,t);
 }
-async function voice(go){
-  if(rec){rec.stop();return}
-  try{
-    const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
-    rec=new MediaRecorder(s);rec.ondataavailable=e=>parts.push(e.data);
-    const r=rec;
-    r.addEventListener('stop',()=>s.getTracks().forEach(x=>x.stop()));
-    r.onstop=()=>{rec=null;go.textContent='🎤';upload(new Blob(parts,{type:r.mimeType.split(';')[0]}),'voice')};
-    r.start();go.textContent='⏹';
-  }catch(e){alert('مایکروفون خلاص نه شو')}
+function voice(go,text,clip,bar){
+  let x0=0,held=false,cancel=false,start=0,tick;
+  const ui=on=>{bar.hidden=!on;text.hidden=clip.hidden=on;go.classList.toggle('on',on)};
+  go.oncontextmenu=e=>e.preventDefault();
+  go.onpointerdown=async e=>{
+    if(text.value.trim()||rec||held)return;e.preventDefault();go.setPointerCapture(e.pointerId);x0=e.clientX;held=true;cancel=false;
+    try{
+      const st=await navigator.mediaDevices.getUserMedia({audio:true}),stop=()=>st.getTracks().forEach(t=>t.stop());
+      if(!held){stop();return}
+      const parts=[],r=rec=new MediaRecorder(st);r.ondataavailable=v=>parts.push(v.data);
+      r.addEventListener('stop',()=>{stop();clearInterval(tick)});
+      r.onstop=()=>{rec=null;ui(false);const sec=Math.round((Date.now()-start)/1000);if(!cancel&&sec>=1)upload(new Blob(parts,{type:r.mimeType.split(';')[0]}),'voice',sec)};
+      r.start();start=Date.now();ui(true);
+      const show=()=>bar.textContent=mmss((Date.now()-start)/1000)+'    < '+window.hwcTr('Slide to cancel','د لغوه کولو لپاره کش کړئ','برای لغو بکشید','اسحب للإلغاء');show();tick=setInterval(show,500);
+    }catch(err){held=false;alert(window.hwcTr('Microphone not available','مایکروفون خلاص نه شو','میکروفون باز نشد','تعذر فتح الميكروفون'))}
+  };
+  const end=c=>{held=false;if(c)cancel=true;if(rec&&rec.state==='recording')rec.stop()};
+  go.onpointermove=e=>{if(held&&Math.abs(e.clientX-x0)>80)end(true)};
+  go.onpointerup=()=>end(false);go.onpointercancel=()=>end(true);
+}
+function player(url,sec){
+  const w=el('div','vp'),a=el('audio'),line=el('input'),t=el('span','',mmss(sec||0));a.src=url;a.preload='metadata';line.type='range';line.max=1000;line.value=0;
+  const p=ib('','play',e=>{if(msel.size)return;if(a.paused){box.querySelectorAll('audio').forEach(o=>o.pause());a.play()}else a.pause()});
+  const len=()=>sec||(isFinite(a.duration)?a.duration:0);
+  a.onplay=()=>p.innerHTML=ic('pause');a.onpause=a.onended=()=>p.innerHTML=ic('play');
+  a.ontimeupdate=()=>{if(len())line.value=a.currentTime/len()*1000;t.textContent=mmss(a.currentTime)};
+  line.oninput=()=>{if(len())a.currentTime=line.value/1000*len()};
+  w.append(p,line,t,a);return w;
 }
 const avCache={};
 async function avatarFor(uid){
@@ -12877,21 +12925,70 @@ function userAv(uid,name){
   avatarFor(uid).then(u=>{if(u){a.textContent='';a.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")';a.style.backgroundSize='cover';a.style.backgroundPosition='center'}});
   return a;
 }
+const sel=new Set();let held=false;
+function pick(id,row){sel.has(id)?sel.delete(id):sel.add(id);row.classList.toggle('on',sel.has(id));box.querySelectorAll('.selbar').forEach(b=>b.hidden=!sel.size)}
+function done(err){if(err)alert(err.message);sel.clear();sig='';box&&box.querySelectorAll('.selbar').forEach(b=>b.hidden=true);load()}
+async function dropFiles(rows){
+  const p=(rows||[]).filter(x=>x.kind!=='text').map(x=>x.body);
+  for(let i=0;i<p.length;i+=100){const r=await db().storage.from('hwc-chat').remove(p.slice(i,i+100));if(r.error)alert(r.error.message)}
+}
+const msel=new Map();
+function paintSel(){
+  box.querySelectorAll('.msg').forEach(b=>b.classList.toggle('on',msel.has(+b.dataset.id)));
+  box.querySelectorAll('.msel').forEach(b=>b.hidden=!msel.size);
+  const all=[...msel.values()],c=box.querySelector('header b.msel');if(!c)return;c.textContent=msel.size;
+  box.querySelector('[aria-label=copy].msel').hidden=!all.some(x=>x.kind==='text');
+  box.querySelector('[aria-label=del].msel').hidden=!all.length||!all.every(x=>admin||x.from_admin===false);
+}
+function toggleMsg(x){msel.has(x.id)?msel.delete(x.id):msel.set(x.id,x);paintSel()}
+async function copyMsgs(){
+  const v=[...msel.values()].filter(x=>x.kind==='text').sort((a,b)=>a.id-b.id).map(x=>x.body).join('\n');
+  try{await navigator.clipboard.writeText(v)}catch(e){const t=el('textarea');t.value=v;document.body.append(t);t.select();document.execCommand('copy');t.remove()}
+  msel.clear();paintSel();
+}
+async function delMsgs(){
+  const ids=[...msel.keys()];if(!confirm(window.hwcTr('Delete selected messages?','ټاکل شوي پیغامونه پاک شي؟','پیام‌های انتخاب‌شده حذف شوند؟','حذف الرسائل المحددة؟')+' ('+ids.length+')'))return;
+  const r=await db().from('hwc_chat_msg').delete().in('id',ids).select('kind,body');
+  if(!r.error)await dropFiles(r.data);
+  msel.clear();paintSel();done(r.error);
+}
+async function delChats(){
+  const ids=[...sel];if(!confirm(window.hwcTr('Delete selected chats?','ټاکل شوي چټونه پاک شي؟','گفتگوهای انتخاب‌شده حذف شوند؟','حذف المحادثات المحددة؟')+' ('+ids.length+')'))return;
+  let r=await db().from('hwc_chat_msg').delete().in('user_id',ids).select('kind,body');
+  if(!r.error)await dropFiles(r.data);
+  if(!r.error)r=await db().from('hwc_chat').delete().in('user_id',ids);
+  done(r.error);
+}
+async function blockChats(){
+  const ids=[...sel];if(!confirm(window.hwcTr('Block / unblock selected?','ټاکل شوي بلاک / خلاص شي؟','مسدود / رفع مسدودیت؟','حظر / إلغاء الحظر؟')))return;
+  const q=await db().from('hwc_chat').select('user_id,blocked').in('user_id',ids);if(q.error)return done(q.error);
+  const block=q.data.some(c=>!c.blocked);
+  done((await db().from('hwc_chat').update({blocked:block}).in('user_id',ids)).error);
+}
 async function load(){
   const m=box&&box.querySelector('main'),t=thread;if(!m)return;
   const q=t?db().from('hwc_chat_msg').select('*').eq('user_id',t).order('id',{ascending:false}).limit(100):db().from('hwc_chat').select('*').order('updated_at',{ascending:false}).limit(200);
   const {data,error}=await q;
   if(!m.isConnected)return;
   if(error){m.textContent=error.message;return}
-  const now=JSON.stringify(data);if(now===sig)return;sig=now;
-  if(!t){m.textContent='';data.forEach(c=>{const b=btn('row','',()=>chat(c.user_id,c.name||'User',c.blocked));const d=el('div');d.append(el('b','',c.name||'User'),el('small','',c.last));b.append(userAv(c.user_id,c.name||'U'),d,el('small','',time(c.updated_at)));m.append(b)});if(!data.length)m.textContent=window.hwcTr('No messages','هېڅ پیغام نشته','پیامی نیست','لا توجد رسائل');return}
+  const count={};
+  if(!t){const u=await db().from('hwc_chat_msg').select('user_id').eq('from_admin',false).is('read_at',null).limit(1000);(u.data||[]).forEach(x=>count[x.user_id]=(count[x.user_id]||0)+1);if(!m.isConnected)return}
+  const now=JSON.stringify([data,count]);if(now===sig)return;sig=now;
+  if(!t){m.textContent='';data.forEach(c=>{const b=btn('row'+(sel.has(c.user_id)?' on':''),'',()=>{if(held){held=false;return}sel.size?pick(c.user_id,b):chat(c.user_id,c.name||'User',c.blocked)});
+    b.oncontextmenu=e=>{e.preventDefault();held=e.pointerType!=='mouse';pick(c.user_id,b);setTimeout(()=>held=false,400)};
+    const d=el('div'),r=el('div','end');d.append(el('b','',(c.name||'User')+(c.blocked?' (blocked)':'')),el('small','',c.last==='📷'?'Photo':c.last==='🎤'?'Voice message':c.last));r.append(el('small','',time(c.updated_at)));if(count[c.user_id])r.append(el('em','',count[c.user_id]));
+    b.append(userAv(c.user_id,c.name||'U'),d,r);m.append(b)});if(!data.length)m.textContent=window.hwcTr('No messages','هېڅ پیغام نشته','پیامی نیست','لا توجد رسائل');return}
   const nodes=await Promise.all(data.reverse().map(async x=>{
     const mine=x.from_admin===admin,b=el('div','msg '+(mine?'out':'in'));
     if(x.kind==='text')b.append(el('span','',x.body));else{
       if(!urls[x.body]){const r=await db().storage.from('hwc-chat').createSignedUrl(x.body,3600);urls[x.body]=r.data&&r.data.signedUrl}
-      const e=el(x.kind==='image'?'img':'audio');e.src=urls[x.body]||'';if(x.kind==='voice')e.controls=true;b.append(e);
+      if(x.kind==='image'){const e=el('img');e.src=urls[x.body]||'';b.append(e)}else b.append(player(urls[x.body]||'',+(x.body.match(/_(\d+)\.audio$/)||[])[1]||0));
     }
-    const s=el('small','',time(x.created_at));if(mine)s.append(el('i',x.read_at?'seen':'',' ✓✓'));b.append(s);return b;
+    const s=el('small','',time(x.created_at));if(mine)s.append(el('i',x.read_at?'seen':'',' ✓✓'));b.append(s);
+    b.dataset.id=x.id;if(msel.has(x.id))b.classList.add('on');
+    b.oncontextmenu=e=>{e.preventDefault();if(!msel.has(x.id))toggleMsg(x);b.dataset.lp=Date.now()};
+    b.onclick=e=>{if(msel.size&&!e.target.closest('button,input')&&Date.now()-(b.dataset.lp||0)>600)toggleMsg(x)};
+    return b;
   }));
   if(!m.isConnected)return;
   const playing=[...m.querySelectorAll('audio')].some(a=>!a.paused);if(playing){sig='';return}
@@ -13458,7 +13555,7 @@ var FLAG='hwc-pwa-installed';
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
 function setInstalled(){try{localStorage.setItem(FLAG,'1')}catch(e){}}
 function wasInstalled(){try{return localStorage.getItem(FLAG)==='1'}catch(e){return false}}
-function standalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+function standalone(){try{return ['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(function(m){return window.matchMedia('(display-mode: '+m+')').matches})||window.navigator.standalone===true||/^android-app:\/\//.test(document.referrer||'')}catch(e){return false}}
 function skipped(){try{return sessionStorage.getItem('hwc-pwa-later')==='1'}catch(e){return false}}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;window.__hwcDeferred=e;try{localStorage.removeItem(FLAG)}catch(_){}place()});
 window.addEventListener('appinstalled',function(){setInstalled();deferred=null;closed=true;var c=document.getElementById('hwc-install-card');if(c)c.remove()});
@@ -13470,6 +13567,7 @@ async function go(){
 function later(){closed=true;try{sessionStorage.setItem('hwc-pwa-later','1')}catch(e){}var c=document.getElementById('hwc-install-card');if(c)c.remove()}
 function place(){
   if(standalone()){setInstalled();return}
+  if(navigator.getInstalledRelatedApps&&!window.__hwcRelChecked){window.__hwcRelChecked=1;navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length){closed=true;var c=document.getElementById('hwc-install-card');if(c)c.remove()}}).catch(function(){})}
   if(closed||skipped()||wasInstalled())return;
   if(!(deferred||window.__hwcDeferred)&&!isIOS())return;
   var actions=document.querySelector('#hwc-auth .auth-home-actions');
@@ -13680,35 +13778,6 @@ var tries=0,iv=setInterval(function(){if(window.hwcCurrentUser){clearInterval(iv
 #wa .search-btn{height:42px;min-height:42px;padding:6px 7px;font-size:11px}
 @media(max-width:380px){#wa .searchbar{grid-template-columns:104px minmax(0,1fr) 60px}}
 </style>
-
-<style id="hwc-support-header-search-size">
-/* Support overlay only: enlarge the title header and member-search controls. */
-#wa header{gap:18px!important;padding:22px 28px!important;min-height:158px!important;box-sizing:border-box}
-#wa header .av{width:104px!important;height:104px!important;flex:0 0 104px!important}
-#wa header b{font-size:clamp(25px,3.2vw,42px)!important;line-height:1.2!important}
-#wa header .on{font-size:clamp(14px,1.7vw,21px)!important;white-space:nowrap}
-#wa header .on i{width:15px;height:15px}
-#wa .searchbar{grid-template-columns:minmax(220px,.95fr) minmax(320px,1.65fr) minmax(130px,.55fr)!important;gap:14px!important;padding:20px 24px!important;align-items:stretch}
-#wa .searchbar select,#wa .searchbar input{height:76px!important;min-height:76px!important;box-sizing:border-box;padding:12px 18px!important;border-radius:15px!important;font-size:clamp(17px,2vw,25px)!important}
-#wa .search-btn{height:76px!important;min-height:76px!important;padding:12px 18px!important;border-radius:15px!important;font-size:clamp(17px,2vw,25px)!important}
-@media(max-width:600px){
- #wa header{gap:10px!important;padding:13px 14px!important;min-height:104px!important}
- #wa header .av{width:68px!important;height:68px!important;flex:0 0 68px!important}
- #wa header b{font-size:clamp(19px,5vw,27px)!important}
- #wa header .on{font-size:12px!important}
- #wa header .on i{width:10px;height:10px}
- #wa .searchbar{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(64px,.55fr)!important;gap:7px!important;padding:12px 10px!important}
- #wa .searchbar select,#wa .searchbar input{height:50px!important;min-height:50px!important;padding:7px 8px!important;border-radius:10px!important;font-size:12px!important}
- #wa .search-btn{height:50px!important;min-height:50px!important;padding:7px 8px!important;border-radius:10px!important;font-size:12px!important}
-}
-@media(max-width:360px){
- #wa header{gap:7px!important;padding-inline:9px!important}
- #wa header .av{width:56px!important;height:56px!important;flex-basis:56px!important}
- #wa .searchbar{grid-template-columns:96px minmax(0,1fr) 58px!important;gap:5px!important;padding-inline:7px!important}
- #wa .searchbar select,#wa .searchbar input,#wa .search-btn{font-size:11px!important;padding-inline:6px!important}
-}
-</style>
-
 </body>
 </html>
 
