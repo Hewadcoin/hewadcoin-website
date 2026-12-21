@@ -272,6 +272,63 @@ for(const x of history){const person:any=personMap.get(x.staker_id);out+="\n\n�
 out+="\n\n💛 HEWAD COIN";
 await send(chat,out,l,{inline_keyboard:[[{text:t.copyLink,copy_text:{text:url}},{text:t.shareLink,url:"https://t.me/share/url?url="+encodeURIComponent(url)}]]});
 }
+async function convertPage(db:any,uid:string,l:Lang,chat:number){
+const t=T[l],r=await db.from("wallet_transactions").select("id,asset,amount,transaction_type,status,description,reference,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(1000);
+if(r.error)throw r.error;
+const groups=new Map<string,any[]>();
+for(const x of r.data||[]){if(!x.reference||!String(x.description||"").toLowerCase().includes("asset conversion"))continue;const a=groups.get(x.reference)||[];a.push(x);groups.set(x.reference,a);}
+const rows=[...groups.entries()].map(([ref,a])=>{const debit=a.find(x=>Number(x.amount)<0&&String(x.description||"").toLowerCase().includes("amount (after fee)")),fee=a.find(x=>Number(x.amount)<0&&String(x.description||"").toLowerCase().includes("conversion fee")),credit=a.find(x=>Number(x.amount)>0&&String(x.description||"").toLowerCase().includes("received"));if(!debit||!credit)return null;const net=Math.abs(Number(debit.amount)),received=Number(credit.amount);return {ref,from:debit.asset,to:credit.asset,gross:net+(fee?Math.abs(Number(fee.amount)):0),fee:fee?Math.abs(Number(fee.amount)):0,received,rate:net>0?received/net:null,status:debit.status,created_at:debit.created_at};}).filter(Boolean).slice(0,20);
+let out="🔄 CONVERSION HISTORY\n━━━━━━━━━━━━━━━━━━";
+if(!rows.length)out+="\n\nNo conversion records found.";
+for(const x of rows){out+="\n\n🔄 "+String(x.from)+" → "+String(x.to)+"\n💰 From amount: "+fmt(x.gross)+" "+String(x.from)+"\n💸 Fee: "+fmt(x.fee)+" "+String(x.from)+"\n📥 Received: "+fmt(x.received)+" "+String(x.to)+"\n📊 Effective rate: "+(x.rate===null?"—":fmt(x.rate,8))+"\n📌 "+t.status+": "+status(x.status,l)+"\n🆔 "+t.id+": "+String(x.ref)+"\n📅 "+t.date+": "+date(x.created_at)+"\n━━━━━━━━━━━━━━━━━━";}
+await send(chat,out,l,keyboard(l));
+}
+async function transferHistoryPage(db:any,uid:string,l:Lang,chat:number,direction:"send"|"receive"){
+const t=T[l],r=await db.from("wallet_transactions").select("id,asset,amount,transaction_type,status,description,reference,created_at").eq("user_id",uid).eq("asset","HDC").order("created_at",{ascending:false}).limit(500);
+if(r.error)throw r.error;
+const marker=direction==="send"?"HDC transfer sent":"HDC received after 1% transfer fee",own=(r.data||[]).filter(x=>String(x.description||"").includes(marker)),refs=[...new Set(own.map(x=>x.reference).filter(Boolean))];
+let pairs:any[]=[];
+if(refs.length){const p=await db.from("wallet_transactions").select("user_id,amount,transaction_type,status,reference").in("reference",refs).neq("user_id",uid);if(p.error)throw p.error;pairs=p.data||[];}
+const ids=[...new Set(pairs.map(x=>x.user_id).filter(Boolean))];let profiles:any[]=[];
+if(ids.length){const p=await db.from("profiles").select("id,first_name,last_name,referral_code").in("id",ids);if(p.error)throw p.error;profiles=p.data||[];}
+const profileMap=new Map(profiles.map(x=>[x.id,x])),emailMap=new Map<string,string>();
+for(const id of ids){const u=await db.auth.admin.getUserById(id);if(!u.error&&u.data?.user?.email)emailMap.set(id,u.data.user.email);}
+let out=direction==="send"?"📤 SENT HDC TRANSFERS\n━━━━━━━━━━━━━━━━━━":"📥 RECEIVED HDC TRANSFERS\n━━━━━━━━━━━━━━━━━━";
+if(!own.length)out+="\n\nNo transfer records found.";
+for(const x of own.slice(0,20)){const pair=pairs.find(p=>p.reference===x.reference&&(direction==="send"?p.transaction_type==="credit":p.transaction_type==="debit")),person:any=pair?profileMap.get(pair.user_id):null,name=person?[person.first_name,person.last_name].filter(Boolean).join(" ")||"—":"—",email=pair?emailMap.get(pair.user_id)||"—":"—",gross=direction==="send"?Math.abs(Number(x.amount)):pair?Math.abs(Number(pair.amount)):Number(x.amount),net=direction==="send"&&pair?Number(pair.amount):Math.abs(Number(x.amount)),fee=Math.max(0,gross-net);out+="\n\n"+(direction==="send"?"👤 Recipient: ":"👤 Sender: ")+name+"\n📧 Email: "+email+"\n🎟️ Referral code: "+String(person?.referral_code||"—")+"\n🪙 HDC amount: "+fmt(direction==="send"?gross:net)+" HDC\n💸 Fee: "+fmt(fee)+" HDC\n📌 "+t.status+": "+status(x.status,l)+"\n🆔 "+t.id+": "+String(x.reference||x.id)+"\n📅 "+t.date+": "+date(x.created_at)+"\n━━━━━━━━━━━━━━━━━━";}
+await send(chat,out,l,keyboard(l));
+}
+async function withdrawPage(db:any,uid:string,l:Lang,chat:number){
+const t=T[l],[r,p]=await Promise.all([db.from("withdrawal_requests").select("id,asset,amount,withdrawal_method,destination,status,network,fee_amount,net_amount,created_at,reviewed_at,approved_at,rejected_at,completed_at,binance_uid,binance_account_name").eq("user_id",uid).order("created_at",{ascending:false}).limit(20),db.from("profiles").select("first_name,last_name").eq("id",uid).maybeSingle()]);
+if(r.error)throw r.error;if(p.error)throw p.error;
+const name=[p.data?.first_name,p.data?.last_name].filter(Boolean).join(" ")||"—",rows=r.data||[];
+let out="📤 "+t.txWithdraw+"\n━━━━━━━━━━━━━━━━━━\n👤 "+t.name+": "+name+"\n";
+if(!rows.length)out+="\nNo withdrawal requests found.";
+for(const x of rows){const updated=x.completed_at||x.rejected_at||x.approved_at||x.reviewed_at;out+="\n\n🧾 Withdrawal Request\n🪙 "+t.type+": "+String(x.asset||"—")+"\n💰 "+t.amount+": "+fmt(x.amount)+" "+String(x.asset||"")+"\n💸 Fee: "+(x.fee_amount===null?"—":fmt(x.fee_amount)+" "+String(x.asset||""))+"\n🌐 Network: "+String(x.network||"—")+"\n📍 "+(x.withdrawal_method==="binance_uid"?"Binance UID":"Withdrawal address")+": "+String(x.binance_uid||x.destination||"—")+"\n📌 "+t.status+": "+status(x.status,l)+"\n🆔 "+t.id+": "+String(x.id)+"\n📅 "+t.date+": "+date(x.created_at)+"\n🔄 Updated: "+date(updated)+"\n━━━━━━━━━━━━━━━━━━";}
+await send(chat,out,l,keyboard(l));
+}
+async function binancePage(db:any,uid:string,l:Lang,chat:number){
+const r=await db.from("withdrawal_requests").select("binance_uid,binance_account_name,status,created_at,asset,amount").eq("user_id",uid).not("binance_uid","is",null).order("created_at",{ascending:false}).limit(1).maybeSingle();
+if(r.error)throw r.error;
+if(!r.data?.binance_uid){await send(chat,"No Binance UID used yet",l,keyboard(l));return;}
+const x=r.data,out="🆔 BINANCE UID\n━━━━━━━━━━━━━━━━━━\nUID: "+String(x.binance_uid)+"\nAccount name: "+String(x.binance_account_name||"—")+"\nWithdrawal status: "+status(x.status,l)+"\nAmount: "+fmt(x.amount)+" "+String(x.asset||"—")+"\nDate: "+date(x.created_at)+"\n━━━━━━━━━━━━━━━━━━";
+await send(chat,out,l,keyboard(l));
+}
+async function ambassadorPage(db:any,uid:string,l:Lang,chat:number){
+const t=T[l],[a,app,comm,proof]=await Promise.all([db.from("ambassador_accounts").select("ambassador_code,enabled,blocked,approved_at").eq("user_id",uid).maybeSingle(),db.from("ambassador_applications").select("status,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(1).maybeSingle(),db.from("ambassador_commissions").select("staker_id,level,stake_amount,commission_percent,commission_amount,created_at,staking_position_id").eq("ambassador_id",uid).order("created_at",{ascending:false}).limit(5000),db.from("ambassador_proofs").select("platform,post_url,status,reward_amount,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(20)]);
+for(const x of [a,app,comm,proof])if(x.error)throw x.error;
+const account=a.data,commissions=comm.data||[],proofs=proof.data||[],members=[...new Set(commissions.map(x=>x.staker_id).filter(Boolean))],total=commissions.reduce((s,x)=>s+Number(x.commission_amount||0),0);
+let out="🌟 HEWAD COIN AMBASSADOR\n━━━━━━━━━━━━━━━━━━\n";
+if(account)out+="📌 Status: "+(account.blocked?"Blocked":account.enabled?"Active":"Disabled")+"\n🎟️ Ambassador code: "+String(account.ambassador_code||"—")+"\n📅 Approved: "+date(account.approved_at,false)+"\n👥 Commission members: "+members.length+"\n💎 Total commission: "+fmt(total)+" HDC\n";
+else out+="📌 Status: "+String(app.data?.status||"Not an Ambassador")+"\n📅 Application date: "+date(app.data?.created_at,false)+"\n";
+out+="\n💰 COMMISSION HISTORY\n";
+if(!commissions.length)out+="No commission records found.\n";
+for(const x of commissions.slice(0,20))out+="\n🥇 Level "+String(x.level)+"\n📈 Staked amount: "+fmt(x.stake_amount)+" HDC\n📊 Commission rate: "+fmt(x.commission_percent,4)+"%\n💎 Commission: "+fmt(x.commission_amount)+" HDC\n🆔 Position: "+String(x.staking_position_id||"—")+"\n📅 "+date(x.created_at)+"\n";
+out+="\n📄 SUBMITTED PROOFS\n";
+if(!proofs.length)out+="No proof submissions found.";
+for(const x of proofs)out+="\n\n🌐 Platform: "+String(x.platform||"—")+"\n📌 Status: "+status(x.status,l)+"\n🎁 Reward: "+fmt(x.reward_amount)+" HDC\n📅 "+date(x.created_at)+"\n🔗 "+String(x.post_url||"—");
+await send(chat,out,l,keyboard(l));
+}
 async function messageHandler(db:any,m:any){const from=m.from,chat=m.chat,text=String(m.text||"").trim();if(!from?.id||chat?.type!=="private")return;const link=await getLink(db,from.id);if(await handleAdminMessage(db,m,link))return;const admin=await getBotAdmin(db,from.id);const settings=await getBotSettings(db);const l0=lang(link?.language||"ps");if(!admin&&!settings.bot_enabled){await send(chat.id,T[l0].botOff,l0,null);return;}if(!text)return;const match=text.match(/^(?:\/(?:start|link)(?:@Hewadcoinbot)?\s+)?([0-9]{4})$/i);if(match){const r=await db.rpc("hwc_telegram_link_account",{p_code:match[1],p_telegram_user_id:from.id,p_telegram_username:from.username||null});if(r.error){await send(chat.id,/already linked/i.test(r.error.message)?T.ps.linkUsed:T.ps.linkBad,"ps",null);}else await send(chat.id,T.ps.linkOk+"\n\n"+START_WELCOME,"ps",await menuKeyboard(db,from.id,"ps"));return;}if(/^\/help(?:@Hewadcoinbot)?$/i.test(text)){const l=lang(link?.language||"ps");await send(chat.id,COMMAND_HELP,l,await menuKeyboard(db,from.id,l));return;}if(/^\/(start|menu)(?:@Hewadcoinbot)?$/i.test(text)){if(!link)await send(chat.id,START_WELCOME+"\n\n"+T.ps.notLinked,"ps",null);else{const l=lang(link.language||"ps");await send(chat.id,START_WELCOME,l,await menuKeyboard(db,from.id,l));}return;}if(!link){await send(chat.id,T.ps.notLinked,"ps",null);return;}const uid=link.user_id,l=lang(link.language||"ps"),t=T[l],ix=labels[l].indexOf(text),raw=text.toLowerCase().replace("/","").replace("@hewadcoinbot","").trim(),action=ix>=0?ACTIONS[ix]:(ALIASES[raw]||raw);await db.from("hewad_public_bot_usage").insert({user_id:uid,action_key:action||"other"});const svc=await getBotSettings(db);const serviceKey=action==="ref"?"referral":action==="tx"?"transactions":action==="stake"?"staking":action;if(action!=="admin"&&svc.service_flags?.[serviceKey]===false){await send(chat.id,t.svcOff,l,null);return;}if(action==="admin"){if(!await getBotAdmin(db,from.id)){await send(chat.id,"⛔ تاسو د اډمین صلاحیت نه لرئ.",l,null);return;}await send(chat.id,adminPanel(l),l,adminKeyboard());return;}if(action==="balance"){
 const r=await db.from("wallets").select("balance_hwc,reserved_hwc,updated_at").eq("user_id",uid).maybeSingle();
 if(r.error)throw r.error;
