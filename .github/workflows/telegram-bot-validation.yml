@@ -1,5 +1,6 @@
 name: HEWAD Telegram Bot validation
 # This workflow type-checks the public bot Edge Function before review.
+# Run it after each Telegram bot source update.
 
 on:
   pull_request:
