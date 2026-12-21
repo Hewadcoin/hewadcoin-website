@@ -2981,6 +2981,25 @@ function attach(){
  const showPassword=document.getElementById('show-password');if(showPassword&&password)showPassword.addEventListener('change',()=>{password.type=showPassword.checked?'text':'password';});
  const googleButton=document.getElementById('google-signin');if(googleButton&&!googleButton.dataset.googleBound){googleButton.dataset.googleBound='true';googleButton.addEventListener('click',async()=>{if(!client){notice(t().connection,'warning');return;}googleButton.disabled=true;try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error;}catch(error){notice(error&&error.message?error.message:t().connection,'warning');googleButton.disabled=false;}});}
 }
+function renderSignupOtp(email){
+ const copy={
+  en:{title:'Verify your email',sub:'We sent a 6-digit verification code to',hint:'Enter the code from your email to activate your HEWAD COIN account.',label:'6-DIGIT VERIFICATION CODE',verify:'Verify & Create Account',resend:'Resend code',wait:'Please wait…',expired:'This code has expired. Request a new code.',sent:'A new verification code has been sent.',bad:'The code is incorrect or expired. Check it and try again.',verified:'Email verified. Opening your account…',seconds:'seconds',expires:'Code expires in',connection:'Connection error. Please try again.'},
+  ps:{title:'خپل برېښنالیک تایید کړئ',sub:'د تایید ۶ عددي کوډ دې برېښنالیک ته ولېږل شو',hint:'د خپل HEWAD COIN حساب د فعالولو لپاره د ایمیل کوډ ولیکئ.',label:'۶ عددي تاییدي کوډ',verify:'تایید او حساب جوړول',resend:'کوډ بیا ولېږئ',wait:'لږ انتظار وکړئ…',expired:'د کوډ موده پای ته ورسېده. نوی کوډ وغواړئ.',sent:'نوی تاییدي کوډ ولېږل شو.',bad:'کوډ ناسم یا پای ته رسېدلی دی. بیا یې وګورئ.',verified:'ایمیل تایید شو. حساب پرانیستل کېږي…',seconds:'ثانیې',expires:'د کوډ د ختمېدو وخت:',connection:'د اړیکې ستونزه؛ بیا هڅه وکړئ.'},
+  fa:{title:'ایمیل خود را تأیید کنید',sub:'کد تأیید ۶ رقمی به این ایمیل فرستاده شد',hint:'برای فعال‌سازی حساب HEWAD COIN کد ایمیل را وارد کنید.',label:'کد تأیید ۶ رقمی',verify:'تأیید و ایجاد حساب',resend:'ارسال دوباره کد',wait:'لطفاً صبر کنید…',expired:'اعتبار کد تمام شده است. کد تازه بخواهید.',sent:'کد تأیید تازه ارسال شد.',bad:'کد نادرست یا منقضی است. دوباره بررسی کنید.',verified:'ایمیل تأیید شد. حساب باز می‌شود…',seconds:'ثانیه',expires:'اعتبار کد:',connection:'خطای اتصال؛ دوباره تلاش کنید.'},
+  ar:{title:'تحقق من بريدك الإلكتروني',sub:'أرسلنا رمز تحقق من ٦ أرقام إلى',hint:'أدخل الرمز الموجود في بريدك لتفعيل حساب HEWAD COIN.',label:'رمز التحقق المكوّن من ٦ أرقام',verify:'تحقق وأنشئ الحساب',resend:'إعادة إرسال الرمز',wait:'يرجى الانتظار…',expired:'انتهت صلاحية الرمز. اطلب رمزاً جديداً.',sent:'تم إرسال رمز تحقق جديد.',bad:'الرمز غير صحيح أو منتهي الصلاحية. حاول مرة أخرى.',verified:'تم التحقق من البريد. جارٍ فتح الحساب…',seconds:'ثانية',expires:'تنتهي صلاحية الرمز خلال:',connection:'خطأ في الاتصال. حاول مرة أخرى.'}
+ };
+ const language=lang(),c=copy[language]||copy.en,rtl=language!=='en',root=document.getElementById('hwc-auth');
+ if(root){root.dataset.page='otp';root.dir=rtl?'rtl':'ltr';}
+ const safeEmail=email.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ area.innerHTML='<section class="hwc-signup-otp" style="width:100%;max-width:440px;margin:0 auto;padding:10px 0;text-align:center;direction:'+(rtl?'rtl':'ltr')+'"><div style="font-size:27px;font-weight:900;color:var(--text);margin:8px 0 12px">'+c.title+'</div><p style="font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 5px">'+c.sub+'</p><strong style="display:block;overflow-wrap:anywhere;color:var(--text);font-size:14px;margin-bottom:14px">'+safeEmail+'</strong><p style="font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 18px">'+c.hint+'</p><form id="hwc-signup-otp-form" novalidate><label for="hwc-signup-otp" style="display:block;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:9px">'+c.label+'</label><input id="hwc-signup-otp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" required style="width:100%;height:62px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font-size:28px;font-weight:900;letter-spacing:10px;text-align:center;padding:0 12px;outline-offset:3px" aria-label="'+c.label+'"><button id="hwc-signup-otp-verify" class="submit-btn create-btn" type="submit" style="width:100%;min-height:54px;margin-top:18px">'+c.verify+'</button></form><p id="hwc-signup-otp-status" role="status" aria-live="polite" style="min-height:24px;font-size:13px;line-height:1.6;color:var(--muted);margin:12px 0"></p><div style="font-size:12px;color:var(--muted);margin:8px 0 12px"><span id="hwc-signup-otp-expiry"></span></div><button id="hwc-signup-otp-resend" type="button" class="text-link" style="border:0;background:transparent;color:var(--text);font:700 14px system-ui;cursor:pointer" disabled>'+c.resend+'</button></section>';
+ const form=document.getElementById('hwc-signup-otp-form'),input=document.getElementById('hwc-signup-otp'),verify=document.getElementById('hwc-signup-otp-verify'),resend=document.getElementById('hwc-signup-otp-resend'),status=document.getElementById('hwc-signup-otp-status'),expiry=document.getElementById('hwc-signup-otp-expiry');
+ let expiresIn=240,resendIn=60,busy=false;
+ const tick=()=>{expiry.textContent=expiresIn>0?c.expires+' '+Math.floor(expiresIn/60)+':'+String(expiresIn%60).padStart(2,'0'):c.expired;if(expiresIn>0)expiresIn--;if(resendIn>0)resendIn--;resend.disabled=resendIn>0||busy;resend.textContent=resendIn>0?c.resend+' ('+resendIn+' '+c.seconds+')':c.resend;};
+ tick();const timer=setInterval(()=>{if(!document.getElementById('hwc-signup-otp-form')){clearInterval(timer);return;}tick();},1000);
+ form.addEventListener('submit',async ev=>{ev.preventDefault();if(busy)return;const token=input.value.replace(/\s+/g,'');if(!/^[0-9]{6}$/.test(token)){status.textContent=c.bad;return;}busy=true;verify.disabled=true;resend.disabled=true;status.textContent=c.wait;try{const {data,error}=await client.auth.verifyOtp({email,token,type:'signup'});if(error)throw error;if(!data||!data.session||!data.user)throw new Error('Verification did not return an authenticated session.');status.textContent=c.verified;clearInterval(timer);await syncApp(data.session);openApp(data.user,t().created);}catch(error){status.textContent=error&&error.message&&!/fetch|network/i.test(error.message)?c.bad:c.connection;busy=false;verify.disabled=false;resend.disabled=resendIn>0;input.focus();}});
+ resend.addEventListener('click',async()=>{if(busy||resendIn>0)return;busy=true;resend.disabled=true;status.textContent=c.wait;try{const {error}=await client.auth.resend({type:'signup',email});if(error)throw error;expiresIn=240;resendIn=60;status.textContent=c.sent;tick();}catch(error){status.textContent=error&&error.message?error.message:c.connection;resend.disabled=false;}finally{busy=false;}});
+ input.focus();
+}
 async function syncApp(session){try{const app=window.hwcSupabase;if(app&&app!==client&&session&&session.access_token){await app.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});}}catch(_){}}
 function openApp(user,msg){try{window.hwcCurrentUser=user;if(typeof window.hwcOpenAuthenticatedApp==='function'){window.hwcOpenAuthenticatedApp(user);}else{window.dispatchEvent(new CustomEvent('hwc-authenticated',{detail:user}));}}catch(e){console.error(e)}
  const app=document.getElementById('hwc-app'),authEl=document.getElementById('hwc-auth');
@@ -3013,20 +3032,13 @@ document.addEventListener('submit',async function(event){
    const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:full,first_name:parts[0],last_name:parts.slice(1).join('')||null,referred_by_code:ref||null}}});
    if(error){if(/already|registered|exists/i.test(error.message||'')){feedback('email',t().emailUsed,'invalid');return;}throw error;}
    if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){feedback('email',t().emailUsed,'invalid');return;}
-   let activeSession=data.session;
-   if(!activeSession&&client.auth&&typeof client.auth.signInWithPassword==='function'){
-    try{
-     const {data:signInData,error:signInErr}=await client.auth.signInWithPassword({email,password});
-     if(!signInErr&&signInData&&signInData.session){activeSession=signInData.session;}
-    }catch(_){}
-   }
-   if(activeSession&&activeSession.user){
-    await syncApp(activeSession);
-    openApp(activeSession.user,t().created);
-    if(typeof window.render==='function'){try{window.render('home',false)}catch(_){}}
+   if(data.session&&data.session.user){
+    await syncApp(data.session);
+    openApp(data.session.user,t().created);
     return;
    }
-   notice(t().confirm,'warning');return;
+   if(!data.user)throw new Error('Supabase did not return a signup user.');
+   renderSignupOtp(email);return;
   }
   notice(w[lang()].resetWait,'warning');
  }catch(error){notice(page==='login'?(error&&error.message&&!/fetch|network/i.test(error.message)?error.message:t().connection):t().connection);}finally{button.disabled=false;button.textContent=page==='login'?w[lang()].login:page==='create'?w[lang()].create:w[lang()].reset;}
