@@ -32,7 +32,7 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist/assets
-          cp manifest.json sw.js hewad-push-sw.js IMG-20261218-WA0063(1).jpg hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
+          cp manifest.json sw.js hewad-push-sw.js "IMG-20261218-WA0063(1).jpg" hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
           if [ -f index.html ]; then
             cp index.html dist/index.html
           elif [ -f "index(4).html" ]; then
@@ -42,7 +42,7 @@ jobs:
             echo "Missing website entry point: index.html or index(4).html"
             exit 1
           fi
-          for required in index.html manifest.json sw.js hewad-push-sw.js IMG-20261218-WA0063(1).jpg hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js; do
+          for required in index.html manifest.json sw.js hewad-push-sw.js "IMG-20261218-WA0063(1).jpg" hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js; do
             test -s "dist/$required" || { echo "Missing or empty required production asset: $required"; exit 1; }
           done
           test -f dist/.nojekyll || { echo "Missing required production asset: .nojekyll"; exit 1; }
