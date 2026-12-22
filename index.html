@@ -2880,6 +2880,16 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);f
 .hwc-otp-link:disabled{opacity:.5;cursor:default}
 .hwc-otp-timer{color:#16a34a;font:600 13px system-ui,sans-serif}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.5/build/css/intlTelInput.css">
+<style>
+/* Signup country picker: keep the international selector aligned with the existing auth form. */
+#mobile-number{width:100%;min-height:52px;direction:ltr;text-align:left;padding-inline-start:94px!important}
+.iti{width:100%;display:block;direction:ltr}
+.iti__country-container{z-index:5}
+.iti__dropdown-content{z-index:10000;max-width:min(340px,calc(100vw - 48px))}
+.iti__search-input{direction:ltr;text-align:left}
+.iti--inline-dropdown .iti__dropdown-content{margin-top:5px}
+</style>
 </head>
 <body>
 <div id="hwl" role="status" aria-live="polite"><header><img alt=""><h1>HEWAD COIN</h1><p dir="ltr">Your digital future starts here</p></header>
@@ -2975,7 +2985,7 @@ if(page==='home'){
  document.getElementById('home-create').onclick=()=>{history.pushState({hwcPage:'create'},'','#create');page='create';render()};
  return;
 }
-const title=page==='login'?t.welcome:page==='create'?t.create:t.reset;const subtitle=page==='login'?t.sublogin:page==='create'?t.subcreate:t.subforgot;const fields=page==='create'?'<div class="field-grid">'+field('full-name',t.full,t.fullph)+field('referral-code',t.ref,t.refph)+'</div>'+field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password'):page==='forgot'?field('email',t.email,t.emailph,'email'):field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password')+(page==='login'?'<label class="show-password-row" for="show-password"><input id="show-password" type="checkbox"> <span>Show password</span></label>':'');
+const title=page==='login'?t.welcome:page==='create'?t.create:t.reset;const subtitle=page==='login'?t.sublogin:page==='create'?t.subcreate:t.subforgot;const fields=page==='create'?'<div class="field-grid">'+field('full-name',t.full,t.fullph)+field('referral-code',t.ref,t.refph)+'</div>'+'<div class="field-item"><label class="field-label" for="mobile-number">'+t.countryMobile+'</label><div class="field-wrap"><input id="mobile-number" name="mobile-number" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="'+t.mobileph+'" required></div></div>'+field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password'):page==='forgot'?field('email',t.email,t.emailph,'email'):field('email',t.email,t.emailph,'email')+field('password',t.password,t.passph,'password')+(page==='login'?'<label class="show-password-row" for="show-password"><input id="show-password" type="checkbox"> <span>Show password</span></label>':'');
 area.innerHTML='<div class="brand-intro"><h2>'+title+'</h2><p>'+subtitle+'</p></div><form id="account-form" class="auth-form" novalidate>'+fields+(page==='login'?'<div class="forgot-row"><button type="button" class="text-link" id="forgot">'+t.forgot+'</button></div>':'')+'<button class="submit-btn '+(page==='login'?'login-btn':'create-btn')+'" type="submit">'+(page==='login'?t.login:page==='create'?t.create:t.reset)+'</button>'+(page==='forgot'?'':'<button type="button" class="auth-back-link" id="auth-back-link">‹ '+t.back+'</button>')+'</form><p class="auth-message" id="auth-message" role="status"></p>';
 if(page==='create'){const referralFromLink=new URLSearchParams(location.search).get('ref');const referralInput=document.getElementById('referral-code');if(referralInput&&referralFromLink&&!referralInput.value)referralInput.value=referralFromLink.trim().toUpperCase();}
 const backLink=document.getElementById('auth-back-link');if(backLink)backLink.onclick=goBack;
@@ -2987,16 +2997,17 @@ document.getElementById('hwc-theme-toggle').onclick=()=>{root.dataset.theme=root
 render()})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.5/build/js/intlTelInput.min.js"></script>
 <script>
 (function(){
 'use strict';
 const area=document.getElementById('hwc-form-area');
 const client=window.supabase&&window.supabase.createClient?window.supabase.createClient('https://qjclffmzkqfgqbbawhaz.supabase.co','sb_publishable_Sx7vXgrUAvdlWbjfwY6FVQ_DPEfEuPS',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;window.__hwcSharedClient=client;
 const words={
-en:{emailOk:'✓ Valid email format.',emailBad:'Enter a valid email address.',emailUsed:'This email is already registered. Please log in.',refOk:'✓ Referral code belongs to',refBad:'Referral code not found. Enter a valid code.',passOk:'✓ Password meets the requirements.',passBad:'Use at least 8 characters, including a letter and a number.',match:'✓ Passwords match.',noMatch:hwcT('Passwords do not match.'),show:'Show password',hide:'Hide password',loginBad:'Email or password is incorrect.',created:'Account created successfully.',loggedIn:'Login successful.',confirm:'Account created, but Supabase requires email confirmation before login. No OTP was enabled here.',connection:'Connection error. Check your internet and try again.',checking:'Checking referral code…',wait:'Please wait…',required:'Complete all required fields.'},
-ps:{emailOk:'✓ د برېښنالیک بڼه سمه ده.',emailBad:'سم برېښنالیک ولیکئ.',emailUsed:'دا برېښنالیک مخکې ثبت شوی؛ Login وکړئ.',refOk:'✓ د دې ریفرل کوډ مالک:',refBad:'دا ریفرل کوډ نشته؛ معتبر کوډ ولیکئ.',passOk:'✓ پټ نوم د امنیت شرطونه پوره کوي.',passBad:'لږ تر لږه ۸ توري، یو حرف او یوه شمېره وکاروئ.',match:'✓ دواړه پټ نومونه برابر دي.',noMatch:'پټ نومونه سره برابر نه دي.',show:'پټ نوم ښکاره کړئ',hide:'پټ نوم پټ کړئ',loginBad:'برېښنالیک یا پټ نوم ناسم دی.',created:'اکاونټ په بریالیتوب جوړ شو.',loggedIn:'په بریالیتوب Login شو.',confirm:'اکاونټ جوړ شو، خو د Supabase له تنظیماتو سره سم د ایمیل تایید اړین دی. OTP دلته نه دی فعال شوی.',connection:'اړیکه ونه شوه؛ انټرنېټ وګورئ او بیا هڅه وکړئ.',checking:'ریفرل کوډ کتل کېږي…',wait:'لږ انتظار وکړئ…',required:'ټولې اړینې خانې ډکې کړئ.'},
-fa:{emailOk:'✓ قالب ایمیل درست است.',emailBad:'ایمیل معتبر وارد کنید.',emailUsed:'این ایمیل قبلاً ثبت شده؛ وارد شوید.',refOk:'✓ مالک این کد معرف:',refBad:'کد معرف پیدا نشد؛ کد معتبر وارد کنید.',passOk:'✓ رمز عبور شرایط امنیتی را دارد.',passBad:'حداقل ۸ نویسه، شامل یک حرف و یک عدد وارد کنید.',match:'✓ رمزها مطابقت دارند.',noMatch:'رمزها مطابقت ندارند.',show:'نمایش رمز عبور',hide:'پنهان کردن رمز عبور',loginBad:'ایمیل یا رمز عبور نادرست است.',created:'حساب با موفقیت ایجاد شد.',loggedIn:'ورود موفق بود.',confirm:'حساب ایجاد شد، اما تنظیمات Supabase تأیید ایمیل را لازم می‌داند. OTP اینجا فعال نشده است.',connection:'اتصال ممکن نشد؛ اینترنت را بررسی کنید.',checking:'در حال بررسی کد معرف…',wait:'لطفاً صبر کنید…',required:'همه خانه‌های ضروری را تکمیل کنید.'},
-ar:{emailOk:'✓ صيغة البريد صحيحة.',emailBad:'أدخل بريداً إلكترونياً صالحاً.',emailUsed:'هذا البريد مسجل مسبقاً؛ يرجى تسجيل الدخول.',refOk:'✓ مالك رمز الإحالة:',refBad:'رمز الإحالة غير موجود؛ أدخل رمزاً صالحاً.',passOk:'✓ كلمة المرور تستوفي متطلبات الأمان.',passBad:'استخدم ٨ أحرف على الأقل، مع حرف ورقم.',match:'✓ كلمتا المرور متطابقتان.',noMatch:'كلمتا المرور غير متطابقتين.',show:'إظهار كلمة المرور',hide:'إخفاء كلمة المرور',loginBad:'البريد أو كلمة المرور غير صحيحة.',created:'تم إنشاء الحساب بنجاح.',loggedIn:'تم تسجيل الدخول بنجاح.',confirm:'تم إنشاء الحساب، لكن إعدادات Supabase تتطلب تأكيد البريد. لم يتم تفعيل OTP هنا.',connection:'تعذر الاتصال؛ تحقق من الإنترنت.',checking:'جارٍ التحقق من رمز الإحالة…',wait:'يرجى الانتظار…',required:'أكمل جميع الحقول المطلوبة.'}
+en:{emailOk:'✓ Valid email format.',emailBad:'Enter a valid email address.',emailUsed:'This email is already registered. Please log in.',refOk:'✓ Referral code belongs to',refBad:'Referral code not found. Enter a valid code.',passOk:'✓ Password meets the requirements.',passBad:'Use at least 8 characters, including a letter and a number.',match:'✓ Passwords match.',noMatch:hwcT('Passwords do not match.'),show:'Show password',hide:'Hide password',loginBad:'Email or password is incorrect.',created:'Account created successfully.',loggedIn:'Login successful.',confirm:'Account created, but Supabase requires email confirmation before login. No OTP was enabled here.',connection:'Connection error. Check your internet and try again.',checking:'Checking referral code…',wait:'Please wait…',required:'Complete all required fields.',countryMobile:'Country and mobile number',mobileph:'Enter your mobile number',mobileRequired:'Choose a country and enter your mobile number.',mobileInvalid:'Enter a valid mobile number for the selected country.',mobileUsed:'This mobile number is already registered.',countryPickerUnavailable:'The country selector could not load. Refresh the page and try again.'},
+ps:{emailOk:'✓ د برېښنالیک بڼه سمه ده.',emailBad:'سم برېښنالیک ولیکئ.',emailUsed:'دا برېښنالیک مخکې ثبت شوی؛ Login وکړئ.',refOk:'✓ د دې ریفرل کوډ مالک:',refBad:'دا ریفرل کوډ نشته؛ معتبر کوډ ولیکئ.',passOk:'✓ پټ نوم د امنیت شرطونه پوره کوي.',passBad:'لږ تر لږه ۸ توري، یو حرف او یوه شمېره وکاروئ.',match:'✓ دواړه پټ نومونه برابر دي.',noMatch:'پټ نومونه سره برابر نه دي.',show:'پټ نوم ښکاره کړئ',hide:'پټ نوم پټ کړئ',loginBad:'برېښنالیک یا پټ نوم ناسم دی.',created:'اکاونټ په بریالیتوب جوړ شو.',loggedIn:'په بریالیتوب Login شو.',confirm:'اکاونټ جوړ شو، خو د Supabase له تنظیماتو سره سم د ایمیل تایید اړین دی. OTP دلته نه دی فعال شوی.',connection:'اړیکه ونه شوه؛ انټرنېټ وګورئ او بیا هڅه وکړئ.',checking:'ریفرل کوډ کتل کېږي…',wait:'لږ انتظار وکړئ…',required:'ټولې اړینې خانې ډکې کړئ.',countryMobile:'هېواد او د موبايل شمېره',mobileph:'خپل موبايل نمبر ولیکئ',mobileRequired:'هېواد وټاکئ او موبايل نمبر ولیکئ.',mobileInvalid:'د ټاکل شوي هېواد لپاره سمه موبايل شمېره ولیکئ.',mobileUsed:'دا موبايل شمېره مخکې ثبت شوې ده.',countryPickerUnavailable:'د هېوادونو انتخاب نه پورته کېږي؛ پاڼه تازه کړئ او بیا هڅه وکړئ.'},
+fa:{emailOk:'✓ قالب ایمیل درست است.',emailBad:'ایمیل معتبر وارد کنید.',emailUsed:'این ایمیل قبلاً ثبت شده؛ وارد شوید.',refOk:'✓ مالک این کد معرف:',refBad:'کد معرف پیدا نشد؛ کد معتبر وارد کنید.',passOk:'✓ رمز عبور شرایط امنیتی را دارد.',passBad:'حداقل ۸ نویسه، شامل یک حرف و یک عدد وارد کنید.',match:'✓ رمزها مطابقت دارند.',noMatch:'رمزها مطابقت ندارند.',show:'نمایش رمز عبور',hide:'پنهان کردن رمز عبور',loginBad:'ایمیل یا رمز عبور نادرست است.',created:'حساب با موفقیت ایجاد شد.',loggedIn:'ورود موفق بود.',confirm:'حساب ایجاد شد، اما تنظیمات Supabase تأیید ایمیل را لازم می‌داند. OTP اینجا فعال نشده است.',connection:'اتصال ممکن نشد؛ اینترنت را بررسی کنید.',checking:'در حال بررسی کد معرف…',wait:'لطفاً صبر کنید…',required:'همه خانه‌های ضروری را تکمیل کنید.',countryMobile:'کشور و شماره موبایل',mobileph:'شماره موبایل خود را وارد کنید',mobileRequired:'کشور را انتخاب کرده و شماره موبایل را وارد کنید.',mobileInvalid:'شماره موبایل معتبر برای کشور انتخاب‌شده وارد کنید.',mobileUsed:'این شماره موبایل قبلاً ثبت شده است.',countryPickerUnavailable:'انتخاب‌گر کشور بارگذاری نشد؛ صفحه را تازه‌سازی کنید.'},
+ar:{emailOk:'✓ صيغة البريد صحيحة.',emailBad:'أدخل بريداً إلكترونياً صالحاً.',emailUsed:'هذا البريد مسجل مسبقاً؛ يرجى تسجيل الدخول.',refOk:'✓ مالك رمز الإحالة:',refBad:'رمز الإحالة غير موجود؛ أدخل رمزاً صالحاً.',passOk:'✓ كلمة المرور تستوفي متطلبات الأمان.',passBad:'استخدم ٨ أحرف على الأقل، مع حرف ورقم.',match:'✓ كلمتا المرور متطابقتان.',noMatch:'كلمتا المرور غير متطابقتين.',show:'إظهار كلمة المرور',hide:'إخفاء كلمة المرور',loginBad:'البريد أو كلمة المرور غير صحيحة.',created:'تم إنشاء الحساب بنجاح.',loggedIn:'تم تسجيل الدخول بنجاح.',confirm:'تم إنشاء الحساب، لكن إعدادات Supabase تتطلب تأكيد البريد. لم يتم تفعيل OTP هنا.',connection:'تعذر الاتصال؛ تحقق من الإنترنت.',checking:'جارٍ التحقق من رمز الإحالة…',wait:'يرجى الانتظار…',required:'أكمل جميع الحقول المطلوبة.',countryMobile:'الدولة ورقم الهاتف',mobileph:'أدخل رقم هاتفك',mobileRequired:'اختر الدولة وأدخل رقم الهاتف.',mobileInvalid:'أدخل رقم هاتف صالحاً للدولة المحددة.',mobileUsed:'رقم الهاتف هذا مسجل مسبقاً.',countryPickerUnavailable:'تعذر تحميل قائمة الدول؛ حدّث الصفحة وحاول مرة أخرى.'}
 };
 const lang=()=>document.documentElement.lang||'en';
 const t=()=>words[lang()]||words.en;
@@ -3006,9 +3017,15 @@ const emailValid=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const passValid=v=>v.length>=8&&/[A-Za-z]/.test(v)&&/[0-9]/.test(v);
 async function lookup(code){const {data,error}=await client.rpc('lookup_referral_code',{p_code:code.trim().toUpperCase()});if(error)throw error;return Array.isArray(data)?data[0]||null:data||null;}
 let lookupTimer=null,lookupSequence=0;
+let mobileIti=null;
 function attach(){
  const form=document.getElementById('account-form');if(!form||form.dataset.authEnhanced==='true')return;form.dataset.authEnhanced='true';
  const email=document.getElementById('email');
+ const mobileInput=document.getElementById('mobile-number');
+ if(mobileInput){
+  if(typeof window.intlTelInput!=='function'){notice(t().countryPickerUnavailable,'warning');}
+  else{mobileIti=window.intlTelInput(mobileInput,{initialCountry:'af',separateDialCode:true,nationalMode:false,autoPlaceholder:'polite',countrySearch:true,allowDropdown:true,utilsScript:'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.5/build/js/utils.js'});}
+ }
  // Keep field validation silent; report actionable errors only when submitting.
  const ref=document.getElementById('referral-code');
  if(ref)ref.addEventListener('input',()=>{const code=ref.value.trim(),seq=++lookupSequence;clearTimeout(lookupTimer);if(!code){feedback('referral-code','','');return;}feedback('referral-code',t().checking,'checking');lookupTimer=setTimeout(async()=>{try{const owner=await lookup(code);if(seq!==lookupSequence)return;feedback('referral-code',owner?t().refOk+' '+owner.owner_name:t().refBad,owner?'valid':'invalid');}catch(e){if(seq===lookupSequence)feedback('referral-code',t().connection,'invalid');}},400);});
@@ -3080,11 +3097,17 @@ document.addEventListener('submit',async function(event){
   if(page==='create'){
    const full=(document.getElementById('full-name').value||'').trim(),parts=full.split(/\s+/).filter(Boolean);
    const password=document.getElementById('password').value,ref=(document.getElementById('referral-code').value||'').trim().toUpperCase();
+   const mobileInput=document.getElementById('mobile-number');
    if(full.length<2){notice(t().required);return;}
    if(!passValid(password)){notice(t().passBad,'warning');return;}
+   if(!mobileIti||!mobileInput){notice(t().countryPickerUnavailable,'warning');return;}
+   try{if(mobileIti.promise)await mobileIti.promise;}catch(_){notice(t().countryPickerUnavailable,'warning');return;}
+   const mobile=mobileIti.getNumber(),countryData=mobileIti.getSelectedCountryData(),country=(countryData&&countryData.name||'').trim();
+   if(!country||!mobile){feedback('mobile-number',t().mobileRequired,'invalid');return;}
+   if(!mobileIti.isValidNumber()||!/^\\+[1-9]\\d{7,14}$/.test(mobile)){feedback('mobile-number',t().mobileInvalid,'invalid');return;}
    if(ref){const owner=await lookup(ref);if(!owner){feedback('referral-code',t().refBad,'invalid');return;}feedback('referral-code',t().refOk+' '+owner.owner_name,'valid');}
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:full,first_name:parts[0],last_name:parts.slice(1).join('')||null,referred_by_code:ref||null}}});
-   if(error){if(/already|registered|exists/i.test(error.message||'')){feedback('email',t().emailUsed,'invalid');return;}throw error;}
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:full,first_name:parts[0],last_name:parts.slice(1).join('')||null,referred_by_code:ref||null,mobile_number:mobile,country}}});
+   if(error){if(/mobile number is already registered|mobile.*already|already registered/i.test(error.message||'')){feedback('mobile-number',t().mobileUsed,'invalid');return;}if(/already|registered|exists/i.test(error.message||'')){feedback('email',t().emailUsed,'invalid');return;}throw error;}
    if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){feedback('email',t().emailUsed,'invalid');return;}
    if(data.session&&data.session.user){await syncApp(data.session);openApp(data.session.user,t().created);return;}
    showOtpStep(email,'signup');return;
