@@ -15,7 +15,7 @@ var P='data:image/png;base64,',I192=P+'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlA
 window.__HWC_ICON192=I192;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hwcDeferred=e});
 function link(rel,href,extra){var l=document.createElement('link');l.rel=rel;l.href=href;if(extra)for(var k in extra)l.setAttribute(k,extra[k]);document.head.appendChild(l)}
-link('icon','icon-192.png',{type:'image/png'});link('apple-touch-icon','icon-192.png');
+link('icon','logo-circle.svg',{type:'image/svg+xml'});link('apple-touch-icon','logo-circle.svg',{type:'image/svg+xml'});
 
 try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)}))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 })();
@@ -2904,7 +2904,7 @@ img[src*="hewad-logo"]{clip-path:circle(38%);scale:1.3;background:transparent!im
 <script>(function(){
 'use strict';
 var w=document.getElementById('hwl'),q=function(s){return w.querySelector(s)},btns=w.querySelectorAll('button'),failed=[],shown=0,session,asked=false,t0=Date.now(),fonts=false,loaded=false;
-q('img').src='hewad-logo.webp';
+q('img').src='logo-circle.svg';
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'){var src=t.getAttribute('src')||'unknown script';if(!failed.includes(src.split('?')[0]))failed.push(src.split('?')[0]);}},true);
 addEventListener('load',function(){loaded=true},{once:true});
 document.fonts?document.fonts.ready.then(function(){fonts=true}):fonts=true;
@@ -2949,7 +2949,7 @@ var iv=setInterval(check,120);
 <symbol id="hwc-a-activePosition" viewBox="0 0 100 100"><g fill="none" stroke="#ffe9a0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 56l-8 0 -4 -4M70 56l8 0 4 -4M36 64l-8 6 -2 2M64 64l8 6 2 2M50 66v10"/></g><ellipse cx="50" cy="60" rx="26" ry="9" fill="url(#hwcAd)" stroke="#ffe27a" stroke-width="1.6"/><ellipse cx="50" cy="57" rx="18" ry="5.5" fill="none" stroke="#6df0a4" stroke-width="1.4"/><use href="#hwc-a-coin" x="26" y="4" width="48" height="48"/><use href="#hwc-a-stk" x="12" y="52"/><use href="#hwc-a-stk" x="88" y="52"/><use href="#hwc-a-stk" x="22" y="76"/><use href="#hwc-a-stk" x="78" y="76"/><use href="#hwc-a-stk" x="50" y="88"/></symbol>
 </defs></svg>
 <section id="hwc-auth" data-theme="dark"><main class="hwc-screen">
-<header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><img class="hwc-logo" src="hewad-logo.webp" alt="HEWAD COIN gold H coin emblem"><h1 class="hwc-brand-name">HEWAD COIN</h1></div></header>
+<header class="hwc-top"><button class="hwc-back" id="hwc-back" type="button" aria-label="Go back" hidden>‹</button><div class="hwc-controls"><div class="hwc-language-area"><button class="hwc-control" id="hwc-language-toggle" type="button" aria-expanded="false">🌐 <span id="hwc-current-language">English</span>⌄</button><div class="hwc-language-menu" id="hwc-language-menu"><button class="hwc-language-option" data-language="ps" type="button">پښتو</button><button class="hwc-language-option" data-language="en" type="button">English</button><button class="hwc-language-option" data-language="fa" type="button">دری</button><button class="hwc-language-option" data-language="ar" type="button">العربية</button></div></div><button class="hwc-control" id="hwc-theme-toggle" type="button">☾ <span id="hwc-theme-label">Dark</span></button></div><div class="hwc-brand"><img class="hwc-logo" src="logo-circle.svg" alt="HEWAD COIN gold H coin emblem"><h1 class="hwc-brand-name">HEWAD COIN</h1></div></header>
 <section class="hwc-form-area" id="hwc-form-area" aria-live="polite"></section><footer class="hwc-footer" id="hwc-footer"><span>HEWAD COIN · Secure Account Access</span></footer>
 </main></section>
 <script>(function(){var i=document.querySelector('#hwc-auth .hwc-logo');if(!i)return;function sw(){if(!i.parentNode)return;var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','hwc-logo');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('role','img');s.setAttribute('aria-label','HEWAD COIN');s.innerHTML='<use href="#hwc-a-coin"/>';i.parentNode.replaceChild(s,i);i=s}if(i.complete&&i.naturalWidth===0)sw();else i.addEventListener('error',sw,{once:true})})();</script>
@@ -8539,7 +8539,7 @@ async function renderWebsiteChatView(container, onBack){
  const client = window.hwcSupabase, user = window.hwcCurrentUser;
  const isOnline = await checkAdminsOnline(client);
  const brandLogoEl = document.querySelector('#hwc-app .app-brand-mark');
- const logoUrl = 'hewad-logo.webp';
+ const logoUrl = 'logo-circle.svg';
 
  container.innerHTML =
   '<section class="hwc-wschat-shell" aria-label="'+esc(t.webChat)+'">' +
@@ -14008,9 +14008,16 @@ run()})();</script>
 #hwc-auth#hwc-auth .hwc-logo{width:100px!important;height:auto!important;max-height:100px!important}
 #hwc-auth#hwc-auth[data-page="home"] .hwc-logo{width:clamp(118px,21vh,150px)!important;max-height:150px!important}
 #hwc-auth#hwc-auth[data-page="create"] .hwc-logo{width:clamp(66px,11vh,92px)!important;max-height:92px!important}
-#hwc-app#hwc-app .app-brand .app-brand-mark{width:42px;height:42px;flex:0 0 42px;background:url("hewad-logo.webp") center/contain no-repeat!important}
+#hwc-app#hwc-app .app-brand .app-brand-mark{width:42px;height:42px;flex:0 0 42px;background:url("logo-circle.svg") center/cover no-repeat!important;border:0!important;border-radius:50%!important;box-shadow:none!important;clip-path:none!important;scale:1!important}
 #hwc-app#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .hwc-swap-confirm-line.hwc-cv-send b{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important}
 #hwc-app#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .hwc-swap-confirm-line.hwc-swap-fee b{color:#ef4444!important;-webkit-text-fill-color:#ef4444!important}
+</style>
+<style id="hewad-circular-logo-assets">
+#hwl img{width:168px;height:168px;aspect-ratio:1/1;object-fit:contain;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important}
+#hwc-auth .hwc-brand .hwc-logo{width:clamp(82px,16vh,112px);height:auto;aspect-ratio:1/1;object-fit:contain;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important}
+#hwc-app .app-brand .app-brand-mark{background-image:url("logo-circle.svg")!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;border:0!important;border-radius:50%!important;box-shadow:none!important;clip-path:none!important;scale:1!important}
+#hwc-app .hwc-wschat-brand-logo{border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;overflow:hidden}
+#hwc-app .hwc-wschat-brand-logo img{width:100%;height:100%;object-fit:cover;border:0!important;border-radius:50%!important;background:transparent!important}
 </style>
 <script>window.hwcSourcesHtml=function(d){
 const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
