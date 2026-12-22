@@ -11969,9 +11969,8 @@ document.addEventListener('submit', function(e){
  if(!form || !form.closest || !form.closest('#hwc-app')) return;
  if(form.id === 'hwc-kyc-form') return;
  const isRestrictedForm = form.id === 'hwc-dg-redeem-form' ||
-  form.classList.contains('withdraw-form') ||
   form.id === 'stake-form' ||
-  Boolean(form.closest('.mining-page, .withdraw-page, .deposit-page, .stake-page, .gift-page-simple'));
+  Boolean(form.closest('.mining-page, .deposit-page, .stake-page, .gift-page-simple'));
  if(isRestrictedForm){
   e.preventDefault();
   e.stopPropagation();
