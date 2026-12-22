@@ -151,13 +151,25 @@ const assetName=(a:any)=>{const x=String(a||"HDC").toUpperCase();return x==="USD
 const stIcon=(s:string)=>{const x=String(s||"").toLowerCase();return ["completed","approved","paid","success"].includes(x)?"✅":x==="recorded"?"📝":["pending","processing"].includes(x)?"⏳":["rejected","failed"].includes(x)?"❌":["cancelled","canceled"].includes(x)?"✖️":"•";};
 async function txPage(db:any,uid:string,l:Lang,page=0,chat:number,msg?:number){
 const t=T[l],size=3;
-const [wr,dr]=await Promise.all([
+const [wr,dr,withdrawals,depRequests]=await Promise.all([
 db.from("wallet_transactions").select("id,asset,amount,transaction_type,status,description,reference,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(5000),
-db.from("staking_daily_results").select("id,position_id,asset,amount,result_type,created_at").eq("user_id",uid).eq("result_type","loss").order("created_at",{ascending:false}).limit(5000)
+db.from("staking_daily_results").select("id,position_id,asset,amount,result_type,created_at").eq("user_id",uid).eq("result_type","loss").order("created_at",{ascending:false}).limit(5000),
+db.from("withdrawal_requests").select("id,asset,amount,status,network,fee_amount,tx_hash,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(5000),
+db.from("deposit_requests").select("id,asset,amount,status,network,reference,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(5000)
 ]);
-if(wr.error)throw wr.error;if(dr.error)throw dr.error;
+for(const x of [wr,dr,withdrawals,depRequests])if(x.error)throw x.error;
+const withdrawalIds=new Set((withdrawals.data||[]).map((x:any)=>String(x.id)));
+const depositIds=new Set((depRequests.data||[]).map((x:any)=>String(x.id)));
+const walletRows=(wr.data||[]).filter((x:any)=>{
+const kind=String(x.transaction_type||"").toLowerCase(),ref=String(x.reference||"");
+if((kind==="deposit"||String(x.description||"").toLowerCase().includes("deposit approved"))&&depositIds.has(ref))return false;
+if((kind==="withdrawal"||kind==="withdraw")&&withdrawalIds.has(ref))return false;
+return true;
+});
 const rows:any[]=[
-...(wr.data||[]).map((x:any)=>({id:x.id,reference:x.reference,kind:String(x.transaction_type||"").toLowerCase(),asset:x.asset,amount:Number(x.amount||0),status:x.status,description:x.description||"",created_at:x.created_at,neg:["debit","withdrawal","withdraw"].includes(String(x.transaction_type||"").toLowerCase())||(String(x.transaction_type||"").toLowerCase()==="adjustment"&&Number(x.amount)<0)})),
+...walletRows.map((x:any)=>({id:x.id,reference:x.reference,kind:String(x.transaction_type||"").toLowerCase(),asset:x.asset,amount:Number(x.amount||0),status:x.status,description:x.description||"",created_at:x.created_at,neg:["debit","withdrawal","withdraw"].includes(String(x.transaction_type||"").toLowerCase())||(String(x.transaction_type||"").toLowerCase()==="adjustment"&&Number(x.amount)<0)})),
+...(depRequests.data||[]).map((x:any)=>({id:x.id,reference:x.reference||x.id,kind:"deposit",asset:x.asset,amount:Number(x.amount||0),status:x.status,description:"Deposit request",network:x.network,created_at:x.created_at,neg:false})),
+...(withdrawals.data||[]).map((x:any)=>({id:x.id,reference:x.tx_hash||x.id,kind:"withdrawal",asset:x.asset,amount:Number(x.amount||0),status:x.status,description:"Withdrawal request",network:x.network,fee_amount:Number(x.fee_amount||0),created_at:x.created_at,neg:!["rejected","cancelled","canceled","failed"].includes(String(x.status||"").toLowerCase())})),
 ...(dr.data||[]).map((x:any)=>({id:x.id,position_id:x.position_id,reference:x.position_id,kind:"loss",asset:x.asset||"HDC",amount:Number(x.amount||0),status:"recorded",description:"Staking loss distribution",created_at:x.created_at,neg:true}))
 ].sort((a:any,b:any)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
 const pages=Math.max(1,Math.ceil(rows.length/size)),p=Math.max(0,Math.min(page,pages-1)),shown=rows.slice(p*size,p*size+size);
@@ -166,13 +178,13 @@ if(!shown.length)out+="\n"+esc(t.noTx24)+"\n";
 shown.forEach((x:any,i:number)=>{
 const desc=String(x.description||"");
 const feeMatch=desc.match(/fee of\s+([0-9]+(?:\.[0-9]+)?)\s*(HDC|USDT|USD)/i);
-const fee=feeMatch?fmt(feeMatch[1],8)+" "+assetName(feeMatch[2]):"—";
-const network=/BEP20|BSC/i.test(desc)?"BSC (BEP20)":(/TRC20|TRON/i.test(desc)?"TRC20":"");
+const fee=Number(x.fee_amount||0)>0?fmt(x.fee_amount,8)+" "+assetName(x.asset):feeMatch?fmt(feeMatch[1],8)+" "+assetName(feeMatch[2]):"—";
+const network=String(x.network||"")||(/BEP20|BSC/i.test(desc)?"BSC (BEP20)":(/TRC20|TRON/i.test(desc)?"TRC20":""));
 const txid=String(x.reference||x.id||x.position_id||"—");
 out+="\n━━━━━━━━━━━━━━━━━━\n"+(p*size+i+1)+". "+txIcon(x)+" <b>"+esc(txTypeLabel(x,l))+"</b>\n\n"+
 "💰 <b>"+esc(t.amount)+": "+(x.neg?"−":"+")+fmt(Math.abs(x.amount),8)+" "+esc(assetName(x.asset))+"</b>\n"+
 "💳 "+esc(t.txFee)+": "+esc(fee)+"\n"+
-(network?"🌐 "+esc(t.txNetwork)+": "+network+"\n":"")+
+(network?"🌐 "+esc(t.txNetwork)+": "+esc(network)+"\n":"")+
 "📊 "+esc(t.status)+": "+stIcon(x.status)+" "+esc(status(x.status,l))+"\n"+
 "🆔 "+esc(t.id)+": <code>"+esc(txid)+"</code>\n"+
 "📅 "+esc(t.date)+": "+esc(date(x.created_at,true))+"\n";
