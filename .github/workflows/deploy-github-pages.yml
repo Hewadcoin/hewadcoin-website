@@ -34,7 +34,11 @@ jobs:
           mkdir -p dist/assets
           cp index.html manifest.json sw.js hewad-push-sw.js 1797065831978.png hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll dist/
           for required in index.html manifest.json sw.js hewad-push-sw.js 1797065831978.png hewad-leaderboard.js hewad-kyc-four-step.js hewad-withdraw-upgrade.js hewad-sport.js hewad-wallet-tabs.js .nojekyll; do
-            test -s "dist/$required" || { echo "Missing required production asset: $required"; exit 1; }
+            if [ "$required" = ".nojekyll" ]; then
+              test -f "dist/$required" || { echo "Missing required production asset: $required"; exit 1; }
+            else
+              test -s "dist/$required" || { echo "Missing required production asset: $required"; exit 1; }
+            fi
           done
           node --check dist/sw.js
           node --check dist/hewad-push-sw.js
