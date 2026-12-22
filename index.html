@@ -13993,6 +13993,91 @@ var t,o=new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,150)});
 function watch(){o.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['lang','data-theme','style','hidden']})}
 function run(){o.disconnect();words();theme();watch()}
 run()})();</script>
-<style>#hwc-app .hwc-bgfix,#wa.hwc-bgfix,#wa .hwc-bgfix{background:var(--app-panel,#f5f5f5)!important}#hwc-app .hwc-txfix,#wa .hwc-txfix{color:var(--app-text,#17201c)!important}</style><style id="hwc-v14">#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card{background:transparent!important;border:1.5px solid #c9962f!important;outline:1px solid rgba(201,150,47,.55)!important;outline-offset:-6px!important;box-shadow:none!important}#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card:before,#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card:after{content:none!important}#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card :is(.home-feature-title,.home-feature-title *){color:#fff!important}#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app[data-theme="light"] .home-feature-card.home-feature-card :is(.home-feature-title,.home-feature-title *){color:#17201c!important;text-shadow:none!important}</style></body>
+<style>#hwc-app .hwc-bgfix,#wa.hwc-bgfix,#wa .hwc-bgfix{background:var(--app-panel,#f5f5f5)!important}#hwc-app .hwc-txfix,#wa .hwc-txfix{color:var(--app-text,#17201c)!important}</style><style id="hwc-v14">#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card{background:transparent!important;border:1.5px solid #c9962f!important;outline:1px solid rgba(201,150,47,.55)!important;outline-offset:-6px!important;box-shadow:none!important}#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card:before,#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card:after{content:none!important}#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app .home-feature-card.home-feature-card :is(.home-feature-title,.home-feature-title *){color:#fff!important}#hwc-app#hwc-app#hwc-app#hwc-app#hwc-app[data-theme="light"] .home-feature-card.home-feature-card :is(.home-feature-title,.home-feature-title *){color:#17201c!important;text-shadow:none!important}</style>
+<style id="hewad-supplied-photo-logo-v1">
+  #hwl img,
+  #hwc-auth .hwc-logo,
+  #hwc-app .app-brand-mark,
+  #hwc-app .hwc-support-logo {
+    border-radius: 50% !important;
+    object-fit: contain !important;
+    background: transparent !important;
+  }
+  #hwc-app .app-brand-mark {
+    display: grid !important;
+    place-items: center !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #hwc-app .app-brand-mark .hwc-app-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+  #hwc-app .hwc-support-logo {
+    display: block;
+    width: 52px;
+    height: 52px;
+    margin: 0 0 4px;
+    object-fit: contain;
+    border: 0;
+    box-shadow: none;
+  }
+</style>
+<script id="hewad-supplied-photo-logo-v1-script">
+(function () {
+  'use strict';
+  var src = './logo-circle.svg';
+  function makeImage(className, alt) {
+    var img = document.createElement('img');
+    img.className = className || '';
+    img.alt = alt || 'HEWAD COIN';
+    img.src = src;
+    return img;
+  }
+  function setImage(img) {
+    if (!img) return;
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.alt = 'HEWAD COIN';
+    img.style.borderRadius = '50%';
+    img.style.objectFit = 'contain';
+  }
+  function apply() {
+    var loading = document.querySelector('#hwl img');
+    var auth = document.querySelector('#hwc-auth .hwc-logo');
+    setImage(loading);
+    setImage(auth);
+
+    document.querySelectorAll('#hwc-app .app-brand-mark').forEach(function (mark) {
+      var img = mark.querySelector('img.hwc-app-logo');
+      if (!img) {
+        img = makeImage('hwc-app-logo', 'HEWAD COIN');
+        mark.replaceChildren(img);
+      } else {
+        setImage(img);
+      }
+    });
+
+    document.querySelectorAll('#hwc-app .hwc-support-head').forEach(function (head) {
+      var img = head.querySelector(':scope > .hwc-support-logo');
+      if (!img) {
+        img = makeImage('hwc-support-logo', 'HEWAD COIN');
+        head.insertBefore(img, head.firstChild);
+      } else {
+        setImage(img);
+      }
+    });
+  }
+  apply();
+  var observer = new MutationObserver(function () { apply(); });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', apply, { once: true });
+})();
+</script>
+
+</body>
 </html>
 
