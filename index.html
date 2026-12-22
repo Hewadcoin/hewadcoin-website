@@ -14037,23 +14037,31 @@ run()})();</script>
     margin: 0 0 4px;
   }
 </style>
-<script id="hewad-supplied-photo-logo-v2-script">
+<script id="hewad-supplied-photo-logo-v3-script">
 (function () {
   'use strict';
-  var src = new URL('./logo-circle.svg?v=20261222c', document.baseURI).href;
+  var src = new URL('./logo-circle.svg?v=20261222d', document.baseURI).href;
   function makeImage(className) {
     var img = document.createElement('img');
     img.className = className;
     img.alt = 'HEWAD COIN';
     img.decoding = 'async';
+    img.loading = 'eager';
     img.src = src;
     return img;
   }
-  function setImage(img) {
-    if (!img) return;
-    img.src = src;
+  function setImage(node, className) {
+    if (!node) return null;
+    var img = node;
+    if (String(node.tagName || '').toLowerCase() !== 'img') {
+      img = makeImage(className || node.getAttribute('class') || '');
+      node.parentNode && node.parentNode.replaceChild(img, node);
+    }
+    if (className) img.className = className;
     img.alt = 'HEWAD COIN';
     img.decoding = 'async';
+    img.loading = 'eager';
+    if (img.getAttribute('src') !== src) img.src = src;
     img.style.display = 'block';
     img.style.objectFit = 'contain';
     img.style.objectPosition = 'center';
@@ -14061,19 +14069,18 @@ run()})();</script>
     img.style.background = 'transparent';
     img.style.opacity = '1';
     img.style.visibility = 'visible';
+    return img;
   }
   function apply() {
-    var loading = document.querySelector('#hwl > header > img');
-    var auth = document.querySelector('#hwc-auth .hwc-brand > .hwc-logo');
-    setImage(loading);
-    setImage(auth);
+    setImage(document.querySelector('#hwl > header > img'), '');
+    setImage(document.querySelector('#hwc-auth .hwc-brand > .hwc-logo'), 'hwc-logo');
     document.querySelectorAll('#hwc-app .app-brand-mark').forEach(function (mark) {
       var img = mark.querySelector(':scope > img.hwc-app-logo');
       if (!img) {
         img = makeImage('hwc-app-logo');
         mark.replaceChildren(img);
       }
-      setImage(img);
+      setImage(img, 'hwc-app-logo');
     });
     document.querySelectorAll('#hwc-app .hwc-support-head').forEach(function (head) {
       var img = head.querySelector(':scope > img.hwc-support-logo');
@@ -14081,7 +14088,7 @@ run()})();</script>
         img = makeImage('hwc-support-logo');
         head.insertBefore(img, head.firstChild);
       }
-      setImage(img);
+      setImage(img, 'hwc-support-logo');
     });
   }
   apply();
