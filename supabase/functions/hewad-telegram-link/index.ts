@@ -260,7 +260,7 @@ if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat
 async function profilePage(db:any,uid:string,l:Lang,chat:number,msg?:number){
 const t=T[l];
 const [pr,auth,telegram]=await Promise.all([
-db.from("profiles").select("id,mobile_number").eq("id",uid).maybeSingle(),
+db.from("profiles").select("id").eq("id",uid).maybeSingle(),
 db.auth.admin.getUserById(uid),
 db.from("telegram_account_links").select("linked_at").eq("user_id",uid).maybeSingle()
 ]);
@@ -268,11 +268,10 @@ for(const x of [pr,auth,telegram])if(x.error)throw x.error;
 const user=auth.data?.user||{},email=String(user.email||"");
 const at=email.indexOf("@");
 const maskedEmail=at>0?email.slice(0,1)+"***"+email.slice(at):"—";
-const p=pr.data||{};
 const out="<b>👤 HEWAD COIN — "+esc(t.profile)+"</b>\\n━━━━━━━━━━━━━━━━━━\\n\\n"+
 "🆔 <b>"+esc(t.userId)+":</b>\\n<code>"+esc(uid)+"</code>\\n\\n"+
 "📧 <b>"+esc(t.email)+":</b>\\n"+esc(maskedEmail)+"\\n\\n"+
-"📱 <b>"+esc(t.phone)+":</b>\\n"+esc(p.mobile_number||"—")+"\\n\\n"+
+
 "💎 <b>HEWAD COIN</b>";
 const markup={inline_keyboard:[[{text:t.refresh,callback_data:"profile:refresh"},{text:t.mainMenu,callback_data:"menu:home"}]]};
 if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
