@@ -13,7 +13,7 @@ self.addEventListener('push', event => {
     ? payload.title.trim().slice(0, 120)
     : 'HEWAD COIN';
   const body = typeof payload.body === 'string' ? payload.body.slice(0, 500) : '';
-  const icon = new URL('../1797065831978.png', self.registration.scope).href;
+  const icon = new URL('../logo-circle.svg', self.registration.scope).href;
 
   event.waitUntil(self.registration.showNotification(title, {
     body,
