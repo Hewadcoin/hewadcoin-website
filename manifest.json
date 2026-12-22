@@ -20,9 +20,9 @@
   ],
   "icons": [
     {
-      "src": "IMG-20261218-WA0063(1).jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
+      "src": "logo-circle.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
