@@ -4064,10 +4064,11 @@ const convertState={rates:[],fees:{},wallet:null,loaded:false,loading:false,erro
 const roundAsset=(n,a)=>{const p=10**currencyScale(a);return Math.round((Number(n)+Number.EPSILON)*p)/p;};
 function convertRate(from,to){
  const rows=convertState.rates||[];
- const direct=rows.find(x=>x.base_asset===from&&x.quote_asset===to&&Number(x.rate)>0);
- if(direct)return Number(direct.rate);
- const inverse=rows.find(x=>x.base_asset===to&&x.quote_asset===from&&Number(x.rate)>0);
- if(inverse)return 1/Number(inverse.rate);
+ // HDC/USD admin Buy & Sell rates are directional: the platform buys HDC at buy_rate and sells HDC at sell_rate.
+ const direct=rows.find(x=>x.base_asset===from&&x.quote_asset===to&&Number(x.base_asset==='HDC'?(x.buy_rate||x.rate):x.rate)>0);
+ if(direct)return Number(direct.base_asset==='HDC'?(direct.buy_rate||direct.rate):direct.rate);
+ const inverse=rows.find(x=>x.base_asset===to&&x.quote_asset===from&&Number(x.base_asset==='HDC'?(x.sell_rate||x.rate):x.rate)>0);
+ if(inverse)return 1/Number(inverse.base_asset==='HDC'?(inverse.sell_rate||inverse.rate):inverse.rate);
  if(from!=='HDC'&&to!=='HDC'){
   const a=convertRate(from,'HDC'),b=convertRate('HDC',to);
   if(a>0&&b>0)return a*b;
@@ -4100,7 +4101,7 @@ async function loadConvertData(){
  try{
   if(!client||!user)throw new Error('Authentication required.');
   const [rates,wallet,...feeResults]=await Promise.all([
-   client.from('exchange_rates').select('base_asset,quote_asset,rate,active,updated_at').eq('active',true).order('updated_at',{ascending:false}),
+   client.from('exchange_rates').select('base_asset,quote_asset,rate,buy_rate,sell_rate,active,updated_at').eq('active',true).order('updated_at',{ascending:false}),
    client.from('wallets').select('balance_usd,balance_hwc,balance_afn,reserved_usd,reserved_hwc,reserved_afn,staked_afn').eq('user_id',user.id).maybeSingle(),
    ...['USD','HDC'].map(asset=>client.rpc('hwc_get_convert_fee_policy',{p_asset:asset}))
   ]);
@@ -4145,7 +4146,7 @@ async function confirmConvert(){
   const result=Array.isArray(data)?data[0]:data;
   if(!result||result.success!==true)throw new Error('Conversion did not return a successful result.');
   convertState.success=true;
-  convertState.completed={amount:roundAsset(amount,from),fee:roundAsset(amount*convertFee(from),from),net:roundAsset(amount-roundAsset(amount*convertFee(from),from),from),received:Number(result.received||0),from,to,rate:convertRate(from,to)};
+  convertState.completed={amount:roundAsset(amount,from),fee:roundAsset(amount*convertFee(from),from),net:roundAsset(amount-roundAsset(amount*convertFee(from),from),from),received:Number(result.received||0),from,to,rate:Number(result.rate||convertRate(from,to))};
   const lang=document.documentElement.lang||'en',x=convertText[lang]||convertText.en;
   convertState.message=x.result+' '+Number(result.received||0).toLocaleString('en-US',{maximumFractionDigits:currencyScale(to)})+' '+(to==='USD'?'USDT':'HDC')+'.';
   convertState.review=false;convertState.amount='';
