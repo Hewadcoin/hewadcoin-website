@@ -171,8 +171,13 @@ const rows:any[]=[
 ...(depRequests.data||[]).map((x:any)=>({id:x.id,reference:x.reference||x.id,kind:"deposit",asset:x.asset,amount:Number(x.amount||0),status:x.status,description:"Deposit request",network:x.network,created_at:x.created_at,neg:false})),
 ...(withdrawals.data||[]).map((x:any)=>({id:x.id,reference:x.tx_hash||x.id,kind:"withdrawal",asset:x.asset,amount:Number(x.amount||0),status:x.status,description:"Withdrawal request",network:x.network,fee_amount:Number(x.fee_amount||0),created_at:x.created_at,neg:!["rejected","cancelled","canceled","failed"].includes(String(x.status||"").toLowerCase())})),
 ...(dr.data||[]).map((x:any)=>({id:x.id,position_id:x.position_id,reference:x.position_id,kind:"loss",asset:x.asset||"HDC",amount:Number(x.amount||0),status:"recorded",description:"Staking loss distribution",created_at:x.created_at,neg:true}))
-].sort((a:any,b:any)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
-const pages=Math.max(1,Math.ceil(rows.length/size)),p=Math.max(0,Math.min(page,pages-1)),shown=rows.slice(p*size,p*size+size);
+];
+const newestFirst=rows.sort((a:any,b:any)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+const cutoff=Date.now()-40*60*60*1000;
+const recentRows=newestFirst.filter((x:any)=>{const ts=Date.parse(String(x.created_at||""));return Number.isFinite(ts)&&ts>=cutoff;});
+const olderRows=newestFirst.filter((x:any)=>{const ts=Date.parse(String(x.created_at||""));return !Number.isFinite(ts)||ts<cutoff;});
+const orderedRows=[...recentRows,...olderRows];
+const pages=Math.max(1,Math.ceil(orderedRows.length/size)),p=Math.max(0,Math.min(page,pages-1)),shown=orderedRows.slice(p*size,p*size+size);
 let out="💎 <b>HEWAD COIN</b>\n📜 <b>"+esc(t.tx.replace(/^[^\s]+\s/,""))+"</b>\n━━━━━━━━━━━━━━━━━━\n🕒 "+esc(t.txRange)+"\n🧾 "+esc(t.total)+": "+rows.length+"\n";
 if(!shown.length)out+="\n"+esc(t.noTx24)+"\n";
 shown.forEach((x:any,i:number)=>{
