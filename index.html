@@ -5697,6 +5697,7 @@ window.hwcSetTradingCandles=function(candles){
   bindTradingControls();
  }
 };function render(key,push,fromHomeDeposit){
+ if(key==='withdraw-home')key='withdraw';
  if(window.hwcBlocked&&window.hwcBlocked(key))return;
  window.hwcGo=render;if(key==='wallet')window.hwcWallet();
  if(key!=='trading'&&typeof stopTradingDemoTimer==='function')stopTradingDemoTimer();
