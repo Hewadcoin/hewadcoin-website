@@ -3499,7 +3499,7 @@ async function adminControlLoadOption(module,option,root){
    return;
   }
   if(module.id==='rates'){
-   const rates=await rows(client.from('exchange_rates').select('base_asset,quote_asset,rate,buy_rate,sell_rate,active,updated_at').order('base_asset').order('quote_asset'));
+   const rates=await rows(client.from('exchange_rates').select('base_asset,quote_asset,rate,buy_rate,sell_rate,active,updated_at').eq('active',true).order('updated_at',{ascending:false}));
    const afn=rates.find(x=>x.base_asset==='HDC'&&x.quote_asset==='AFN')||{};
    const usd=rates.find(x=>x.base_asset==='HDC'&&x.quote_asset==='USD')||{};
    if(option==='Rate History'){
