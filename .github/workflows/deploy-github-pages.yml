@@ -51,7 +51,7 @@ jobs:
           node -e "const fs=require('node:fs');const m=JSON.parse(fs.readFileSync('dist/manifest.json','utf8'));for(const icon of (m.icons||[])){const p=new URL(icon.src,'https://pages.invalid/').pathname.replace(/^\\//,'');if(!fs.existsSync('dist/'+p))throw new Error('Manifest icon missing from deploy artifact: '+p)}"
           if [ -d assets ]; then cp -R assets/. dist/assets/; fi
       - name: Upload website files
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           name: github-pages-${{ github.run_attempt }}
