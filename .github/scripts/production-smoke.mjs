@@ -26,7 +26,7 @@ try {
   assert(response.status() < 400, 'Homepage HTTP status: ' + response.status());
 
   // Validate the exact PWA assets that the GitHub Pages deploy artifact must publish.
-  const requiredPwaAssets = ['manifest.json', 'sw.js', 'hewad-push-sw.js', '1797065831978.png'];
+  const requiredPwaAssets = ['manifest.json', 'sw.js', 'hewad-push-sw.js', 'logo-circle.svg'];
   const pwaAssetResults = await Promise.all(requiredPwaAssets.map(async path => {
     const assetResponse = await page.request.get(new URL(path, siteUrl).href, { timeout: 15000 });
     assert.equal(assetResponse.status(), 200, 'Required PWA asset failed to load: ' + path);
