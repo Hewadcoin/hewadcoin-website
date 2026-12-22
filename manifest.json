@@ -20,7 +20,7 @@
   ],
   "icons": [
     {
-      "src": "logo-circle.svg",
+      "src": "logo-circle.svg?v=20261222c",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
