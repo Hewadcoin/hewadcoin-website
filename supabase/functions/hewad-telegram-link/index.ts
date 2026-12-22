@@ -253,50 +253,21 @@ if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat
 }
 async function profilePage(db:any,uid:string,l:Lang,chat:number,msg?:number){
 const t=T[l];
-const [pr,auth,invited,telegram,positions]=await Promise.all([
-db.from("profiles").select("id,first_name,last_name,username,mobile_number,country,referral_code,referred_by,kyc_status,created_at,account_status").eq("id",uid).maybeSingle(),
+const [pr,auth,telegram]=await Promise.all([
+db.from("profiles").select("id,mobile_number").eq("id",uid).maybeSingle(),
 db.auth.admin.getUserById(uid),
-db.from("profiles").select("id",{count:"exact"}).eq("referred_by",uid).limit(5000),
-db.from("telegram_account_links").select("linked_at,telegram_username").eq("user_id",uid).maybeSingle(),
-db.from("staking_positions").select("id,principal,original_principal").eq("user_id",uid).is("deleted_at",null).limit(5000)
+db.from("telegram_account_links").select("linked_at").eq("user_id",uid).maybeSingle()
 ]);
-for(const x of [pr,auth,invited,telegram,positions])if(x.error)throw x.error;
-const p=pr.data||{},user=auth.data?.user||{},referrals=invited.data||[],referralIds=referrals.map((x:any)=>x.id);
-let activeInvited=0;
-if(referralIds.length){
-const active=await db.from("staking_positions").select("user_id").in("user_id",referralIds).eq("status","active").is("deleted_at",null).limit(5000);
-if(active.error)throw active.error;
-activeInvited=new Set((active.data||[]).map((x:any)=>x.user_id)).size;
-}
-let inviterName="—";
-if(p.referred_by){
-const inviter=await db.from("profiles").select("first_name,last_name,username").eq("id",p.referred_by).maybeSingle();
-if(inviter.error)throw inviter.error;
-if(inviter.data)inviterName=[inviter.data.first_name,inviter.data.last_name].filter(Boolean).join(" ")||inviter.data.username||"—";
-}
-const email=String(user.email||"");
+for(const x of [pr,auth,telegram])if(x.error)throw x.error;
+const user=auth.data?.user||{},email=String(user.email||"");
 const at=email.indexOf("@");
 const maskedEmail=at>0?email.slice(0,1)+"***"+email.slice(at):"—";
-const totalStaked=(positions.data||[]).reduce((a:number,x:any)=>a+Number(x.original_principal??x.principal??0),0);
-const out="<b>👤 HEWAD COIN — "+esc(t.profile)+"</b>\n━━━━━━━━━━━━━━━━━━\n"+
-"🆔 <b>"+esc(t.userId)+":</b>\n<code>"+esc(uid)+"</code>\n\n"+
-"👤 <b>"+esc(t.firstName)+":</b>\n"+esc(p.first_name||"—")+"\n\n"+
-"👤 <b>"+esc(t.lastName)+":</b>\n"+esc(p.last_name||"—")+"\n\n"+
-"📧 <b>"+esc(t.email)+":</b>\n"+esc(maskedEmail)+"\n\n"+
-"📱 <b>"+esc(t.phone)+":</b>\n"+esc(p.mobile_number||"—")+"\n\n"+
-"🌍 <b>"+esc(t.country)+":</b>\n"+esc(p.country||"—")+"\n\n"+
-"📌 <b>"+esc(t.accountStatus)+":</b>\n"+esc(status(p.account_status,l))+"\n\n"+
-"🛡️ <b>"+esc(t.kyc)+":</b>\n"+esc(p.kyc_status?status(p.kyc_status,l):t.na)+"\n\n"+
-"📅 <b>"+esc(t.joined)+":</b>\n"+esc(date(p.created_at,false))+"\n\n"+
-"🎟️ <b>"+esc(t.code)+":</b>\n<code>"+esc(p.referral_code||"—")+"</code>\n\n"+
-"👥 <b>"+esc(t.inviter)+":</b>\n"+esc(inviterName)+"\n\n"+
-"👥 <b>"+esc(t.invited)+":</b>\n"+Number(invited.count??referrals.length)+"\n\n"+
-"🟢 <b>"+esc(t.activeInvited)+":</b>\n"+activeInvited+"\n\n"+
-"📊 <b>"+esc(t.totalPositions)+":</b>\n"+(positions.data||[]).length+"\n\n"+
-"📈 <b>"+esc(t.totalStaked)+":</b>\n"+fmt(totalStaked)+" HDC\n\n"+
-"🔗 <b>"+esc(t.linked)+":</b>\n"+esc(telegram.data?.linked_at?t.yes:t.no)+"\n"+
-(telegram.data?.telegram_username?"👤 @"+esc(telegram.data.telegram_username)+"\n":"")+
-"\n💎 <b>HEWAD COIN</b>";
+const p=pr.data||{};
+const out="<b>👤 HEWAD COIN — "+esc(t.profile)+"</b>\\n━━━━━━━━━━━━━━━━━━\\n\\n"+
+"🆔 <b>"+esc(t.userId)+":</b>\\n<code>"+esc(uid)+"</code>\\n\\n"+
+"📧 <b>"+esc(t.email)+":</b>\\n"+esc(maskedEmail)+"\\n\\n"+
+"📱 <b>"+esc(t.phone)+":</b>\\n"+esc(p.mobile_number||"—")+"\\n\\n"+
+"💎 <b>HEWAD COIN</b>";
 const markup={inline_keyboard:[[{text:t.refresh,callback_data:"profile:refresh"},{text:t.mainMenu,callback_data:"menu:home"}]]};
 if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
 }
