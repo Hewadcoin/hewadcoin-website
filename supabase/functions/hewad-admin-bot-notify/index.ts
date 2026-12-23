@@ -31,11 +31,23 @@ async function rest(path: string) {
   return await r.json();
 }
 
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) out[key] = key === "text" && typeof item === "string" ? decorateTelegramText(item, "🔘 ") : decorateTelegramMarkup(item);
+  return out;
+}
+
 async function tg(method: string, body: unknown = {}) {
+  const payload: any = { ...(body as any ?? {}) };
+  if (typeof payload.text === "string") payload.text = decorateTelegramText(payload.text);
+  if (typeof payload.caption === "string") payload.caption = decorateTelegramText(payload.caption);
+  if (payload.reply_markup) payload.reply_markup = decorateTelegramMarkup(payload.reply_markup);
   const response = await fetch(API + "/" + method, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify(payload)
   });
   const result = await response.json();
   if (!response.ok || !result?.ok) throw new Error(result?.description ?? ("Telegram API error: " + response.status));
