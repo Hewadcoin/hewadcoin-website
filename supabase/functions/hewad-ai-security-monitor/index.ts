@@ -1,3 +1,49 @@
+function decorateTelegramText(value: string, fallback = "📝 ") {
+  const lines = String(value ?? "").replace(/\r\n/g, "\n").split("\n");
+  const emojiPattern = /(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic}\uFE0F?)*)/gu;
+  return lines.map((line) => {
+    if (!line.trim() || /^\s*(━━━━━━━━|══════|[-=_]{4,})/.test(line)) return line;
+    const s = line.replace(/<[^>]*>/g, "").toLowerCase();
+    const matches = [...line.matchAll(emojiPattern)];
+    if (matches.length) {
+      let clean = line;
+      for (let i = matches.length - 1; i >= 1; i--) {
+        const m = matches[i];
+        clean = clean.slice(0, m.index) + clean.slice(m.index! + m[0].length);
+      }
+      return clean;
+    }
+    const icon =
+      /amount|مقدار|المبلغ|مبلغ|balance|بیلانس|موجودی|الرصيد/.test(s) ? "💰 " :
+      /coin|کوین|عملة/.test(s) ? "🪙 " :
+      /network|شبکه|الشبكة/.test(s) ? "🌐 " :
+      /address|آدرس|ادرس/.test(s) ? "📬 " :
+      /email|ایمیل|البريد/.test(s) ? "📧 " :
+      /date|نېټه|تاریخ|التاريخ/.test(s) ? "📅 " :
+      /time|وخت|زمان|الوقت/.test(s) ? "🕒 " :
+      /status|حالت|وضعیت|الحالة/.test(s) ? "🟢 " :
+      /fee|فیس|رسوم/.test(s) ? "💸 " :
+      /position|پوزیشن|موقعیت/.test(s) ? "📈 " :
+      /transaction|تراکنش|معامله/.test(s) ? "📜 " :
+      /support|پشتیبانی|ملاتړ/.test(s) ? "🎧 " :
+      /security|امنیت/.test(s) ? "🛡️ " :
+      /error|خطا|تېروتنه|failed|rejected|رد/.test(s) ? "⚠️ " :
+      /success|completed|approved|بریالیتوب|بشپړ|تأیید|تایید/.test(s) ? "✅ " :
+      /help|راهنما|مرسته/.test(s) ? "ℹ️ " : fallback;
+    return icon + line;
+  }).join("\n");
+}
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) {
+    out[key] = key === "text" && typeof item === "string"
+      ? decorateTelegramText(item, "🔘 ")
+      : decorateTelegramMarkup(item);
+  }
+  return out;
+}
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const SB_URL=Deno.env.get("SUPABASE_URL")??"";
@@ -25,7 +71,7 @@ async function alertOwner(db:any,userId:string,category:string,count:number){
  const {data,error}=await db.from("admin_bot_telegram_links").select("telegram_user_id").eq("user_id",OWNER_ID).eq("status","active").limit(1).maybeSingle();
  if(error||!data?.telegram_user_id)return false;
  const message=["🚨 <b>HEWAD COIN — AI امنیتي خبرتیا</b>","🛡️ د هک یا غیرمجاز لاسرسي مشکوکې هڅې تشخیص شوې.","👤 کاروونکي ID: <code>"+userId+"</code>","⚠️ شمېر: <b>"+count+" په ۱۵ دقیقو کې</b>","🔎 وروستۍ کټګوري: <b>"+category+"</b>","⛔ د AI چټ د ۳۰ دقیقو لپاره محدود شو.","📋 سپارښتنه: د Control Center له لارې حساب وڅېړئ؛ بندول یوازې د اډمین په تایید.","🕒 "+new Date().toISOString()].join("\n");
- const r=await fetch("https://api.telegram.org/bot"+ADMIN_TOKEN+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:data.telegram_user_id,text:message,parse_mode:"HTML",disable_web_page_preview:true})});
+ const r=await fetch("https://api.telegram.org/bot"+ADMIN_TOKEN+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:data.telegram_user_id,text:decorateTelegramText(message),parse_mode:"HTML",disable_web_page_preview:true})});
  const j=await r.json().catch(()=>({}));return !!(r.ok&&j?.ok);
 }
 Deno.serve(async(req:Request)=>{
