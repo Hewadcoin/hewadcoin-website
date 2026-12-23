@@ -4704,7 +4704,8 @@ async function loadGiftData(force){
   if(walletResult.error)throw walletResult.error;
   giftState.balance=Number(walletResult.data&&walletResult.data.balance_hwc||0);
   if(claimsResult.error)throw claimsResult.error;
-  giftState.claims=claimsResult.data||[];\n  const latestDailyClaim=giftState.claims.find(c=>c.gift_codes&&c.gift_codes.gift_type==='daily');\n  const nextDaily=latestDailyClaim?new Date(new Date(latestDailyClaim.created_at).getTime()+86400000):null;\n  giftState.nextGiftDate=nextDaily&&nextDaily.getTime()>Date.now()?nextDaily.toISOString():null;
+  giftState.claims=claimsResult.data||[];
+  const latestDailyClaim=giftState.claims.find(c=>c.gift_codes&&c.gift_codes.gift_type==='daily');\n  const nextDaily=latestDailyClaim?new Date(new Date(latestDailyClaim.created_at).getTime()+86400000):null;\n  giftState.nextGiftDate=nextDaily&&nextDaily.getTime()>Date.now()?nextDaily.toISOString():null;
  }catch(error){giftState.error=String(error&&error.message||'Could not load gift rewards.');}
  finally{giftState.loading=false;giftState.loaded=true;if(active==='gift')render('gift',false);}
 }
@@ -4719,7 +4720,10 @@ async function redeemGift(event){
   const {data,error}=await client.rpc('hwc_redeem_gift_code',{p_code:code});if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   if(!result||Number(result.amount)<=0||result.asset!=='HDC')throw new Error(x.failed);
-  const redeemedAt=result.claimed_at||new Date().toISOString();\n  const previous=Number(result.previous_balance??giftState.balance);\n  const next=Number(result.new_balance??(previous+Number(result.amount)));\n  giftState.receipt={amount:Number(result.amount),previous,next,at:redeemedAt};\n  giftState.message=x.success;giftState.messageType='success';
+  const redeemedAt=result.claimed_at||new Date().toISOString();
+  const previous=Number(result.previous_balance??giftState.balance);
+  const next=Number(result.new_balance??(previous+Number(result.amount)));
+  giftState.receipt={amount:Number(result.amount),previous,next,at:redeemedAt};\n  giftState.message=x.success;giftState.messageType='success';
   await loadMemberCard();giftState.loaded=false;await loadGiftData(true);
  }catch(error){const raw=String(error&&error.message||'');giftState.message=/already used|already redeemed|already claimed/i.test(raw)?x.already:/does not exist|invalid|not active|expired/i.test(raw)?x.invalid:x.technical;giftState.messageType='error';}
  finally{giftState.busy=false;if(active==='gift')render('gift',false);}
