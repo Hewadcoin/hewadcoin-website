@@ -127,7 +127,7 @@ async function counterpartyDetails(db: any, userId: string) {
   return { name, identifier: auth.data?.user?.email || p.referral_code || "—" };
 }
 
-function render(eventType: string, payload: any, t: Record<string, string>, counterparty?: { name: string; identifier: string }) {
+function render(eventType: string, payload: any, t: Record<string, string>, language: string, counterparty?: { name: string; identifier: string }) {
   const rows: string[] = [];
   const add = (label: string, value: unknown) => rows.push(line(label, value));
   let title = "";
@@ -225,7 +225,7 @@ function render(eventType: string, payload: any, t: Record<string, string>, coun
       throw new Error("Unsupported transaction notification type.");
   }
 
-  rows.push(line(t.date, date(payload.created_at, "ps")));
+  rows.push(line(t.date, date(payload.created_at, language)));
   return "<b>💎 HEWAD COIN</b>\n━━━━━━━━━━━━━━━━━━\n<b>" + esc(title) + "</b>\n\n" + rows.join("\n\n") + "\n\n━━━━━━━━━━━━━━━━━━";
 }
 
@@ -264,6 +264,7 @@ Deno.serve(async (req: Request) => {
       db.from("hewad_bot_control_settings").select("bot_enabled,service_flags").eq("id", true).maybeSingle(),
       db.rpc("hwc_claim_telegram_transaction_notifications", { p_limit: 25 })
     ]);
+    if (settingsResult.error) throw settingsResult.error;
     if (claimedResult.error) throw claimedResult.error;
 
     const settings = settingsResult.data ?? { bot_enabled: true, service_flags: {} };
@@ -280,18 +281,25 @@ Deno.serve(async (req: Request) => {
           continue;
         }
 
-        const [linkResult, blockedResult] = await Promise.all([
-          db.from("telegram_account_links").select("telegram_user_id,language").eq("user_id", item.user_id).maybeSingle(),
-          db.from("hewad_bot_recipients").select("is_blocked").eq("telegram_user_id", item.user_id).maybeSingle()
-        ]);
+        const linkResult = await db.from("telegram_account_links")
+          .select("telegram_user_id,language").eq("user_id", item.user_id).maybeSingle();
         if (linkResult.error) throw linkResult.error;
-        if (blockedResult.error) throw blockedResult.error;
 
         const link = linkResult.data;
-        if (!link?.telegram_user_id || blockedResult.data?.is_blocked === true) {
+        if (!link?.telegram_user_id) {
           await db.rpc("hwc_finish_telegram_transaction_notification", {
-            p_id: item.id, p_result: "skipped",
-            p_error: link?.telegram_user_id ? "Telegram delivery is blocked for this recipient." : "Telegram account is not linked."
+            p_id: item.id, p_result: "skipped", p_error: "Telegram account is not linked."
+          });
+          skipped++;
+          continue;
+        }
+
+        const blockedResult = await db.from("hewad_bot_recipients")
+          .select("is_blocked").eq("telegram_user_id", link.telegram_user_id).maybeSingle();
+        if (blockedResult.error) throw blockedResult.error;
+        if (blockedResult.data?.is_blocked === true) {
+          await db.rpc("hwc_finish_telegram_transaction_notification", {
+            p_id: item.id, p_result: "skipped", p_error: "Telegram delivery is blocked for this recipient."
           });
           skipped++;
           continue;
@@ -304,7 +312,7 @@ Deno.serve(async (req: Request) => {
           counterparty = await counterpartyDetails(db, String(item.payload.counterparty_user_id));
         }
 
-        const message = render(item.event_type, item.payload ?? {}, t, counterparty);
+        const message = render(item.event_type, item.payload ?? {}, t, language, counterparty);
         const result = await sendTelegram(String(link.telegram_user_id), message);
 
         if (!result.response.ok || result.body?.ok !== true) {
