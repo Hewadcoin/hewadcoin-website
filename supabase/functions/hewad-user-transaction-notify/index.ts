@@ -221,6 +221,13 @@ function maskEmail(value: unknown) {
   return (local.slice(0, 1) + "***@" + email.slice(at + 1));
 }
 
+function maskPhone(value: unknown) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "—";
+  const digits = raw.replace(/\\D/g, "");
+  return digits.length >= 4 ? "•••• " + digits.slice(-4) : "••••";
+}
+
 function renderExtended(eventType: string, payload: any, language: string) {
   const t = extendedWords[language] ?? extendedWords.ps;
   const rows: string[] = [];
@@ -327,6 +334,49 @@ function renderExtended(eventType: string, payload: any, language: string) {
       add(t.newEmail, maskEmail(payload.new_email));
       add(t.date, date(payload.changed_at, language));
       break;
+    case "referral_member_joined": {
+      const c = ({
+        ps: {title:"👥 نوی ریفرل غړی ثبت شو",intro:"ستاسې د بلنې له لارې یو نوی غړی HEWAD COIN سره یوځای شو.",member:"د غړي نوم",code:"د ریفرل کوډ",date:"د ثبت نېټه"},
+        fa: {title:"👥 عضو جدید معرفی‌شده ثبت شد",intro:"یک عضو جدید از طریق دعوت شما به HEWAD COIN پیوست.",member:"نام عضو",code:"کد دعوت",date:"تاریخ ثبت"},
+        en: {title:"👥 New Referral Member Joined",intro:"A new member joined HEWAD COIN through your referral.",member:"Member Name",code:"Referral Code",date:"Joined At"},
+        ar: {title:"👥 انضم عضو إحالة جديد",intro:"انضم عضو جديد إلى HEWAD COIN من خلال دعوتك.",member:"اسم العضو",code:"رمز الإحالة",date:"تاريخ الانضمام"}
+      } as Record<string, any>)[language] ?? {title:"👥 New Referral Member Joined",intro:"A new member joined HEWAD COIN through your referral.",member:"Member Name",code:"Referral Code",date:"Joined At"};
+      title = c.title; intro = c.intro;
+      add(c.member, payload.member_name);
+      add(c.code, payload.referral_code);
+      add(c.date, date(payload.joined_at, language));
+      break;
+    }
+    case "hdc_price_changed": {
+      const c = ({
+        ps: {up:"📈 د HDC بیه لوړه شوه",down:"📉 د HDC بیه راټیټه شوه",intro:"د HEWAD COIN رسمي بیه بدله شوې ده.",previous:"پخوانۍ بیه",current:"نوې بیه",date:"د بدلون نېټه"},
+        fa: {up:"📈 قیمت HDC افزایش یافت",down:"📉 قیمت HDC کاهش یافت",intro:"قیمت رسمی HEWAD COIN تغییر کرده است.",previous:"قیمت قبلی",current:"قیمت جدید",date:"تاریخ تغییر"},
+        en: {up:"📈 HDC Price Increased",down:"📉 HDC Price Decreased",intro:"The official HEWAD COIN price has changed.",previous:"Previous Price",current:"New Price",date:"Change Date"},
+        ar: {up:"📈 ارتفع سعر HDC",down:"📉 انخفض سعر HDC",intro:"تم تغيير السعر الرسمي لعملة HEWAD COIN.",previous:"السعر السابق",current:"السعر الجديد",date:"تاريخ التغيير"}
+      } as Record<string, any>)[language] ?? {up:"📈 HDC Price Increased",down:"📉 HDC Price Decreased",intro:"The official HEWAD COIN price has changed.",previous:"Previous Price",current:"New Price",date:"Change Date"};
+      const quote = String(payload.quote_asset ?? "USD").toUpperCase();
+      const oldRate = Number(payload.old_rate ?? 0);
+      const newRate = Number(payload.new_rate ?? 0);
+      title = newRate > oldRate ? c.up : c.down;
+      intro = c.intro;
+      add(c.previous, fmt(oldRate) + " " + quote);
+      add(c.current, fmt(newRate) + " " + quote);
+      add(c.date, date(payload.changed_at, language));
+      break;
+    }
+    case "account_phone_changed": {
+      const c = ({
+        ps: {title:"📱 د موبایل شمېره بدله شوه",intro:"ستاسې د حساب د موبایل شمېره بدله شوې ده.",previous:"پخوانۍ شمېره",next:"نوې شمېره"},
+        fa: {title:"📱 شماره موبایل تغییر کرد",intro:"شماره موبایل حساب شما تغییر کرده است.",previous:"شماره قبلی",next:"شماره جدید"},
+        en: {title:"📱 Phone Number Changed",intro:"Your account phone number has been changed.",previous:"Previous Phone",next:"New Phone"},
+        ar: {title:"📱 تم تغيير رقم الهاتف",intro:"تم تغيير رقم الهاتف المرتبط بحسابك.",previous:"الرقم السابق",next:"الرقم الجديد"}
+      } as Record<string, any>)[language] ?? {title:"📱 Phone Number Changed",intro:"Your account phone number has been changed.",previous:"Previous Phone",next:"New Phone"};
+      title = c.title; intro = c.intro;
+      add(c.previous, maskPhone(payload.previous_phone));
+      add(c.next, maskPhone(payload.new_phone));
+      add(t.date, date(payload.changed_at, language));
+      break;
+    }
     case "system_announcement":
       title = t.announcement; intro = t.announcementIntro;
       add(t.announcementTitle, payload.title);
@@ -340,7 +390,7 @@ function renderExtended(eventType: string, payload: any, language: string) {
   const parts = ["<b>💎 HEWAD COIN</b>", "━━━━━━━━━━━━━━━━━━", "<b>" + esc(title.replace(/(\p{Extended_Pictographic}\uFE0F?)(?:\s+\1)+/gu,"$1")) + "</b>"];
   if (intro) parts.push(esc(intro));
   if (rows.length) parts.push(rows.join("\n\n"));
-  if (eventType === "account_password_changed" || eventType === "account_email_changed") parts.push(esc(t.securityWarning));
+  if (eventType === "account_password_changed" || eventType === "account_email_changed" || eventType === "account_phone_changed") parts.push(esc(t.securityWarning));
   if (eventType === "system_announcement") parts.push(esc(t.visitWebsite));
   parts.push("━━━━━━━━━━━━━━━━━━");
   return parts.join("\n\n");
