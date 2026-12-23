@@ -10,11 +10,23 @@ const API = TOKEN ? "https://api.telegram.org/bot" + TOKEN : "";
 const reply = (x: unknown, s = 200) =>
   new Response(JSON.stringify(x), { status: s, headers: { "content-type": "application/json" } });
 
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) out[key] = key === "text" && typeof item === "string" ? decorateTelegramText(item, "🔘 ") : decorateTelegramMarkup(item);
+  return out;
+}
+
 async function tg(method: string, body: unknown = {}) {
+  const payload: any = { ...(body as any ?? {}) };
+  if (typeof payload.text === "string") payload.text = decorateTelegramText(payload.text);
+  if (typeof payload.caption === "string") payload.caption = decorateTelegramText(payload.caption);
+  if (payload.reply_markup) payload.reply_markup = decorateTelegramMarkup(payload.reply_markup);
   const r = await fetch(API + "/" + method, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify(payload)
   });
   const d = await r.json();
   if (!r.ok || !d.ok) throw new Error(d.description ?? "Telegram API error");
