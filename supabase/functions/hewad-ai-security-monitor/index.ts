@@ -9,7 +9,8 @@ function decorateTelegramText(value: string, fallback = "📝 ") {
       let clean = line;
       for (let i = matches.length - 1; i >= 1; i--) {
         const m = matches[i];
-        clean = clean.slice(0, m.index) + clean.slice(m.index! + m[0].length);
+        const start = m.index! > 0 && /\\s/.test(clean[m.index! - 1]) ? m.index! - 1 : m.index!;
+        clean = clean.slice(0, start) + clean.slice(m.index! + m[0].length);
       }
       return clean;
     }
