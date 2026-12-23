@@ -224,7 +224,7 @@ function maskEmail(value: unknown) {
 function maskPhone(value: unknown) {
   const raw = String(value ?? "").trim();
   if (!raw) return "—";
-  const digits = raw.replace(/\\D/g, "");
+  const digits = raw.replace(/\D/g, "");
   return digits.length >= 4 ? "•••• " + digits.slice(-4) : "••••";
 }
 
