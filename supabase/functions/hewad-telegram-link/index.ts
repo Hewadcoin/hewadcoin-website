@@ -216,13 +216,15 @@ const markup={inline_keyboard:[[{text:t.depOpenSite,url:SITE}],[{text:t.refresh,
 if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
 return;
 }
+const cleanLabel=(value:string)=>value.replace(/^\\p{Extended_Pictographic}\\uFE0F?\\s*/u,"");
 const out="<b>📥 USDT DEPOSIT</b>\n━━━━━━━━━━━━━━━━━━\n\n"+
-"👤 <b>"+esc(t.depAccount)+":</b>\n"+esc(name)+"\n\n"+
-"🪙 <b>"+esc(t.depCoin)+":</b>\nUSDT\n\n"+
-"🌐 <b>"+esc(t.depNetwork)+":</b>\nBSC (BEP20)\n\n"+
-"📬 <b>"+esc(t.depAddress)+":</b>\n<code>"+esc(address)+"</code>\n\n"+
-esc(t.depWarn)+"\n\n"+
-"👇 "+esc(t.depCopy)+"\n━━━━━━━━━━━━━━━━━━";
+"👤 <b>"+esc(cleanLabel(t.depAccount))+":</b>\n"+esc(name)+"\n\n"+
+"🪙 <b>"+esc(cleanLabel(t.depCoin))+":</b>\nUSDT\n\n"+
+"🌐 <b>"+esc(cleanLabel(t.depNetwork))+":</b>\nBSC (BEP20)\n\n"+
+"📬 <b>"+esc(cleanLabel(t.depAddress))+":</b>\n<code>"+esc(address)+"</code>\n\n"+
+"💵 <b>لږ تر لږه ډیپازېټ:</b> 1 USDT\n\n"+
+esc(t.depWarn.replace(/لږ تر لږه ډیپازېټ: 1 USDT\\. /,"").replace(/حداقل واریز: 1 USDT\\. /,"").replace(/Minimum deposit: 1 USDT\\. /,"").replace(/الحد الأدنى للإيداع: 1 USDT\\. /,""))+"\n\n"+
+"👇 "+esc(cleanLabel(t.depCopy))+"\n━━━━━━━━━━━━━━━━━━";
 const markup={inline_keyboard:[
 [{text:t.depCopy,copy_text:{text:address}}],
 [{text:t.refresh,callback_data:"deposit:refresh"},{text:t.mainMenu,callback_data:"menu:home"}]
