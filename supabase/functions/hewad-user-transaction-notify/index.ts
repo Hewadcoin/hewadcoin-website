@@ -273,7 +273,7 @@ Deno.serve(async (req: Request) => {
 
     for (const item of items) {
       try {
-        if (!settings.bot_enabled || settings.service_flags?.transactions === false) {
+        if (!settings.bot_enabled) {
           await db.rpc("hwc_finish_telegram_transaction_notification", {
             p_id: item.id, p_result: "skipped", p_error: "Telegram bot or transaction service is disabled."
           });
