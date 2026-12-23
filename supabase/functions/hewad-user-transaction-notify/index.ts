@@ -377,12 +377,31 @@ function renderExtended(eventType: string, payload: any, language: string) {
       add(t.date, date(payload.changed_at, language));
       break;
     }
-    case "system_announcement":
-      title = t.announcement; intro = t.announcementIntro;
-      add(t.announcementTitle, payload.title);
+    case "system_announcement": {
+      const announcementTitle = String(payload.title ?? "");
+      const priceMatch = announcementTitle.match(/^📈 HDC\/(USD|AFN) Price Increased$/i)
+        || announcementTitle.match(/^📉 HDC\/(USD|AFN) Price Decreased$/i);
+      if (priceMatch) {
+        const isUp = announcementTitle.startsWith("📈");
+        const quote = priceMatch[1].toUpperCase();
+        const priceCopy = ({
+          ps: {up:"📈 د HDC بیه لوړه شوه",down:"📉 د HDC بیه راټیټه شوه",intro:"د HEWAD COIN رسمي بیه بدله شوې ده."},
+          fa: {up:"📈 قیمت HDC افزایش یافت",down:"📉 قیمت HDC کاهش یافت",intro:"قیمت رسمی HEWAD COIN تغییر کرده است."},
+          en: {up:"📈 HDC Price Increased",down:"📉 HDC Price Decreased",intro:"The official HEWAD COIN price has changed."},
+          ar: {up:"📈 ارتفع سعر HDC",down:"📉 انخفض سعر HDC",intro:"تم تغيير السعر الرسمي لعملة HEWAD COIN."}
+        } as Record<string, any>)[language] ?? {up:"📈 HDC Price Increased",down:"📉 HDC Price Decreased",intro:"The official HEWAD COIN price has changed."};
+        title = isUp ? priceCopy.up : priceCopy.down;
+        intro = priceCopy.intro;
+        add(t.coin, "HDC");
+        add(t.quoteAsset, quote);
+      } else {
+        title = t.announcement; intro = t.announcementIntro;
+        add(t.announcementTitle, payload.title);
+      }
       add(t.description, payload.body);
       add(t.date, date(payload.created_at, language));
       break;
+    }
     default:
       throw new Error("Unsupported notification type.");
   }
