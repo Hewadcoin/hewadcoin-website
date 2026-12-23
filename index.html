@@ -3127,7 +3127,7 @@ const adminControlModules=[
 {id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','Commission Levels','Commission History']},
 {id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC']},
 {id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
-{id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:['admin_notifications'],icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
+{id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:['admin_notifications'],icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','System Announcements','View Details','Select All & Delete All (Super Admin Only)']},
 {id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:['security_logs'],icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
 {id:'gift',title:'Gift Management',desc:'Manage gift codes and reward records.',permission:['gift_management'],icon:'GF',options:['Telegram Bot Gift Code','Special Gift Code']},
 {id:'bot',title:'Bot Management',desc:'View owner-protected bot service statistics.',permission:[],ownerOnly:true,icon:'BT',options:['Bot Dashboard','Active Connections','Pending Connection Requests','Inactive Connections','Bot Status','Bot Configuration','Bot Activity Logs','Bot Security & Settings']},
@@ -3844,6 +3844,21 @@ async function adminControlLoadOption(module,option,root){
    if(module.id==='security'&&!['Security Overview','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','Session Management'].includes(option)&&!/^Security Detail: [0-9]+$/.test(option)){set(adminControlPanel(option,'No dedicated security event source is currently available.','<div class="admin-control-info">This log category is not exposed by the existing Supabase security schema. No fabricated log records are displayed.</div>'));return;}
    if(module.id==='security'&&option==='Supabase Connection Status'){const check=await rpc('admin_activity_is_admin',{});set(adminControlPanel(option,'Authenticated connection and administrator verification.','<div class="admin-control-metrics"><div><small>Supabase Connection</small><strong>Connected</strong></div><div><small>Admin Session</small><strong>'+(check?'Verified':'Not verified')+'</strong></div></div>'));return;}
    if(module.id==='security'&&option==='Session Management'){const session=await client.auth.getSession();if(session.error)throw session.error;set(adminControlPanel(option,'Current authenticated session status.','<div class="admin-control-info">'+(session.data&&session.data.session?'An authenticated session is active.':'No active session.')+'</div>'));return;}
+   if(module.id==='admin-notices'&&option==='System Announcements'){
+    set(adminControlPanel('System Announcements','Publish an important HEWAD COIN system announcement to all linked Telegram users.','<form id="system-announcement-form" class="admin-control-form"><label>Announcement Title<input name="title" minlength="2" maxlength="180" required></label><label>Announcement Message<textarea name="body" minlength="2" maxlength="4000" rows="6" required></textarea></label><button type="submit" class="admin-control-action">Publish Announcement</button><p class="admin-control-info">Publishing sends one Telegram announcement to every linked Telegram account. It does not create a balance or transaction notification.</p></form>'));
+    const form=root.querySelector('#system-announcement-form');
+    form.onsubmit=async e=>{
+     e.preventDefault();
+     const title=form.elements.title.value.trim(),body=form.elements.body.value.trim();
+     if(!title||!body)return;
+     if(!confirm('Publish this announcement to all linked Telegram accounts?'))return;
+     const button=form.querySelector('button[type="submit"]');button.disabled=true;
+     try{await rpc('hwc_admin_publish_system_announcement',{p_title:title,p_body:body});alert('Announcement published and queued for Telegram delivery.');form.reset();}
+     catch(err){alert(err.message||'Announcement could not be published.');}
+     finally{button.disabled=false;}
+    };
+    return;
+   }
    const data=await rpc('admin_activity_list',{p_search:null,p_admin_user_id:null,p_operation:null,p_status:null,p_limit:150,p_offset:0});
    let logs=Array.isArray(data)?data:[];
    const detailMatch=option.match(/^(?:Notification|Security) Detail: ([0-9]+)$/);
