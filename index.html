@@ -4180,7 +4180,7 @@ function renderConvert(esc){
  const assets=['HDC','USD'];
  const picker=(id,selected)=>'<div class="hwc-swap-picker hwc-swap-picker-static" aria-label="'+label(selected)+'">'+logo(selected)+'<b>'+label(selected)+'</b></div>';
  const from=convertState.from,to=convertState.to,available=convertAvailable(from);
- const balances='<div class="hwc-swap-balances"><span>BALANCE</span><strong>'+fmt(convertAvailable('USD'),'USD')+' USDT</strong></div>';
+ const balances='<div class="hwc-swap-balances"><span>BALANCE</span><strong>'+fmt(available,from)+' '+label(from)+'</strong></div>';
  const error=convertState.error?'<p class="hwc-swap-error" role="alert">'+esc(convertState.error)+'</p>':'';
  const msg=convertState.message?'<p class="hwc-swap-error" role="status">'+esc(convertState.message)+'</p>':'';
  const data=convertState.completed||preview;
@@ -4199,7 +4199,17 @@ async function confirmConvert(){
  if(!Number.isFinite(amount)||amount<=0||from===to)return;
  convertState.busy=true;convertState.message='';render('convert',false);
  try{
-  const {data,error}=await window.hwcSupabase.rpc('hwc_convert_assets',{p_base_asset:from,p_quote_asset:to,p_amount:amount});
+  const client=window.hwcSupabase,user=window.hwcCurrentUser;
+  if(!client||!user)throw new Error('Authentication required.');
+  const {data:latestWallet,error:walletError}=await client.from('wallets').select('balance_usd,balance_hwc,balance_afn,reserved_usd,reserved_hwc,reserved_afn,staked_afn').eq('user_id',user.id).maybeSingle();
+  if(walletError)throw walletError;
+  convertState.wallet=latestWallet||{};
+  const latestAvailable=convertAvailable(from);
+  if(roundAsset(amount,from)>latestAvailable+1e-8){
+   const fmtBalance=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:currencyScale(from)});
+   throw new Error('Insufficient available balance. Available: '+fmtBalance(latestAvailable)+' '+(from==='USD'?'USDT':from)+'; requested: '+fmtBalance(amount)+' '+(from==='USD'?'USDT':from)+'. Please enter a lower amount.');
+  }
+  const {data,error}=await client.rpc('hwc_convert_assets',{p_base_asset:from,p_quote_asset:to,p_amount:amount});
   if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   if(!result||result.success!==true)throw new Error('Conversion did not return a successful result.');
