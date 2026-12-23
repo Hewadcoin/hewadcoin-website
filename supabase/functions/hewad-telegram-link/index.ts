@@ -250,11 +250,11 @@ const out="<b>💎 HEWAD COIN</b>\n━━━━━━━━━━━━━━━
 "💎 <b>HDC Balance</b>\n\n<b>"+fmt(availableHdc)+" HDC</b>\n\n"+
 "💵 <b>USDT Balance</b>\n\n<b>"+fmt(availableUsdt,4)+" USDT</b>\n\n"+
 "━━━━━━━━━━━━━━━━━━\n📊 <b>مالي لنډیز</b>\n\n"+
-"📥 "+esc(t.balanceTotalDeposited)+": "+fmt(totalDeposited,4)+" USDT\n\n"+
-"📤 "+esc(t.balanceTotalWithdrawn)+": "+fmt(totalWithdrawn,4)+" USDT\n\n"+
-"🔄 "+esc(t.balanceTotalTransferred)+": "+fmt(totalTransferred)+" HDC\n\n"+
-"📈 "+esc(t.balanceTotalStaked)+": "+fmt(w.staked_hwc||0)+" HDC\n\n"+
-"━━━━━━━━━━━━━━━━━━\n🕒 "+esc(t.balanceLastUpdated)+": "+esc(date(w.updated_at,true))+"\n";
+"📥 "+esc(t.balanceTotalDeposited).replace(/^📥\\s*/,"")+": "+fmt(totalDeposited,4)+" USDT\n\n"+
+"📤 "+esc(t.balanceTotalWithdrawn).replace(/^📤\\s*/,"")+": "+fmt(totalWithdrawn,4)+" USDT\n\n"+
+"🔄 "+esc(t.balanceTotalTransferred).replace(/^🔄\\s*/,"")+": "+fmt(totalTransferred)+" HDC\n\n"+
+"📈 "+esc(t.balanceTotalStaked).replace(/^📈\\s*/,"")+": "+fmt(w.staked_hwc||0)+" HDC\n\n"+
+"━━━━━━━━━━━━━━━━━━\n🕒 "+esc(t.balanceLastUpdated).replace(/^🕒\\s*/,"")+": "+esc(date(w.updated_at,true))+"\n";
 const markup={inline_keyboard:[[{text:t.refresh,callback_data:"balance:refresh"},{text:t.mainMenu,callback_data:"menu:home"}]]};
 if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
 }
