@@ -30,7 +30,7 @@ const status=(s:string,l:Lang)=>{const x=String(s||"").toLowerCase();if(x==="act
 async function tg(method:string,body:any){const r=await fetch(API+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.description||"Telegram API error");return j;}
 
 const hasHtml=(text:string)=>/<(?:b|i|code)>/i.test(text);
-function cleanRepeatedEmoji(value:string){return value.replace(/(\p{Extended_Pictographic}\uFE0F?)(?:\s+\\1)+/gu,"$1");}
+function cleanRepeatedEmoji(value:string){return value.replace(/(\p{Extended_Pictographic}\uFE0F?)(?:\s+\1)+/gu,"$1");}
 function cleanMarkup(markup:any):any{if(!markup||typeof markup!=="object")return markup;if(Array.isArray(markup))return markup.map(cleanMarkup);const out:any={};for(const [key,value] of Object.entries(markup)){out[key]=key==="text"&&typeof value==="string"?cleanRepeatedEmoji(value):cleanMarkup(value);}return out;}
 async function send(chat:number,text:string,l:Lang="ps",markup:any=keyboard(l)){const clean=cleanRepeatedEmoji(text);return tg("sendMessage",{chat_id:chat,text:clean,disable_web_page_preview:true,...(hasHtml(clean)?{parse_mode:"HTML"}:{}),...(markup?{reply_markup:cleanMarkup(markup)}:{})});}
 async function edit(chat:number,msg:number,text:string,markup:any){const clean=cleanRepeatedEmoji(text);return tg("editMessageText",{chat_id:chat,message_id:msg,text:clean,disable_web_page_preview:true,...(hasHtml(clean)?{parse_mode:"HTML"}:{}),...(markup?{reply_markup:cleanMarkup(markup)}:{})});}
