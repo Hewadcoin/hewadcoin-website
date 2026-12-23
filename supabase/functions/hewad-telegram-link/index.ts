@@ -327,15 +327,17 @@ const t=T[l],r=await db.rpc("hwc_bot_get_daily_gift");
 if(r.error)throw r.error;
 const d=r.data||{},code=String(d.code||"");
 if(!code)throw new Error("Gift code unavailable");
-const [gift,claim]=await Promise.all([
+const [gift,claim,profile]=await Promise.all([
 db.from("gift_codes").select("reward_amount,asset,expires_at").eq("code",code).maybeSingle(),
-db.from("gift_claims").select("created_at,gift_codes!inner(gift_type)").eq("user_id",uid).eq("gift_codes.gift_type","daily").gte("created_at",new Date(Date.now()-86400000).toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle()
+db.from("gift_claims").select("created_at,gift_codes!inner(gift_type)").eq("user_id",uid).eq("gift_codes.gift_type","daily").gte("created_at",new Date(Date.now()-86400000).toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+db.from("profiles").select("first_name,last_name,username").eq("id",uid).maybeSingle()
 ]);
-for(const x of [gift,claim])if(x.error)throw x.error;
+for(const x of [gift,claim,profile])if(x.error)throw x.error;
 if(!gift.data)throw new Error("Gift reward details unavailable");
 const claimed=!!claim.data,nextAt=claimed?new Date(new Date(claim.data.created_at).getTime()+86400000).toISOString():null;
+const userName=[profile.data?.first_name,profile.data?.last_name].filter(Boolean).join(" ")||profile.data?.username||"HEWAD COIN Member";
 const copyLabel=l==="ps"?"📋 کوډ کاپي کړئ":l==="fa"?"📋 کپی کد":l==="ar"?"📋 نسخ الرمز":"📋 Copy gift code";
-const out="🎁 <b>"+esc(t.giftTitle.replace(/^🎁\s*/,""))+"</b>\n━━━━━━━━━━━━━━━━━━\n\n💛 HEWAD COIN GIFT\n\n👋 "+esc(t.giftHello)+"\n\n"+esc(t.giftCode)+":\n<code>"+esc(code)+"</code>\n\n"+esc(t.giftAmount)+":\n<b>"+fmt(gift.data.reward_amount)+" "+esc(gift.data.asset||"HDC")+"</b>\n\n"+esc(t.giftStatus)+":\n"+esc(claimed?t.giftClaimed:t.giftReady)+"\n\n"+(claimed?esc(t.giftNext)+":\n"+esc(date(nextAt)):"")+"\n\n"+esc(t.guide)+":\n🌐 "+esc(t.g1)+"\n🔐 "+esc(t.g2)+"\n🎁 "+esc(t.g3)+"\n📝 "+esc(t.g4)+"\n✅ "+esc(t.g5)+"\n\n⏳ "+esc(t.expires)+": "+date(gift.data.expires_at||d.expires_at)+"\n🔒 "+esc(t.once)+"\n\n💛 HEWAD COIN";
+const out="🎁 <b>"+esc(t.giftTitle.replace(/^🎁\s*/,""))+"</b>\n━━━━━━━━━━━━━━━━━━\n\n💛 HEWAD COIN GIFT\n\n👋 "+esc(t.giftHello)+"\n\n👤 "+esc(userName)+"\n\n"+esc(t.giftCode)+":\n<code>"+esc(code)+"</code>\n\n"+esc(t.giftAmount)+":\n<b>"+fmt(gift.data.reward_amount)+" "+esc(gift.data.asset||"HDC")+"</b>\n\n"+esc(t.giftStatus)+":\n"+esc(claimed?t.giftClaimed:t.giftReady)+"\n\n"+(claimed?esc(t.giftNext)+":\n"+esc(date(nextAt)):"")+"\n\n"+esc(t.guide)+":\n🌐 "+esc(t.g1)+"\n🔐 "+esc(t.g2)+"\n🎁 "+esc(t.g3)+"\n📝 "+esc(t.g4)+"\n✅ "+esc(t.g5)+"\n\n⏳ "+esc(t.expires)+": "+date(gift.data.expires_at||d.expires_at)+"\n🔒 "+esc(t.once)+"\n\n💛 HEWAD COIN";
 const markup={inline_keyboard:[[{text:copyLabel,copy_text:{text:code}}],[{text:t.refresh,callback_data:"gift:refresh"},{text:t.mainMenu,callback_data:"menu:home"}]]};
 if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
 }
