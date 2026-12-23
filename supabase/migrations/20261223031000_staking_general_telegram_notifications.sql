@@ -27,11 +27,9 @@ as $function$
     join public.staking_positions target_position
       on target_position.id=p_position_id and target_position.user_id=p_user_id
    where current_position.user_id=p_user_id
-     and (coalesce(current_position.started_at,current_position.created_at),
-          current_position.created_at,current_position.id)
+     and (current_position.started_at,current_position.id)
          <=
-         (coalesce(target_position.started_at,target_position.created_at),
-          target_position.created_at,target_position.id);
+         (target_position.started_at,target_position.id);
 $function$;
 
 revoke all on function private.hwc_telegram_position_number(uuid,uuid) from public,anon,authenticated;
@@ -72,7 +70,7 @@ begin
       'new_balance',v_balance,
       'started_at',new.started_at,
       'matures_at',new.matures_at,
-      'created_at',coalesce(new.started_at,new.created_at)
+      'created_at',new.started_at
     )
   );
   return new;
