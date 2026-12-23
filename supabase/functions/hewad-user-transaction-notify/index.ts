@@ -238,7 +238,7 @@ function renderExtended(eventType: string, payload: any, language: string) {
       };
       const g = giftCopy[language] ?? giftCopy.en;
       title = g.title;
-      intro = g.intro + "\n\n👤 " + g.dear + " " + String(payload.account_name ?? "—") + "!";
+      intro = "🎉 " + g.intro + "\n\n👤 " + g.dear + " " + String(payload.account_name ?? "—") + "!";
       const coinName = asset(payload.coin);
       add(g.amount, fmt(payload.amount) + " " + coinName);
       add(g.coin, coinName);
@@ -337,7 +337,7 @@ function renderExtended(eventType: string, payload: any, language: string) {
       throw new Error("Unsupported notification type.");
   }
 
-  const parts = ["<b>💎 HEWAD COIN</b>", "━━━━━━━━━━━━━━━━━━", "<b>" + esc(title) + "</b>"];
+  const parts = ["<b>💎 HEWAD COIN</b>", "━━━━━━━━━━━━━━━━━━", "<b>" + esc(title.replace(/(\\p{Extended_Pictographic}\\uFE0F?)(?:\\s+\\1)+/gu,"$1")) + "</b>"];
   if (intro) parts.push(esc(intro));
   if (rows.length) parts.push(rows.join("\n\n"));
   if (eventType === "account_password_changed" || eventType === "account_email_changed") parts.push(esc(t.securityWarning));
@@ -347,7 +347,21 @@ function renderExtended(eventType: string, payload: any, language: string) {
 }
 
 function line(label: string, value: unknown) {
-  return "• <b>" + esc(label) + ":</b> " + esc(value ?? "—");
+  const raw = String(label ?? "").trim();
+  const emoji = /[\\p{Extended_Pictographic}]/u.test(raw) ? "" :
+    /amount|مقدار|المبلغ|مبلغ/i.test(raw) ? "💰 " :
+    /coin|کوین|العملة/i.test(raw) ? "🪙 " :
+    /network|شبکه|الشبكة/i.test(raw) ? "🌐 " :
+    /balance|بیلانس|موجودی|الرصيد/i.test(raw) ? "💳 " :
+    /date|نېټه|تاریخ|التاريخ/i.test(raw) ? "📅 " :
+    /time|وخت|زمان|الوقت/i.test(raw) ? "🕒 " :
+    /status|حالت|وضعیت|الحالة/i.test(raw) ? "🟢 " :
+    /email|ایمیل|البريد/i.test(raw) ? "📧 " :
+    /address|ادرس|آدرس/i.test(raw) ? "📬 " :
+    /fee|فیس|رسوم/i.test(raw) ? "💸 " :
+    /position|پوزیشن|موقعیت|المركز/i.test(raw) ? "🔢 " :
+    /level|لیول|سطح/i.test(raw) ? "🏅 " : "📝 ";
+  return emoji + "• <b>" + esc(raw) + ":</b> " + esc(value ?? "—");
 }
 
 async function counterpartyDetails(db: any, userId: string) {
