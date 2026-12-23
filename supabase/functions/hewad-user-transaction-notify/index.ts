@@ -297,6 +297,16 @@ Deno.serve(async (req: Request) => {
 
     for (const item of items) {
       try {
+        // Deposit Pending is an internal processing state, not a user notification.
+        if (item.event_type === "deposit_pending") {
+          await db.rpc("hwc_finish_telegram_transaction_notification", {
+            p_id: item.id, p_result: "skipped",
+            p_error: "Deposit Pending notifications are disabled by product requirement."
+          });
+          skipped++;
+          continue;
+        }
+
         if (!settings.bot_enabled) {
           await db.rpc("hwc_finish_telegram_transaction_notification", {
             p_id: item.id, p_result: "skipped", p_error: "Telegram bot or transaction service is disabled."
