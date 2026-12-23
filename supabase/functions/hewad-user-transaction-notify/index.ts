@@ -46,6 +46,7 @@ const words: Record<string, Record<string, string>> = {
     withdrawalRequested: "📤 د ویډرا غوښتنه ثبت شوه",
     withdrawalCompleted: "✅ ویډرا بشپړ شو",
     withdrawalRejected: "❌ د ویډرا غوښتنه رد شوه",
+    withdrawalMethod: "د ویډرا طریقه", binanceAccountName: "د Binance اکاونټ نوم", binanceId: "Binance ID",
     transferSent: "📤 کوین ولېږل شو",
     transferReceived: "📥 کوین ترلاسه شو",
     convertCompleted: "💱 د کوین تبدیل بشپړ شو",
@@ -64,6 +65,7 @@ const words: Record<string, Record<string, string>> = {
     withdrawalRequested: "📤 درخواست برداشت ثبت شد",
     withdrawalCompleted: "✅ برداشت تکمیل شد",
     withdrawalRejected: "❌ درخواست برداشت رد شد",
+    withdrawalMethod: "روش برداشت", binanceAccountName: "نام حساب Binance", binanceId: "شناسه Binance",
     transferSent: "📤 کوین ارسال شد",
     transferReceived: "📥 کوین دریافت شد",
     convertCompleted: "💱 تبدیل کوین تکمیل شد",
@@ -82,6 +84,7 @@ const words: Record<string, Record<string, string>> = {
     withdrawalRequested: "📤 Withdrawal Request Submitted",
     withdrawalCompleted: "✅ Withdrawal Completed",
     withdrawalRejected: "❌ Withdrawal Rejected",
+    withdrawalMethod: "Withdrawal Method", binanceAccountName: "Binance Account Name", binanceId: "Binance ID",
     transferSent: "📤 Transfer Sent",
     transferReceived: "📥 Transfer Received",
     convertCompleted: "💱 Conversion Completed",
@@ -100,6 +103,7 @@ const words: Record<string, Record<string, string>> = {
     withdrawalRequested: "📤 تم تسجيل طلب السحب",
     withdrawalCompleted: "✅ اكتمل السحب",
     withdrawalRejected: "❌ تم رفض طلب السحب",
+    withdrawalMethod: "طريقة السحب", binanceAccountName: "اسم حساب Binance", binanceId: "معرّف Binance",
     transferSent: "📤 تم إرسال التحويل",
     transferReceived: "📥 تم استلام التحويل",
     convertCompleted: "💱 اكتمل تحويل العملة",
@@ -164,15 +168,28 @@ function render(eventType: string, payload: any, t: Record<string, string>, lang
       title = t.withdrawalRequested;
       add(t.amount, fmt(payload.amount) + " " + asset(payload.coin));
       add(t.coin, asset(payload.coin));
+      add(t.withdrawalMethod, payload.withdrawal_method === "BINANCE_UID" ? "Binance ID" : payload.withdrawal_method);
       add(t.network, payload.network);
+      if (payload.withdrawal_method === "BINANCE_UID") {
+        add(t.binanceAccountName, payload.binance_account_name);
+        add(t.binanceId, payload.binance_uid ?? payload.destination);
+      } else {
+        add(t.address, payload.destination);
+      }
       add(t.status, t.pending);
       break;
     case "withdrawal_completed":
       title = t.withdrawalCompleted;
       add(t.amount, fmt(payload.amount) + " " + asset(payload.coin));
       add(t.coin, asset(payload.coin));
+      add(t.withdrawalMethod, payload.withdrawal_method === "BINANCE_UID" ? "Binance ID" : payload.withdrawal_method);
       add(t.network, payload.network);
-      add(t.address, payload.wallet_address);
+      if (payload.withdrawal_method === "BINANCE_UID") {
+        add(t.binanceAccountName, payload.binance_account_name);
+        add(t.binanceId, payload.binance_uid ?? payload.destination);
+      } else {
+        add(t.address, payload.destination);
+      }
       add(t.fee, fmt(payload.fee) + " " + asset(payload.coin));
       add(t.previous, fmt(payload.previous_balance) + " " + asset(payload.coin));
       add(t.next, fmt(payload.new_balance) + " " + asset(payload.coin));
@@ -182,7 +199,14 @@ function render(eventType: string, payload: any, t: Record<string, string>, lang
       title = t.withdrawalRejected;
       add(t.amount, fmt(payload.amount) + " " + asset(payload.coin));
       add(t.coin, asset(payload.coin));
+      add(t.withdrawalMethod, payload.withdrawal_method === "BINANCE_UID" ? "Binance ID" : payload.withdrawal_method);
       add(t.network, payload.network);
+      if (payload.withdrawal_method === "BINANCE_UID") {
+        add(t.binanceAccountName, payload.binance_account_name);
+        add(t.binanceId, payload.binance_uid ?? payload.destination);
+      } else {
+        add(t.address, payload.destination);
+      }
       if (payload.reason) add(t.reason, payload.reason);
       add(t.status, t.rejected);
       break;
