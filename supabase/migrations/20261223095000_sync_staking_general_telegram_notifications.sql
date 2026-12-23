@@ -28,7 +28,7 @@ AS $function$
      and (current_position.started_at,current_position.id)
          <=
          (target_position.started_at,target_position.id);
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_staking_approved()
@@ -72,7 +72,7 @@ begin
   );
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_staking_daily_result()
@@ -119,7 +119,7 @@ begin
   );
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_staking_completed()
@@ -170,7 +170,7 @@ begin
   );
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_referral_member_kyc()
@@ -207,7 +207,7 @@ begin
   );
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_referral_commission()
@@ -249,7 +249,7 @@ begin
   );
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_auth_security()
@@ -282,7 +282,7 @@ begin
   end if;
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.hwc_enqueue_telegram_system_announcement()
@@ -324,7 +324,7 @@ begin
   end;
   return new;
 end;
-$function$
+$function$;
 
 
 drop trigger if exists hwc_telegram_staking_approved on public.staking_positions;
