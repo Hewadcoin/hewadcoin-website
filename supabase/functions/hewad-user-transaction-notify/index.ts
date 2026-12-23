@@ -393,7 +393,7 @@ function renderExtended(eventType: string, payload: any, language: string) {
         title = isUp ? priceCopy.up : priceCopy.down;
         intro = priceCopy.intro;
         add(t.coin, "HDC");
-        add(t.quoteAsset, quote);
+        add(({ps:"د بیې واحد",fa:"واحد قیمت",en:"Quote Currency",ar:"عملة التسعير"} as Record<string,string>)[language] ?? "Quote Currency", quote);
       } else {
         title = t.announcement; intro = t.announcementIntro;
         add(t.announcementTitle, payload.title);
