@@ -45,7 +45,8 @@ function adminKeyboard(){return {inline_keyboard:[
 [{text:"📢 عمومي مسج",callback_data:"admin:broadcast"},{text:"👥 کاروونکو مدیریت",callback_data:"admin:users"}],
 [{text:"🛡 اډمین مدیریت",callback_data:"admin:add"},{text:"⏻ بوټ بندول/فعالول",callback_data:"admin:bot"}],
 [{text:"🚫 اصلي خدمات فعال/بند",callback_data:"admin:services"}],
-[{text:"👁 د مینو افشنونه ښکاره/پټ",callback_data:"admin:menu"}]
+[{text:"👁 د مینو افشنونه ښکاره/پټ",callback_data:"admin:menu"}],
+[{text:"🔄 تازه کول",callback_data:"admin:home"},{text:"🏠 اصلي مېنو",callback_data:"menu:home"}]
 ]};}
 
 function keyboard(l:Lang,isAdmin=false,flags:any={}){const commands:Record<string,string>={profile:"/profile",balance:"/balance",tx:"/transactions",deposit:"/deposit",gift:"/gift",stake:"/staking",language:"/language",support:"/support"};const items=ACTIONS.map(k=>({key:k,text:T[l][k]})).filter(x=>flags[FLAG_KEY[x.key]]!==false),rows:any[][]=[];for(let i=0;i<items.length;i+=2)rows.push(items.slice(i,i+2).map(x=>({text:x.text})));if(isAdmin)rows.push([{text:T[l].adminControl}]);return {keyboard:rows,resize_keyboard:true,is_persistent:true};}
