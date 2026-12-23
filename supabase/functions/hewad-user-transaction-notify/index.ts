@@ -117,6 +117,209 @@ const words: Record<string, Record<string, string>> = {
   }
 };
 
+
+const extendedWords: Record<string, Record<string, string>> = {
+  en: {
+    stakingApproved:"📈 Staking Approved!", created:"Your staking position has been successfully created.",
+    positionNumber:"Position Number", stakedAmount:"Staked Amount", previousBalance:"Previous Balance", newBalance:"New Balance",
+    startDate:"Start Date", endDate:"End Date", positionStatus:"Position Status", active:"Active",
+    profitDistribution:"💰 Profit Distribution", lossDistribution:"📉 Loss Distribution",
+    resultType:"Result Type", profit:"Profit", loss:"Loss", profitPercentage:"Profit Percentage",
+    lossPercentage:"Loss Percentage", profitReceived:"Profit Received", lossAmount:"Loss Amount",
+    stakedCoins:"Staked Coins", elapsedDays:"Elapsed Days", remainingDays:"Remaining Days",
+    completed:"Completed", stakingCompleted:"🏁 Staking Completed!", completionDate:"Completion Date",
+    originalStaked:"Original Staked Amount", totalProfit:"Total Profit", totalLoss:"Total Loss", totalReceived:"Total Received",
+    referralKyc:"👥 New Referral Member — KYC Approved", referralKycIntro:"A new member invited by you has successfully completed KYC verification.",
+    accountName:"Account Name", currentBalance:"Current Balance", totalStaked:"Total Staked", kycStatus:"KYC Status",
+    approvalDate:"Approval Date", accountStatus:"Account Status", verified:"Approved",
+    referralCommission:"💰 Referral Commission Received!", referralCommissionIntro:"You have received a referral commission.",
+    referralMember:"Referral Member", referralLevel:"Referral Level", commissionPercentage:"Commission Percentage",
+    commissionReceived:"Commission Received", creditedWallet:"Credited Wallet", walletBalance:"New Wallet Balance",
+    passwordChanged:"🔐 Password Changed", passwordIntro:"Your account password has been successfully changed.",
+    emailChanged:"📧 Email Address Changed", emailIntro:"Your account email address has been successfully changed.",
+    previousEmail:"Previous Email Address", newEmail:"New Email Address", securityWarning:"If you did not make this change, please contact support immediately.",
+    announcement:"📢 Important System Announcement", announcementIntro:"A new update has been published on HEWAD COIN.",
+    announcementTitle:"Announcement", description:"Description", visitWebsite:"Please visit HEWAD COIN to learn more.",
+    date:"Date", time:"Time", coin:"Coin", status:"Status", credited:"Credited"
+  },
+  ps: {
+    stakingApproved:"📈 سټیکینګ تأیید شو!", created:"ستاسې نوی سټیکینګ پوزیشن په بریالیتوب جوړ شو.",
+    positionNumber:"د پوزیشن شمېره", stakedAmount:"سټیک شوی مقدار", previousBalance:"مخکینی بیلانس", newBalance:"نوی بیلانس",
+    startDate:"د پیل نېټه", endDate:"د پای نېټه", positionStatus:"د پوزیشن حالت", active:"فعال",
+    profitDistribution:"💰 د ګټې وېش", lossDistribution:"📉 د تاوان وېش",
+    resultType:"د پایلې ډول", profit:"ګټه", loss:"تاوان", profitPercentage:"د ګټې فیصدي",
+    lossPercentage:"د تاوان فیصدي", profitReceived:"ترلاسه شوې ګټه", lossAmount:"د تاوان مقدار",
+    stakedCoins:"سټیک شوي کوینونه", elapsedDays:"تېرې شوې ورځې", remainingDays:"پاتې ورځې",
+    completed:"بشپړ", stakingCompleted:"🏁 سټیکینګ بشپړ شو!", completionDate:"د بشپړېدو نېټه",
+    originalStaked:"اصلي سټیک شوی مقدار", totalProfit:"ټوله ګټه", totalLoss:"ټول تاوان", totalReceived:"ټول ترلاسه شوي مقدار",
+    referralKyc:"👥 نوی ریفرل غړی — KYC تأیید شو", referralKycIntro:"ستاسې د بلنې له لارې یو نوي غړي KYC په بریالیتوب تأیید شو.",
+    accountName:"د حساب نوم", currentBalance:"اوسنی بیلانس", totalStaked:"ټول سټیک شوی مقدار", kycStatus:"د KYC حالت",
+    approvalDate:"د تأیید نېټه", accountStatus:"د حساب حالت", verified:"تأیید شوی",
+    referralCommission:"💰 د ریفرل کمېشن ترلاسه شو!", referralCommissionIntro:"تاسې د ریفرل کمېشن ترلاسه کړ.",
+    referralMember:"ریفرل غړی", referralLevel:"ریفرل لیول", commissionPercentage:"د کمېشن فیصدي",
+    commissionReceived:"ترلاسه شوی کمېشن", creditedWallet:"هغه والټ چې کمېشن پکې جمع شو", walletBalance:"د والټ نوی بیلانس",
+    passwordChanged:"🔐 پاسورډ بدل شو", passwordIntro:"ستاسې د حساب پاسورډ په بریالیتوب بدل شو.",
+    emailChanged:"📧 ایمیل ادرس بدل شو", emailIntro:"ستاسې د حساب ایمیل ادرس په بریالیتوب بدل شو.",
+    previousEmail:"پخوانی ایمیل ادرس", newEmail:"نوی ایمیل ادرس", securityWarning:"که دا بدلون تاسې نه وي کړی، سمدستي له ملاتړ سره اړیکه ونیسئ.",
+    announcement:"📢 د سیستم مهم اعلان", announcementIntro:"په HEWAD COIN کې نوی اپډېټ خپور شوی دی.",
+    announcementTitle:"اعلان", description:"توضیحات", visitWebsite:"د نورو معلوماتو لپاره HEWAD COIN وېب‌سایټ وګورئ.",
+    date:"نېټه", time:"وخت", coin:"کوین", status:"حالت", credited:"والټ ته جمع شو"
+  },
+  fa: {
+    stakingApproved:"📈 استیکینگ تأیید شد!", created:"موقعیت استیکینگ شما با موفقیت ایجاد شد.",
+    positionNumber:"شماره موقعیت", stakedAmount:"مقدار استیک‌شده", previousBalance:"موجودی قبلی", newBalance:"موجودی جدید",
+    startDate:"تاریخ شروع", endDate:"تاریخ پایان", positionStatus:"وضعیت موقعیت", active:"فعال",
+    profitDistribution:"💰 توزیع سود", lossDistribution:"📉 توزیع زیان",
+    resultType:"نوع نتیجه", profit:"سود", loss:"زیان", profitPercentage:"درصد سود",
+    lossPercentage:"درصد زیان", profitReceived:"سود دریافت‌شده", lossAmount:"مقدار زیان",
+    stakedCoins:"کوین‌های استیک‌شده", elapsedDays:"روزهای سپری‌شده", remainingDays:"روزهای باقی‌مانده",
+    completed:"تکمیل‌شده", stakingCompleted:"🏁 استیکینگ تکمیل شد!", completionDate:"تاریخ تکمیل",
+    originalStaked:"مقدار اصلی استیک‌شده", totalProfit:"مجموع سود", totalLoss:"مجموع زیان", totalReceived:"مجموع دریافتی",
+    referralKyc:"👥 عضو جدید معرفی‌شده — KYC تأیید شد", referralKycIntro:"عضو جدیدی که توسط شما دعوت شده بود، تأیید KYC را با موفقیت تکمیل کرد.",
+    accountName:"نام حساب", currentBalance:"موجودی فعلی", totalStaked:"مجموع استیک‌شده", kycStatus:"وضعیت KYC",
+    approvalDate:"تاریخ تأیید", accountStatus:"وضعیت حساب", verified:"تأییدشده",
+    referralCommission:"💰 کمیسیون معرفی دریافت شد!", referralCommissionIntro:"شما کمیسیون معرفی دریافت کرده‌اید.",
+    referralMember:"عضو معرفی‌شده", referralLevel:"سطح معرفی", commissionPercentage:"درصد کمیسیون",
+    commissionReceived:"کمیسیون دریافت‌شده", creditedWallet:"کیف پول واریزشده", walletBalance:"موجودی جدید کیف پول",
+    passwordChanged:"🔐 رمز عبور تغییر کرد", passwordIntro:"رمز عبور حساب شما با موفقیت تغییر کرد.",
+    emailChanged:"📧 نشانی ایمیل تغییر کرد", emailIntro:"نشانی ایمیل حساب شما با موفقیت تغییر کرد.",
+    previousEmail:"نشانی ایمیل قبلی", newEmail:"نشانی ایمیل جدید", securityWarning:"اگر این تغییر را شما انجام نداده‌اید، فوراً با پشتیبانی تماس بگیرید.",
+    announcement:"📢 اطلاعیه مهم سیستم", announcementIntro:"به‌روزرسانی جدیدی در HEWAD COIN منتشر شده است.",
+    announcementTitle:"اطلاعیه", description:"توضیحات", visitWebsite:"برای اطلاعات بیشتر به وب‌سایت HEWAD COIN مراجعه کنید.",
+    date:"تاریخ", time:"زمان", coin:"کوین", status:"وضعیت", credited:"واریز شد"
+  },
+  ar: {
+    stakingApproved:"📈 تمت الموافقة على التخزين!", created:"تم إنشاء مركز التخزين الخاص بك بنجاح.",
+    positionNumber:"رقم المركز", stakedAmount:"المبلغ المودع", previousBalance:"الرصيد السابق", newBalance:"الرصيد الجديد",
+    startDate:"تاريخ البدء", endDate:"تاريخ الانتهاء", positionStatus:"حالة المركز", active:"نشط",
+    profitDistribution:"💰 توزيع الأرباح", lossDistribution:"📉 توزيع الخسائر",
+    resultType:"نوع النتيجة", profit:"ربح", loss:"خسارة", profitPercentage:"نسبة الربح",
+    lossPercentage:"نسبة الخسارة", profitReceived:"الربح المستلم", lossAmount:"مقدار الخسارة",
+    stakedCoins:"العملات المودعة", elapsedDays:"الأيام المنقضية", remainingDays:"الأيام المتبقية",
+    completed:"مكتمل", stakingCompleted:"🏁 اكتمل التخزين!", completionDate:"تاريخ الإكمال",
+    originalStaked:"المبلغ الأصلي المودع", totalProfit:"إجمالي الربح", totalLoss:"إجمالي الخسارة", totalReceived:"إجمالي المستلم",
+    referralKyc:"👥 عضو إحالة جديد — تمت الموافقة على KYC", referralKycIntro:"أكمل عضو جديد تمت دعوته من قبلك التحقق من KYC بنجاح.",
+    accountName:"اسم الحساب", currentBalance:"الرصيد الحالي", totalStaked:"إجمالي المودع", kycStatus:"حالة KYC",
+    approvalDate:"تاريخ الموافقة", accountStatus:"حالة الحساب", verified:"تمت الموافقة",
+    referralCommission:"💰 تم استلام عمولة الإحالة!", referralCommissionIntro:"لقد استلمت عمولة إحالة.",
+    referralMember:"عضو الإحالة", referralLevel:"مستوى الإحالة", commissionPercentage:"نسبة العمولة",
+    commissionReceived:"العمولة المستلمة", creditedWallet:"المحفظة المضافة", walletBalance:"رصيد المحفظة الجديد",
+    passwordChanged:"🔐 تم تغيير كلمة المرور", passwordIntro:"تم تغيير كلمة مرور حسابك بنجاح.",
+    emailChanged:"📧 تم تغيير عنوان البريد الإلكتروني", emailIntro:"تم تغيير عنوان البريد الإلكتروني لحسابك بنجاح.",
+    previousEmail:"عنوان البريد السابق", newEmail:"عنوان البريد الجديد", securityWarning:"إذا لم تقم بهذا التغيير، يرجى الاتصال بالدعم فوراً.",
+    announcement:"📢 إعلان نظام مهم", announcementIntro:"تم نشر تحديث جديد على HEWAD COIN.",
+    announcementTitle:"الإعلان", description:"الوصف", visitWebsite:"يرجى زيارة موقع HEWAD COIN لمعرفة المزيد.",
+    date:"التاريخ", time:"الوقت", coin:"العملة", status:"الحالة", credited:"تمت الإضافة"
+  }
+};
+
+function maskEmail(value: unknown) {
+  const email = String(value ?? "");
+  const at = email.indexOf("@");
+  if (at < 1) return "—";
+  const local = email.slice(0, at);
+  return (local.slice(0, 1) + "***@" + email.slice(at + 1));
+}
+
+function renderExtended(eventType: string, payload: any, language: string) {
+  const t = extendedWords[language] ?? extendedWords.ps;
+  const rows: string[] = [];
+  const add = (label: string, value: unknown) => rows.push(line(label, value));
+  let title = "";
+  let intro = "";
+
+  switch (eventType) {
+    case "staking_approved":
+      title = t.stakingApproved; intro = t.created;
+      add(t.positionNumber, "#" + fmt(payload.position_number));
+      add(t.stakedAmount, fmt(payload.staked_amount) + " HDC");
+      add(t.previousBalance, fmt(payload.previous_balance) + " HDC");
+      add(t.newBalance, fmt(payload.new_balance) + " HDC");
+      add(t.startDate, date(payload.started_at, language));
+      add(t.endDate, date(payload.matures_at, language));
+      add(t.positionStatus, t.active);
+      break;
+    case "staking_profit_distribution":
+      title = t.profitDistribution; intro = "";
+      add(t.positionNumber, "#" + fmt(payload.position_number));
+      add(t.resultType, t.profit);
+      add(t.profitPercentage, fmt(payload.percent) + "%");
+      add(t.profitReceived, fmt(payload.amount) + " HDC");
+      add(t.stakedCoins, fmt(payload.staked_coins) + " HDC");
+      add(t.elapsedDays, fmt(payload.elapsed_days) + " Days");
+      add(t.remainingDays, fmt(payload.remaining_days) + " Days");
+      break;
+    case "staking_loss_distribution":
+      title = t.lossDistribution; intro = "";
+      add(t.positionNumber, "#" + fmt(payload.position_number));
+      add(t.resultType, t.loss);
+      add(t.lossPercentage, fmt(payload.percent) + "%");
+      add(t.lossAmount, fmt(payload.amount) + " HDC");
+      add(t.stakedCoins, fmt(payload.staked_coins) + " HDC");
+      add(t.elapsedDays, fmt(payload.elapsed_days) + " Days");
+      add(t.remainingDays, fmt(payload.remaining_days) + " Days");
+      break;
+    case "staking_completed":
+      title = t.stakingCompleted; intro = "";
+      add(t.positionNumber, "#" + fmt(payload.position_number));
+      add(t.originalStaked, fmt(payload.original_staked) + " HDC");
+      add(t.totalProfit, fmt(payload.total_profit) + " HDC");
+      add(t.totalLoss, fmt(payload.total_loss) + " HDC");
+      add(t.totalReceived, payload.total_received == null ? "—" : fmt(payload.total_received) + " HDC");
+      add(t.startDate, date(payload.started_at, language));
+      add(t.endDate, date(payload.matures_at, language));
+      add(t.positionStatus, t.completed);
+      add(t.completionDate, date(payload.completed_at, language));
+      break;
+    case "referral_member_kyc_approved":
+      title = t.referralKyc; intro = t.referralKycIntro;
+      add(t.accountName, payload.account_name);
+      add(t.currentBalance, fmt(payload.current_balance) + " HDC");
+      add(t.totalStaked, fmt(payload.total_staked) + " HDC");
+      add(t.kycStatus, t.verified);
+      add(t.approvalDate, date(payload.approval_date, language));
+      add(t.accountStatus, payload.account_status);
+      break;
+    case "referral_commission_received":
+      title = t.referralCommission; intro = t.referralCommissionIntro;
+      add(t.referralMember, payload.referral_member);
+      add(t.positionNumber, "#" + fmt(payload.position_number));
+      add(t.referralLevel, "Level " + fmt(payload.level_no));
+      add(t.commissionPercentage, fmt(payload.commission_percent) + "%");
+      add(t.stakedAmount, fmt(payload.stake_amount) + " HDC");
+      add(t.commissionReceived, fmt(payload.amount) + " HDC");
+      add(t.creditedWallet, "HDC Wallet");
+      add(t.walletBalance, fmt(payload.new_wallet_balance) + " HDC");
+      break;
+    case "account_password_changed":
+      title = t.passwordChanged; intro = t.passwordIntro;
+      add(t.date, date(payload.changed_at, language));
+      break;
+    case "account_email_changed":
+      title = t.emailChanged; intro = t.emailIntro;
+      add(t.previousEmail, maskEmail(payload.previous_email));
+      add(t.newEmail, maskEmail(payload.new_email));
+      add(t.date, date(payload.changed_at, language));
+      break;
+    case "system_announcement":
+      title = t.announcement; intro = t.announcementIntro;
+      add(t.announcementTitle, payload.title);
+      add(t.description, payload.body);
+      add(t.date, date(payload.created_at, language));
+      break;
+    default:
+      throw new Error("Unsupported notification type.");
+  }
+
+  const parts = ["<b>💎 HEWAD COIN</b>", "━━━━━━━━━━━━━━━━━━", "<b>" + esc(title) + "</b>"];
+  if (intro) parts.push(esc(intro));
+  if (rows.length) parts.push(rows.join("\n\n"));
+  if (eventType === "account_password_changed" || eventType === "account_email_changed") parts.push(esc(t.securityWarning));
+  if (eventType === "system_announcement") parts.push(esc(t.visitWebsite));
+  parts.push("━━━━━━━━━━━━━━━━━━");
+  return parts.join("\n\n");
+}
+
 function line(label: string, value: unknown) {
   return "• <b>" + esc(label) + ":</b> " + esc(value ?? "—");
 }
@@ -132,6 +335,7 @@ async function counterpartyDetails(db: any, userId: string) {
 }
 
 function render(eventType: string, payload: any, t: Record<string, string>, language: string, counterparty?: { name: string; identifier: string }) {
+  if (!["deposit_pending","deposit_completed","deposit_rejected","withdrawal_requested","withdrawal_completed","withdrawal_rejected","transfer_sent","transfer_received","convert_completed"].includes(eventType)) return renderExtended(eventType, payload, language);
   const rows: string[] = [];
   const add = (label: string, value: unknown) => rows.push(line(label, value));
   let title = "";
