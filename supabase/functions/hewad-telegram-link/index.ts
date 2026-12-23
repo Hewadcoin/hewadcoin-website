@@ -30,8 +30,10 @@ const status=(s:string,l:Lang)=>{const x=String(s||"").toLowerCase();if(x==="act
 async function tg(method:string,body:any){const r=await fetch(API+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.description||"Telegram API error");return j;}
 
 const hasHtml=(text:string)=>/<(?:b|i|code)>/i.test(text);
-async function send(chat:number,text:string,l:Lang="ps",markup:any=keyboard(l)){return tg("sendMessage",{chat_id:chat,text,disable_web_page_preview:true,...(hasHtml(text)?{parse_mode:"HTML"}:{}),...(markup?{reply_markup:markup}:{})});}
-async function edit(chat:number,msg:number,text:string,markup:any){return tg("editMessageText",{chat_id:chat,message_id:msg,text,disable_web_page_preview:true,...(hasHtml(text)?{parse_mode:"HTML"}:{}),...(markup?{reply_markup:markup}:{})});}
+function cleanRepeatedEmoji(value:string){return value.replace(/(\\p{Extended_Pictographic}\\uFE0F?)(?:\\s+\\1)+/gu,"$1");}
+function cleanMarkup(markup:any):any{if(!markup||typeof markup!=="object")return markup;if(Array.isArray(markup))return markup.map(cleanMarkup);const out:any={};for(const [key,value] of Object.entries(markup)){out[key]=key==="text"&&typeof value==="string"?cleanRepeatedEmoji(value):cleanMarkup(value);}return out;}
+async function send(chat:number,text:string,l:Lang="ps",markup:any=keyboard(l)){const clean=cleanRepeatedEmoji(text);return tg("sendMessage",{chat_id:chat,text:clean,disable_web_page_preview:true,...(hasHtml(clean)?{parse_mode:"HTML"}:{}),...(markup?{reply_markup:cleanMarkup(markup)}:{})});}
+async function edit(chat:number,msg:number,text:string,markup:any){const clean=cleanRepeatedEmoji(text);return tg("editMessageText",{chat_id:chat,message_id:msg,text:clean,disable_web_page_preview:true,...(hasHtml(clean)?{parse_mode:"HTML"}:{}),...(markup?{reply_markup:cleanMarkup(markup)}:{})});}
 async function ack(id:string,text=""){try{await tg("answerCallbackQuery",{callback_query_id:id,text});}catch{}}
 async function getLink(db:any,id:number){const r=await db.from("telegram_account_links").select("user_id,language").eq("telegram_user_id",id).maybeSingle();if(r.error)throw r.error;return r.data;}
 const SUPER_ADMIN_USER_ID="2d92f1b7-5134-4026-837f-fb3056923a04",SUPER_ADMIN_TELEGRAM_ID=8561463815;
