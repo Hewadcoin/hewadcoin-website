@@ -44,32 +44,25 @@ async function rest(path: string) {
   return await r.json();
 }
 
-function decorateTelegramText(value: string) {
-  const iconFor = (line: string) => {
-    if (/[\p{Extended_Pictographic}]/u.test(line) || /^\s*(?:<[^>]+>)*━━━━━━━━/.test(line)) return "";
-    const s = line.toLowerCase();
-    if (/amount|principal|credit|balance|مقدار|بیلانس/.test(s)) return "💰 ";
-    if (/email|ایمیل/.test(s)) return "📧 ";
-    if (/name|member|user|account|کاربر|حساب|نوم/.test(s)) return "👤 ";
-    if (/status|حالت/.test(s)) return "🟢 ";
-    if (/date|time|submitted|reviewed|نېټه|وخت/.test(s)) return "🕒 ";
-    if (/network|شبکه/.test(s)) return "🌐 ";
-    if (/transaction|ticket|reference|شناسه|ټکټ/.test(s)) return "🆔 ";
-    if (/fee|commission|فیس|کمېشن/.test(s)) return "💸 ";
-    if (/support|پشتیبانی|ملاتړ/.test(s)) return "🎧 ";
-    if (/kyc|document|country|province|district/.test(s)) return "🛡️ ";
-    if (/operation|process|action|details|عملیات/.test(s)) return "⚙️ ";
-    if (/reason|message|subject|category|توضیحات|پیغام/.test(s)) return "📝 ";
-    if (/plan|duration|apr|staking|position/.test(s)) return "📈 ";
-    if (/approve|approved|تایید/.test(s)) return "✅ ";
-    if (/reject|rejected|رد/.test(s)) return "❌ ";
-    return "📌 ";
-  };
-  return String(value ?? "").split(/(\\n|\\\\n)/).map((part) => {
-    if (part === "\\n" || part === "\\\\n" || !part.trim()) return part;
-    const icon = iconFor(part);
-    return icon ? icon + part : part;
-  }).join("").replace(/(\p{Extended_Pictographic}\uFE0F?)\s+\1/gu, "$1");
+function decorateTelegramText(value: string, fallback = "📝 ") {
+  const lines = String(value ?? "").replace(/\r\n/g, "\n").split("\n");
+  let inCode = false;
+  return lines.map((line) => {
+    if (/^\s*```/.test(line)) { inCode = !inCode; return line; }
+    if (inCode || !line.trim() || /^\s*(━━━━━━━━|══════|[-=_]{4,})/.test(line)) return line;
+    const emoji = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(line);
+    if (emoji) return line.replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)(?:\s+\1)+/gu, "$1");
+    const s = line.replace(/<[^>]*>/g, "").toLowerCase();
+    const icon = /amount|مقدار|balance|بیلانس|موجودی/.test(s) ? "💰 " : /coin|کوین/.test(s) ? "🪙 " : /network|شبکه/.test(s) ? "🌐 " : /address|آدرس|ادرس/.test(s) ? "📬 " : /email|ایمیل/.test(s) ? "📧 " : /date|نېټه|تاریخ/.test(s) ? "📅 " : /time|وخت|زمان/.test(s) ? "🕒 " : /status|حالت|وضعیت/.test(s) ? "🟢 " : /fee|فیس/.test(s) ? "💸 " : /position|پوزیشن/.test(s) ? "📈 " : /transaction|معامله|تراکنش/.test(s) ? "📜 " : /support|پشتیبانی|ملاتړ/.test(s) ? "🎧 " : /security|امنیت/.test(s) ? "🛡️ " : /error|خطا|تېروتنه|failed|rejected/.test(s) ? "⚠️ " : /success|completed|approved|بریالیتوب|بشپړ/.test(s) ? "✅ " : /help|مرسته|راهنما/.test(s) ? "ℹ️ " : fallback;
+    return icon + line;
+  }).join("\n");
+}
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) out[key] = key === "text" && typeof item === "string" ? decorateTelegramText(item, "🔘 ") : decorateTelegramMarkup(item);
+  return out;
 }
 
 async function send(chat: number, text: string, extra: Record<string, unknown> = {}) {
