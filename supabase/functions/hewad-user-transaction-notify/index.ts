@@ -229,16 +229,32 @@ function renderExtended(eventType: string, payload: any, language: string) {
   let intro = "";
 
   switch (eventType) {
-    case "gift_redeemed":
-      title = t.giftRedeemed; intro = t.giftRedeemedIntro;
-      add(t.accountName, payload.account_name);
-      add(t.giftAmount, fmt(payload.amount) + " HDC");
-      add(t.coin, "HDC");
-      add(t.previousBalance, fmt(payload.previous_balance) + " HDC");
-      add(t.newBalance, fmt(payload.new_balance) + " HDC");
-      add(t.date, date(payload.redeemed_at, language));
-      add(t.status, t.completed);
+    case "gift_redeemed": {
+      const giftCopy: Record<string, Record<string, string>> = {
+        ps: {title:"🎁 ډالۍ په بریالیتوب ترلاسه شوه!",intro:"مبارک دې شه! ستاسې Gift Code په بریالیتوب استعمال شو او ډالۍ مو حساب ته اضافه شوه.",dear:"ګرانه",amount:"د ډالۍ مقدار",coin:"کوین",previous:"پخوانی بیلانس",next:"نوی بیلانس",date:"د ترلاسه کولو نېټه",time:"د ترلاسه کولو وخت",status:"حالت",completed:"بشپړ"},
+        fa: {title:"🎁 هدیه با موفقیت دریافت شد!",intro:"تبریک! کد هدیه شما با موفقیت استفاده شد و پاداش به حساب شما افزوده شد.",dear:"کاربر گرامی",amount:"مقدار هدیه",coin:"کوین",previous:"موجودی قبلی",next:"موجودی جدید",date:"تاریخ دریافت",time:"زمان دریافت",status:"وضعیت",completed:"تکمیل‌شده"},
+        en: {title:"🎁 Gift Successfully Redeemed",intro:"Congratulations! Your Gift Code was redeemed successfully and the reward was added to your account.",dear:"Dear",amount:"Gift Amount",coin:"Coin",previous:"Previous Balance",next:"New Balance",date:"Redeemed Date",time:"Redeemed Time",status:"Status",completed:"Completed"},
+        ar: {title:"🎁 تم استرداد الهدية بنجاح",intro:"تهانينا! تم استخدام رمز الهدية بنجاح وإضافة المكافأة إلى حسابك.",dear:"عزيزي المستخدم",amount:"مقدار الهدية",coin:"العملة",previous:"الرصيد السابق",next:"الرصيد الجديد",date:"تاريخ الاسترداد",time:"وقت الاسترداد",status:"الحالة",completed:"مكتمل"}
+      };
+      const g = giftCopy[language] ?? giftCopy.en;
+      title = g.title;
+      intro = g.intro + "\\n\\n👤 " + g.dear + " " + String(payload.account_name ?? "—") + "!";
+      const coinName = asset(payload.coin);
+      add(g.amount, fmt(payload.amount) + " " + coinName);
+      add(g.coin, coinName);
+      add(g.previous, fmt(payload.previous_balance) + " " + coinName);
+      add(g.next, fmt(payload.new_balance) + " " + coinName);
+      const redeemedAt = new Date(String(payload.redeemed_at ?? ""));
+      const locale = language === "fa" ? "fa-AF" : language === "ar" ? "ar" : language === "ps" ? "ps-AF" : "en-GB";
+      if (Number.isFinite(redeemedAt.getTime())) {
+        add(g.date, new Intl.DateTimeFormat(locale, {dateStyle:"medium",timeZone:"Asia/Kabul"}).format(redeemedAt));
+        add(g.time, new Intl.DateTimeFormat(locale, {timeStyle:"short",timeZone:"Asia/Kabul"}).format(redeemedAt));
+      } else {
+        add(g.date, date(payload.redeemed_at, language));
+      }
+      add(g.status, g.completed);
       break;
+    }
     case "staking_approved":
       title = t.stakingApproved; intro = t.created;
       add(t.positionNumber, "#" + fmt(payload.position_number));
