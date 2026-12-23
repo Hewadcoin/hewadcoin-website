@@ -479,7 +479,7 @@ function render(eventType: string, payload: any, t: Record<string, string>, lang
       throw new Error("Unsupported transaction notification type.");
   }
 
-  rows.push(line(t.date, date(payload.created_at, language)));
+  if (eventType !== "gift_redeemed") rows.push(line(t.date, date(payload.created_at, language)));
   return "<b>💎 HEWAD COIN</b>\n━━━━━━━━━━━━━━━━━━\n<b>" + esc(title) + "</b>\n\n" + rows.join("\n\n") + "\n\n━━━━━━━━━━━━━━━━━━";
 }
 
