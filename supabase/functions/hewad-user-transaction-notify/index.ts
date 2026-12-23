@@ -140,7 +140,7 @@ const extendedWords: Record<string, Record<string, string>> = {
     previousEmail:"Previous Email Address", newEmail:"New Email Address", securityWarning:"If you did not make this change, please contact support immediately.",
     announcement:"📢 Important System Announcement", announcementIntro:"A new update has been published on HEWAD COIN.",
     announcementTitle:"Announcement", description:"Description", visitWebsite:"Please visit HEWAD COIN to learn more.",
-    date:"Date", time:"Time", coin:"Coin", status:"Status", credited:"Credited"
+    date:"Date", time:"Time", coin:"Coin", status:"Status", credited:"Credited", giftRedeemed:"🎁 تم استرداد الهدية بنجاح",giftRedeemedIntro:"تم تفعيل رمز الهدية وإضافة المكافأة إلى محفظة HDC الخاصة بك.",giftAmount:"مقدار الهدية", giftRedeemed:"🎁 هدیه با موفقیت دریافت شد",giftRedeemedIntro:"کد هدیه شما فعال شد و پاداش به کیف پول HDC افزوده شد.",giftAmount:"مقدار هدیه", giftRedeemed:"🎁 ډالۍ په بریالیتوب ترلاسه شوه",giftRedeemedIntro:"ستاسې Gift Code فعال شو او ډالۍ مو HDC والټ ته اضافه شوه.",giftAmount:"د ډالۍ مقدار", giftRedeemed:"🎁 Gift Successfully Redeemed",giftRedeemedIntro:"Your gift code was redeemed and the reward was added to your HDC wallet.",giftAmount:"Gift Amount"
   },
   ps: {
     stakingApproved:"📈 سټیکینګ تأیید شو!", created:"ستاسې نوی سټیکینګ پوزیشن په بریالیتوب جوړ شو.",
@@ -229,6 +229,16 @@ function renderExtended(eventType: string, payload: any, language: string) {
   let intro = "";
 
   switch (eventType) {
+    case "gift_redeemed":
+      title = t.giftRedeemed; intro = t.giftRedeemedIntro;
+      add(t.accountName, payload.account_name);
+      add(t.giftAmount, fmt(payload.amount) + " HDC");
+      add(t.coin, "HDC");
+      add(t.previousBalance, fmt(payload.previous_balance) + " HDC");
+      add(t.newBalance, fmt(payload.new_balance) + " HDC");
+      add(t.date, date(payload.redeemed_at, language));
+      add(t.status, t.completed);
+      break;
     case "staking_approved":
       title = t.stakingApproved; intro = t.created;
       add(t.positionNumber, "#" + fmt(payload.position_number));
