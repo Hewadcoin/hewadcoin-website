@@ -27,7 +27,27 @@ const esc=(v:any)=>String(v??"—").replace(/&/g,"&amp;").replace(/</g,"&lt;").r
 const date=(v:any,time=true)=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Asia/Kabul",year:"numeric",month:"2-digit",day:"2-digit",...(time?{hour:"2-digit",minute:"2-digit"}:{})}):"—";
 const shortDate=(v:any)=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Asia/Kabul",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
 const status=(s:string,l:Lang)=>{const x=String(s||"").toLowerCase();if(x==="active")return l==="ps"?"فعال":l==="fa"?"فعال":l==="ar"?"نشط":"Active";if(x==="recorded")return T[l].recorded||s;if(["approved","verified","paid","completed","complete","success"].includes(x))return T[l].completed;if(["pending","processing","under_review"].includes(x))return T[l].pending;if(["rejected","failed","declined"].includes(x))return T[l].rejected;if(["cancelled","canceled"].includes(x))return T[l].cancelled;return s||"—";};
-async function tg(method:string,body:any){const r=await fetch(API+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.description||"Telegram API error");return j;}
+function decorateTelegramText(value: string, fallback = "📝 ") {
+  const lines = String(value ?? "").replace(/\r\n/g, "\n").split("\n");
+  let inCode = false;
+  return lines.map((line) => {
+    if (/^\s*```/.test(line)) { inCode = !inCode; return line; }
+    if (inCode || !line.trim() || /^\s*(━━━━━━━━|══════|[-=_]{4,})/.test(line)) return line;
+    const emoji = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(line);
+    if (emoji) return line.replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)(?:\s+\1)+/gu, "$1");
+    const s = line.replace(/<[^>]*>/g, "").toLowerCase();
+    const icon = /amount|مقدار|balance|بیلانس|موجودی/.test(s) ? "💰 " : /coin|کوین/.test(s) ? "🪙 " : /network|شبکه/.test(s) ? "🌐 " : /address|آدرس|ادرس/.test(s) ? "📬 " : /email|ایمیل/.test(s) ? "📧 " : /date|نېټه|تاریخ/.test(s) ? "📅 " : /time|وخت|زمان/.test(s) ? "🕒 " : /status|حالت|وضعیت/.test(s) ? "🟢 " : /fee|فیس/.test(s) ? "💸 " : /position|پوزیشن/.test(s) ? "📈 " : /transaction|معامله|تراکنش/.test(s) ? "📜 " : /support|پشتیبانی|ملاتړ/.test(s) ? "🎧 " : /security|امنیت/.test(s) ? "🛡️ " : /error|خطا|تېروتنه|failed|rejected/.test(s) ? "⚠️ " : /success|completed|approved|بریالیتوب|بشپړ/.test(s) ? "✅ " : /help|مرسته|راهنما/.test(s) ? "ℹ️ " : fallback;
+    return icon + line;
+  }).join("\n");
+}
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) out[key] = key === "text" && typeof item === "string" ? decorateTelegramText(item, "🔘 ") : decorateTelegramMarkup(item);
+  return out;
+}
+async function tg(method:string,body:any){const payload={...(body??{})};if(typeof payload.text==="string")payload.text=decorateTelegramText(payload.text);if(payload.reply_markup)payload.reply_markup=decorateTelegramMarkup(payload.reply_markup);const r=await fetch(API+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.description||"Telegram API error");return j;}
 
 const hasHtml=(text:string)=>/<(?:b|i|code)>/i.test(text);
 function cleanRepeatedEmoji(value:string){return value.replace(/(\p{Extended_Pictographic}\uFE0F?)(?:\s+\1)+/gu,"$1");}
