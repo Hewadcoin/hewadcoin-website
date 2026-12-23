@@ -61,9 +61,29 @@ function telegramHtml(input:string) {
   return escapeTelegramHtml(part.replace(/\*/g,"").replace(/\uFFFD/g,""));
  }).join("");
 }
+function decorateTelegramText(value: string, fallback = "📝 ") {
+  const lines = String(value ?? "").replace(/\r\n/g, "\n").split("\n");
+  let inCode = false;
+  return lines.map((line) => {
+    if (/^\s*```/.test(line)) { inCode = !inCode; return line; }
+    if (inCode || !line.trim() || /^\s*(━━━━━━━━|══════|[-=_]{4,})/.test(line)) return line;
+    const emoji = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(line);
+    if (emoji) return line.replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)(?:\s+\1)+/gu, "$1");
+    const s = line.replace(/<[^>]*>/g, "").toLowerCase();
+    const icon = /amount|مقدار|balance|بیلانس|موجودی/.test(s) ? "💰 " : /coin|کوین/.test(s) ? "🪙 " : /network|شبکه/.test(s) ? "🌐 " : /address|آدرس|ادرس/.test(s) ? "📬 " : /email|ایمیل/.test(s) ? "📧 " : /date|نېټه|تاریخ/.test(s) ? "📅 " : /time|وخت|زمان/.test(s) ? "🕒 " : /status|حالت|وضعیت/.test(s) ? "🟢 " : /fee|فیس/.test(s) ? "💸 " : /position|پوزیشن/.test(s) ? "📈 " : /transaction|معامله|تراکنش/.test(s) ? "📜 " : /support|پشتیبانی|ملاتړ/.test(s) ? "🎧 " : /security|امنیت/.test(s) ? "🛡️ " : /error|خطا|تېروتنه|failed|rejected/.test(s) ? "⚠️ " : /success|completed|approved|بریالیتوب|بشپړ/.test(s) ? "✅ " : /help|مرسته|راهنما/.test(s) ? "ℹ️ " : fallback;
+    return icon + line;
+  }).join("\n");
+}
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) out[key] = key === "text" && typeof item === "string" ? decorateTelegramText(item, "🔘 ") : decorateTelegramMarkup(item);
+  return out;
+}
 async function send(chat:number,text:string) {
  // Telegram rejects lone UTF-16 surrogates as invalid UTF-8. Normalize every outbound message first.
- const safeText=new TextDecoder().decode(new TextEncoder().encode(String(text??"").replace(/[\u0000\uFFFD]/g,"")));
+ const safeText=new TextDecoder().decode(new TextEncoder().encode(decorateTelegramText(String(text??"")).replace(/[\u0000\uFFFD]/g,"")));
  const chunks:string[]=[]; let current="";
  for(const paragraph of safeText.split(/\r?\n/)) {
   if((current+"\n"+paragraph).length>3500&&current){chunks.push(current);current=paragraph;}
