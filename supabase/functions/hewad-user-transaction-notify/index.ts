@@ -256,14 +256,14 @@ function renderExtended(eventType: string, payload: any, language: string) {
       break;
     }
     case "staking_approved":
-      title = t.stakingApproved; intro = t.created;
-      add(t.positionNumber, "#" + fmt(payload.position_number));
-      add(t.stakedAmount, fmt(payload.staked_amount) + " HDC");
-      add(t.previousBalance, fmt(payload.previous_balance) + " HDC");
-      add(t.newBalance, fmt(payload.new_balance) + " HDC");
-      add(t.startDate, date(payload.started_at, language));
-      add(t.endDate, date(payload.matures_at, language));
-      add(t.positionStatus, t.active);
+      title = t.stakingApproved; intro = "✅ " + t.created;
+      add("🔢 " + t.positionNumber, "#" + fmt(payload.position_number));
+      add("💰 " + t.stakedAmount, fmt(payload.staked_amount) + " HDC");
+      add("💳 " + t.previousBalance, fmt(payload.previous_balance) + " HDC");
+      add("💵 " + t.newBalance, fmt(payload.new_balance) + " HDC");
+      add("📅 " + t.startDate, date(payload.started_at, language));
+      add("🏁 " + t.endDate, date(payload.matures_at, language));
+      add("🟢 " + t.positionStatus, t.active);
       break;
     case "staking_profit_distribution":
       title = t.profitDistribution; intro = "";
