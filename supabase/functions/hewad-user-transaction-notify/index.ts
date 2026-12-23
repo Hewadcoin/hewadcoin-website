@@ -497,7 +497,28 @@ function render(eventType: string, payload: any, t: Record<string, string>, lang
   return "<b>💎 HEWAD COIN</b>\n━━━━━━━━━━━━━━━━━━\n<b>" + esc(title) + "</b>\n\n" + rows.join("\n\n") + "\n\n━━━━━━━━━━━━━━━━━━";
 }
 
+function decorateTelegramText(value: string, fallback = "📝 ") {
+  const lines = String(value ?? "").replace(/\r\n/g, "\n").split("\n");
+  let inCode = false;
+  return lines.map((line) => {
+    if (/^\s*```/.test(line)) { inCode = !inCode; return line; }
+    if (inCode || !line.trim() || /^\s*(━━━━━━━━|══════|[-=_]{4,})/.test(line)) return line;
+    const emoji = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(line);
+    if (emoji) return line.replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)(?:\s+\1)+/gu, "$1");
+    const s = line.replace(/<[^>]*>/g, "").toLowerCase();
+    const icon = /amount|مقدار|balance|بیلانس|موجودی/.test(s) ? "💰 " : /coin|کوین/.test(s) ? "🪙 " : /network|شبکه/.test(s) ? "🌐 " : /address|آدرس|ادرس/.test(s) ? "📬 " : /email|ایمیل/.test(s) ? "📧 " : /date|نېټه|تاریخ/.test(s) ? "📅 " : /time|وخت|زمان/.test(s) ? "🕒 " : /status|حالت|وضعیت/.test(s) ? "🟢 " : /fee|فیس/.test(s) ? "💸 " : /position|پوزیشن/.test(s) ? "📈 " : /transaction|معامله|تراکنش/.test(s) ? "📜 " : /support|پشتیبانی|ملاتړ/.test(s) ? "🎧 " : /security|امنیت/.test(s) ? "🛡️ " : /error|خطا|تېروتنه|failed|rejected/.test(s) ? "⚠️ " : /success|completed|approved|بریالیتوب|بشپړ/.test(s) ? "✅ " : /help|مرسته|راهنما/.test(s) ? "ℹ️ " : fallback;
+    return icon + line;
+  }).join("\n");
+}
+function decorateTelegramMarkup(value: any): any {
+  if (Array.isArray(value)) return value.map(decorateTelegramMarkup);
+  if (!value || typeof value !== "object") return value;
+  const out: any = {};
+  for (const [key, item] of Object.entries(value)) out[key] = key === "text" && typeof item === "string" ? decorateTelegramText(item, "🔘 ") : decorateTelegramMarkup(item);
+  return out;
+}
 async function sendTelegram(chatId: string, text: string) {
+  text = decorateTelegramText(text);
   const response = await fetch(API + "/sendMessage", {
     method: "POST",
     headers: { "content-type": "application/json" },
