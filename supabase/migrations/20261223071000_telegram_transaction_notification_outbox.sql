@@ -131,7 +131,24 @@ security definer
 set search_path to ''
 as $function$
 begin
-  if new.status='rejected' and (tg_op='INSERT' or old.status is distinct from new.status) then
+  if tg_op='INSERT' then
+    if new.status='rejected' then
+      perform private.hwc_enqueue_telegram_transaction_notification(
+        new.user_id,
+        'deposit-request:'||new.id::text||':rejected',
+        'deposit_rejected',
+        jsonb_build_object(
+          'amount',new.amount,
+          'coin',case when new.asset='USD' then 'USDT' else new.asset end,
+          'network',coalesce(new.network,'—'),
+          'txid',new.reference,
+          'reason',new.admin_note,
+          'status','Rejected',
+          'created_at',coalesce(new.reviewed_at,new.created_at)
+        )
+      );
+    end if;
+  elsif old.status is distinct from new.status and new.status='rejected' then
     perform private.hwc_enqueue_telegram_transaction_notification(
       new.user_id,
       'deposit-request:'||new.id::text||':rejected',
