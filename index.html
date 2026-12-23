@@ -4705,7 +4705,9 @@ async function loadGiftData(force){
   giftState.balance=Number(walletResult.data&&walletResult.data.balance_hwc||0);
   if(claimsResult.error)throw claimsResult.error;
   giftState.claims=claimsResult.data||[];
-  const latestDailyClaim=giftState.claims.find(c=>c.gift_codes&&c.gift_codes.gift_type==='daily');\n  const nextDaily=latestDailyClaim?new Date(new Date(latestDailyClaim.created_at).getTime()+86400000):null;\n  giftState.nextGiftDate=nextDaily&&nextDaily.getTime()>Date.now()?nextDaily.toISOString():null;
+  const latestDailyClaim=giftState.claims.find(c=>c.gift_codes&&c.gift_codes.gift_type==='daily');
+  const nextDaily=latestDailyClaim?new Date(new Date(latestDailyClaim.created_at).getTime()+86400000):null;
+  giftState.nextGiftDate=nextDaily&&nextDaily.getTime()>Date.now()?nextDaily.toISOString():null;
  }catch(error){giftState.error=String(error&&error.message||'Could not load gift rewards.');}
  finally{giftState.loading=false;giftState.loaded=true;if(active==='gift')render('gift',false);}
 }
@@ -4723,7 +4725,8 @@ async function redeemGift(event){
   const redeemedAt=result.claimed_at||new Date().toISOString();
   const previous=Number(result.previous_balance??giftState.balance);
   const next=Number(result.new_balance??(previous+Number(result.amount)));
-  giftState.receipt={amount:Number(result.amount),previous,next,at:redeemedAt};\n  giftState.message=x.success;giftState.messageType='success';
+  giftState.receipt={amount:Number(result.amount),previous,next,at:redeemedAt};
+  giftState.message=x.success;giftState.messageType='success';
   await loadMemberCard();giftState.loaded=false;await loadGiftData(true);
  }catch(error){const raw=String(error&&error.message||'');giftState.message=/already used|already redeemed|already claimed/i.test(raw)?x.already:/does not exist|invalid|not active|expired/i.test(raw)?x.invalid:x.technical;giftState.messageType='error';}
  finally{giftState.busy=false;if(active==='gift')render('gift',false);}
