@@ -46,7 +46,7 @@ async function rest(path: string) {
 
 function decorateTelegramText(value: string) {
   const iconFor = (line: string) => {
-    if (/[\\p{Extended_Pictographic}]/u.test(line) || /^\\s*(?:<[^>]+>)*━━━━━━━━/.test(line)) return "";
+    if (/[\p{Extended_Pictographic}]/u.test(line) || /^\s*(?:<[^>]+>)*━━━━━━━━/.test(line)) return "";
     const s = line.toLowerCase();
     if (/amount|principal|credit|balance|مقدار|بیلانس/.test(s)) return "💰 ";
     if (/email|ایمیل/.test(s)) return "📧 ";
@@ -69,7 +69,7 @@ function decorateTelegramText(value: string) {
     if (part === "\\n" || part === "\\\\n" || !part.trim()) return part;
     const icon = iconFor(part);
     return icon ? icon + part : part;
-  }).join("").replace(/(\\p{Extended_Pictographic}\\uFE0F?)\\s+\\1/gu, "$1");
+  }).join("").replace(/(\p{Extended_Pictographic}\uFE0F?)\s+\1/gu, "$1");
 }
 
 async function send(chat: number, text: string, extra: Record<string, unknown> = {}) {
