@@ -259,21 +259,53 @@ if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat
 }
 async function profilePage(db:any,uid:string,l:Lang,chat:number,msg?:number){
 const t=T[l];
-const [pr,auth,telegram]=await Promise.all([
-db.from("profiles").select("id,mobile_number").eq("id",uid).maybeSingle(),
+const labels={
+ps:{title:"👤 MY PROFILE",hello:"السلام علیکم ورحمة الله وبرکاته!",intro:"ګرانه",personal:"👤 PERSONAL INFORMATION",first:"First Name",last:"Last Name",country:"Country",account:"🆔 ACCOUNT INFORMATION",refCode:"Referral Code",created:"Account Created",kyc:"KYC Status",referral:"👥 REFERRAL INFORMATION",inviter:"Invited By",totalInvited:"Total Invited Members",activeInvited:"Active Invited Members",staking:"📈 STAKING INFORMATION",positions:"Total Positions",staked:"Total Staked",telegram:"📲 TELEGRAM INFORMATION",tgStatus:"Telegram Status",tgUser:"Telegram Username",connected:"Connected",missing:"Not available",thanks:"💚 مننه چې HEWAD COIN کاروئ!"},
+fa:{title:"👤 MY PROFILE",hello:"السلام علیکم ورحمة الله وبرکاته!",intro:"کاربر گرامی",personal:"👤 PERSONAL INFORMATION",first:"نام",last:"تخلص",country:"کشور",account:"🆔 ACCOUNT INFORMATION",refCode:"کد دعوت",created:"تاریخ ایجاد حساب",kyc:"وضعیت KYC",referral:"👥 REFERRAL INFORMATION",inviter:"دعوت‌کننده",totalInvited:"مجموع اعضای دعوت‌شده",activeInvited:"اعضای فعال دعوت‌شده",staking:"📈 STAKING INFORMATION",positions:"مجموع پوزیشن‌ها",staked:"مجموع استیک‌شده",telegram:"📲 TELEGRAM INFORMATION",tgStatus:"وضعیت تلگرام",tgUser:"نام کاربری تلگرام",connected:"متصل است",missing:"موجود نیست",thanks:"💚 سپاس از استفاده شما از HEWAD COIN!"},
+en:{title:"👤 MY PROFILE",hello:"Welcome!",intro:"Dear",personal:"👤 PERSONAL INFORMATION",first:"First Name",last:"Last Name",country:"Country",account:"🆔 ACCOUNT INFORMATION",refCode:"Referral Code",created:"Account Created",kyc:"KYC Status",referral:"👥 REFERRAL INFORMATION",inviter:"Invited By",totalInvited:"Total Invited Members",activeInvited:"Active Invited Members",staking:"📈 STAKING INFORMATION",positions:"Total Positions",staked:"Total Staked",telegram:"📲 TELEGRAM INFORMATION",tgStatus:"Telegram Status",tgUser:"Telegram Username",connected:"Connected",missing:"Not available",thanks:"💚 Thank you for using HEWAD COIN!"},
+ar:{title:"👤 MY PROFILE",hello:"السلام عليكم ورحمة الله وبركاته!",intro:"عزيزي",personal:"👤 PERSONAL INFORMATION",first:"الاسم الأول",last:"اسم العائلة",country:"الدولة",account:"🆔 ACCOUNT INFORMATION",refCode:"رمز الإحالة",created:"تاريخ إنشاء الحساب",kyc:"حالة KYC",referral:"👥 REFERRAL INFORMATION",inviter:"تمت دعوتك بواسطة",totalInvited:"إجمالي الأعضاء المدعوين",activeInvited:"الأعضاء النشطون المدعوون",staking:"📈 STAKING INFORMATION",positions:"إجمالي المراكز",staked:"إجمالي المبلغ المكدّس",telegram:"📲 TELEGRAM INFORMATION",tgStatus:"حالة تيليجرام",tgUser:"اسم مستخدم تيليجرام",connected:"متصل",missing:"غير متوفر",thanks:"💚 شكراً لاستخدام HEWAD COIN!"}
+}[l];
+const [pr,auth,telegram,invited,active,positions]=await Promise.all([
+db.from("profiles").select("id,first_name,last_name,country,referral_code,kyc_status,created_at,referred_by").eq("id",uid).maybeSingle(),
 db.auth.admin.getUserById(uid),
-db.from("telegram_account_links").select("linked_at").eq("user_id",uid).maybeSingle()
+db.from("telegram_account_links").select("telegram_username").eq("user_id",uid).maybeSingle(),
+db.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",uid),
+db.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",uid).eq("account_status","active"),
+db.from("staking_positions").select("principal").eq("user_id",uid).is("deleted_at",null).limit(10000)
 ]);
-for(const x of [pr,auth,telegram])if(x.error)throw x.error;
-const user=auth.data?.user||{},email=String(user.email||"");
-const at=email.indexOf("@");
-const maskedEmail=at>0?email.slice(0,1)+"***"+email.slice(at):"—";
-const p=pr.data||{};
-const out="<b>👤 HEWAD COIN — "+esc(t.profile)+"</b>\\n━━━━━━━━━━━━━━━━━━\\n\\n"+
-"🆔 <b>"+esc(t.userId)+":</b>\\n<code>"+esc(uid)+"</code>\\n\\n"+
-"📧 <b>"+esc(t.email)+":</b>\\n"+esc(maskedEmail)+"\\n\\n"+
-"📱 <b>"+esc(t.phone)+":</b>\\n"+esc(p.mobile_number||"—")+"\\n\\n"+
-"💎 <b>HEWAD COIN</b>";
+for(const x of [pr,auth,telegram,invited,active,positions])if(x.error)throw x.error;
+const p=pr.data||{},user=auth.data?.user||{},email=String(user.email||"");
+const at=email.indexOf("@"),maskedEmail=at>0?email.slice(0,1)+"***"+email.slice(at):"—";
+let inviterName=labels.missing;
+if(p.referred_by){
+const ir=await db.from("profiles").select("first_name,last_name,referral_code").eq("id",p.referred_by).maybeSingle();
+if(ir.error)throw ir.error;
+if(ir.data)inviterName=[ir.data.first_name,ir.data.last_name].filter(Boolean).join(" ")||ir.data.referral_code||labels.missing;
+}
+const pos=positions.data||[],totalStaked=pos.reduce((sum:number,x:any)=>sum+Number(x.principal||0),0);
+const userName=[p.first_name,p.last_name].filter(Boolean).join(" ")||user.user_metadata?.name||"—";
+const value=(v:any)=>v===null||v===undefined||v===""?"—":String(v);
+const out="<b>💎 HEWAD COIN</b>\n\n<b>"+labels.title+"</b>\n\n"+
+esc(labels.hello)+" 🤝\n\n"+esc(labels.intro)+" <b>"+esc(userName)+"</b>، "+(l==="ps"?"ستاسې د حساب معلومات:":"your account information:")+"\n\n"+
+"━━━━━━━━━━━━━━━━━━\n\n<b>"+esc(labels.personal)+"</b>\n\n"+
+"🧑 "+esc(labels.first)+": "+esc(value(p.first_name))+"\n\n"+
+"🧑 "+esc(labels.last)+": "+esc(value(p.last_name))+"\n\n"+
+"🌍 "+esc(labels.country)+": "+esc(value(p.country))+"\n\n"+
+"━━━━━━━━━━━━━━━━━━\n\n<b>"+esc(labels.account)+"</b>\n\n"+
+"🎟️ "+esc(labels.refCode)+": "+esc(value(p.referral_code))+"\n\n"+
+"📅 "+esc(labels.created)+": "+esc(p.created_at?date(p.created_at,false):"—")+"\n\n"+
+"🛡️ "+esc(labels.kyc)+": "+esc(p.kyc_status?status(p.kyc_status,l):"—")+"\n\n"+
+"━━━━━━━━━━━━━━━━━━\n\n<b>"+esc(labels.referral)+"</b>\n\n"+
+"👤 "+esc(labels.inviter)+": "+esc(inviterName)+"\n\n"+
+"👥 "+esc(labels.totalInvited)+": "+String(invited.count??0)+"\n\n"+
+"🟢 "+esc(labels.activeInvited)+": "+String(active.count??0)+"\n\n"+
+"━━━━━━━━━━━━━━━━━━\n\n<b>"+esc(labels.staking)+"</b>\n\n"+
+"📊 "+esc(labels.positions)+": "+String(pos.length)+"\n\n"+
+"💰 "+esc(labels.staked)+": "+fmt(totalStaked)+" HDC\n\n"+
+"━━━━━━━━━━━━━━━━━━\n\n<b>"+esc(labels.telegram)+"</b>\n\n"+
+"🟢 "+esc(labels.tgStatus)+": "+esc(labels.connected)+"\n\n"+
+"👤 "+esc(labels.tgUser)+": "+esc(telegram.data?.telegram_username?"@"+String(telegram.data.telegram_username).replace(/^@/,""):"—")+"\n\n"+
+"━━━━━━━━━━━━━━━━━━\n\n<b>"+esc(labels.thanks)+"</b>";
 const markup={inline_keyboard:[[{text:t.refresh,callback_data:"profile:refresh"},{text:t.mainMenu,callback_data:"menu:home"}]]};
 if(msg)await edit(chat,msg,out,markup);else await tg("sendMessage",{chat_id:chat,text:out,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:markup});
 }
