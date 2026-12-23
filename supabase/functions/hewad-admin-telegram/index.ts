@@ -44,8 +44,36 @@ async function rest(path: string) {
   return await r.json();
 }
 
+function decorateTelegramText(value: string) {
+  const iconFor = (line: string) => {
+    if (/[\\p{Extended_Pictographic}]/u.test(line) || /^\\s*(?:<[^>]+>)*━━━━━━━━/.test(line)) return "";
+    const s = line.toLowerCase();
+    if (/amount|principal|credit|balance|مقدار|بیلانس/.test(s)) return "💰 ";
+    if (/email|ایمیل/.test(s)) return "📧 ";
+    if (/name|member|user|account|کاربر|حساب|نوم/.test(s)) return "👤 ";
+    if (/status|حالت/.test(s)) return "🟢 ";
+    if (/date|time|submitted|reviewed|نېټه|وخت/.test(s)) return "🕒 ";
+    if (/network|شبکه/.test(s)) return "🌐 ";
+    if (/transaction|ticket|reference|شناسه|ټکټ/.test(s)) return "🆔 ";
+    if (/fee|commission|فیس|کمېشن/.test(s)) return "💸 ";
+    if (/support|پشتیبانی|ملاتړ/.test(s)) return "🎧 ";
+    if (/kyc|document|country|province|district/.test(s)) return "🛡️ ";
+    if (/operation|process|action|details|عملیات/.test(s)) return "⚙️ ";
+    if (/reason|message|subject|category|توضیحات|پیغام/.test(s)) return "📝 ";
+    if (/plan|duration|apr|staking|position/.test(s)) return "📈 ";
+    if (/approve|approved|تایید/.test(s)) return "✅ ";
+    if (/reject|rejected|رد/.test(s)) return "❌ ";
+    return "📌 ";
+  };
+  return String(value ?? "").split(/(\\n|\\\\n)/).map((part) => {
+    if (part === "\\n" || part === "\\\\n" || !part.trim()) return part;
+    const icon = iconFor(part);
+    return icon ? icon + part : part;
+  }).join("").replace(/(\\p{Extended_Pictographic}\\uFE0F?)\\s+\\1/gu, "$1");
+}
+
 async function send(chat: number, text: string, extra: Record<string, unknown> = {}) {
-  await tg("sendMessage", { chat_id: chat, text, disable_web_page_preview: true, ...extra });
+  await tg("sendMessage", { chat_id: chat, text: decorateTelegramText(text), disable_web_page_preview: true, ...extra });
 }
 
 async function answerCallback(id: string, text: string) {
