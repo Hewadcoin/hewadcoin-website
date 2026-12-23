@@ -5937,7 +5937,7 @@ if(key==='profile'){
   async function loadStatus(){
    if(!client||!user){message=t.pleaseSignIn;messageType='error';draw();return;}
    busy=true;draw();
-   try{const r=await client.from('telegram_account_links').select('telegram_username,linked_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;link=r.data||null;message='';messageType='';}
+   try{const r=await client.from('telegram_account_links').select('telegram_username,linked_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;link=r.data||null;if(link){const languageUpdate=await client.from('telegram_account_links').update({language:document.documentElement.lang||'en'}).eq('user_id',user.id);if(languageUpdate.error)throw languageUpdate.error;}message='';messageType='';}
    catch(e){message=String(e&&e.message||t.loadError);messageType='error';}
    finally{busy=false;draw();}
   }
@@ -6323,6 +6323,11 @@ function syncAppLanguageMenu(){
  const current=document.documentElement.lang||'en';
  app.querySelectorAll('[data-app-language]').forEach(option=>option.setAttribute('aria-checked',option.dataset.appLanguage===current?'true':'false'));
 }
+async function syncTelegramLanguage(language){
+ const db=window.hwcSupabase,user=window.hwcCurrentUser;
+ if(!db||!user||!['ps','fa','en','ar'].includes(language))return;
+ try{const result=await db.from('telegram_account_links').update({language}).eq('user_id',user.id);if(result.error)console.warn('Telegram language sync unavailable:',result.error.message);}catch(_){}
+}
 languageToggle.addEventListener('click',event=>{
  event.stopPropagation();
  const open=languageMenu.classList.toggle('open');
@@ -6333,7 +6338,7 @@ app.querySelectorAll('[data-app-language]').forEach(option=>option.addEventListe
  const existing=document.querySelector('[data-language="'+option.dataset.appLanguage+'"]');
  if(existing)existing.click();
  languageMenu.classList.remove('open');languageToggle.setAttribute('aria-expanded','false');
- app.dataset.theme=auth.dataset.theme||'dark';render(active,false);syncAppLanguageMenu();
+ app.dataset.theme=auth.dataset.theme||'dark';render(active,false);syncAppLanguageMenu();syncTelegramLanguage(option.dataset.appLanguage);
 }));
 document.addEventListener('click',event=>{
  if(!event.target.closest('.app-language-wrap')){
