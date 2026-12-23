@@ -465,7 +465,6 @@ function render(eventType: string, payload: any, t: Record<string, string>, lang
       add(t.network, payload.network);
       add(t.txid, payload.txid);
       add(t.previous, fmt(payload.previous_balance) + " " + asset(payload.coin));
-      add(t.next, fmt(payload.new_balance) + " " + asset(payload.coin));
       add(t.status, t.completed);
       break;
     case "deposit_rejected":
