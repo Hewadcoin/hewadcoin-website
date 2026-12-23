@@ -238,7 +238,7 @@ function renderExtended(eventType: string, payload: any, language: string) {
       };
       const g = giftCopy[language] ?? giftCopy.en;
       title = g.title;
-      intro = g.intro + "\\n\\n👤 " + g.dear + " " + String(payload.account_name ?? "—") + "!";
+      intro = g.intro + "\n\n👤 " + g.dear + " " + String(payload.account_name ?? "—") + "!";
       const coinName = asset(payload.coin);
       add(g.amount, fmt(payload.amount) + " " + coinName);
       add(g.coin, coinName);
