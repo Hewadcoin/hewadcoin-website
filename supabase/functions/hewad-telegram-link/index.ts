@@ -337,7 +337,7 @@ const profits=sum(dr.filter((x:any)=>String(x.result_type).toLowerCase()==="prof
 const losses=sum(dr.filter((x:any)=>String(x.result_type).toLowerCase()==="loss"),(x:any)=>Number(x.amount||0));
 const active=ps.filter(isActive);
 const totalPrincipal=sum(ps,(x:any)=>Number(x.original_principal??x.principal??0));
-const activePrincipal=sum(active,(x:any)=>Number(x.principal||0));
+const activePrincipal=Number(wallet.data?.staked_hwc??sum(active,(x:any)=>Number(x.principal||0)));
 const receivedCoins=sum(tx.filter((x:any)=>String(x.transaction_type).toLowerCase()==="credit"&&Number(x.amount)>0),(x:any)=>Number(x.amount||0));
 const transferredCoins=sum(tx.filter((x:any)=>String(x.transaction_type).toLowerCase()==="debit"&&Number(x.amount)<0),(x:any)=>Math.abs(Number(x.amount||0)));
 const returnedPrincipal=sum(tx.filter((x:any)=>String(x.transaction_type).toLowerCase()==="credit"&&Number(x.amount)>0&&/staking.*principal.*(return|unlock)|principal.*(return|unlock)/i.test(String(x.description||""))),(x:any)=>Number(x.amount||0));
@@ -354,9 +354,9 @@ const pRows=items.filter((v:any)=>String(v.result_type).toLowerCase()==="profit"
 const lRows=items.filter((v:any)=>String(v.result_type).toLowerCase()==="loss");
 const profit=sum(pRows,(v:any)=>Number(v.amount||0));
 const loss=sum(lRows,(v:any)=>Number(v.amount||0));
-const profitRate=pRows.reduce((m:number,v:any)=>Math.max(m,Number(v.percent||0)),0);
+const profitRate=items.reduce((m:number,v:any)=>Math.max(m,Number(v.percent||0)),0);
 const lossDeducted=sum(lRows,(v:any)=>Number(v.balance_deducted||0)+Number(v.principal_deducted||0));
-const positionTx=tx.filter((v:any)=>String(v.reference||"")===String(x.id)&&String(v.transaction_type).toLowerCase()==="credit"&&Number(v.amount)>0);
+const positionTx=tx.filter((v:any)=>(String(v.reference||"")===String(x.id)||String(v.description||"").includes(String(x.id)))&&String(v.transaction_type).toLowerCase()==="credit"&&Number(v.amount)>0);
 const received=sum(positionTx,(v:any)=>Number(v.amount||0));
 const number=i+1;
 const statusKey=isActive(x)?t.active:isCompleted(x)?t.completed:isCancelled(x)?t.cancelled:status(x.status,l);
