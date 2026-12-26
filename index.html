@@ -3239,7 +3239,8 @@ const adminControlModules=[
 {id:'rates',title:'Rate Management',desc:'View and securely update platform exchange rates.',permission:['settings'],icon:'RT',options:['HDC Rate','Buy & Sell Rates']},
 {id:'referral',title:'Referral & Commission',desc:'Review referral networks and commission settings.',permission:['referral_management'],icon:'RF',options:['Referral Overview','Commission Levels','Commission History']},
 {id:'kyc',title:'KYC Management',desc:'Review identity verification applications and documents.',permission:['kyc_management'],icon:'KY',options:['Pending Verification','Approved KYC','Rejected KYC']},
-{id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Admin List','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
+{id:'admin-list',title:'Admin List',desc:'View active website administrators and their Telegram Bot connection status.',permission:[],requiresAdmin:true,icon:'AL',options:['Admin List']},
+{id:'admins',title:'Admin Management',desc:'Review staff administrator accounts and permissions.',permission:['admin_list'],icon:'AD',options:['Admin Overview','Add New Admin','Admin Permissions','Role Management','Admin Activity','Admin Access Control']},
 {id:'admin-notices',title:'Admin Control Notifications',desc:'Review recorded administrator actions and alerts.',permission:['admin_notifications'],icon:'NT',options:['All Notifications','Withdrawal Activities','Deposit Activities','Balance Activities','Staking Activities','Rate Changes','Referral Activities','KYC Activities','Gift Activities','Support Activities','Bot Activities','Admin Activities','Security Alerts','View Details','Select All & Delete All (Super Admin Only)']},
 {id:'security',title:'Security & System Logs',desc:'Review available administrator and audit events.',permission:['security_logs'],icon:'SC',options:['Security Overview','Admin Login History','Failed Login Attempts','Unauthorized Access Attempts','Admin Action Logs','Financial Activity Logs','Supabase Connection Status','System Error Logs','Session Management']},
 {id:'gift',title:'Gift Management',desc:'Manage gift codes and reward records.',permission:['gift_management'],icon:'GF',options:['Telegram Bot Gift Code','Special Gift Code']},
@@ -3824,6 +3825,32 @@ async function adminControlLoadOption(module,option,root){
     });
    };
    typeInput.onchange=draw;searchInput.oninput=draw;draw();
+   return;
+  }
+  if(module.id==='admin-list'){
+   const response=await rpc('admin_mgmt_list_active_admins_for_viewer',{});
+   const records=Array.isArray(response)?response:[];
+   const grouped=new Map();
+   records.forEach(item=>{
+    const key=String(item.user_id||'');
+    if(!grouped.has(key))grouped.set(key,{name:item.full_name||'Admin',email:item.email||'—',website:item.website_admin_status||'Active',bots:[]});
+    if(item.telegram_bot_key)grouped.get(key).bots.push({key:item.telegram_bot_key,username:item.telegram_username,status:item.telegram_connection_status||'Active'});
+   });
+   const rows=Array.from(grouped.values()).map(item=>({
+    name:item.name,email:item.email,website:item.website,
+    bot:item.bots.length?item.bots.map(b=>b.key).join(', '):'Not Connected',
+    username:item.bots.length?item.bots.map(b=>b.username?'@'+String(b.username).replace(/^@/,''):'Username not set').join(', '):'—',
+    connection:item.bots.length?item.bots.map(b=>b.status).join(', '):'Not Connected'
+   }));
+   const table=adminControlTable([
+    {key:'name',label:'Admin Full Name'},
+    {key:'email',label:'Email'},
+    {key:'website',label:'Website Admin Status'},
+    {key:'bot',label:'Telegram Bot'},
+    {key:'username',label:'Telegram Username'},
+    {key:'connection',label:'Telegram Connection'}
+   ],rows);
+   set(adminControlPanel(option,'Read-only list of active administrators. No management actions are available here.',table));
    return;
   }
   if(module.id==='admins'){
