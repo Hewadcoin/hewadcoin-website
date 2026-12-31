@@ -5,6 +5,14 @@ on:
     # 00:00 Afghanistan/Kabul (UTC+4:30). GitHub may delay scheduled starts.
     - cron: "30 19 * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/nightly-backup.yml"
+      - "scripts/backup_storage.py"
+      - "scripts/build_backup_bundle.py"
+      - "scripts/resolve_database_url.py"
+      - "README-PASHTO.md"
+      - "RESTORE-NOTES.md"
 
 permissions:
   contents: read
@@ -26,15 +34,20 @@ jobs:
       - name: Validate required secrets
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
           RCLONE_CONFIG_B64: ${{ secrets.RCLONE_CONFIG_B64 }}
         run: |
           set -euo pipefail
-          for name in SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTIC_PASSWORD RCLONE_CONFIG_B64; do
+          for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTIC_PASSWORD RCLONE_CONFIG_B64; do
             if [ -z "${!name:-}" ]; then echo "::error::Missing GitHub Actions secret: $name"; exit 1; fi
           done
+          if [ -z "${SUPABASE_DB_URL:-}" ] && [ -z "${SUPABASE_DB_PASSWORD:-}" ]; then
+            echo "::error::Set either SUPABASE_DB_URL or SUPABASE_DB_PASSWORD in GitHub Actions Secrets."
+            exit 1
+          fi
 
       - name: Install backup tools
         run: |
@@ -63,14 +76,17 @@ jobs:
       - name: Dump complete PostgreSQL database
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
           mkdir -p backup-staging/database backup-staging/storage backup-staging/project
-          # Fail immediately if the supplied host/credentials cannot connect.
-          docker run --rm -e DATABASE_URL="$SUPABASE_DB_URL" postgres:17 \
+          DATABASE_URL="$(python3 scripts/resolve_database_url.py)"
+          echo "::add-mask::$DATABASE_URL"
+          docker run --rm -e DATABASE_URL="$DATABASE_URL" postgres:17 \
             sh -euc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=/tmp/full.dump && test -s /tmp/full.dump && cat /tmp/full.dump' \
             > backup-staging/database/full.dump
           test -s backup-staging/database/full.dump
+          echo "PostgreSQL dump completed; archive size: $(du -h backup-staging/database/full.dump | cut -f1)"
 
       - name: Export every Supabase Storage bucket and object
         env:
