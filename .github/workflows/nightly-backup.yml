@@ -1,8 +1,8 @@
-name: HEWAD COIN Nightly Backup
+name: HEWAD COIN Nightly Full Backup
 
 on:
   schedule:
-    # 00:00 Afghanistan/Kabul (UTC+4:30); GitHub may delay scheduled starts.
+    # 00:00 Afghanistan/Kabul (UTC+4:30). GitHub may delay scheduled starts.
     - cron: "30 19 * * *"
   workflow_dispatch:
 
@@ -16,10 +16,12 @@ concurrency:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
-      - name: Checkout repository
+      - name: Checkout complete repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Validate required secrets
         env:
@@ -51,9 +53,12 @@ jobs:
           echo "RESTIC_REPOSITORY=rclone:drive:HEWAD-COIN-Backups" >> "$GITHUB_ENV"
           echo "RESTIC_PASSWORD=$RESTIC_PASSWORD" >> "$GITHUB_ENV"
 
-      - name: Initialize encrypted backup repository if needed
+      - name: Initialize encrypted Google Drive repository if needed
         run: |
-          restic snapshots >/dev/null 2>&1 || restic init
+          set -euo pipefail
+          if ! restic snapshots >/dev/null 2>&1; then
+            restic init
+          fi
 
       - name: Dump complete PostgreSQL database
         env:
@@ -61,28 +66,41 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p backup-staging/database backup-staging/storage backup-staging/project
-          docker run --rm -v "$PWD:/work" -w /work -e DATABASE_URL="$SUPABASE_DB_URL" postgres:17 \
-            sh -euc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=backup-staging/database/full.dump'
+          # Fail immediately if the supplied host/credentials cannot connect.
+          docker run --rm -e DATABASE_URL="$SUPABASE_DB_URL" postgres:17 \
+            sh -euc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=/tmp/full.dump && test -s /tmp/full.dump && cat /tmp/full.dump' \
+            > backup-staging/database/full.dump
           test -s backup-staging/database/full.dump
 
-      - name: Export Storage object bytes from all buckets
+      - name: Export every Supabase Storage bucket and object
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/backup_storage.py backup-staging/storage
 
-      - name: Preserve repository backup-related project files
-        run: |
-          mkdir -p backup-staging/project
-          if [ -d supabase ]; then cp -a supabase backup-staging/project/; fi
-          cp -a .github/workflows backup-staging/project/workflows
-          cp README-PASHTO.md RESTORE-NOTES.md backup-staging/project/
-
-      - name: Create deduplicated encrypted snapshot
+      - name: Build organized full-backup ZIP and verify its contents
+        env:
+          SUPABASE_PROJECT_REF: qjclffmzkqfgqbbawhaz
         run: |
           set -euo pipefail
-          restic backup backup-staging --tag hewadcoin --tag nightly
+          python3 scripts/build_backup_bundle.py backup-staging
+          BUNDLE="$(find backup-staging -maxdepth 1 -type f -name 'HEWAD-COIN-FULL-BACKUP-*.zip' -print -quit)"
+          test -n "$BUNDLE"
+          test -s "$BUNDLE"
+          echo "Verified archive: $BUNDLE"
+
+      - name: Upload encrypted full-backup archive to Google Drive
+        run: |
+          set -euo pipefail
+          BUNDLE="$(find backup-staging -maxdepth 1 -type f -name 'HEWAD-COIN-FULL-BACKUP-*.zip' -print -quit)"
+          test -n "$BUNDLE"
+          restic backup "$BUNDLE" --tag hewadcoin --tag full --tag nightly
           restic check
+          restic snapshots --latest 1
+
+      - name: Apply backup retention policy
+        run: |
+          set -euo pipefail
           restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
 
       - name: Remove temporary plaintext staging files
