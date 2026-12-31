@@ -31,11 +31,12 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
           RCLONE_CONFIG_B64: ${{ secrets.RCLONE_CONFIG_B64 }}
         run: |
           set -euo pipefail
-          for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTIC_PASSWORD RCLONE_CONFIG_B64; do
+          for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_ACCESS_TOKEN RESTIC_PASSWORD RCLONE_CONFIG_B64; do
             if [ -z "${!name:-}" ]; then echo "::error::Missing GitHub Actions secret: $name"; exit 1; fi
           done
           if [ -z "${SUPABASE_DB_URL:-}" ] && [ -z "${SUPABASE_DB_PASSWORD:-}" ]; then
@@ -47,6 +48,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y restic rclone python3 git
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
 
       - name: Configure encrypted Google Drive repository
         env:
@@ -106,6 +110,26 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/backup_storage.py backup-staging/storage
+
+      - name: Download all deployed Supabase Edge Function source
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: qjclffmzkqfgqbbawhaz
+        run: |
+          set -euo pipefail
+          mkdir -p backup-staging/project/repository/supabase backup-staging/edge-functions
+          if [ -d supabase/functions ]; then
+            cp -a supabase/functions backup-staging/project/repository/supabase/functions
+          fi
+          rm -rf supabase/functions
+          mkdir -p supabase/functions
+          supabase functions list --project-ref "$SUPABASE_PROJECT_REF" > backup-staging/edge-functions/deployed-functions.txt
+          supabase functions download --project-ref "$SUPABASE_PROJECT_REF" --use-api
+          if ! find supabase/functions -type f -name '*.ts' -print -quit | grep -q .; then
+            echo "::error::No deployed Edge Function source files were downloaded."
+            exit 1
+          fi
+          echo "Deployed Edge Function source download completed."
 
       - name: Build organized full-backup ZIP and verify every file
         env:
