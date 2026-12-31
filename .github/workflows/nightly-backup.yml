@@ -67,6 +67,11 @@ jobs:
             restic init
           fi
 
+      - name: Validate backup script syntax
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/resolve_database_url.py scripts/backup_storage.py scripts/build_backup_bundle.py
+
       - name: Dump complete PostgreSQL database
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
