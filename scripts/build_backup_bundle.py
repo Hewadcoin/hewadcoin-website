@@ -43,6 +43,37 @@ for rel in filter(None, tracked):
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
 
+# Verify every Storage object against the per-object manifest before packaging.
+storage_manifest_path = stage / "storage" / "_manifest.json"
+if not storage_manifest_path.is_file():
+    raise SystemExit("Storage manifest is missing; refusing partial backup.")
+storage_manifest = json.loads(storage_manifest_path.read_text(encoding="utf-8"))
+if storage_manifest.get("bucket_count") != len(storage_manifest.get("buckets", [])):
+    raise SystemExit("Storage bucket count does not match its manifest.")
+storage_seen = 0
+for bucket in storage_manifest.get("buckets", []):
+    bucket_id = bucket.get("id")
+    if not bucket_id:
+        raise SystemExit("Storage manifest contains a bucket without an id.")
+    objects = bucket.get("objects", [])
+    if bucket.get("object_count") != len(objects):
+        raise SystemExit(f"Storage object count mismatch for bucket {bucket_id}.")
+    for obj in objects:
+        rel = pathlib.PurePosixPath(obj.get("path", ""))
+        if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+            raise SystemExit(f"Unsafe path in Storage manifest: {obj.get('path')!r}")
+        stored = stage / "storage" / bucket_id / pathlib.Path(*rel.parts)
+        if not stored.is_file():
+            raise SystemExit(f"Storage object is missing: {bucket_id}/{rel}")
+        data = stored.read_bytes()
+        if len(data) != obj.get("size_bytes"):
+            raise SystemExit(f"Storage object size mismatch: {bucket_id}/{rel}")
+        if hashlib.sha256(data).hexdigest() != obj.get("sha256"):
+            raise SystemExit(f"Storage object checksum mismatch: {bucket_id}/{rel}")
+        storage_seen += 1
+if storage_seen != storage_manifest.get("object_count"):
+    raise SystemExit("Total Storage object count does not match its manifest.")
+
 # Preserve the full Git history, branches and tags for exact source recovery.
 bundle = stage / "project" / "repository-history.bundle"
 subprocess.run(
