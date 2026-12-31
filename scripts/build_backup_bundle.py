@@ -74,6 +74,19 @@ for bucket in storage_manifest.get("buckets", []):
 if storage_seen != storage_manifest.get("object_count"):
     raise SystemExit("Total Storage object count does not match its manifest.")
 
+# The workflow preserves repository Edge Function source before downloading
+# the currently deployed source into supabase/functions.
+local_functions = project / "supabase" / "functions"
+if not local_functions.is_dir():
+    raise SystemExit("Repository Edge Function source copy is missing.")
+deployed_functions_source = repo / "supabase" / "functions"
+deployed_functions_target = stage / "project" / "deployed-edge-functions"
+if not deployed_functions_source.is_dir():
+    raise SystemExit("Deployed Edge Function source directory is missing.")
+if not any(p.is_file() for p in deployed_functions_source.rglob("*")):
+    raise SystemExit("Deployed Edge Function source directory is empty.")
+shutil.copytree(deployed_functions_source, deployed_functions_target, dirs_exist_ok=True)
+
 # Preserve the full Git history, branches and tags for exact source recovery.
 bundle = stage / "project" / "repository-history.bundle"
 subprocess.run(
@@ -117,6 +130,8 @@ manifest = {
         "storage/",
         "project/repository/",
         "project/repository-history.bundle",
+        "project/deployed-edge-functions/",
+        "edge-functions/deployed-functions.txt",
         "restore/",
     ],
     "file_count": len(files),
@@ -153,11 +168,14 @@ with zipfile.ZipFile(archive, "r") as zf:
         "storage/_manifest.json",
         "manifest.json",
         "project/repository-history.bundle",
+        "edge-functions/deployed-functions.txt",
     }
     if not required.issubset(names):
         raise SystemExit("ZIP is incomplete: one or more required backup components are missing.")
     if not any(n.startswith("project/repository/") for n in names):
         raise SystemExit("ZIP is incomplete: GitHub repository source is missing.")
+    if not any(n.startswith("project/deployed-edge-functions/") for n in names):
+        raise SystemExit("ZIP is incomplete: deployed Edge Function source is missing.")
     if not any(n.startswith("storage/") for n in names):
         raise SystemExit("ZIP is incomplete: Storage export is missing.")
 
