@@ -1,35 +1,41 @@
-# HEWAD COIN Backup
+# د HEWAD COIN اتومات Backup سیستم
 
-This repository workflow is a backup starter, not a verified disaster-recovery system yet.
+## مهالوېش
+- هره شپه د افغانستان/کابل په وخت ۰۰:۰۰ بجې GitHub Actions د Backup کار پیلوي.
+- مهالویش د UTC په ۱۹:۳۰ تنظیم شوی. GitHub کله ناکله د بار له امله د پیل وخت لږ ځنډوي.
+- د اړتیا پر مهال د Actions له لارې لاسي اجرا هم شونې ده.
 
-## Schedule
-Runs at 19:30 UTC, corresponding to 00:00 in Afghanistan/Kabul. GitHub scheduled workflows can be delayed; this is not an exact-time guarantee.
+## څه شی Backup کېږي؟
+1. د Supabase PostgreSQL ډیټابېس dump.
+2. د Supabase Storage د ټولو Bucketونو فایلونه او فولډرونه.
+3. د GitHub Repository ټول tracked source files؛ د محلي secrets او private-key فایلونه قصداً نه شاملېږي.
+4. د Backup manifest چې د جوړېدو وخت، د Supabase Project Ref، Git commit، د فایلونو شمېر، اندازې او SHA-256 checksum لري.
 
-## Required GitHub Actions secrets
-Add these under Repository Settings → Secrets and variables → Actions:
-- SUPABASE_DB_URL: PostgreSQL connection string with a role permitted to dump the required database objects.
-- SUPABASE_URL: project URL.
-- SUPABASE_SERVICE_ROLE_KEY: service-role key, stored only as a GitHub secret. Never place it in source files or chat.
-- RESTIC_PASSWORD: a long, unique password; keep a separate offline copy.
-- RCLONE_CONFIG_B64: base64-encoded rclone configuration for a Google Drive remote named "drive".
+دا مواد په منظم جوړښت کې په یوه ZIP کې بسته کېږي. ZIP د Restic له لارې Google Drive ته په encrypted بڼه انتقالېږي. په Google Drive کې د Restic ذخیره: `HEWAD-COIN-Backups`.
 
-## What this workflow does
-- Creates a PostgreSQL custom-format dump using pg_dump 17.
-- Downloads object bytes from Supabase Storage buckets.
-- Preserves the repository's supabase/ source directory and backup docs when present.
-- Stores encrypted, deduplicated Restic snapshots in Google Drive.
-- Keeps 14 daily, 8 weekly and 12 monthly snapshots.
+## اړین GitHub Actions Secrets
+د Repository Settings → Secrets and variables → Actions لاندې:
+- `SUPABASE_DB_URL`: د PostgreSQL معتبر connection URI؛ password کې ځانګړي توري باید URL-encode شي.
+- `SUPABASE_URL`: د Supabase پروژې URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: یوازې د GitHub Secret په توګه.
+- `RESTIC_PASSWORD`: اوږد او ځانګړی رمز؛ یوه خوندي offline کاپي یې وساتئ.
+- `RCLONE_CONFIG_B64`: د Google Drive د `drive` remote rclone config په Base64 بڼه.
 
-Each Restic snapshot is a complete restore point; deduplication avoids re-uploading unchanged data blocks. This is not row-level incremental replication.
+هیڅکله password، service-role key، OAuth token یا Restic password په Repository، ZIP کې په plaintext، یا Chat کې مه شریکوئ.
 
-## Important limitations — read before enabling
-- A successful pg_dump is not proof that every Supabase-managed schema, Auth credential/identity, Storage metadata, project setting, secret, Realtime configuration, Edge Function deployment, or integration can be restored to a new project.
-- The Storage export script must be validated against this project's bucket listing and nested-folder behavior. Check its manifest and compare object counts and byte totals with Supabase before relying on it.
-- Edge Function source is copied only if it exists in this Git repository. Deployed secrets and dashboard-only configuration are not exported.
-- This workflow does not restore anything. Never restore into production until a separate-project recovery drill has succeeded.
-- Do not add a database password, service-role key, OAuth token, or Restic password to repository files.
-- GitHub Actions scheduled runs may start late. A schedule is not a punctual midnight guarantee.
-- The workflow intentionally makes no database/schema/policy/trigger changes and does not touch the website HTML.
+## ساتنه
+- وروستي ۱۴ ورځني، ۸ اوونیز او ۱۲ میاشتني restore points ساتل کېږي.
+- Restic په Google Drive کې د Backup معلومات encrypt کوي.
+- هر Backup ZIP د انتقال مخکې د ZIP integrity، اړینو برخو او manifest له مخې تاییدېږي.
+- ناکام یا نیمګړی اجرا د بریالي Backup په توګه نه شمېرل کېږي.
 
-## First run
-Do not manually run until all secrets are configured and a test backup has been reviewed. Then use Actions → HEWAD COIN Nightly Backup → Run workflow.
+## مهم محدودیتونه
+- GitHub Scheduled Actions د دقیقې ۰۰:۰۰ تضمین نه کوي؛ یوازې د پیل غوښتنه په دې وخت تنظیم شوې.
+- د Database dump د بریالیتوب تر څنګ باید په جلا ازمایښتي Supabase پروژه کې Restore وازمویل شي.
+- Supabase Auth، managed configuration، Edge Function deployed secrets، API keys، SMTP، Realtime، dashboard-only settings او نور managed موارد ممکن جلا انتقال/تنظیم ته اړتیا ولري؛ یو PostgreSQL dump د ټول Supabase کلاوډ پروژې بشپړ clone نه دی.
+- دا Workflow یوازې Backup جوړوي؛ production Restore نه اجرا کوي.
+- د Storage د ټولو فایلونو شمېر او checksum باید له Supabase سره پرتله او په staging کې وازمویل شي.
+- د وېب‌سایټ اصلي HTML او فعال سیستم د Backup Workflow له خوا نه بدلېږي.
+
+## د لومړي Backup شرط
+تر هغه چې `SUPABASE_DB_URL` سم نه وي او یو بشپړ Workflow په بریالیتوب پای ته نه وي رسېدلی، Backup فعال او تایید شوی مه ګڼئ. د Workflow وروستۍ نتیجه او د ZIP محتویات باید وکتل شي.
