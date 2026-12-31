@@ -148,7 +148,7 @@ jobs:
           BUNDLE="$(find backup-staging -maxdepth 1 -type f -name 'HEWAD-COIN-FULL-BACKUP-*.zip' -print -quit)"
           test -n "$BUNDLE"
           restic backup "$BUNDLE" --host hewadcoin-nightly --tag hewadcoin --tag full --tag nightly --tag "commit-$GITHUB_SHA"
-          restic check
+          restic check --read-data
           restic snapshots --latest 1
 
       - name: Verify history is retained without deleting old backups
