@@ -5,14 +5,6 @@ on:
     # 00:00 Afghanistan/Kabul (UTC+4:30). GitHub may delay scheduled starts.
     - cron: "30 19 * * *"
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/nightly-backup.yml"
-      - "scripts/backup_storage.py"
-      - "scripts/build_backup_bundle.py"
-      - "scripts/resolve_database_url.py"
-      - "README-PASHTO.md"
-      - "RESTORE-NOTES.md"
 
 permissions:
   contents: read
@@ -26,10 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - name: Checkout complete repository
+      - name: Checkout complete repository and full Git history
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          submodules: recursive
+          lfs: true
 
       - name: Validate required secrets
         env:
@@ -52,7 +46,7 @@ jobs:
       - name: Install backup tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y restic rclone python3
+          sudo apt-get install -y restic rclone python3 git
 
       - name: Configure encrypted Google Drive repository
         env:
@@ -79,13 +73,27 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
-          mkdir -p backup-staging/database backup-staging/storage backup-staging/project
+          mkdir -p backup-staging/database backup-staging/storage backup-staging/project backup-staging/restore
           DATABASE_URL="$(python3 scripts/resolve_database_url.py)"
           echo "::add-mask::$DATABASE_URL"
           docker run --rm -e DATABASE_URL="$DATABASE_URL" postgres:17 \
             sh -euc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=/tmp/full.dump && test -s /tmp/full.dump && cat /tmp/full.dump' \
             > backup-staging/database/full.dump
           test -s backup-staging/database/full.dump
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          now = datetime.now(timezone.utc)
+          data = {
+              "database_dump_completed_utc": now.isoformat(),
+              "database_dump_completed_kabul": now.astimezone(ZoneInfo("Asia/Kabul")).isoformat(),
+              "format": "PostgreSQL custom archive",
+              "file": "full.dump"
+          }
+          with open("backup-staging/database/capture.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          PY
           echo "PostgreSQL dump completed; archive size: $(du -h backup-staging/database/full.dump | cut -f1)"
 
       - name: Export every Supabase Storage bucket and object
@@ -94,7 +102,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/backup_storage.py backup-staging/storage
 
-      - name: Build organized full-backup ZIP and verify its contents
+      - name: Build organized full-backup ZIP and verify every file
         env:
           SUPABASE_PROJECT_REF: qjclffmzkqfgqbbawhaz
         run: |
@@ -110,14 +118,15 @@ jobs:
           set -euo pipefail
           BUNDLE="$(find backup-staging -maxdepth 1 -type f -name 'HEWAD-COIN-FULL-BACKUP-*.zip' -print -quit)"
           test -n "$BUNDLE"
-          restic backup "$BUNDLE" --tag hewadcoin --tag full --tag nightly
+          restic backup "$BUNDLE" --host hewadcoin-nightly --tag hewadcoin --tag full --tag nightly --tag "commit-$GITHUB_SHA"
           restic check
           restic snapshots --latest 1
 
-      - name: Apply backup retention policy
+      - name: Verify history is retained without deleting old backups
         run: |
           set -euo pipefail
-          restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
+          restic snapshots --tag hewadcoin
+          echo "Retention mode: keep every daily backup permanently; no forget or prune command is run."
 
       - name: Remove temporary plaintext staging files
         if: always()
