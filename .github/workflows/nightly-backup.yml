@@ -77,7 +77,7 @@ jobs:
           DATABASE_URL="$(python3 scripts/resolve_database_url.py)"
           echo "::add-mask::$DATABASE_URL"
           docker run --rm -e DATABASE_URL="$DATABASE_URL" postgres:17 \
-            sh -euc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=/tmp/full.dump && test -s /tmp/full.dump && cat /tmp/full.dump' \
+            sh -euc 'pg_dump "$DATABASE_URL" --format=custom --no-owner --file=/tmp/full.dump && test -s /tmp/full.dump && cat /tmp/full.dump' \
             > backup-staging/database/full.dump
           test -s backup-staging/database/full.dump
           python3 - <<'PY'
